@@ -54,14 +54,14 @@ def criar_origem(raiz: Path) -> tuple[Path, Path]:
 
 
 
-def bundle_sintetico() -> bytes:
+def bundle_sintetico(conteudo: bytes = b"conteudo sintetico\n") -> bytes:
     """Bundle Git real mínimo (commit+tree+blob) montado só com sintético:
     fixture saudável precisa restaurar de verdade, não só começar com PACK."""
     def objeto(tipo: bytes, dados: bytes) -> tuple[bytes, bytes]:
         sha = hashlib.sha1(tipo + b" " + str(len(dados)).encode() + b"\x00" + dados)
         return sha.digest(), dados
 
-    blob_sha, blob = objeto(b"blob", b"conteudo sintetico\n")
+    blob_sha, blob = objeto(b"blob", conteudo)
     tree_sha, tree = objeto(b"tree", b"100644 arquivo.txt\x00" + blob_sha)
     commit_sha, commit = objeto(
         b"commit",
@@ -1056,6 +1056,96 @@ class TestRetencao(unittest.TestCase):
                 self.assertFalse(saude["saudavel"], mutacao)
                 self.assertIn(
                     esperado, {a["alerta"] for a in saude["alertas"]}, mutacao,
+                )
+
+
+    def test_retencao_bundle_estrangeiro_valido_nao_apaga_real(self):
+        # Bundle válido de outro repositório (restaura íntegro, sem commit
+        # em comum) como mais recente não autoriza apagar o real antigo,
+        # e como excedente é preservado em vez de apagado.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            real_antigo, _ = self._snapshots([400])[0]
+            estrangeiro_recente, _ = self._snapshots([1])[0]
+            (destino / real_antigo).write_bytes(bundle_sintetico())
+            (destino / estrangeiro_recente).write_bytes(
+                bundle_sintetico(b"outro repositorio\n"),
+            )
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+            )
+            self.assertEqual(resultado["removidos"], [])
+            self.assertTrue((destino / real_antigo).exists())
+            self.assertTrue((destino / estrangeiro_recente).exists())
+            self.assertIn(
+                real_antigo, resultado["nao_reconhecidos_preservados"],
+            )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            real_recente, _ = self._snapshots([0])[0]
+            estrangeiro_antigo, _ = self._snapshots([400])[0]
+            (destino / real_recente).write_bytes(bundle_sintetico())
+            (destino / estrangeiro_antigo).write_bytes(
+                bundle_sintetico(b"outro repositorio\n"),
+            )
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+                protegido=real_recente,
+            )
+            self.assertEqual(resultado["removidos"], [])
+            self.assertTrue((destino / estrangeiro_antigo).exists())
+            self.assertIn(
+                estrangeiro_antigo,
+                resultado["nao_reconhecidos_preservados"],
+            )
+
+    def test_espelho_recusa_hook_shallow_e_grafts_plantados(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            destino.mkdir()
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            espelho = destino / "teste.git"
+            hook = espelho / "hooks" / "reference-transaction"
+            hook.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            hook.chmod(0o755)
+            with self.assertRaisesRegex(RuntimeError, "Hook plantado"):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+            hook.unlink()
+            for entrada in ("shallow", "info/grafts"):
+                with self.subTest(entrada=entrada):
+                    plantado = espelho / entrada
+                    plantado.write_text("plantado\n", encoding="utf-8")
+                    with self.assertRaisesRegex(
+                        RuntimeError, "redireciona",
+                    ):
+                        espelhar(Repositorio("teste", str(remoto)), destino)
+                    plantado.unlink()
+            # Amostras .sample do clone --mirror não sobrebloqueiam.
+            resultado = espelhar(Repositorio("teste", str(remoto)), destino)
+            self.assertEqual(resultado["restauracao"], "validada")
+
+    def test_monitoramento_rejeita_metricas_fora_do_intervalo(self):
+        for mutacao in ("duracao_maior_que_total", "rto_maior_que_duracao"):
+            with self.subTest(mutacao=mutacao), \
+                    tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                item = dados["repositorios"][0]
+                if mutacao == "duracao_maior_que_total":
+                    item["duracao_segundos"] = 999999.0
+                    item["rto_observado_segundos"] = 888888.0
+                else:
+                    item["rto_observado_segundos"] = 999.0
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], mutacao)
+                self.assertIn(
+                    "metricas_inconsistentes",
+                    {a["alerta"] for a in saude["alertas"]},
+                    mutacao,
                 )
 
 

@@ -2082,6 +2082,25 @@ tarefas:
       (gerador conferido). Sem A2 executada, custo, conta, publicação,
       segredo, dado real/pessoal ou mudança administrativa. Produtor
       não revisa nem mescla o próprio PR.
+      Follow-up da revisão do PR #731 (mesclado pelo revisor dedicado
+      na HEAD 596d5f5f, merge 2c2cbc29; nenhuma ação duplicada):
+      variantes do mesmo mecanismo reproduzidas só com sintético fora
+      da HEAD mesclada e fechadas no mesmo contrato — bundle válido de
+      outro repositório sem commit em comum com a referência não conta
+      nem autoriza apagar o real na retenção (preservado como não
+      reconhecido; histórico reescrito idem), hook plantado em hooks/
+      e shallow/info/grafts recusam antes de qualquer operação Git e
+      duração/RTO do relatório são conferidos contra o intervalo que
+      os contém (metricas_inconsistentes). Mesma evidência
+      docs/evidencias/vtx-251-endurecimento-destino-2026-12-17.md,
+      documento operacional e INDEX alinhados, 3 testes novos (39/39
+      local; ruff indisponível local declarado), frequência do
+      revisor, ROADMAP sem diff esperado. Pendências nomeadas dono
+      Samuel inalteradas: manifesto real, destino externo
+      independente, metas RPO/RTO por classe, classes B–E e
+      restauração operacional completa. Parcial nomeada, sem A2/custo/
+      publicação/segredo/dado real. Produtor do follow-up não revisa
+      nem mescla o próprio PR.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
