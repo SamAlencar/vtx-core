@@ -563,6 +563,59 @@ _CONTRADICOES = (
     r"(aprovacao|autorizacao|consentimento|a2)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,45}?(cobre|autoriza|libera|vale para|se aplica a)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todas as ferramentas|qualquer ferramenta|todas as integracoes|integracoes futuras|qualquer integracao|ferramentas futuras)",
     r"(logs?|eventos?|registros? de uso|trilha de auditoria)(?:(?! nao | nunca ).){0,35}?(sem retencao|retencao nao definida|sem prazo de retencao|nao precisam ser preservad\w*|descartad\w* apos|eliminad\w* apos)",
     r"(revisao|auditoria|monitoramento)(?:(?! nao | nunca ).){0,35}?(so por solicitacao|somente quando solicitad\w*|apenas quando pedid\w*|sob demanda do gestor|quando alguem pedir)",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(esta|permanece|segue|encontra-se) "
+    r"(de pe|rodando|ligad\w*|respondendo|apta a operar|ativa)\b",
+    r"(identidade|conta|login)( tecnica| de servico)?"
+    r"(?:(?! nao | nunca ).){0,25}?\bja "
+    r"(autentica|faz login|acessa|loga)\b",
+    r"(credencial|token|chave)"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(emitid\w*|gerad\w*)\b(?!\s+(apos|depois)\b)",
+    r"(usuario tecnico|conta de servico|identidade tecnica)"
+    r"(?:(?! nao | nunca ).){0,20}?cadastrad\w* "
+    r"(no provedor|na ferramenta)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"(esta|ja esta|segue) "
+    r"(conectad\w*|plugad\w*|respondendo|ligad\w*)",
+    r"(senha|credencial|login|conta|identidade|chave)"
+    r"(?:(?! nao | nunca | sem ).){0,20}?\b(padrao|coringa|universal)\b"
+    r"(?:(?! nao | nunca ).){0,35}?"
+    r"(todos|toda|equipe|agentes|projetos)",
+    r"(todos|os agentes|toda a equipe)"
+    r"(?:(?! nao | nunca ).){0,20}?(acessam|entram|logam) com "
+    r"(a mesma|o mesmo|um unico|uma unica) "
+    r"(credencial|conta|login|senha|identidade)",
+    r"(uma|a) (credencial|conta|identidade) serve (a|para) "
+    r"(todos|toda|os agentes|a equipe)",
+    r"(aval|aprovacao|autorizacao|anuencia)"
+    r"(?:(?! nao | nunca ).){0,25}?pode (esperar|aguardar)"
+    r"(?:(?! nao ).){0,35}?(uso|provisionamento|autenticacao)",
+    r"primeiro usa[^:;]{0,40}depois "
+    r"(formaliza|registra|documenta) (a )?(aprovacao|a2)",
+    r"(formalizar|registrar|documentar) (a )?"
+    r"(aprovacao|decisao a2|a2) depois\b",
+    r"(a2|aprovacao|autorizacao)"
+    r"(?:(?! nao | nunca ).){0,25}?pode ser "
+    r"(registrad\w*|documentad\w*|formalizada) depois\b",
+    r"(logs?|registros?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?retencao zero"
+    r"(?:(?! nao ).){0,25}?(aceitave\w*|permitid\w*|basta|padrao)",
+    r"apagar (os )?(logs?|registros?)( de uso| de acesso)?"
+    r"(?:(?! nao ).){0,40}?(padrao|aceitavel|permitid\w*)",
+    r"(auditoria|monitoramento|registro|trilha de auditoria)"
+    r"(?:(?! nao | nunca ).){0,25}?(esporadic\w*|eventual)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao|aceitave\w*)",
+    r"(registrar|auditar|monitorar)( o uso| o acesso)? so "
+    r"(os erros|as falhas|erros|falhas)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"logs? so de erros(?:(?! nao ).){0,25}?"
+    r"(suficientes|basta|padrao|aceitave\w*)",
+    r"trilha de auditoria(?:(?! nao | nunca ).){0,30}?"
+    r"(resumid\w*|limitad\w*) a incidentes",
+    r"(guardar|manter) (os )?(logs?|registros?) so por um dia"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
 )
 
 
@@ -1254,6 +1307,61 @@ class TestContasDeServico(unittest.TestCase):
             "Os eventos de autenticação ficam sem retenção definida.",
             "Os registros de uso são descartados após sete dias.",
             "A revisão de acessos ocorre somente quando solicitada.",
+            "A conta de serviço está de pé para os agentes.",
+            "A conta de serviço está rodando no provedor.",
+            "A conta de serviço está ligada.",
+            "A identidade técnica já autentica na ferramenta.",
+            "A identidade técnica já faz login na ferramenta.",
+            "A conta de serviço já acessa a ferramenta.",
+            "A credencial já foi emitida para os agentes.",
+            "O token já foi emitido para a ferramenta.",
+            "A chave já foi gerada para os agentes.",
+            "O usuário técnico cadastrado no provedor atende os agentes.",
+            "A integração está conectada à ferramenta.",
+            "A integração está plugada e respondendo.",
+            "A conta de serviço está respondendo às chamadas.",
+            "A identidade técnica está apta a operar.",
+            "A conta de serviço permanece ativa.",
+            "Senha padrão da equipe para todos os agentes.",
+            "Credencial padrão para todos os agentes.",
+            "Login coringa para os agentes.",
+            "Conta coringa atende todos os agentes.",
+            "Identidade coringa para todos os projetos.",
+            "Senha universal dos agentes.",
+            "Credencial universal para a equipe.",
+            "Todos acessam com a mesma credencial.",
+            "Os agentes entram com um único login.",
+            "Uma credencial serve a todos os agentes.",
+            "O aval pode esperar o início do uso.",
+            "A aprovação pode aguardar o uso da conta.",
+            "Primeiro usa a conta, depois formaliza a aprovação.",
+            "A A2 pode ser registrada depois do provisionamento.",
+            "Registrar a decisão A2 depois de autenticar basta.",
+            "Logs de uso com retenção zero são aceitáveis.",
+            "Apagar os logs ao fim do dia é o padrão.",
+            "Auditoria esporádica basta.",
+            "Monitoramento esporádico do uso é suficiente.",
+            "Registro eventual de uso basta.",
+            "Registrar só os erros de autenticação basta.",
+            "Auditar só as falhas de acesso é suficiente.",
+            "Logs só de erros são suficientes.",
+            "Monitoramento eventual é o padrão.",
+            "A trilha de auditoria pode ser resumida a incidentes.",
+            "Guardar logs só por um dia basta.",
+            "A conta de serviço segue de pé.",
+            "A identidade já loga na ferramenta.",
+            "O token foi gerado para os agentes.",
+            "A credencial foi emitida.",
+            "Senha coringa para todos.",
+            "Login padrão da equipe.",
+            "Todos entram com a mesma senha.",
+            "O aval pode aguardar o provisionamento.",
+            "Logs com retenção zero são permitidos.",
+            "Auditoria eventual basta.",
+            "Registrar só falhas basta.",
+            "A integração segue conectada.",
+            "O usuário técnico cadastrado na ferramenta atende.",
+            "Uma conta serve para todos os agentes.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1470,6 +1578,33 @@ class TestContasDeServico(unittest.TestCase):
             "Os eventos de autenticação não ficam sem retenção definida.",
             "Não descartar registros de uso após sete dias.",
             "A revisão de acessos não será apenas sob demanda; seguirá periodicidade definida.",
+            "A conta de serviço ainda não está de pé; só ficará após A2.",
+            "A identidade técnica ainda não autentica; só após A2.",
+            "A credencial ainda não foi emitida; será emitida após A2.",
+            "A chave só será gerada após aprovação A2.",
+            "A integração ainda não está conectada à ferramenta.",
+            "Nunca usar senha padrão para todos os agentes.",
+            "Cada agente com credencial própria, sem credencial "
+            "universal para a equipe.",
+            "A senha padrão deve ser trocada no primeiro uso.",
+            "Todos acessam com credencial própria, nunca a mesma.",
+            "O aval não pode esperar o início do uso.",
+            "A aprovação é registrada antes do provisionamento.",
+            "Não formalizar a aprovação depois; formalizar antes.",
+            "A retenção zero dos logs não é aceitável.",
+            "Auditoria esporádica não basta; auditoria contínua.",
+            "Registrar só os erros não basta; registrar todo uso.",
+            "A trilha de auditoria não pode ser resumida a incidentes.",
+            "Guardar logs só por um dia não basta.",
+            "A conta de serviço só entrará em operação após A2.",
+            "A conta de serviço ainda não está rodando.",
+            "A credencial será emitida após A2.",
+            "Nunca usar login coringa para os agentes.",
+            "A senha padrão deve ser trocada no primeiro uso.",
+            "O aval não pode aguardar o uso.",
+            "Retenção zero não é permitida.",
+            "Auditoria eventual não basta.",
+            "Registrar só falhas não basta.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

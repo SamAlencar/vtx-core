@@ -475,3 +475,47 @@ As variantes foram acrescentadas ao único contrato de `tests/test_contas_de_ser
 Declaração de reuso: reaproveitados o mesmo normalizador, a varredura por cláusula e o mecanismo de negação por segmento de `tests/test_contas_de_servico.py`; guia `knowledge/operacao/contas-de-servico.md`; evidência acumulada dos PRs #754/#779/#786; teste de reconciliação, mestre/diário, INDEX e registro de frequência. Nenhum código externo, parser paralelo, dependência, template ou integração nova.
 
 VTX-292 permanece parcial nomeada e `em andamento`. Pendência inalterada, dono Samuel: aprovar uma ferramenta concreta por A2 individual (finalidade, custo, dados e escopos) e, somente depois, decidir sobre provisionamento/teste pelo responsável autorizado com evidência sanitizada. Nada aprovado, provisionado, autenticado ou testado; sem conta, custo, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor do PR #796 (2026-12-18)
+
+Sondagem limitada do revisor corretor independente, só com
+sintético, conferiu o pacote local retido do produtor subagente
+(frente liberada pelo merge do #786) contra a HEAD do produtor:
+41 mutações escapavam (conta de pé, rodando, ligada, respondendo,
+apta a operar ou permanecendo ativa, identidade que já autentica,
+faz login ou acessa, credencial, token ou chave já emitidos ou
+gerados, usuário técnico cadastrado no provedor, integração
+conectada ou plugada; senha, credencial, login, conta ou identidade
+padrão, coringa ou universal para todos, equipe, agentes ou
+projetos, todos acessando com a mesma credencial, agentes entrando
+com um único login, uma credencial servindo a todos; aval ou
+aprovação podendo esperar ou aguardar o uso, primeiro usar e depois
+formalizar, A2 registrada depois do provisionamento; logs com
+retenção zero aceitáveis, apagar logs ao fim do dia como padrão,
+auditoria, monitoramento ou registro esporádicos ou eventuais
+bastando, registrar ou auditar só erros ou falhas, trilha resumida
+a incidentes e guardar logs só por um dia), fechadas no mesmo
+contrato fail-closed sem sobrebloquear prosa negada nem plano
+futuro após A2 (conta que ainda não está de pé, credencial que será
+emitida após A2, senha padrão trocada no primeiro uso, aval que não
+pode esperar, retenção zero não aceitável, auditoria esporádica que
+não basta). Regressão: 55 mutações novas recusadas (41 do pacote
+retido e 14 vizinhas do revisor) e 26 frases legítimas novas
+aceitas (18 do pacote e 8 do revisor); contrato 11/11 local em
+árvore simulada, `py_compile` ok, ruff indisponível local
+declarado, lint e suíte completa no CI. Sincronização em união sem
+reversão sobre a main pós-#772 (arquivos e modos preservados,
+`.gitleaksignore` em união, mestre só a nota da VTX-292, diário uma
+entrada `em andamento`, frequência em união 413 registros ids
+únicos, ROADMAP fora do diff/paridade no gate qualidade).
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
