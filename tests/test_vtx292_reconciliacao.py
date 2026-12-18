@@ -24,7 +24,7 @@ class TestVtx292Reconciliacao(unittest.TestCase):
         self.assertIn("dono Samuel", tarefa["notas"])
 
     def test_diarios_registram_parcial_sem_duplicar(self):
-        for dia in ("2026-12-15", "2026-12-17"):
+        for dia in ("2026-12-15", "2026-12-17", "2026-12-18"):
             with open(RAIZ / f"backlog/{dia}.yaml", encoding="utf-8") as arquivo:
                 diario = ler_yaml(arquivo)
             entradas = [t for t in diario["tarefas"] if t["id"] == "VTX-292"]
@@ -91,6 +91,7 @@ class TestVtx292Reconciliacao(unittest.TestCase):
             "Declaração de reuso",
             "Dono Samuel",
             "Sem A2 executada",
+            "isolamento multi-tenant e retenção de auditoria",
         ):
             self.assertIn(termo, evidencia, termo)
         guia = GUIA.read_text(encoding="utf-8")
