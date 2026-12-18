@@ -2023,5 +2023,101 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertTrue((d / "merged").exists())
 
+    def test_revisao_763_watchdog_2035_valor_e_etiqueta_restantes(self) -> None:
+        # Revisao watchdog 20:35: valor de bloqueio fora da lista
+        # (sem cedilha, sinonimo, substantivo, feminino/plural,
+        # ingles) com separador fraco ou sem separador escondia o
+        # bloqueio atras de aprovacao anterior; etiqueta com
+        # sigma/weierstrass/estimated/armenio restante/mtavruli
+        # dispensava o aval. Fecha no mesmo portao fail-closed sem
+        # sobrebloquear prosa nem etiqueta distinta negada.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            "Veredito? Mudancas necessarias",
+            "Veredito (final) Mudancas necessarias",
+            "Veredito? Mudan\u00e7a necess\u00e1ria",
+            "Veredito? Rejeitado",
+            "Veredito? Indeferido",
+            "Veredito? Desaprovado",
+            "Veredito? Vetado",
+            "Veredito? Changes requested",
+            "Veredito? Reprova\u00e7\u00e3o",
+            "Veredito? Bloqueio",
+            "Veredito? Negativa",
+            "Veredito? Recusa",
+            "Veredito? Pend\u00eancia",
+            "Veredito? Corre\u00e7\u00f5es necess\u00e1rias",
+            "Veredito? Aguardando corre\u00e7\u00f5es",
+            "Veredito? Suspenso",
+            "Veredito? Impedido",
+            "Veredito? Reprovada",
+            "Veredito? Bloqueada",
+            "Veredito? Aprovada",
+            "Veredito? Reprovados",
+            "Veredito? N\u00e3o aprovada",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        for corpo in (
+            "O veredito anterior foi discutido na reuni\u00e3o de ontem.",
+            "O veredito final sai amanh\u00e3 depois do CI.",
+            "Qual foi o veredito da rodada passada?",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+        for etiqueta in (
+            "preci\u03c3a do Samuel",
+            "preci\u03a3a do Samuel",
+            "\u2118recisa do Samuel",
+            "pr\u212ecisa do Samuel",
+            "precisa do Sam\u0582el",
+            "\u0583recisa do Samuel",
+            "\u0553recisa do Samuel",
+            "\u1c9erecisa do Samuel",
+            "preci\u1ca1a do Samuel",
+            "precisa do \u1ca1amuel",
+            "precisa do Samu\u1c94l",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "\u03bdao precisa do Samuel",
+            "\u1c9cao precisa do Samuel",
+            "n\u00e3o preci\u03c3a do Samuel",
+            "preci\u03c3a do Samuelzinho",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

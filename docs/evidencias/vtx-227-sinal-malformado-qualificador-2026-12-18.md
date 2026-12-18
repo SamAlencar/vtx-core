@@ -520,6 +520,48 @@ arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
 de reuso.
 
+## Revisão independente — watchdog 20:35 (PR #763)
+
+HEAD despachada `92a94efc9ab92598817edb85e69b042c4d64058c`, CI
+22/22 verde nessa HEAD, etiqueta `precisa do Samuel` presente,
+branch atrás 214 da main `8e130713a17ec08edcddadef4a5d382c2d54ba4d`
+(merge do #803) e mergeable dirty. Dez comentários e zero reviews
+reconciliados sem duplicar veredito: aprovações do revisor dedicado
+em HEADs antigas, triagens e a triagem 7856064160 na HEAD despachada
+(sem veredito, sincronização bloqueada na conexão dele) — nenhum
+estendido à HEAD final sem novo veredito. Sincronização em união sem
+reversão sobre a main atual pela rota do helper (árvore mesclada
+completa, `.gitleaksignore` da main como está, arquivos da main
+preservados, mestre só a nota da VTX-227, diário uma entrada
+`em andamento`, frequência em união com ids únicos,
+`scripts/mesclar_pr.sh` 100755, ROADMAP fora do diff/paridade no
+gate qualidade). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu bloqueio escondido atrás de aprovação
+anterior com valor fora da lista reconhecida e separador fraco ou
+sem separador (`Mudancas necessarias` sem cedilha, `Rejeitado`,
+`Indeferido`, `Desaprovado`, `Vetado`, `Changes requested`,
+`Reprovação`, `Bloqueio`, `Negativa`, `Recusa`, `Pendência`,
+`Correções necessárias`, `Aguardando correções`, `Suspenso`,
+`Impedido`, feminino/plural e `Mudança necessária`) e dispensa do
+aval com etiqueta em sigma grego, weierstrass, estimated, armênio
+restante (yiwn/piwr) e mtavruli; a negação com nu grego ou mtavruli
+sobrebloqueava a etiqueta distinta. Correção no mesmo portão
+fail-closed (vocabulário de valor ampliado nas cinco ocorrências e
+homóglifos restantes no mapa da etiqueta), sem sobrebloquear prosa
+que só menciona o veredito nem etiqueta distinta negada.
+Regressão sintética nova
+`test_revisao_763_watchdog_2035_valor_e_etiqueta_restantes`
+(22 bloqueios, 3 prosas, 11 etiquetas que exigem o aval e 4
+distintas negadas; escapes Unicode, sem RUF001/RUF003); suíte do
+arquivo 63/63 local em árvore simulada antes da correção e
+regressão nova verde depois, ruff indisponível local declarado,
+lint e CI integral na HEAD final exata. Declaração de reuso: mesmos
+arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
+`tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

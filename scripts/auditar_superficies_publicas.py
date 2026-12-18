@@ -74,7 +74,38 @@ PADROES = {
     "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     # Separador por tabulação/quebra de linha (log) é a mesma chave.
     "chave_privada": re.compile(
-        r"(?i)-----BEGIN[\s_]+[A-Z\s_]*PRIVATE[\s_]KEY(?:[\s_]BLOCK)?-----"
+        # Separador ponto/hifen e a mesma grafia do cabecalho
+        # (BEGIN-PRIVATE-KEY, BEGIN.OPENSSH.PRIVATE.KEY; produtor
+        # rodada 09:50). BEGIN PUBLIC KEY segue livre.
+        # Separador +/~/: e 3+ hifens sao a mesma grafia
+        # (BEGIN+PRIVATE+KEY, BEGIN/PRIVATE/KEY,
+        # BEGIN::PRIVATE::KEY; revisor PR #798). BEGIN PUBLIC
+        # KEY segue livre porque PRIVATE e exigido.
+        # Outra pontuacao colada e cerca de asterisco/igual sao a
+        # mesma grafia (BEGIN*PRIVATE*KEY, BEGIN|PRIVATE|KEY,
+        # *****BEGIN PRIVATE KEY*****; revisor rodada 12:35).
+        # Cerca de sublinhado/mais/barra e a mesma grafia
+        # (___BEGIN PRIVATE KEY___, +++BEGIN PRIVATE KEY+++,
+        # ///BEGIN PRIVATE KEY///; revisor rodada 13:50).
+        # Cerca de ponto/dois-pontos/barra vertical/aroba e a
+        # mesma grafia (...BEGIN PRIVATE KEY...,
+        # :::BEGIN PRIVATE KEY:::, |||BEGIN PRIVATE KEY|||,
+        # @@@BEGIN PRIVATE KEY@@@; revisor rodada 14:20).
+        # Cerca de circunflexo/cifrao/porcento/exclamacao/
+        # interrogacao e a mesma grafia (^^^BEGIN PRIVATE
+        # KEY^^^, $$$BEGIN PRIVATE KEY$$$; revisor drenagem
+        # pos-805). O circunflexo normaliza para o separador
+        # simbolo ja conhecido, que entra na cerca. BEGIN
+        # PUBLIC KEY segue livre.
+        # Cerca de ponto-e-virgula/virgula/barra invertida/
+        # aspas/parenteses/colchetes/chaves/maior-menor e a
+        # mesma grafia (;;;BEGIN PRIVATE KEY;;;,
+        # (((BEGIN PRIVATE KEY))); revisor drenagem 16:05).
+        r"(?i)[-*=#~_+/.:|@^$%!?§;,&\\\'\"()\[\]{}<>]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
+        r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
+        r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
+        r"[-*=#~_+/.:|@^$%!?§;,&\\\'\"()\[\]{}<>]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -139,14 +170,20 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
+    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\&/,-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\&/,-]*)*)["']?
     (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|]
           |[\u00a1-\u00bf\u2000-\u2bff\U0001f000-\U0001faff])\s*
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:[ \t]*\\?\s*(?:\+|\|\||\.)?\s*
+      (?:[ \t]*(?:/\*(?:[^*]|\*(?!/))*\*/
+                    |<!--(?:[^-]|-(?!->))*-->
+                    |//[^\n]*\n|\#[^\n]*\n|--[^\n]*\n)?
+         [ \t]*\\?\s*(?:\+|\|\||\.)?\s*
+         (?:(?:/\*(?:[^*]|\*(?!/))*\*/
+              |<!--(?:[^-]|-(?!->))*-->
+              |//[^\n]*\n|\#[^\n]*\n|--[^\n]*\n)\s*)?
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -163,7 +200,7 @@ _SEGMENTOS_SEGREDO = frozenset(
      "pwd", "passcode", "pin", "otp", "totp",
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
-     "segredo", "segredos", "secreto", "secreta", "credenciais",
+     "segredo", "segredos", "secreto", "secreta", "credenciais", "cred",
      "autenticacao", "bearer", "basic", "auth",
      # Assinatura/assertion e mnemonico sao a propria credencial
      # (x-signature, hmac_signature, client_assertion; produtor).
@@ -324,7 +361,7 @@ _REFERENCIA_CHAMADA = re.compile(
     # Atributo com o nome exato da chave tambem e referencia
     # (settings.api_key, config.secret, self.token, settings.apiKey):
     # contar sobrebloqueava config legitima (revisor 08:05).
-    r"|^(?:[A-Za-z][A-Za-z0-9]*\.)+(?:[A-Z][A-Z0-9_]{2,}"
+    r"|^(?:[A-Za-z][A-Za-z0-9]*\??\.)+(?:[A-Z][A-Z0-9_]{2,}"
     r"|api_key|apiKey|client_secret|clientSecret|access_token"
     r"|accessToken|auth_token|authToken|secret|token|password"
     r"|senha|credential|auth"
@@ -333,6 +370,42 @@ _REFERENCIA_CHAMADA = re.compile(
     r"[a-z0-9_]*)$"
 )
 PROFUNDIDADE_MAXIMA = 3
+# Plural conhecido e a mesma chave (api_keys, access_tokens,
+# backup_codes, senhas, chaves_privadas): normaliza so o segmento
+# conhecido, sem afrouxar public_keys/verification_keys/key_values
+# nem contagem (token_counts; produtor rodada 09:50).
+_PLURAIS = {
+    "keys": "key", "tokens": "token", "secrets": "secret",
+    "passwords": "password", "senhas": "senha", "passcodes": "passcode",
+    "codes": "code", "codigos": "codigo", "phrases": "phrase",
+    "frases": "frase", "passes": "pass", "cookies": "cookie",
+    "sessions": "session", "sessoes": "sessao", "chaves": "chave",
+    "privadas": "privada", "publicas": "publica", "publicos": "publico",
+    "counts": "count", "values": "value", "valores": "valor",
+    "materials": "material", "seeds": "seed",
+    "signatures": "signature", "assinaturas": "assinatura",
+    "mnemonics": "mnemonic", "assertions": "assertion",
+    "authorizations": "authorization",
+    # Plural restante da mesma chave (hmac_digests, pins,
+    # passphrases, apikeys; revisor rodada 12:35).
+    "digests": "digest", "pins": "pin",
+    "passphrases": "passphrase", "apikeys": "apikey",
+    # Plural de codigo de uso unico e a mesma credencial
+    # (totps, otps; revisor rodada 13:50).
+    "totps": "totp", "otps": "otp",
+    # Plural abreviado e a mesma credencial (pwds, creds,
+    # auths, bearers; revisor rodada 14:20).
+    "pwds": "pwd", "creds": "cred", "auths": "auth",
+    "bearers": "bearer",
+    # Plural em portugues e a mesma credencial
+    # (autorizacoes; revisor drenagem 16:05).
+    "autorizacoes": "autorizacao",
+    "autenticacoes": "autenticacao",
+}
+
+
+def _normalizar_segmentos(segmentos: list[str]) -> list[str]:
+    return [_PLURAIS.get(seg, seg) for seg in segmentos]
 
 
 def _chave_de_segredo(chave: str) -> bool:
@@ -354,10 +427,11 @@ def _chave_de_segredo(chave: str) -> bool:
     # Grafia leet da chave (s3nh4, t0k3n) é o mesmo disfarce (revisor).
     leet = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a",
                           "5": "s", "7": "t", "@": "a", "$": "s"})
-    segmentos = [
-        s.translate(leet)
-        for s in re.split(r"[_.,\s/\\-]", segmentada.lower()) if s
-    ]
+    segmentos_brutos = _normalizar_segmentos([
+        s
+        for s in re.split(r"[_.,\s/\\|;:·•&,-]", segmentada.lower()) if s
+    ])
+    segmentos = [s.translate(leet) for s in segmentos_brutos]
     # Copula da prosa ("api_key e valor") nao e parte da chave.
     if segmentos and segmentos[-1] in {"\u00e9", "e", "eh", "is"}:
         segmentos = segmentos[:-1]
@@ -436,7 +510,11 @@ def _chave_de_segredo(chave: str) -> bool:
         return True
     # Codigo de autenticacao (auth_code, verification_code,
     # access_code, mfa_code) e credencial; code sozinho e generico.
-    if segmentos[-1] in {"code", "codigo"} and any(
+    # Codigo com qualificador em qualquer posicao e a mesma
+    # credencial (codigos_de_recuperacao, recovery_codes;
+    # codigo_de_barras/status_code seguem genericos porque o
+    # qualificador nao e de credencial; revisor PR #798).
+    if any(seg in {"code", "codigo"} for seg in segmentos) and any(
         seg in {"auth", "verification", "verificacao", "access",
                 "acesso", "mfa", "otp", "totp", "security", "seguranca",
                 "recovery", "recuperacao", "backup", "login", "pin",
@@ -449,7 +527,7 @@ def _chave_de_segredo(chave: str) -> bool:
                 # pass_code e o mesmo passcode segmentado (revisor
                 # rodada 09:50).
                 "pass", "time"}
-        for seg in segmentos[:-1]
+        for seg in segmentos
     ):
         return True
     # pass qualificado (db_pass, admin_pass) e a senha abreviada;
@@ -467,17 +545,117 @@ def _chave_de_segredo(chave: str) -> bool:
         for s in segmentos[:-1]
     ):
         return True
-    return segmentos[-1] == "key" and any(
+    if segmentos[-1] == "key" and any(
         s in _QUALIFICADORES_KEY for s in segmentos[:-1]
-    )
+    ):
+        return True
+    # Sufixo de rotacao apos chave qualificada e a mesma chave
+    # (api_key_1, api_key_v2, private_key_old, signing_key_2026);
+    # key_1/primary_key_1/verification_key_1 seguem livres
+    # (produtor rodada 09:50).
+    # Sufixo de ambiente/backup/letra unica e rotacao encadeada
+    # sao a mesma chave (api_key_backup, api_key_prod,
+    # api_key_live, api_key_a, api_key_v2_old; revisor PR #798).
+    _rotacao = {
+        "old", "new", "primary", "secondary", "previous",
+        "current", "next", "antiga", "nova", "atual", "anterior",
+        "backup", "prod", "production", "live", "dev", "test",
+        "staging", "homologacao", "producao",
+        # Regiao/cor de deploy/ordinal/ambiente restante e a
+        # mesma rotacao (api_key_eu, api_key_blue, api_key_first,
+        # api_key_sandbox, api_key_fallback; revisor rodada 12:35).
+        "eu", "us", "br", "blue", "green", "alpha", "beta",
+        "sandbox", "qa", "hml", "fallback", "legacy", "main",
+        "first", "second", "temp", "temporary", "alt",
+        "alternate", "azul", "verde", "principal", "reserva",
+        # Cor/ordinal/direcao/implantacao restantes sao a mesma
+        # rotacao (api_key_red, api_key_third, api_key_canary,
+        # api_key_shadow, api_key_north; revisor rodada 13:50).
+        "red", "black", "white", "third", "fourth", "canary",
+        "shadow", "north", "south", "east", "west",
+        # Cor/ordinal/ambiente/estado restantes sao a mesma
+        # rotacao (api_key_yellow, api_key_fifth,
+        # api_key_preview, api_key_standby, api_key_vault;
+        # revisor rodada 14:20).
+        "yellow", "purple", "orange", "pink", "gray", "grey",
+        "fifth", "tenth", "preview", "trial", "demo", "internal",
+        "external", "standby", "mirror", "replica", "vault",
+        "hot", "cold", "warm", "dead",
+        # Cor/ordinal/direcao composta/estado/escopo restantes
+        # sao a mesma rotacao (api_key_brown, api_key_sixth,
+        # api_key_northeast, api_key_active, api_key_failover,
+        # api_key_central, api_key_marrom, api_key_sexta;
+        # revisor drenagem pos-805).
+        "brown", "cyan", "magenta", "teal", "olive", "maroon",
+        "navy", "lime", "aqua", "silver", "gold", "beige",
+        "violet", "indigo", "turquoise", "sixth", "seventh",
+        "eighth", "ninth", "eleventh", "twelfth", "northeast",
+        "southeast", "southwest", "northwest", "active",
+        "inactive", "retired", "deprecated", "archived",
+        "expired", "failover", "recovery", "spare", "extra",
+        "fresh", "stale", "central", "global", "regional",
+        "remote", "online", "offline", "marrom", "cinza",
+        "roxo", "laranja", "rosa", "preto", "branco",
+        "vermelho", "sexta", "setima", "oitava", "nona",
+        "decima", "ativo", "inativo", "arquivado", "expirado",
+        "contingencia", "recuperacao",
+        # Ordinal/estado/direcao em portugues restantes sao a
+        # mesma rotacao (api_key_thirteenth, api_key_primeira,
+        # api_key_pending, api_key_revoked, api_key_latest,
+        # api_key_shared, api_key_norte, api_key_nordeste;
+        # revisor drenagem 16:05).
+        "thirteenth", "fourteenth", "fifteenth", "sixteenth",
+        "seventeenth", "eighteenth", "nineteenth", "twentieth",
+        "primeira", "segunda", "terceira", "quarta", "quinta",
+        "pending", "revoked", "latest", "shared", "norte",
+        "sul", "leste", "oeste", "nordeste", "noroeste",
+        "sudeste", "sudoeste",
+        # Ordinal/cor/estado/escopo restantes sao a mesma
+        # rotacao (api_key_twentyfirst, api_key_amarela,
+        # api_key_expirada, api_key_system; revisor drenagem
+        # 16:35). Sufixo palavra+numero tambem e rotacao
+        # (api_key_alpha2, api_key_central2).
+        "twentyfirst", "twentysecond", "twenty", "vigesima",
+        "amarela", "vermelha", "preta", "branca", "roxa",
+        "dourada", "prateada", "expirada", "suspensa",
+        "temporaria", "permanente", "secundaria",
+        "alternativa", "interna", "externa", "nacional",
+        "gamma", "delta", "omega", "one", "two", "three",
+        "uno", "dos", "primaria", "system", "service", "app",
+        "web", "mobile", "desktop", "uat", "real", "official",
+    }
+    for i in range(len(segmentos) - 2):
+        if segmentos[i] in _QUALIFICADORES_KEY and (
+            segmentos[i + 1] == "key"
+        ):
+            resto = segmentos[i + 2:]
+            resto_bruto = segmentos_brutos[i + 2:]
+            if resto and all(
+                seg not in _SEGMENTOS_NAO_SEGREDO
+                and bruto not in _SEGMENTOS_NAO_SEGREDO
+                and (
+                    seg in _rotacao
+                    or (len(seg) == 1 and seg.isalpha())
+                    or bruto.isdigit()
+                    or re.fullmatch(
+                        r"(?:v\d+|\d{4}|[a-z]+\d+)[a-z]?", bruto
+                    )
+                    is not None
+                )
+                for seg, bruto in zip(resto, resto_bruto)
+            ):
+                return True
+    return False
 
 
 def _chave_metadado_de_segredo(chave: str) -> bool:
     """Chave de metadado sobre segredo (token_expiry, api_key_hint)."""
     segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
-    segmentos = [
-        seg for seg in re.split(r"[_.,\s/\\-]", segmentada.lower()) if seg
-    ]
+    segmentos = _normalizar_segmentos([
+        seg
+        for seg in re.split(r"[_.,\s/\\|;:·•&,-]", segmentada.lower())
+        if seg
+    ])
     # Info/meta/detalhes de chave qualificada mascara igual
     # (api_key_info, signing_key_info; revisor 08:05).
     if len(segmentos) < 2 or segmentos[-1] not in (
@@ -840,7 +1018,18 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,]"
+            # Separador ;/|/& colado entre parametros e o mesmo
+            # Digest (username=exemplo;response=valor; produtor
+            # rodada 09:50).
+            # Separador /#/+/: colado e o mesmo Digest
+            # (username=exemplo/response=valor; revisor PR #798).
+            # Separador \~/*/%/!/?/./$ colado e o mesmo Digest
+            # (username=exemplo\response=valor; revisor 12:35).
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?"
+            # Separador _/-/= e colchete/parentese colado e o
+            # mesmo Digest (username=exemplo_response=valor,
+            # username=exemplo<response=valor; revisor 13:50).
+            r"[\s,;|&/+#:\\~*%!?.^$§_\-=<>()\[\]{}@\"]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -863,19 +1052,46 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # nome referenciado classifica (HOST/PORT nao contam; produtor).
     _fallback_vistos = set()
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-        r"|[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\)"
+        r"|[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
+        # Encadeamento opcional e a mesma referencia
+        # (config?.['api_key'] ?? literal; revisor PR #798).
+        # (config?.api_key ?? literal; produtor rodada 09:50).
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*))"
+        # Referencia entre parenteses e a mesma referencia
+        # ((config?.api_key) ?? literal; revisor rodada 12:35).
+        # Parenteses duplos e segmento opcional apos a chave sao
+        # a mesma referencia (((config?.api_key)) ?? literal,
+        # config?.api_key?.valor ?? literal; revisor 13:50).
+        r"(?:\?\.(?:[A-Za-z][A-Za-z0-9_.-]*|\[\d+\]))?\)?\)?"
         r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
-        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`|§[^§]*§)",
         texto,
     ):
         _nome = _m.group(1) or _m.group(2) or _m.group(3)
-        if _nome.lower().endswith(("_key", "-key", ".key")):
+        if _nome.lower().endswith(("_key", "-key", ".key")) and not (
+            _nome.lower().startswith(
+                ("public", "publica", "verification", "verify",
+                 "primary", "foreign")
+            )
+        ):
             _nome = "api_key"
+        elif not _chave_de_segredo(_nome):
+            # Segmento secreto intermediario com sufixo opcional
+            # generico e a mesma referencia
+            # (config?.api_key?.valor ?? literal; revisor 13:50);
+            # host/public_key intermediarios seguem livres.
+            _prefixo = _m.group(0)[: _m.start(4) - _m.start(0)]
+            if any(
+                _chave_de_segredo(_seg)
+                for _seg in re.findall(
+                    r"[A-Za-z][A-Za-z0-9_]*", _prefixo
+                )
+            ):
+                _nome = "api_key"
         _fallback_vistos.add((_m.end(), _m.group(4)))
         atribuicoes.append((_nome, _m.group(4)))
     # Cadeia env A || env B || "valor": classifica pelo primeiro elo
@@ -916,9 +1132,9 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # : referencia) sao a mesma atribuicao; referencia sem literal
     # segue livre (revisor rodada 09:50).
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*)"
         r"|[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
@@ -927,7 +1143,12 @@ def contar_padroes(texto: str) -> dict[str, int]:
         texto,
     ):
         _nome = _m.group(1) or _m.group(2) or _m.group(3)
-        if _nome.lower().endswith(("_key", "-key", ".key")):
+        if _nome.lower().endswith(("_key", "-key", ".key")) and not (
+            _nome.lower().startswith(
+                ("public", "publica", "verification", "verify",
+                 "primary", "foreign")
+            )
+        ):
             _nome = "api_key"
         if (_m.end(), _m.group(4)) in _fallback_vistos:
             continue
@@ -956,6 +1177,32 @@ def contar_padroes(texto: str) -> dict[str, int]:
             texto,
         )
         if (m.end(), m.group(2)) not in _fallback_vistos
+    ]
+    # Chave composta com separador fraco interno e a mesma chave
+    # (api·key=, backup•codes=, db|pass=, private:key=): a atribuicao
+    # comum so alcancava o segundo segmento generico. Primeiro
+    # segmento qualificador e segundo generico, sem duplicar
+    # x|token/secret|token nem host|key/public·key (produtor
+    # rodada 09:50).
+    # Separador fraco ~/\*/+/#/@ e a mesma chave composta
+    # (api~key=, backup~codes=, db~pass=; revisor PR #798).
+    # Separador !/?/%/^/$/\ restante e a mesma chave composta
+    # (api!key=, api$key=, backup%codes=; revisor rodada 12:35).
+    atribuicoes += [
+        (re.sub(r"[·•|:;~*+#@!?%^$§<>()\[\]{}']", "_", chave), valor)
+        for chave, valor in re.findall(
+            r"(?i)\b((?:api|private|access|signing|client|secret|auth"
+            r"|backup|recovery|seed|db|admin|master|encryption|session"
+            r"|tls|ssl|cert|wallet|keystore|vault)"
+            # Separador colchete/parentese/chave/aspa e a mesma
+            # chave composta (api<key=, api[key=, api'key=;
+            # revisor rodada 13:50).
+            r"[·•|:;~*+#@!?%^$§<>()\[\]{}']"
+            r"(?:key|keys|code|codes|phrase|phrases"
+            r"|pass|passes))"
+            r"\s*[:=]\s*(\S+)",
+            texto,
+        )
     ]
     # Chave comecando por digito (2fa_code) nao casa a atribuicao
     # comum, cuja chave comeca por letra para numero de linha nao

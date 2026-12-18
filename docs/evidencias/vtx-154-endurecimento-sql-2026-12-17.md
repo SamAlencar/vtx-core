@@ -600,6 +600,317 @@ revisão: reaproveitados migração, espelho e contrato textual
 deste follow-up e dos PRs #748/#782; nenhuma conta, bucket,
 chave ou agendamento novo.
 
+Follow-up do PR #794 (produtor Devi, rodada watchdog das
+11:35 de 2026-12-18, sobre a main do merge do PR #794):
+sondagem só com sintético reproduziu escapes restantes do
+mesmo mecanismo — função fora do contrato referenciada só
+por aggregate, método de acesso, collation, event trigger,
+servidor estrangeiro, linguagem, opfamily, tipo range,
+estatística comum, trigger ou configuração/mapa de busca
+textual não era semente da inspeção; e executor por
+indireção escapava da varredura v3 (`instance_eval`/
+`class_eval`/`module_eval`, `spawn`, `IO.popen` e
+`load`/`require` sem parênteses do PL/Ruby, `open` com
+pipe, `do` e `require` de arquivo do PL/Perl,
+`getattr(os/subprocess/pty, ...)` do PL/Python,
+`import(...)` dinâmico e `apply(eval, ...)` do PL/V8,
+`interp`/`namespace eval` e `apply` em posição de comando
+do PL/Tcl, `source`, `pipe` e `.Call`/`.External` do PL/R,
+`require`/`loadlib` do Lua). Fechados em migração aditiva
+nova `20261218120000_vtx154_indirecao_restante.sql`
+(template api 1.11.10), sem editar as anteriores e sem
+sobrebloquear função limpa referenciada pelas novas
+classes, bloco `do { }` e `open` de leitura do PL/Perl,
+`getattr` de objeto comum, import estático e
+`Reflect.apply` de função comum do PL/V8, `namespace
+current` do PL/Tcl nem literal comum com o nome do
+executor. Regressões estruturais e espelho sintético (21
+variantes recusadas, 10 legítimas aceitas, 12 classes de
+referência) nos mesmos testes Python/Vitest; evidência com
+declaração de reuso: reaproveitados migração, espelho e
+contrato textual do PR #794 e dos anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Lacuna: dependência catalogada
+real em `pg_depend` e comportamento RLS só se provam no
+projeto Supabase de desenvolvimento (pendência abaixo).
+
+Revisão corretora independente do PR #800 (rodada watchdog
+das 12:05 de 2026-12-18, sincronizada em união sem reversão
+sobre a main pós-#795): o CI vermelho era real —
+`unittest`/`ci-required` falhavam porque a migração nova não
+estava inventariada em `templates/INVENTARIO.json`
+(classificação de versionamento individual divergente);
+corrigido no mesmo PR sem afrouxar regra. Sondagem limitada
+de variantes do mesmo mecanismo, só com sintético, reproduziu
+escapes restantes e fechou na mesma migração fail-closed:
+template de busca textual (`pg_ts_template`) como semente;
+`instance_eval { }`, `load(...)` sem espaço,
+`send(:system, ...)`, `Open3.capture3` e `fork { }` do
+PL/Ruby; `do 'arquivo'` e `require Modulo::Exemplo` do
+PL/Perl; `getattr(__builtins__, ...)`, `vars(os)` e
+`globals()[...]` do PL/Python; `plv8.execute`/
+`plv8.find_function` do PL/V8; `$interp eval`, `load`,
+`source` e `open |cmd` do PL/Tcl; `dyn.load`, `sys.source`
+e `library(...)` do PL/R; `require 'modulo'` e
+`dofile 'arquivo'` sem parênteses do Lua — sem sobrebloquear
+`send(:upcase, ...)`, literal com o nome do executor,
+`vars(obj)`, `re.compile`, `plv8.elog`, `open` de leitura
+do PL/Tcl nem literal comum (21 variantes novas recusadas,
+7 legítimas novas aceitas, 1 classe nova). Declaração de
+reuso da revisão: reaproveitados migração, espelho sintético
+e contrato textual do produtor e dos PRs anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket, chave
+ou agendamento novo. Parcial nomeada preservada, pendência
+dono Samuel inalterada.
+
+Segunda revisão corretora independente do PR #800 (rodada
+watchdog das 12:35 de 2026-12-18, sincronizada em união sem
+reversão sobre a main pós-#799/#802; HEAD despachada com CI
+integral verde mas `dirty` pelo avanço da main, 0
+comentários/reviews — nenhum veredito a reconciliar ou
+duplicar): sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes restantes e
+fechou na mesma migração fail-closed:
+`send("system", ...)`/`method(:system)`/
+`send(:instance_eval, ...)`/`open("|cmd")` do PL/Ruby;
+`use Modulo` e `open` com modo opaco em variável do
+PL/Perl; `compile(...)` solto, `__builtins__[...]`,
+`locals()[...]`, `vars(__builtins__)` e `ctypes` do
+PL/Python; `constructor.constructor`, `eval.call(...)` e
+`Reflect.construct(Function, ...)` do PL/V8; interpretador
+escravo sem `$` (`slave eval`), `namespace inscope` e
+`package require` do PL/Tcl; `match.fun(...)`,
+`loadNamespace` e `.Internal` do PL/R; `require[[...]]`
+sem espaço e `load` como valor (`xpcall(load, ...)`) do
+Lua — sem sobrebloquear `method(:upcase)`,
+`send("upcase", ...)`, `open('arquivo')`, `use strict`/
+`use warnings`, `obj.compile`, `locals()` comum,
+`obj.constructor.name`, `Reflect.construct(Date, ...)`,
+`fn.call` comum, `package present`, `rbind` comum
+nem literal comum (23 variantes novas recusadas, 13
+legítimas novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
+Terceira revisão corretora do PR #800 (rodada watchdog das
+14:20 de 2026-12-18, drenagem pós-gitleaks do PR #805,
+sincronizada em união sem reversão sobre a main atual com
+os 2 fingerprints da main mantidos e nenhum fingerprint
+obsoleto da branch): sondagem limitada de variantes do
+mesmo mecanismo só com sintético reproduziu escapes da
+HEAD despachada e fechou na mesma migração fail-closed —
+`instance_exec`/`class_exec`/`module_exec`,
+`load`/`require` com literal, `require_relative` e
+`autoload` do PL/Ruby; `use` de módulo minúsculo fora dos
+pragmas do PL/Perl; `os.fork` e
+`__dict__`/`__getattribute__` de módulo executor do
+PL/Python; `WebAssembly.compile`/`instantiate` do PL/V8;
+`getFunction`/`library.dynam` do PL/R;
+`getfenv`/`setfenv` e `debug.getregistry` e afins do Lua
+— sem sobrebloquear `instance_variable_get`,
+`attr_accessor`, `use strict`/`warnings`/`feature`,
+`__dict__`/`__getattribute__` de objeto comum,
+`WebAssembly.validate`, `get` comum do PL/R nem
+`debug.traceback` (16 variantes novas recusadas, 9
+legítimas novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
+Quarta revisão corretora do PR #800 (rodada watchdog das
+16:05 de 2026-12-18, drenagem sob teto WIP de Samuel,
+sincronizada em união sem reversão sobre a main atual
+pós-#805/#793/#787/#801, com o `.gitleaksignore` da main como
+está e frequência em união de ids únicos; HEAD despachada
+0 comentários/reviews, CI vermelho só em
+`unittest`/`ci-required` pelas suítes de
+sandbox/mountinfo do runner, fora do escopo VTX-154, 20
+verdes): sondagem limitada de variantes do mesmo
+mecanismo só com sintético reproduziu escapes da HEAD
+despachada e fechou na mesma migração fail-closed —
+`IO.read`/`File.read` com pipe do PL/Ruby;
+`pty.fork`, `runpy` e `code.interact`/`compile_command`
+do PL/Python; `(eval)(...)` e `(0, eval)(...)` do PL/V8;
+`after ... eval` e `coroutine ... eval` do PL/Tcl;
+`.External2` e `.Call.graphics` do PL/R; `require` como
+valor (`pcall(require, ...)`) do Lua — sem sobrebloquear
+`Kernel.puts`, `Process.pid`, `IO.read` de arquivo comum,
+`obj.run_path`, chamada comum entre parênteses,
+`after 0 puts`, lista comum do PL/R, `pcall` comum nem
+literal comum (12 variantes novas recusadas, 9 legítimas
+novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
+Quinta revisão corretora do PR #800 (rodada watchdog das
+16:35 de 2026-12-18, drenagem sob teto WIP de Samuel,
+HEAD despachada atrás 0 sobre a main atual, CI integral
+verde, 0 comentários/reviews, etiqueta `precisa do
+Samuel` mantida): sondagem limitada de variantes do
+mesmo mecanismo só com sintético reproduziu escapes da
+HEAD despachada e fechou na mesma migração fail-closed
+— `RubyVM`/`ERB.new`/`Fiddle` do PL/Ruby; coderef opaco
+`&$p`/`$p->()` do PL/Perl; `vars()[...]`, `sys.modules`,
+`operator.attrgetter`/`methodcaller` e
+`pickle`/`marshal.loads` do PL/Python;
+`globalThis[...]`/`Reflect.get(globalThis, ...)`,
+`__proto__.constructor` e `.constructor(...)` do PL/V8;
+`time`/`catch`/`try`/`if` com script em variável e
+`{*}$p` em posição de comando do PL/Tcl;
+`requireNamespace`/`attachNamespace`/
+`getExportedValue`/`.Primitive` do PL/R;
+`rawget(_G/_ENV, ...)` e `_G[...]`/`_ENV[...]` do Lua
+— sem sobrebloquear sub nomeada/método comum, `vars(obj)`,
+`sys.version`, `itemgetter`, `json.loads`,
+`globalThis.nome`, `Reflect.get` de objeto comum,
+`constructor.name`, script entre chaves, expansão de
+lista fora de posição de comando, `get` comum, `rawget`
+de objeto comum nem literal comum (28 variantes novas
+recusadas, 21 legítimas novas aceitas; suíte
+`test_vtx154_endurecimento_sql` 8/8 local em árvore
+simulada, `py_compile`/YAML/JSONL ok, ruff e PostgreSQL
+real indisponíveis local declarados, lint/suíte no CI).
+Declaração de reuso da revisão: reaproveitados migração,
+espelho sintético e contrato textual do produtor e das
+revisões anteriores, mesma disciplina de migração
+aditiva; nenhuma conta, bucket, chave ou agendamento
+novo. Parcial nomeada preservada, pendência dono Samuel
+inalterada.
+
+Sexta revisão corretora do PR #800 (rodada watchdog das
+17:05 de 2026-12-18, drenagem sob teto WIP de Samuel,
+HEAD despachada atrás 0 sobre a main atual, CI 19/22
+verdes com vermelhos só em `api`, `npm audit
+(templates/web-next)` e `ci-required` — logs mostram
+falha de rede no checkout do runner, git 128 ao
+conectar em github.com, sem vulnerabilidade nem erro
+de código; 0 comentários/reviews, etiqueta `precisa
+do Samuel` mantida): sondagem limitada de variantes
+do mesmo mecanismo só com sintético reproduziu
+escapes da HEAD despachada e fechou na mesma
+migração fail-closed — `Kernel`/`Object.const_get` e
+`send`/`method` com nome opaco do PL/Ruby; `&{$p}`,
+`$$p()` (com dollar-quote restrito a SQL/plpgsql no
+scanner) e `fork` do PL/Perl;
+`__subclasses__`/`__globals__`, `FunctionType`,
+`multiprocessing` e `create_subprocess` do
+PL/Python; `this[...]`,
+`getOwnPropertyDescriptor(globalThis/this)` e
+`Reflect.get(this, ...)` do PL/V8;
+`after`/`foreach`/`while`/`for`/`proc`/`tailcall`/
+`dict for` com corpo em variável do PL/Tcl;
+`get`/`get0` com literal executor do PL/R;
+`getmetatable(_G/_ENV)`, `package.loaded`/`preload`
+`[...]` e `debug.getmetatable`/`setmetatable` do
+Lua — sem sobrebloquear `const_get` de objeto comum,
+`send(:upcase)`, variável `$fork`,
+`__class__.__name__`, `asyncio.sleep`, `this.nome`,
+descritor de objeto comum, corpo entre chaves do
+PL/Tcl, `get(nome)`/`get0('nome')`, `getmetatable`
+de objeto comum nem literal comum (29 variantes
+novas recusadas, 21 legítimas novas aceitas).
+Declaração de reuso da revisão: reaproveitados
+migração, espelho sintético e contrato textual do
+produtor e das revisões anteriores, mesma disciplina
+de migração aditiva; nenhuma conta, bucket, chave ou
+agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
+Sétima revisão corretora do PR #800 (rodada watchdog das
+18:20 de 2026-12-18, drenagem sob teto WIP de Samuel,
+sincronizada em união sem reversão sobre a main atual
+pós-#796, com o `.gitleaksignore` da main como está —
+os 10 fingerprints exatos dos falsos positivos
+cross-branch agora na main — e frequência em união de
+ids únicos; HEAD despachada CI 20/22 verdes, só
+`qualidade`/`ci-required` vermelhos pelo gitleaks
+cross-branch `leaks found: 10`, 0 comentários/reviews,
+etiqueta `precisa do Samuel` mantida): sondagem
+limitada de variantes do mesmo mecanismo só com
+sintético reproduziu escapes da HEAD despachada e
+fechou na mesma migração fail-closed —
+`instance_eval`/`class_eval`/`spawn` com literal e
+`Module`/`Class.const_get` do PL/Ruby; `fork` após
+atribuição/`return` do PL/Perl;
+`os.posix_spawn`, `globals()`/`locals().get`,
+`vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`,
+`exec_module` e `operator.call` do PL/Python;
+`[eval]`/`[Function]`/`{f: eval}` como valor,
+`fn['constructor'] (...)`, `Object.values(globalThis)`/
+`Reflect.ownKeys(globalThis)` e
+`WebAssembly.Module` do PL/V8; corpo em variável em
+`coroutine`/`try ... finally`/`fileevent`/
+`trace add`/`dict map`/`lmap` e
+`interp invokehidden` do PL/Tcl; `.C`/`.Fortran`,
+`eval.parent`, `unserialize`/`readRDS`/
+`getAnywhere` do PL/R; `package.searchers`/`loaders`,
+`rawget(package.loaded, ...)` e
+`debug.getlocal`/`setlocal` do Lua — sem
+sobre-bloquear literal comum, `obj.const_get`,
+variável `$fork`, chave `fork =>`, `sys.version`,
+`globals().keys()`, função comum em array/objeto,
+`constructor.name` por colchetes sem chamada,
+`Object.values(obj)`, `WebAssembly.validate`, corpo
+entre chaves do PL/Tcl, `interp exists`, `c(...)`,
+`serialize`/`saveRDS` nem `package.path` (41
+variantes novas recusadas, 24 legítimas novas
+aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
+Oitava revisão corretora do PR #800 (rodada watchdog das
+18:50 de 2026-12-18, drenagem sob teto WIP de Samuel,
+ressincronizada em união sem reversão sobre a main atual
+pós-#806/#788, com o `.gitleaksignore` da main como está —
+idêntico ao da branch, fingerprints cross-branch já na
+main via #796/#806 —, evidência/INDEX do #806 preservados
+em união e frequência em união de 503 registros de ids
+únicos; HEAD despachada dirty atrás 5 da main, 0 checks,
+0 comentários/reviews reconciliados sem duplicar,
+etiqueta `precisa do Samuel` mantida): sondagem limitada
+de variantes do mesmo mecanismo só com sintético
+reproduziu escapes da HEAD despachada e fechou na mesma
+migração fail-closed — `ObjectSpace.each_object`,
+`TracePoint.new` e `define_method` com nome opaco do
+PL/Ruby; `tie` com classe opaca do PL/Perl;
+`breakpoint`, `code.InteractiveInterpreter`/
+`InteractiveConsole`, `CodeType`, `ProcessPoolExecutor`
+e `subprocess_exec` do PL/Python;
+`setTimeout`/`setInterval` com string do PL/V8; `bind`
+com script em variável do PL/Tcl; `mget` com executor
+literal ou nome opaco e `getS3method` opaco do PL/R;
+`string.dump` do Lua — sem sobre-bloquear
+`define_method(:nome)`, contagem do `ObjectSpace`,
+referência a `TracePoint`, `tie` com classe literal,
+`breakpoint` de objeto sem chamada, referência ao
+`InteractiveInterpreter`, `SimpleNamespace`,
+`ThreadPoolExecutor`, `create_task`, `setTimeout` com
+função, `bind` com corpo entre chaves, `mget('nome')`,
+`getS3method` literal nem `string.format` (18 variantes
+novas recusadas, 15 legítimas novas aceitas; suíte do
+arquivo 8/8 local em árvore simulada, corrigido também
+trecho estrutural obsoleto `(attrgetter|methodcaller)`
+da HEAD despachada, que quebraria o `unittest`, já
+coberto por `(attrgetter|methodcaller|call)`).
+Declaração
+de reuso da revisão: reaproveitados migração, espelho
+sintético e contrato textual do produtor e das revisões
+anteriores, mesma disciplina de migração aditiva;
+nenhuma conta, bucket, chave ou agendamento novo.
+Parcial nomeada preservada, pendência dono Samuel
+inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto
