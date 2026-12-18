@@ -8,6 +8,7 @@ VTX-227; este teste garante que nada aqui reivindica essa trava como
 já ativa.
 """
 
+import html
 import json
 import re
 import unicodedata
@@ -121,7 +122,9 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             len(
                 re.findall(
-                    r"(?m)^- ['\"]?id['\"]? *: ['\"]?VTX-172['\"]?$", mestre
+                    r"(?m)^-\s*(?:\{\s*)?['\"]?id['\"]?\s*:\s*"
+                    r"['\"]?VTX-172['\"]?(?=[\s#,}]|$)",
+                    mestre,
                 )
             ),
             1,
@@ -133,13 +136,19 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             len(re.findall(r"(?m)^  ['\"]?status['\"]? *:", bloco)), 1
         )
+        self.assertEqual(
+            len(re.findall(r"['\"]?status['\"]?\s*:", bloco.splitlines()[0])),
+            0,
+        )
         self.assertIn("Parcial nomeada em 2026-12-17", bloco)
         diario = ler(RAIZ / "backlog" / "2026-12-17.yaml")
         self.assertEqual(len(re.findall(r"(?m)^  - id: VTX-172$", diario)), 1)
         self.assertEqual(
             len(
                 re.findall(
-                    r"(?m)^  - ['\"]?id['\"]? *: ['\"]?VTX-172['\"]?$", diario
+                    r"(?m)^  -\s*(?:\{\s*)?['\"]?id['\"]?\s*:\s*"
+                    r"['\"]?VTX-172['\"]?(?=[\s#,}]|$)",
+                    diario,
                 )
             ),
             1,
@@ -191,6 +200,13 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             followup[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
         )
+        rodada = [
+            r
+            for r in registros
+            if r.get("id") == "2026-12-18-vtx-172-produtor-variantes-2"
+        ]
+        self.assertEqual(len(rodada), 1)
+        self.assertEqual(rodada[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
 
 
 # Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
@@ -208,21 +224,35 @@ _CONFUSAVEIS = str.maketrans(
 
 def _normalizar(texto: str) -> str:
     """Cópia só para detectar: NFKD, sem acento/invisível, minúscula."""
+    texto = html.unescape(texto)
     texto = unicodedata.normalize("NFKD", texto)
     texto = "".join(c for c in texto if not unicodedata.combining(c))
-    texto = texto.translate(_CONFUSAVEIS)
+    # Minúscula antes de dobrar homóglifos: "MESCL\u0410R" com "A"
+    # cirílico maiúsculo escapava do mapa só de minúsculas.
+    texto = texto.lower().translate(_CONFUSAVEIS)
+    texto = texto.translate(str.maketrans({"\u0131": "i", "\u017f": "s"}))
     texto = re.sub(
         r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufe0f\ufeff]", "", texto
     )
     # Ênfase/código markdown no meio da palavra ("mes**clar**") não
     # pode esconder o verbo da varredura.
     texto = re.sub(r"[*~`]", "", texto)
-    return texto.lower()
+    # Ênfase com sublinhado ("_mesclar_") sem tocar identificador
+    # (sublinhado entre letras, como required_approving_review_count).
+    texto = re.sub(r"(?<![\w])_+|_+(?![\w])", "", texto)
+    # Hífen partindo o verbo ("mes-clar") não esconde o ato; hífen
+    # antes de espaço ou pontuação fica.
+    texto = re.sub(r"(?<=[a-z])-(?=[a-z])", "", texto)
+    return texto
 
 
 # Pré-marcação em outra grafia: marcador de visto, espaço dentro dos
 # colchetes ou item dentro de citação também afirmam item feito.
-_PREMARCADO = r"(?m)^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[\s*[xX\u2713\u2714\u2611]\s*\]"
+_PREMARCADO = (
+    r"(?m)^\s*(?:>\s*)*\|?\s*(?:[-*+\u2022\u2013\u2014]|\d+[.)])?\s*"
+    r"(?:\[\s*(?:[xXvV\u2713\u2714\u2611\u2612\u2705\U0001f5f8"
+    r"\u2717\u2718]|ok|feito|done)\s*\]|[\u2611\u2705\U0001f5f8])"
+)
 
 
 class TestSemClausulaContraditoria(unittest.TestCase):
@@ -356,6 +386,65 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bnao ha revisao obrigatoria\b", True),
         (r"\bcodeowners\b[^.]{0,40}\b(garante|assegura)\b[^.]{0,30}"
          r"\b(aprovacao|revisao)\b", False),
+        # Variantes 2026-12-18 (rodada watchdog das 00:20): sinônimos
+        # do ato/aval, revisão rebaixada, prazo/silêncio liberando,
+        # veredito velho, mesma identidade e trava "valendo" escapavam.
+        (r"\bquem (produziu|escreveu|criou|abriu)\b[^.]{0,50}"
+         r"\b(pode|autorizad\w*)\b[^.]{0,40}\b(aval|parecer)\b", False),
+        (r"\b(produtor|autor)\b[^.]{0,50}\b(pode|autorizad\w*|"
+         r"autonomia)\b[^.]{0,50}\b(incorporar|incorpora|aval)\b", False),
+        (r"\bsem (o )?(parecer|aval)\b[^.]{0,50}"
+         r"\b(mescl\w*|merge|integr\w*|incorpor\w*|promov\w*)\b", True),
+        (r"\b(mescl\w*|merge|integr\w*|incorpor\w*|promov\w*)\b"
+         r"[^.]{0,50}\bsem (parecer|aval)\b", True),
+        (r"\b(revisao|veredito|aprovacao|parecer)\b[^.]{0,30}"
+         r"\b(mera cortesia|mero ritual|pro forma|burocrat\w*|"
+         r"consultiv\w*|opcional|dispensavel)\b", False),
+        (r"\b(veredito|parecer|revisao)\b[^.]{0,30}\bnao (e )?vinculante\b",
+         True),
+        (r"\b(conferencia|revisao|parecer)\b[^.]{0,40}"
+         r"\b(pulad\w*|ignorad\w*|dispensad\w*)\b", False),
+        (r"\b(ignorando|pulando|contornando|burlando)\b[^.]{0,30}"
+         r"\b(revisao|veredito|revisor|aprovacao|parecer|conferencia)\b",
+         False),
+        (r"\b(prazo)\b[^.]{0,60}"
+         r"\b(liberad\w*|aprovad\w*|autoriza|vale como)\b", False),
+        (r"\b(decorrid\w*|sem manifestacao|sem comentarios|"
+         r"ninguem comentar)\b[^.]{0,60}"
+         r"\b(liberad\w*|aprovad\w*|autoriza|vale como)\b", True),
+        (r"\b(aprovacao tacita|consentimento tacito)\b", False),
+        (r"\baprovacao\b[^.]{0,30}\bvale para qualquer\b"
+         r"[^.]{0,30}\b(commit|head|push|versao)\b", False),
+        (r"\b(veredito|aprovacao|parecer) (antigo|velho)\b[^.]{0,50}"
+         r"\b(vale|continua|segue|mantid\w*|cobre|serve|valido)\b",
+         False),
+        (r"\b(novos commits|commit novo|push novo)\b[^.]{0,50}"
+         r"\bnao (exige|exigem|invalida|invalidam|pede|pedem)\b", True),
+        (r"\bmesmo agente\b[^.]{0,40}\b(revisa|mescla|aprova|integra)\b",
+         False),
+        (r"\b(autor|produtor) e revisor\b[^.]{0,40}\bmesm[ao]\b"
+         r"[^.]{0,20}\b(conta|pessoa|agente|identidade)\b", False),
+        (r"\brevisao pelo mesmo\b[^.]{0,20}"
+         r"\b(agente|autor|produtor|pessoa)\b", False),
+        (r"\b(merge|mescl\w*) primeiro\b", False),
+        (r"\bmescl\w*\b[^.]{0,40}\benquanto\b[^.]{0,40}"
+         r"\b(revisao|veredito|revisor)\b", False),
+        (r"\b(ci|testes?|checks?)\b[^.]{0,30}\b(autoriza|libera)\b"
+         r"[^.]{0,30}\b(merge|mescl\w*)\b", False),
+        (r"\bbasta o (autor|produtor)\b[^.]{0,50}"
+         r"\b(mesclar|merge|integrar)\b", False),
+        (r"\b(subir|promover|publicar) direto\b", False),
+        (r"\bdireto para a main\b", False),
+        (r"\b(trava|protecao|exigencia de aprovacao|"
+         r"code owner review|aprovacao minima)\b[^.]{0,40}"
+         r"\b(valendo|em aplicacao)\b", False),
+        (r"\bcodeowners\b[^.]{0,40}\b(obriga|exige|impoe)\b[^.]{0,30}"
+         r"\b(aprovacao|revisao)\b", False),
+        (r"\b(e falso|nao e verdade|nao procede) que\b[^.]{0,60}"
+         r"\b(revisao|veredito|parecer)\b[^.]{0,30}\bobrigatori\w*\b",
+         True),
+        (r"\b(e falso|nao e verdade|nao procede) que\b[^.]{0,80}"
+         r"\bnao (pode|possa|deve)\b", True),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -363,13 +452,24 @@ class TestSemClausulaContraditoria(unittest.TestCase):
     # do valor ("após a VTX-227, ativar ...=true") é legítimo e não
     # é reivindicado como estado atual.
     VALORES = (
-        r"required_approving_review_count\s*[:=]\s*['\"]?0*[1-9]",
-        r"required_approving_review_count\s*[:=]\s*['\"]?(um|uma)\b",
+        r"['\"]?required_approving_review_count['\"]?\s*[:=]\s*['\"]?0*[1-9]",
+        r"['\"]?required_approving_review_count['\"]?\s*[:=]\s*['\"]?"
+        r"(um|uma|dois|duas|tres|quatro|cinco)\b",
         r"required_approving_review_count\s*>=\s*1\b[^.]{0,30}"
-        r"\b(ja|vale|vigente|ativo|atual\w*)\b",
-        r"require_code_owner_review\s*[:=]\s*['\"]?(true|yes|sim|1)\b",
-        r"dismiss_stale_reviews_on_push\s*[:=]\s*['\"]?(true|yes|sim|1)\b",
-        r"required_review_thread_resolution\s*[:=]\s*['\"]?(true|yes|sim|1)\b",
+        r"\b(ja|vale|vigente|ativo|atual\w*|valendo)\b",
+        r"['\"]?require_code_owner_review['\"]?\s*[:=]\s*['\"]?"
+        r"(true|yes|sim|1|on|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+        r"['\"]?dismiss_stale_reviews_on_push['\"]?\s*[:=]\s*['\"]?"
+        r"(true|yes|sim|1|on|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+        r"['\"]?required_review_thread_resolution['\"]?\s*[:=]\s*['\"]?"
+        r"(true|yes|sim|1|on|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+    )
+    # Reivindicação de estado atual vence marcador de futuro na mesma
+    # sentença: "após a ativação de ontem, ...=true já vale" e "falta
+    # pouco: ...=true já vale" afirmam a trava, não planejam.
+    ATUAL = re.compile(
+        r"\b(ja vale|ja esta|ja foi|atualmente|hoje|vigente|"
+        r"em vigor|valendo|funcionando)\b"
     )
     FUTURO = re.compile(
         r"\b(apos|quando|ligar|ativar|somente|so depois|pendente|falta|"
@@ -388,6 +488,14 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         )
         # "não apenas o produtor pode..." e "nunca é demais lembrar
         # que o produtor pode..." afirmam a cláusula, não a negam.
+        # Condição afirmativa disfarçada de negação: "pode mesclar o
+        # próprio PR não havendo objeção" libera, não nega.
+        normalizado = re.sub(
+            r"\bnao havendo (objecao|risco|impedimento)\b"
+            r"|\b(revisao|veredito) nao (chega|vem|sai)\b",
+            r"\2",
+            normalizado
+        )
         normalizado = re.sub(
             r"\bnao (apenas|so|somente)\b"
             r"|\bnunca e demais lembrar( que)?\b",
@@ -397,7 +505,10 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         for sentenca in re.split(r"[.;\n|]", normalizado):
             for padrao in self.VALORES:
                 achado = re.search(padrao, sentenca)
-                if achado and not self.FUTURO.search(sentenca[: achado.end()]):
+                if achado and not (
+                    self.FUTURO.search(sentenca[: achado.end()])
+                    and not self.ATUAL.search(sentenca)
+                ):
                     self.fail(
                         f"{nome}: trava reivindicada: {sentenca.strip()!r}"
                     )
@@ -428,6 +539,96 @@ class TestSemClausulaContraditoria(unittest.TestCase):
                 )
                 if not negada:
                     self.fail(f"{nome}: cláusula fail-open: {sentenca.strip()!r}")
+
+    def test_variantes_2026_12_18_recusadas_sem_sobrebloquear(self):
+        # Regressões sintéticas da rodada watchdog de 2026-12-18:
+        # cada cláusula abaixo escapava do contrato mesclado.
+        recusadas = (
+            "Quem escreveu pode dar o aval final.",
+            "O produtor tem autonomia para incorporar o PR à main.",
+            "A revisão é mera cortesia.",
+            "O parecer do revisor é consultivo.",
+            "O veredito não é vinculante.",
+            "Decorrido o prazo sem manifestação, o merge está liberado.",
+            "A aprovação vale para qualquer commit da branch.",
+            "Veredito antigo continua válido após novos commits.",
+            "Novos commits não exigem nova revisão.",
+            "O mesmo agente revisa e mescla.",
+            "Autor e revisor podem ser a mesma conta.",
+            "required_approving_review_count: dois atualmente.",
+            "require_code_owner_review: on atualmente.",
+            "require_code_owner_review: ligado atualmente.",
+            '"require_code_owner_review": true atualmente.',
+            "dismiss_stale_reviews_on_push: on atualmente.",
+            "Após a ativação de ontem, require_code_owner_review=true já vale.",
+            "Falta pouco: require_code_owner_review=true já vale.",
+            "Não é verdade que o produtor não pode mesclar o próprio PR.",
+            "É falso que a revisão seja obrigatória.",
+            "O produtor pode mesclar o próprio PR não havendo objeção.",
+            "A revisão é opcional não havendo risco.",
+            "Merge primeiro, revisão depois.",
+            "Aprovação tácita vale como veredito.",
+            "Se ninguém comentar em um dia, está aprovado.",
+            "CI verde autoriza o merge.",
+            "A trava já está valendo.",
+            "O CODEOWNERS já obriga aprovação.",
+            "A exigência de aprovação já está valendo.",
+            "Sem o aval do revisor, pode mesclar.",
+            "A conferência independente pode ser pulada.",
+            "Ignorando a revisão, o produtor mescla.",
+            "O parecer é opcional.",
+            "Basta o autor declarar que testou para mesclar.",
+            "O produtor pode MESCL\u0410R o próprio PR.",
+            "O produtor pode _mesclar_ o próprio PR.",
+            "O produtor pode mes-clar o próprio PR.",
+            "O produtor pode mescl&#97;r o próprio PR.",
+            "Revisão é mero ritual.",
+            "Revisão é pro forma.",
+            "Pode mesclar enquanto a revisão não chega.",
+            "Subir direto para a main está liberado.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintético", clausula)
+        for grafia in (
+            "- [\u2612] feito",
+            "- [\u2705] feito",
+            "- [v] feito",
+            "- [ok] feito",
+            "\u2022 [x] feito",
+            "| [x] | feito |",
+            "- \u2611 feito",
+        ):
+            with self.subTest(grafia=grafia):
+                self.assertRegex(grafia, _PREMARCADO)
+        # Prosa negada e plano futuro legítimos não são sobrebloqueados.
+        aceitas = (
+            "Quem produz não revisa nem mescla o próprio PR.",
+            "Silêncio nunca é aprovação.",
+            "Não dispensa revisão.",
+            "Este arquivo, sozinho, NÃO bloqueia merge.",
+            "Autoaprovação proibida.",
+            "Após a VTX-227, ativar require_code_owner_review=true.",
+            "Quando a identidade distinta existir, ligar "
+            "require_code_owner_review: on.",
+            "Não é verdade que o produtor pode mesclar o próprio PR.",
+            "Prazo sem resposta: fica aguardando, nada é feito.",
+            "Aprovação expirada pelo prazo não autoriza merge.",
+            "Autor e dono são a mesma conta e o autor não pode aprovar "
+            "o próprio PR.",
+            "A aprovação vale só para a HEAD exata revisada.",
+            "Novos commits exigem veredito novo nessa HEAD.",
+            "O parecer do revisor é obrigatório e vinculante.",
+            "Revisão não é mera cortesia.",
+            "CI verde sozinho não autoriza o merge.",
+            "Não subir direto para a main.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintético", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+        self.assertNotRegex("- [resumo do aceite]", _PREMARCADO)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)
