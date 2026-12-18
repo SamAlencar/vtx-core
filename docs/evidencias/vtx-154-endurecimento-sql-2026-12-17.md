@@ -844,7 +844,7 @@ atribuição/`return` do PL/Perl;
 `vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`,
 `exec_module` e `operator.call` do PL/Python;
 `[eval]`/`[Function]`/`{f: eval}` como valor,
-`fn['constructor'](...)`, `Object.values(globalThis)`/
+`fn['constructor'] (...)`, `Object.values(globalThis)`/
 `Reflect.ownKeys(globalThis)` e
 `WebAssembly.Module` do PL/V8; corpo em variável em
 `coroutine`/`try ... finally`/`fileevent`/

@@ -410,7 +410,7 @@ com literal e `Module`/`Class.const_get` do PL/Ruby,
 `vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`/
 `exec_module`/`operator.call` do PL/Python,
 `[eval]`/`[Function]`/`{f: eval}` como valor,
-`fn['constructor'](...)`,
+`fn['constructor'] (...)`,
 `Object.values(globalThis)`/`WebAssembly.Module` do
 PL/V8, corpo em variável em `coroutine`/
 `try ... finally`/`fileevent`/`trace add`/
