@@ -50,6 +50,20 @@ testes/forks).
 Validação local do produtor registrada no PR; ruff e suíte completa
 conforme declarado lá (CI integral na HEAD exata é do revisor).
 
+Correção do revisor independente (mesma data, só sintético): variantes
+do mesmo mecanismo ainda escapavam — login compartilhado aceitável,
+"não é proibido compartilhar", aprovação não necessária/não exigida,
+autenticar sem esperar aprovação, ausência de resposta valendo como
+aprovação, aprovação antiga cobrindo ferramenta nova, escopo
+owner/admin, permissões irrestritas, acesso total ao tenant, guardar
+token em arquivo Markdown, registrar credencial no log, conta
+criada/ativa afirmada, provisionamento concluído, resolver MFA
+automaticamente, manter sessão humana viva reutilizando cookies,
+credencial de produção em ambiente de teste, agente provisionando a
+própria conta, ampliar permissões sem nova aprovação e checklist
+pré-marcado com outro marcador (`* [x]`, `1. [x]`) — fechadas no mesmo
+contrato sem sobre-bloquear prosa negada, com regressões sintéticas.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
