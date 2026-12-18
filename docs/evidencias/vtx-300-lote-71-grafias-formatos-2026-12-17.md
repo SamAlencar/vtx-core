@@ -812,3 +812,52 @@ do lote 36, dono Samuel revogar, A2-2026-003 não executada;
 VTX-251/VTX-147/VTX-292/VTX-285). Sem A2 executada, custo,
 publicação, segredo, dado real/pessoal ou mudança
 administrativa; só sintético.
+
+### Revisão corretora independente do lote 75 (rodada das 14:20)
+
+Revisor corretor independente, rodada watchdog das 14:20 de
+2026-12-18, redespacho após revisor anterior
+cancelado/interrompido; HEAD despachada `907d4afa` sobre a
+main `26c864ac` (merge do PR 802), atrás 0, etiqueta
+`precisa do Samuel`, 0 comentários/reviews — nenhum
+veredito/merge a reconciliar ou duplicar. CI na HEAD
+despachada: 20 verdes incluindo `unittest`/`lint-python`/
+`lint-markdown`, só `qualidade`/`ci-required` vermelhos
+pelo gitleaks de histórico completo de todas as refs
+(1 achado, fora deste diff, nenhum valor reproduzido);
+nesta rodada `.gitleaksignore` não foi tocado nem outros
+PRs, sem afrouxar regra. Sondagem limitada de variantes
+do mesmo mecanismo (cerca de 40 casos), só com sintético,
+reproduziu escapes e fechou no mesmo validador
+fail-closed: letra solta com pontuação colada de um só
+lado misturada a grupos espaçados, telefone com DDD ou
+assinante entre ângulos e separador barra invertida,
+circunflexo, interrogação, exclamação, comercial,
+porcento, cifrão, aspas, hífen tipográfico ou marcador
+após o DDD ou no assinante, e resposta de segurança sem
+aspas com separador circunflexo/interrogação/exclamação/
+comercial/porcento/cifrão/aspas duplas ou rótulo
+`answer for`/`resposta à pergunta de`, sem sobrebloquear
+enumeração, versão/placar com outro separador, contagem
+entre ângulos nem prosa sem valor (26 recusadas/8
+legítimas novas na regressão, 2/2 testes de
+grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Declaração de reuso: reaproveitados
+`scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template
+além das variantes do mesmo mecanismo. ROADMAP fora do
+diff/paridade no gate qualidade, sem edição manual.
+VTX-300 segue parcial nomeada/em andamento (não
+concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não
+executada; VTX-251/VTX-147/VTX-292/VTX-285). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético. Se só o gitleaks
+cross-branch restar na HEAD final, o PR fica corrigido e
+pronto sem veredito/merge até o conserto entrar na main.

@@ -1045,6 +1045,38 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer \u00abalfa beta\u00bb",
             "security " + "answer \u2013 alfa beta",
             "resposta de seguranca \u2014 alfa beta",
+            # Revisao 14:20 lote 75: letra solta com pontuacao
+            # colada de um so lado, telefone com DDD/assinante
+            # entre angulos ou outro separador e resposta com
+            # outro separador/rotulo escapavam.
+            cpf[:3] + " (x)" + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + "(x) " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            "<11> 98765-" + "4321",
+            "11 <98765> " + "4321",
+            "11\\98765\\" + "4321",
+            "11^98765^" + "4321",
+            "11?98765?" + "4321",
+            "11!3456!" + "7890",
+            "11&98765&" + "4321",
+            "11%98765%" + "4321",
+            "11$98765$" + "4321",
+            "11'98765'" + "4321",
+            '11"98765"' + "4321",
+            "11\u201098765\u2010" + "4321",
+            "11\u202298765\u2022" + "4321",
+            "11 98765\u2010" + "4321",
+            "security " + "answer ^ alfa beta",
+            "security " + "answer ? alfa beta",
+            "security " + "answer ! alfa beta",
+            "security " + "answer & alfa beta",
+            "security " + "answer % alfa beta",
+            "security " + "answer $ alfa beta",
+            "security " + 'answer "alfa beta"',
+            "answer for security " + "question: alfa beta",
+            "resposta a pergunta de seguranca: alfa beta",
+            "resposta \u00e0 pergunta de seguran\u00e7a: alfa",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1179,6 +1211,17 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer's field is required",
             "security " + "answer \u2013 obrigatoria no login",
             "security " + "answer 'documentada no cofre'",
+            # Revisao 14:20 sem sobrebloqueio: enumeracao,
+            # versao/placar com outro separador, contagem entre
+            # angulos e prosa de resposta sem valor passam.
+            "enumeracao 123 (e)456 do lote",
+            "versao 11^2^0 do documento",
+            "placar 11 ? 9 do jogo",
+            "contagem <11> registros do lote",
+            "security " + "answer ? documentada no cofre",
+            "security " + "answer ^ pendente de configuracao",
+            "resposta a pergunta de seguranca: documentada",
+            "answer for security " + "question: required",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

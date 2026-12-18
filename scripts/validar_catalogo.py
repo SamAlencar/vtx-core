@@ -331,9 +331,9 @@ PADROES_SENSIVEIS = [
         # em prosa ou atribuicao, e o mesmo valor; prosa sem
         # valor (documentada/pendente/obrigatoria/campo) passa.
         r"(?i)\b(?:(?:security|recovery)(?:[ _\-./]?question)?"
-        r"[ _\-./]?answer|answer\s+to\s+(?:the\s+)?"
+        r"[ _\-./]?answer|answer\s+(?:to|for)\s+(?:the\s+)?"
         r"(?:security|recovery)\s+question|resposta\s+"
-        r"(?:de|da\s+pergunta\s+de)\s+"
+        r"(?:de|da\s+pergunta\s+de|a\s+pergunta\s+de)\s+"
         r"(?:seguranca|recuperacao)|resposta[ _\-./]"
         r"(?:seguranca|recuperacao)|resposta\s+"
         r"(?:seguranca|recuperacao))"
@@ -346,7 +346,9 @@ PADROES_SENSIVEIS = [
         # angulares e travessao/meia-risca idem; prosa sem
         # valor abaixo passa.
         # arroba/mais/sublinhado e valor entre angulos idem.
-        r"(?:\s*(?:->|=>|>>|>|\.{2,}|'(?![sS]\b)|[:=|;,/\-\[({~*#@+_\\\u2013\u2014\u00ab\u00bb]+|\bis\b\s*:?|\beh\b|\be\b)"
+        # Revisao 14:20: circunflexo/interrogacao/exclamacao/
+        # comercial/porcento/cifrao/aspas duplas idem.
+        r"(?:\s*(?:->|=>|>>|>|\.{2,}|'(?![sS]\b)|[:=|;,/\-\[({~*#@+_\\\u2013\u2014\u00ab\u00bb^?!&%$\"]+|\bis\b\s*:?|\beh\b|\be\b)"
         r"\s*[\[(<\{\"'`]?\s*|\s+)"
         r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
         r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
@@ -622,6 +624,28 @@ PADROES_SENSIVEIS = [
         r"[2-5]\d{3}[\u2013\u2014\u00b7\-]\d{4})|"
         r"[ \t](?:9\d{4}|[2-5]\d{3})[\u2013\u2014\u00b7]\d{4})"
         r"(?!\d)",
+        # Revisao 14:20 lote 75: DDD entre angulos, assinante
+        # entre angulos e outro separador (barra invertida,
+        # circunflexo, interrogacao, exclamacao, comercial,
+        # porcento, cifrao, aspas, hifen tipografico, marcador)
+        # apos o DDD ou no assinante sao o mesmo telefone; DDD
+        # valido no continuo e assinante canonico sao o portao,
+        # data/versao/placar passam.
+        r"<\s*\d{2}\s*>[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?<(?:9\d{4}|[2-5]\d{3})"
+        r">[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[\\^?!&%$'\"\u2010\u2022](?:9\d{8}|[2-5]\d{7}|"
+        r"9\d{4}[\\^?!&%$'\"\u2010\u2022\-]\d{4}|"
+        r"[2-5]\d{3}[\\^?!&%$'\"\u2010\u2022\-]\d{4})|"
+        r"[ \t](?:9\d{4}|[2-5]\d{3})"
+        r"[\\^?!&%$'\"\u2010\u2022]\d{4})(?!\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -788,6 +812,15 @@ def _contem_documento(texto):
                         # ("(x)", "_x_", "~x~") idem; pontuacao
                         # colada sem espacos segue fora.
                         r"[ \t]+(?:[^\w\s]|_)*[A-Za-z]"
+                        r"(?:[^\w\s]|_)*[ \t]+|"
+                        # Revisao 14:20: pontuacao colada de um
+                        # so lado da letra solta (" (x)444",
+                        # "111(x) ") misturada a grupos
+                        # espacados idem; enumeracao sem letra
+                        # segue fora.
+                        r"[ \t]+(?:[^\w\s]|_)+[A-Za-z]"
+                        r"(?:[^\w\s]|_)*|"
+                        r"(?:[^\w\s]|_)+[A-Za-z]"
                         r"(?:[^\w\s]|_)*[ \t]+",
                         vao,
                     )
