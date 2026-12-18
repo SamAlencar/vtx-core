@@ -5,8 +5,8 @@ Data: 18/12/2026 (rodada watchdog das 09:50, America/Sao_Paulo)
 ## Aceite conferido
 
 Mestre na `main`
-`536b2fe45430d357b45192bce397e6da0f90358a` (merge do PR
-#784, pacote anterior da tarefa já mesclado como parcial
+`536b2fe45430d357b45192bce397e6da0f90358a` (merge do
+PR #784, pacote anterior da tarefa já mesclado como parcial
 nomeada): VTX-250 "Proteção de branch e portões do GitHub
 verificados", `em andamento`, entregável
 `knowledge/processos/pontos-de-aprovacao.md`, dependente da
@@ -103,7 +103,7 @@ revisão.
 
 Revisor corretor independente na mesma rodada, sobre a HEAD
 do produtor, sincronizado em união sem reversão sobre a
-`main` pós-#786 (mestre só a linha da tarefa, diário uma
+`main` pós-#786 e ressincronizado sobre a main pós-#772 (mestre só a linha da tarefa, diário uma
 entrada, frequência em união, ROADMAP fora do diff,
 `.gitleaksignore` em união): sondagem limitada de variantes
 do mesmo mecanismo, só com sintético, reproduziu escapes e
@@ -134,8 +134,10 @@ Sem sobrebloquear prosa negada nem plano futuro: 39 frases
 contraditórias novas recusadas e 14 legítimas novas
 aceitas, contrato 9/9 local em árvore simulada,
 `py_compile` válido, ruff indisponível local declarado,
-lint no CI. Frequência em união com o registro do revisor
-(408 registros, ids únicos). Parcial nomeada preservada;
+lint no CI; o `lint-markdown` da primeira HEAD do
+revisor apontou MD018 na evidência do produtor, corrigido
+no mesmo PR. Frequência em união com o registro do revisor
+(413 registros, ids únicos). Parcial nomeada preservada;
 nenhuma configuração administrativa foi alterada pelo
 revisor e a pendência A2 do Samuel segue inalterada.
 

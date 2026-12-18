@@ -285,3 +285,264 @@ revisor atualizados. ROADMAP sem diff esperado, paridade no gate de
 qualidade, não editado manualmente. Sem A2, custo, publicação, segredo,
 dado real/pessoal ou mudança administrativa. VTX-300 segue parcial/em
 andamento, 10 bloqueados intactos, A2-2026-003 não executada.
+
+## Lote 74 — follow-up do lote 73 mesclado (2026-12-18)
+
+O lote 73 foi aprovado e mesclado por revisor independente no
+PR #755 (merge `0f72302e`); nenhum PR VTX-300 aberto ao conferir
+a main `594b7e08` (merge do PR #761), sem duplicar despacho.
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+ainda escapando: campo `pin_id`/`pin_number`/`pin_value`,
+`mfa_code`, `verification_code`, `recovery_code`, `backup_codes`,
+`security_code`, `cvv`/`cvc`, `card_number`/
+`credit_card_number`, `recovery_phrase`/`seed_phrase` e
+`otp_id`/`auth_id`; atribuição equivalente com valor numérico ou
+opaco misto longo e esquema `Authorization: ApiKey`; formato de
+provedor `sbp_`/`sb_secret_`/`gsk_`/`xai-`/`r8_`/`pplx-`;
+webhook com segmento opaco partido por ponto (duas partes
+mistas); código de autorização opaco misto longo em query
+(`?code=`); telefone brasileiro com DDD formatado sem parênteses
+nem código do país; e-mail `(arroba)`/`(ponto)` e
+`[arroba]`/`[ponto]`; identificador válido com separador `z`.
+Fechadas fail-closed no mesmo validador, sem sobrebloquear
+versão com `z`, prosa de código de verificação/recuperação sem
+valor, CVV obrigatório, cartão mascarado, slug de webhook de
+configuração com versão, código promocional curto, contagem
+(`card_count`/`verification_count`), `client_id` nem chave
+pública; regressões sintéticas no mesmo teste, valores montados
+em tempo de execução. Local: 2/2 testes de grafias/formatos em
+árvore simulada e `py_compile` ok; ruff indisponível local
+(declarado), suíte completa e ruff no CI da HEAD deste PR.
+Follow-up nomeado fora desta HEAD: identificador com outra letra
+solta entre grupos (ex.: `a`) não foi generalizado, pelo risco de
+sobrebloquear fragmentos hexadecimais/SHA por acúmulo de grupos;
+telefone contínuo só com DDD, sem formatação nem país, idem pelo
+risco de número comum de 11 dígitos. Reaproveitados o mesmo
+validador, teste coringa, evidência, INDEX e registro de
+frequência; nenhum validador paralelo, nenhuma skill/template
+novo procurado e não encontrado além dos já declarados nos lotes
+71/72/73. ROADMAP sem diff esperado (status, título e entregável
+inalterados), paridade no gate de qualidade, não editado
+manualmente. VTX-300 segue parcial/em andamento: 10 bloqueados
+intactos (6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285, dono
+cada tarefa fechar com evidência). Sem A2 executada, custo,
+publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético. Produtor deste lote não revisa nem
+mescla o próprio PR.
+
+Sincronização do produtor antes da abertura: a main avançou
+com o merge do PR #757 (VTX-097) durante a produção; pacote
+reaplicado em união sem reversão sobre a main `5b9dd48a`
+(mestre só o acréscimo do lote 74, diário uma entrada
+`em andamento`, INDEX só o acréscimo, frequência em união
+347 registros ids únicos preservando linhas originais).
+
+Continuação do produtor antes da abertura (rodada watchdog das
+06:50, branch reaproveitada sem PR aberto): sondagem só com
+sintético reproduziu escapes vizinhos do mesmo mecanismo —
+rótulo espaçado `verification code` e `código de verificação`,
+campo/atribuição `authenticator_code`/`one_time_code`/
+`sms_code`, `cvv2`, frase de recuperação entre aspas, query
+`?otp=` opaca longa, webhook com segmento opaco partido por
+`~` e telefone com DDD e espaço no lugar do hífen — fechados
+no mesmo validador, sem sobrebloquear prosa sem valor, frase
+sem aspas, slug `assinatura~v2` nem código promocional em
+query. Regressões sintéticas no mesmo teste (2/2 locais em
+árvore simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI). Pendências e
+follow-ups nomeados inalterados; só sintético.
+
+Sincronização do produtor antes da abertura sobre a main
+pós-#771 (`8fab22f7`): união sem reversão (mestre só a linha
+VTX-300, diário uma entrada `em andamento` ao lado da
+VTX-081, frequência em união com ids únicos, arquivos do PR 771 preservados; ROADMAP fora do diff).
+
+Revisão independente do lote 74 (2026-12-18, rodada watchdog das
+06:50): a HEAD despachada tinha CI vermelho — `lint-markdown`
+MD018 (linha da evidência começando com `#771`), `unittest` com
+responsável do diário sem arquivo `agents/` correspondente
+(`agente-produtor-vtx`; restaurado `agente-orquestrador`, o do
+diário anterior da VTX-300) e registro de frequência do produtor
+com `descricao` da lacuna acima do limite de 240 do esquema
+(encurtada; campo `pr` também preenchido). Corrigidos no mesmo PR, sem tocar outros PRs/frentes.
+Sondagem limitada de variantes do mesmo mecanismo só com
+sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: rótulo `código de acesso`, `one time code`
+espaçado, campo/rótulo `2fa_code`, PIN composto
+(`security_pin`/`access_pin`/`verification_pin`/`mfa_pin`/
+`backup_pin`) em campo e rótulo, campo `recovery_key`, CVV entre
+aspas, frase de recuperação em português entre aspas, código
+opaco em query `auth_code` (e compostos de verificação/
+recuperação/segurança/backup), webhook com segmento opaco
+partido por `+` e telefone brasileiro com ponto ou hífen após o
+DDD, sem sobrebloquear prosa sem valor, slug `assinatura+v2`,
+contagem (`pin_count`/`security_pin_count`) nem versão.
+Regressões sintéticas no mesmo teste (sondagem do revisor 18/18
+recusadas e 9/9 legítimas aceitas; 2/2 testes de grafias/formatos
+locais em árvore simulada, `py_compile` ok, ruff indisponível
+local declarado; suíte completa e ruff no CI da HEAD final).
+Reaproveitados o mesmo validador, teste coringa, evidência, INDEX
+e registro de frequência; nenhum arquivo novo de mecanismo,
+nenhuma skill/template novo procurado e não encontrado além dos
+já declarados. ROADMAP fora do diff, paridade no gate de
+qualidade, sem edição manual. VTX-300 segue parcial/em andamento:
+10 bloqueados intactos (6 exclusões da matriz do lote 36, dono
+Samuel revogar, A2-2026-003 não executada; VTX-251/VTX-147/
+VTX-292/VTX-285, dono cada tarefa fechar com evidência). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.
+
+Ressincronização do revisor sobre a main pós-PR 770
+(`abd9eb0c`, VTX-147) durante a revisão: união sem reversão
+(mestre só a linha VTX-300, diário uma entrada `em andamento` ao
+lado da VTX-147, INDEX só o acréscimo do lote 74, frequência em
+união 354 registros ids únicos preservando linhas da main,
+arquivos do PR 770 preservados; ROADMAP fora do diff). A segunda
+HEAD do revisor ainda tinha `unittest` vermelho só pelos dois
+registros de frequência com `descricao` acima de 240, corrigidos
+acima nesta ressincronização.
+
+Correção do revisor na rodada watchdog das 07:20 (18/12/2026):
+o CI vermelho da HEAD `cd241f9e` (`unittest`/`qualidade`,
+`ci-required`) era um único link quebrado — a ressincronização
+anterior tinha revertido arquivos do PR 770 já mesclado
+(evidência VTX-147 apagada; `scripts/sandbox_agente.py`,
+`tests/test_sandbox_agente.py` e
+`knowledge/seguranca/sandbox-codigo-ia.md` revertidos).
+Restaurados byte a byte da main `abd9eb0c`, sem tocar o escopo
+da VTX-147. Sondagem limitada de variantes do mesmo mecanismo
+só com sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: campo `login_code`/`confirm_code`/
+`confirmation_code`/`auth_pin`/`sms_pin`/`card_pin`/
+`two_factor_code`/`seed_words`/`wallet_seed`/`pin_code_value`,
+rótulo `passcode` numérico, `login code`/`confirmation code` e
+`código de confirmação`, e código opaco em query `passcode`/
+`login_code`/`confirm_code`, sem sobrebloquear prosa sem valor,
+contagem nem `totp_enabled`. Regressões sintéticas no mesmo
+teste (2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Reaproveitados o
+mesmo validador, teste coringa, evidência, INDEX e registro de
+frequência. ROADMAP fora do diff, paridade no gate de
+qualidade, sem edição manual. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+sem A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.
+
+Correção do revisor na rodada watchdog das 08:05 pós-PR 756
+(18/12/2026): a HEAD `fc8bb575` já tinha veredito favorável
+7838718924 e CI 22/22 verde, mas a main avançou para `552aa35e`
+(merge do PR 756, VTX-154) e a branch ficou atrás/divergente;
+ressincronização em união sem reversão (arquivos do PR 756
+preservados, mestre só a linha VTX-300, diário uma entrada
+`em andamento`, INDEX só o acréscimo do lote 74, frequência em
+união ids únicos; ROADMAP fora do diff, paridade no gate
+qualidade). Sondagem limitada de variantes do mesmo mecanismo
+só com sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: campo `access_code`/`mnemonic`/
+`recovery_words`/`backup_phrase`/`login_pin`/`confirm_pin`/
+`two_factor_pin`/`wallet_seed_phrase`, rótulo `access code`/
+`auth code`/`two-factor code` numérico ou opaco e
+`recovery words`/`seed words` entre aspas, e código opaco em
+query `access_code`/`two_factor_code`/`authcode`, sem
+sobrebloquear prosa sem valor nem contagem
+(`access_code_count`/`mnemonic_count`/`login_pin_count`).
+Regressões sintéticas no mesmo teste (sondagem 16/16 recusadas
+e 7/7 legítimas aceitas; 2/2 testes de grafias/formatos locais
+em árvore simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Reaproveitados o mesmo validador, teste coringa, evidência,
+INDEX e registro de frequência. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+sem A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.
+
+Ressincronização do revisor sobre a main `090ecc29` (merge do
+PR 776, VTX-147), que avançou durante o CI verde 22/22 da HEAD
+`742a6bb6`: união sem reversão (arquivos do PR 776 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento` ao
+lado da VTX-147, INDEX só o acréscimo do lote 74, frequência em
+união 376 registros ids únicos; ROADMAP fora do diff, paridade
+no gate qualidade). Sem correção nova de mecanismo nesta
+ressincronização. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos, A2-2026-003 não executada; só sintético.
+
+Ressincronização do revisor sobre a main `1a473a3a` (merge do
+PR 775, VTX-250), que avançou durante o CI verde 22/22 da HEAD
+`f3bc9eb6`: união sem reversão (arquivos do PR 775 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 380 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.
+
+Ressincronização do revisor sobre a main `967a5304` (merge do
+PR 781, VTX-302), que avançou durante o CI verde 22/22 da HEAD
+`e9cca41f`: união sem reversão (arquivos do PR 781 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+INDEX só o acréscimo do lote 74, frequência em união 382
+registros ids únicos; ROADMAP fora do diff, paridade no gate
+qualidade). Sem correção nova de mecanismo nesta
+ressincronização. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos, A2-2026-003 não executada; só sintético.
+
+Ressincronização do revisor sobre a main `50692bbe` (merge do
+PR 774, VTX-162), que avançou durante o CI verde 22/22 da HEAD
+`7cc8165a`: união sem reversão (arquivos do PR 774 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 386 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.
+
+Ressincronização do revisor sobre a main `00fa4f71` (merge do
+PR 779, VTX-292), que avançou durante o CI verde 22/22 da HEAD
+`52c9c19b`: união sem reversão (arquivos do PR 779 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 389 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.
+
+Ressincronização do revisor sobre a main `29a4b981` (merge do
+PR 780, VTX-081), que avançou durante o CI verde 22/22 da HEAD
+`b69f5204`: união sem reversão (arquivos do PR 780 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 391 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.
+
+Correção do revisor ao CI vermelho de `qualidade` na HEAD
+`26e4646e`: o gitleaks (histórico completo, todas as refs)
+achou 3 falsos positivos do commit `f21b9a02` do PR 785
+(VTX-302, valores sintéticos após palavra de credencial
+codificada em `tests/test_vtx302_auditor_superficies.py`,
+linhas 1224/1225/1228, regra generic-api-key), sem relação com
+o diff deste PR; fingerprints exatos acrescentados ao
+`.gitleaksignore`, sem afrouxar regra alguma, seguindo o
+precedente já registrado no arquivo. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos; só sintético.
+
+## Ressincronização do revisor corretor — rodada das 09:50 de 2026-12-18 (redespacho)
+
+Branch ressincronizada em união sem reversão sobre a main atual pós-#783/#782 (arquivos e modos executáveis dos merges posteriores preservados; mestre só a nota da VTX-300; diário uma entrada `em andamento`; frequência em união, ids únicos; ROADMAP fora do diff, paridade no gate qualidade, sem edição manual). Declaração de reuso: reaproveitados `scripts/validar_catalogo.py`, `tests/test_catalogo_coringa.py`, esta evidência, `knowledge/INDEX.md`, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e `registro/frequencia-acesso/2026-12.jsonl`, todos úteis; nenhuma lacuna nova de skill/knowledge/script/template além das variantes do mesmo mecanismo sondadas nesta revisão. Parcial nomeada preservada: VTX-300 não concluída (`em andamento`), 10 bloqueados intactos (6 exclusões da matriz do lote 36, dono Samuel revogar, A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285, dono cada tarefa fechar com evidência). Sem A2 executada, custo, publicação, segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
+Sondagem limitada do revisor corretor (rodada das 09:50, só sintético)
+reproduziu escapes vizinhos do mesmo mecanismo e fechou no mesmo
+validador fail-closed: campo `otp_pin`/`totp_pin`/`authenticator_pin`/
+`wallet_pin`/`bank_pin`, `security_answer`/`recovery_answer` (e
+`resposta_seguranca`/`resposta_recuperacao`), `login_passcode`/
+`access_passcode`/`security_passcode`, rótulo PIN composto e passcode
+composto, resposta de segurança entre aspas, `código MFA` e
+`PIN de acesso` rotulados e código numérico de PIN/MFA/OTP/TOTP/
+passcode em query, sem sobrebloquear contagem, `totp_enabled`, prosa
+sem valor, versão nem query curta de etapa. Regressões sintéticas no
+mesmo teste (2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado; suíte
+completa e ruff no CI da HEAD final).
