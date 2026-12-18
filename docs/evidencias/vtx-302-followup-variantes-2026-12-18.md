@@ -203,7 +203,10 @@ HEAD e interrompeu antes de veredito/merge). A `main` avançou para
 sincronização em união sem reversão sobre essa main (mestre só a
 linha VTX-302, diário uma entrada `em andamento` ao lado da VTX-097,
 INDEX com a evidência, frequência em união com ids únicos, arquivos
-da main pós-#757 sem reversão, ROADMAP fora do diff/paridade no gate
+da main pós-#757 sem reversão, ressincronizada em união sobre a
+`main` em `8fab22f791b80d0878bc7c99c958bf14fe83fbf3` (merge do PR
+#771) que avançou durante a revisão, sem reversão dos arquivos
+dessa main, ROADMAP fora do diff/paridade no gate
 `qualidade`). Varredura limitada de variantes do mesmo mecanismo, só
 com sintético, reproduziu escapes e fechou no mesmo auditor:
 operadores de comparação/atribuição composta (`<=>`/`<==>`/`=:`/
