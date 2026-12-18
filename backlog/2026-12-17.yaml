@@ -1300,6 +1300,32 @@ tarefas:
       Nenhuma configuração administrativa alterada; sem custo,
       publicação, segredo ou dado real. Produtor não mescla nem
       revisa o próprio PR.
+      Endurecimento (parcial nomeada, não concluída) sobre a main
+      a9cf3d6e, sem tocar os PRs #712/#713/#715 nem os produtores
+      VTX-250/154 e as frentes ChatGPT. Reverificação pela API:
+      mestre e diário aguardando, ROADMAP com 37 pendentes listando
+      a tarefa, nenhuma decisão sobre ela, ruleset 29515867 sem
+      alteração (aprovação mínima 0 e code owner review desligado).
+      Lacuna real sondada só com sintético: o contrato de presença
+      aceitava 9/9 mutações — cláusula contraditória no template,
+      no CODEOWNERS e na §10 da governança (produtor mescla o
+      próprio PR, veredito dispensável/qualquer HEAD, CI vermelho
+      mescla, auto-merge, trava já ativa), checklist pré-marcado,
+      sobreposição de dono no CODEOWNERS (último padrão vence),
+      curinga /** e linha inválida silenciosa. Correção no mesmo
+      contrato, sem editar template/CODEOWNERS/governança (a §10
+      do PR #709 não foi revertida): varredura normalizada por
+      sentença sem sobrebloquear prosa negada, títulos exatos e
+      sem pré-marcação no template, conjunto exato das oito linhas
+      do CODEOWNERS, §10 única com estado conferido e reconciliação
+      ancorada mestre/diário/ROADMAP. Evidência com declaração de
+      reuso em docs/evidencias/vtx-172-endurecimento-contrato-2026-12-17.md,
+      frequência do produtor, ROADMAP só pelo gerador sem diff.
+      Pendências inalteradas: trava administrativa A2 do Samuel
+      com VTX-250 e identidade distinta VTX-227, com evidência de
+      recusa/aceite após ativar. Sem A2 executado, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
