@@ -968,6 +968,39 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security." + "answer: alfa beta",
             "security " + "answer alfa beta",
             "resposta de seguranca - alfa beta",
+            # Revisao 12:05 lote 75: letra solta e pontuacao
+            # espacada misturada a grupos espacados, telefone
+            # com separador espacado e resposta de seguranca
+            # com maior/til/asterisco/reticencias escapavam.
+            cpf[:3] + " . " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " . x . " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " - " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " x - " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " / " + cpf[3:6] + " x " + cpf[6:9]
+            + " / " + cpf[9:],
+            cpf[:3] + " . " + cpf[3:6] + " . " + cpf[6:9]
+            + " x " + cpf[9:],
+            cpf[:3] + " . " + cpf[3:6] + "x" + cpf[6:9]
+            + " . " + cpf[9:],
+            "4242 4242 . x . " + "4242 4242",
+            "11 / 98765-" + "4321",
+            "11 - 98765 " + "4321",
+            "(11) / 98765-" + "4321",
+            "+55 / 11 / 98765-" + "4321",
+            "11 98765 / " + "4321",
+            "11 . 98765 . " + "4321",
+            "11  98765-" + "4321",
+            "11 3456 / " + "7890",
+            "security " + "answer > alfa beta",
+            "security " + "answer >> alfa beta",
+            "security " + "answer ~ alfa beta",
+            "security " + "answer * alfa beta",
+            "security " + "answer... alfa beta",
+            "resposta de seguranca > alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1078,6 +1111,13 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer is required for login",
             "security " + "answer count: 3",
             "resposta de seguranca e um campo obrigatorio",
+            # Revisao 12:05 sem sobrebloqueio: enumeracao,
+            # versao/data espacadas e prosa sem valor passam.
+            "versao 1 . 2 x 3 do documento",
+            "data 11 / 12 / 2026 do registro",
+            "versao 11 - 2 - 0 do documento",
+            "security " + "answer > documentada no cofre",
+            "security " + "answer ~ pendente de configuracao",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

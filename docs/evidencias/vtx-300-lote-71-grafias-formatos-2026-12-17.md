@@ -690,3 +690,42 @@ nomeada/em andamento (não concluída), 10 bloqueados intactos
 A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
 Sem A2 executada/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa; só sintético.
+
+### Revisão corretora do lote 75 (PR 797, rodada das 12:05)
+
+Revisor corretor independente, rodada watchdog das 12:05 de
+2026-12-18, HEAD despachada `fa442b69` CI 22/22 verde, atrás
+da main pós-#795, etiqueta `precisa do Samuel`, 0
+comentários/reviews — nenhum veredito a reconciliar/duplicar.
+Sincronização em união sem reversão sobre a main pós-#795
+(arquivos do merge preservados, mestre só a nota da VTX-300,
+diário uma entrada `em andamento`, frequência em união com ids
+únicos, ROADMAP fora do diff/paridade no gate qualidade, sem
+edição manual). Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu e fechou no mesmo
+validador fail-closed o follow-up nomeado e variantes irmãs:
+identificador com letra solta e pontuação espaçada misturada
+a grupos espaçados (pontuação colada de enumeração com
+vírgula/cerquilha segue fora), telefone com separador
+espaçado após o DDD ou no assinante e espaço duplo após o DDD,
+e resposta de segurança/recuperação sem aspas com maior, til,
+asterisco ou reticências, sem sobrebloquear enumeração,
+versão/data espaçadas, contagem, epoch, DDD inválido nem
+prosa sem valor (22 recusadas/16 legítimas na sondagem;
+regressões sintéticas novas no mesmo teste coringa, 2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSON ok, varredura local dos arquivos
+conhecidos sem achado novo, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Declaração de
+reuso: reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template além
+das variantes do mesmo mecanismo. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
+Sem A2 executada/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa; só sintético.
