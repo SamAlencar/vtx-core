@@ -1,0 +1,95 @@
+# VTX-250 — variantes do contrato de proteção: parcial nomeada
+
+Data: 18/12/2026 (rodada watchdog das 01:20, America/Sao_Paulo)
+
+## Aceite conferido
+
+Mestre na `main` `0808ffa4f138fdefac895e837a7d31ef9eae7f63`,
+sincronizado em união sobre a `main` `5497da97` durante a
+produção (arquivos do escopo idênticos; mestre, diário e
+frequência em união sem reversão):
+VTX-250 "Proteção de branch e portões do GitHub verificados",
+`em andamento`, entregável
+`knowledge/processos/pontos-de-aprovacao.md`, dependente da VTX-064.
+Diário de 2026-12-18 ainda sem entrada da tarefa ao despachar;
+ROADMAP gerado com 37 pendentes, listando a VTX-250. Nenhum PR
+aberto da tarefa ao despachar; abertos em áreas disjuntas e não
+tocados: #751 a #757.
+
+## Reverificação somente-leitura
+
+Pela API do helper (`branch-protection`), sem nenhuma alteração
+administrativa: `main` com `protected: true` na HEAD acima; ruleset
+29515867 `Proteção da main`, `target: branch`, `source_type:
+Repository`, `enforcement: active`, escopo `refs/heads/main`,
+`bypass_actors: []`, `allow_auto_merge: false`; regras de bloqueio de
+exclusão e de non-fast-forward, PR obrigatório com métodos `merge`,
+`squash` e `rebase` e checks `unittest`, `lint-python`, `qualidade` e
+`ci-required` com política estrita. Lacunas inalteradas:
+`required_approving_review_count: 0`,
+`dismiss_stale_reviews_on_push: false`,
+`require_code_owner_review: false`,
+`require_last_push_approval: false` e
+`required_review_thread_resolution: false`. O retrato versionado
+segue idêntico ao ruleset vivo campo a campo.
+
+## Variantes sondadas e fechadas no mesmo contrato
+
+Sondagem só com frases e mutações sintéticas reproduziu variantes do
+mesmo mecanismo escapando da varredura e da leitura do retrato:
+
+- negação ampla na mesma oração legitimava afirmação seguinte depois
+  de dois-pontos ou de contraste, e a dupla negação afirmava o
+  portão sem ser reconhecida;
+- sinônimos declarativos de portão vigente e do estado oposto
+  passavam: merge condicionado à aprovação como fato do GitHub,
+  push direto dado como bloqueado ou como permitido, descarte de
+  aprovação obsoleta e resolução de conversas dados como fato,
+  auto-merge dado como ligado, contorno do ruleset dado como
+  liberado e ruleset dado como desativado ou em avaliação;
+- valores administrativos por extenso, com zero à esquerda, com
+  sinal ou em palavra de ligado passavam ao lado do campo;
+- travessão, espaço ou sublinhado no identificador, ênfase, link e
+  branco invisível escondiam a reivindicação da normalização;
+- chave duplicada no JSON do retrato era resolvida em silêncio pelo
+  último valor, e constante não finita era aceita pela leitura comum.
+
+Correção no mesmo `tests/test_vtx250_protecao_main.py`: orações
+separadas também por dois-pontos e contraste (valor administrativo
+depois de dois-pontos segue junto do campo), negação aceita só
+ligada à afirmação, dupla negação reconhecida, normalização de
+homóglifos, travessões, marcação e brancos invisíveis, padrões
+declarativos dos dois sentidos sem sobrebloquear a configuração
+desejada em infinitivo nem a prosa negada, e leitura do retrato com
+JSON estrito que recusa chave duplicada e constante não finita.
+Diário conferido passa a ser o de 2026-12-18 e a unicidade no mestre
+e no diário aceita grafia com aspas ou comentário sem contar duas
+vezes. O documento de pontos de aprovação registra as variantes;
+mestre e diário mantêm uma entrada `em andamento`; frequência do
+produtor registrada; ROADMAP fora do diff, com paridade no gate de
+qualidade. Ruff indisponível localmente, declarado; suíte do
+contrato executada localmente em árvore simulada e CI integral na
+HEAD exata a conferir na revisão.
+
+## Declaração de reuso
+
+Reaproveitados sem duplicar: o documento de pontos de aprovação, o
+retrato versionado do ruleset, as evidências de reverificação e de
+endurecimento de 17/12/2026 e o contrato existente, ampliado no
+mesmo arquivo. Nenhum documento novo de processo foi criado; a
+evidência nova registra só a sondagem e as variantes.
+
+## Limites e pendência nomeada
+
+Nenhuma configuração administrativa, de proteção, de ruleset ou de
+permissão foi alterada, e nenhum ensaio de escrita na `main` foi
+feito. A VTX-250 segue parcial nomeada, não concluída. Falta, com
+dono Samuel (A2, junto com VTX-172 e VTX-227): ativar aprovação
+mínima de ao menos uma revisão independente, descarte de aprovações
+obsoletas, resolução de conversas e revisão de dono de código
+somente junto com a identidade distinta do revisor (VTX-227), sem a
+qual autor e dono são a mesma conta e a trava bloquearia todo PR;
+depois, registrar a evidência observável de recusa de push direto
+em teste controlado e autorizado, não ensaiado nesta rodada. Sem
+custo, publicação, segredo ou dado real. Produtor não mescla nem
+revisa o próprio PR.

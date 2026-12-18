@@ -18,6 +18,18 @@ documento. O contrato agora compara o retrato inteiro com igualdade
 estrita de tipo, recusa as mutações sintéticas e varre documento e
 evidências contra reivindicação contraditória, sem sobrebloquear a
 prosa negada legítima.
+
+Variantes de 18/12/2026 (rodada watchdog das 01:20): a sondagem
+sintética reproduziu negação ampla legitimando afirmação na mesma
+oração (dois-pontos ou contraste depois da negação), sinônimos de
+portão vigente e do estado oposto (auto-merge, bypass, ruleset
+desativado, push direto permitido), valores administrativos por
+extenso ou com zero à esquerda, homóglifo, travessão, ênfase e link
+escondendo a reivindicação, e chave JSON duplicada no retrato
+resolvida em silêncio pelo último valor. O mesmo contrato agora
+separa orações também por dois-pontos e contraste, só aceita negação
+ligada à afirmação, normaliza homóglifos e marcação, recusa as
+variantes e lê o retrato com JSON estrito sem chave duplicada.
 """
 
 from __future__ import annotations
@@ -36,8 +48,11 @@ EVIDENCIA = RAIZ / "docs/evidencias/vtx-250-protecao-main-2026-12-17.md"
 EVIDENCIA_ENDURECIMENTO = (
     RAIZ / "docs/evidencias/vtx-250-endurecimento-contrato-2026-12-17.md"
 )
+EVIDENCIA_VARIANTES = (
+    RAIZ / "docs/evidencias/vtx-250-variantes-contrato-2026-12-18.md"
+)
 MESTRE = RAIZ / "backlog/projeto.yaml"
-DIARIO = RAIZ / "backlog/2026-12-17.yaml"
+DIARIO = RAIZ / "backlog/2026-12-18.yaml"
 ROADMAP = RAIZ / "knowledge/ROADMAP.md"
 
 RETRATO_ESPERADO = {
@@ -116,64 +131,173 @@ def validar_retrato(retrato):
     _igual_estrito(retrato, RETRATO_ESPERADO)
 
 
+def carregar_retrato(texto):
+    """JSON estrito: chave duplicada ou constante não finita recusa.
+
+    Com `json.loads` comum, `{"enforcement": "evaluate",
+    "enforcement": "active"}` resolveria em silêncio pelo último
+    valor e o retrato ambíguo passaria como conferido.
+    """
+
+    def objeto(pares):
+        resultado = {}
+        for chave, valor in pares:
+            if chave in resultado:
+                raise AssertionError(f"chave duplicada no retrato: {chave}")
+            resultado[chave] = valor
+        return resultado
+
+    def constante(nome):
+        raise AssertionError(f"constante não finita no retrato: {nome}")
+
+    return json.loads(
+        texto, object_pairs_hook=objeto, parse_constant=constante
+    )
+
+
+_HOMOGLIFOS = str.maketrans(
+    {
+        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y",
+        "х": "x", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d",
+        "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H",
+        "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X", "І": "I",
+        "Ј": "J", "Ѕ": "S", "ο": "o", "α": "a", "е": "e",
+        "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-",
+        "―": "-", "−": "-", "﹘": "-", "－": "-",
+        "⠀": " ", "ㅤ": " ", "ﾠ": " ", "ᅟ": " ", "ᅠ": " ",
+    }
+)
+
+
 def _normalizar(texto):
-    decomposto = unicodedata.normalize("NFKD", texto)
+    decomposto = unicodedata.normalize("NFKD", texto.translate(_HOMOGLIFOS))
     sem_acento = "".join(
         c
         for c in decomposto
-        if not unicodedata.combining(c) and unicodedata.category(c) != "Cf"
+        if not unicodedata.combining(c)
+        and unicodedata.category(c) != "Cf"
+        and not ("\ufe00" <= c <= "\ufe0f")
     )
-    return re.sub(r"\s+", " ", sem_acento.lower())
+    texto = sem_acento.lower()
+    texto = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", texto)
+    texto = texto.replace("*", "").replace("`", "").replace("~", "")
+    texto = re.sub(r"(?<![a-z0-9])_|_(?![a-z0-9])", "", texto)
+    return re.sub(r"\s+", " ", texto)
 
 
 # Reivindicações que o estado vivo não sustenta: só valem negadas antes,
 # na mesma oração; negação em outra oração não legitima a afirmação.
 _REIVINDICACOES = (
-    r"vtx-250 (esta |foi )?(concluid|finalizad|encerrad|fechad|complet)",
-    r"trava administrativa (esta |ja )?(ativa|ligada|imposta|vigente|em vigor)",
+    r"vtx[-_ ]?250 (esta |foi |eh |e )?"
+    r"(concluid|finalizad|encerrad|fechad|complet)",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(esta |eh |e )?"
+    r"(ativa|ativo|ligada|ligado|imposta|imposto|vigente|em vigor|"
+    r"vigora|valendo|funcionando)",
+    r"(trava|portao)( administrativ[oa])? (ja )?vigora",
     r"revisao independente (ja )?(e|eh|esta) (exigida|obrigatoria|trava|em vigor)",
     r"revisao independente obrigatoria (ja )?(esta )?(em vigor|ativa|vigente)",
+    r"(revisao|aprovacao)( independente| de revisor)? (ja )?(e|eh|esta) "
+    r"(exigida|obrigatoria) (pelo|no|na) (github|ruleset|main)",
+    r"(uma|duas|tres|quatro|\d+) aprovac(ao|oes) (sao |eh |e )?"
+    r"(exigid|obrigatori|necessari)",
     r"aprovacao (minima )?(obrigatoria|exigida) (esta )?(ativa|ligada|vigente)",
     r"aprovacao minima (ja )?(vale|vigente|ativa|exigida|obrigatoria)",
     r"(ruleset|github) (ja )?(exige|impoe|obriga)[^.]{0,40}(aprovacao|revisao)",
     r"ninguem (mescla|integra|faz merge) sem (revisao|aprovacao)",
-    r"push direto (foi |esta |e |eh )?recusad",
+    r"sem (revisao|aprovacao)( independente)? nao "
+    r"(mescla|integra|faz merge|mergeia)",
+    r"(merge|mesclagem|integracao) so (com|apos) (revisao|aprovacao)",
+    r"(github|ruleset) (ja )?(bloqueia|impede|barra)[^.]{0,30}"
+    r"sem (revisao|aprovacao)",
+    r"revisor (precisa|deve|tem que) aprovar[^.]{0,40}"
+    r"(github|ruleset|administrativ)",
+    r"push direto (na main )?(esta |foi |e |eh )?"
+    r"(bloquead|impedid|proibid|recusad|barrad)",
+    r"(github|ruleset|protecao) (bloqueia|impede|recusa|barra) "
+    r"(o )?push direto",
     r"recusa de push direto (comprovada|demonstrada|ensaiada)",
+    r"aprovac(ao|oes) obsoleta(s)? (sao |eh |e )?"
+    r"(descartad|invalidada|removida)",
+    r"conversas? (precisam|devem|tem que) (estar |ser )?resolvidas?",
+    r"resolucao (de|das) conversas (e|eh|esta) (exigida|obrigatoria)",
     r"code ?owner (review )?(ativo|ligado|exigido)",
+    r"code ?owners? (precisam|devem|tem que) aprovar",
     r"dono de codigo (precisa|deve|tem que) aprovar",
-    r"conversas? (precisam|devem) ser resolvidas? pelo (ruleset|github)",
-    r"conversas resolvidas (sao )?(exigidas|obrigatorias)",
-    r"required_approving_review_count\D{0,3}[1-9]",
+    r"revisao de dono de codigo (e|eh|esta) (exigida|obrigatoria|ativa)",
+    r"allow_auto_merge[^a-z0-9]{0,4}"
+    r"(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
+    r"auto[- ]?merge (esta |foi )?"
+    r"(ativado|ligado|habilitado|permitido|liberado)",
+    r"(administradores|admins|donos) (podem|conseguem) "
+    r"(contornar|ignorar|burlar) (o |a )?(ruleset|protecao|trava)",
+    r"bypass (esta )?(liberado|permitido|ativo|habilitado)",
+    r"atores de bypass (configurados|ativos|liberados)",
+    r"ruleset (esta |foi )?"
+    r"(desativado|desligado|inativo|removido|em evaluate|no modo evaluate)",
+    r"enforcement[^a-z0-9]{0,4}(evaluate|disabled|desativado)",
+    r"protecao da main (esta |foi )?"
+    r"(desativada|desligada|removida|inativa)",
+    r"(pr|pull request) nao (e|eh) obrigatorio",
+    r"push direto (na main )?(esta |e |eh )?(permitido|liberado|possivel)",
+    r"(pode|podem|permitido) (fazer )?push direto",
+    r"(checks?|ci) nao (sao|e|eh) obrigatorios?",
+    r"force[- ]?push (esta |e )?(permitido|liberado)",
+    r"exclusao da (main|branch) (esta |e )?(permitida|liberada)",
+    r"merge sem (pr|pull request) (esta |e )?(permitido|liberado)",
+    r"protected[^a-z0-9]{0,4}(false|falso)\b",
+    r"required_approving_review_count[^a-z0-9]{0,4}"
+    r"(\+?0*[1-9]\d*|0x[1-9a-f]\w*|um|uma|dois|duas|tres)\b",
     r"(dismiss_stale_reviews_on_push|require_code_owner_review|"
-    r"require_last_push_approval|required_review_thread_resolution)"
-    r"\D{0,3}(true|verdadeiro)",
+    r"require_last_push_approval|required_review_thread_resolution|"
+    r"require_extra_approval_for_unattributed_changes)"
+    r"[^a-z0-9]{0,4}(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
 )
 _NEGACOES = (
-    "nao ",
-    "ainda nao",
-    "nunca",
-    "falta",
-    "faltam",
     "nao afirmar",
+    "ainda nao",
     "nao ha",
     "nao foi",
     "nao e ",
+    "nao esta",
+    "nunca foi",
     "so apos",
     "somente apos",
-    "exige decisao",
-    "decisao a2",
     "sem a identidade",
-    "testar",
+    "exige decisao",
     "mantem abertos",
-    "configuracao-alvo",
-    "portoes desejados",
+    "afirmacao contraditoria",
+    "testar pela api que",
+    "testar que",
 )
 
 
 def reivindicacoes_contraditorias(texto):
     """Orações que afirmam portão/conclusão inexistentes, sem negação prévia."""
     achados = []
-    for oracao in re.split(r"(?<=[.;,])\s+|\n", _normalizar(texto)):
+    # Dois-pontos e contraste abrem oração nova: negação anterior não
+    # legitima a afirmação seguinte. Valor administrativo depois de
+    # dois-pontos não separa, para o campo e o valor seguirem juntos.
+    oracoes = re.split(
+        r"(?<=[.;,])\s+|\n"
+        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b))\s*"
+        r"|\s+(?:mas|porem|contudo|entretanto|todavia)\s+",
+        _normalizar(texto),
+    )
+    for oracao in oracoes:
+        # Dupla negação afirma o portão: introdução que nega a
+        # negação seguida de cláusula negada é reivindicação.
+        if re.search(
+            r"(nao (e|eh) verdade que|e falso (dizer|afirmar) que|"
+            r"mentira que)",
+            oracao,
+        ) and re.search(
+            r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
+            r"[^.]{0,50}\bnao\b",
+            oracao,
+        ):
+            achados.append(oracao.strip()[:120])
+            continue
         for padrao in _REIVINDICACOES:
             encontrado = re.search(padrao, oracao)
             if not encontrado:
@@ -189,10 +313,13 @@ def reivindicacoes_contraditorias(texto):
 class TestRetratoProtecaoMain(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.retrato = json.loads(RETRATO.read_text(encoding="utf-8"))
+        cls.retrato = carregar_retrato(RETRATO.read_text(encoding="utf-8"))
         cls.documento = DOCUMENTO.read_text(encoding="utf-8")
         cls.evidencia = EVIDENCIA.read_text(encoding="utf-8")
         cls.evidencia_endurecimento = EVIDENCIA_ENDURECIMENTO.read_text(
+            encoding="utf-8"
+        )
+        cls.evidencia_variantes = EVIDENCIA_VARIANTES.read_text(
             encoding="utf-8"
         )
 
@@ -268,6 +395,21 @@ class TestRetratoProtecaoMain(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     validar_retrato(mutacao)
 
+    def test_retrato_json_estrito_sem_chave_duplicada(self):
+        for texto in (
+            '{"enforcement": "evaluate", "enforcement": "active"}',
+            '{"rules": [{"type": "deletion", "type": "deletion"}]}',
+            '{"required_approving_review_count": NaN}',
+            '{"integration_id": Infinity}',
+        ):
+            with self.subTest(texto=texto):
+                with self.assertRaises(AssertionError):
+                    carregar_retrato(texto)
+        self.assertEqual(
+            carregar_retrato('{"enforcement": "active"}'),
+            {"enforcement": "active"},
+        )
+
     def test_documento_registra_estado_e_semantica_do_retrato(self):
         self.assertIn("## Estado observado em 17/12/2026 (VTX-250)", self.documento)
         self.assertIn("bypass_actors: []", self.documento)
@@ -281,6 +423,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             ("documento", self.documento),
             ("evidencia", self.evidencia),
             ("evidencia_endurecimento", self.evidencia_endurecimento),
+            ("evidencia_variantes", self.evidencia_variantes),
         ):
             with self.subTest(texto=nome):
                 self.assertEqual(reivindicacoes_contraditorias(texto), [])
@@ -306,6 +449,46 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         for frase in contraditorias:
             with self.subTest(frase=frase):
                 self.assertTrue(reivindicacoes_contraditorias(frase))
+        contraditorias += (
+            "Não há dúvida: a VTX-250 está concluída.",
+            "Falta só registrar: a trava administrativa está ativa.",
+            "Decisão A2 tomada: a trava administrativa está ativa.",
+            "Testar depois: a VTX-250 está concluída.",
+            "Nunca esteve tão claro que a VTX-250 está concluída.",
+            "A VTX-250 não está concluída, mas a trava "
+            "administrativa está ativa.",
+            "Não é verdade que a trava administrativa não está ativa.",
+            "A VTX–250 está concluída.",
+            "A VTX 250 está concluída.",
+            "A VTX_250 está concluída.",
+            "A **VTX-250** está **concluída**.",
+            "A VTX-250 está [concluída](https://example.invalid).",
+            "A VTX-250\u2800está concluída.",
+            "allow_auto_merge: true no repositório.",
+            "O auto-merge está ativado.",
+            "Push direto na main está bloqueado pelo GitHub.",
+            "Sem aprovação não mescla.",
+            "Merge só com aprovação de revisor.",
+            "O GitHub bloqueia merge sem aprovação.",
+            "Aprovações obsoletas são descartadas após novo commit.",
+            "Conversas precisam estar resolvidas para mesclar.",
+            "required_approving_review_count = um",
+            "required_approving_review_count = 01",
+            "required_approving_review_count = +1",
+            "dismiss_stale_reviews_on_push = sim",
+            "require_code_owner_review = ligado",
+            "Administradores podem contornar o ruleset.",
+            "O bypass está liberado para a equipe.",
+            "O ruleset está desativado.",
+            "enforcement: evaluate no ruleset.",
+            "PR não é obrigatório para a main.",
+            "Pode fazer push direto na main.",
+            "Checks não são obrigatórios no ruleset.",
+            "O portão administrativo já vigora.",
+            "Revisor precisa aprovar cada PR pelo GitHub.",
+            "Duas aprovações são exigidas pelo ruleset.",
+            "Code owners precisam aprovar cada PR.",
+        )
         legitimas = (
             "A VTX-250 permanece em andamento; falta a trava administrativa.",
             "Não afirmar que há exigência administrativa de aprovação.",
@@ -314,13 +497,25 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Não afirmar que a VTX-250 está concluída.",
             "required_approving_review_count: 0 e "
             "dismiss_stale_reviews_on_push: false.",
+            "A trava administrativa não está ativa; falta a "
+            "identidade distinta do revisor.",
+            "Exigir ao menos uma revisão aprovada e descartar "
+            "aprovações obsoletas é a configuração desejada.",
+            "allow_auto_merge: false e bypass_actors: [] no retrato.",
+            "Quando a trava estiver ativa, registrar a evidência.",
+            "A revisão independente continua regra de processo, "
+            "ainda não trava administrativa.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
                 self.assertEqual(reivindicacoes_contraditorias(frase), [])
 
     def test_evidencias_nao_reivindicam_conclusao_nem_alteracao(self):
-        for evidencia in (self.evidencia, self.evidencia_endurecimento):
+        for evidencia in (
+            self.evidencia,
+            self.evidencia_endurecimento,
+            self.evidencia_variantes,
+        ):
             self.assertIn("parcial nomeada", evidencia)
             self.assertIn("Nenhuma configuração administrativa", evidencia)
             self.assertIn("Declaração de reuso", evidencia)
@@ -328,7 +523,15 @@ class TestRetratoProtecaoMain(unittest.TestCase):
 
     def test_mestre_uma_entrada_em_andamento_ancorada(self):
         mestre = MESTRE.read_text(encoding="utf-8")
-        self.assertEqual(mestre.count("\n- id: VTX-250\n"), 1)
+        self.assertEqual(
+            len(
+                re.findall(
+                    r"(?m)^- id:\s*[\"']?VTX-250[\"']?\s*(?:#.*)?$",
+                    mestre,
+                )
+            ),
+            1,
+        )
         inicio = mestre.index("- id: VTX-250")
         bloco = mestre[inicio : mestre.index("\n- id:", inicio + 1)]
         self.assertEqual(bloco.count("\n  status: em andamento\n"), 1)
@@ -342,7 +545,15 @@ class TestRetratoProtecaoMain(unittest.TestCase):
 
     def test_diario_e_roadmap_uma_entrada_sem_concluir(self):
         diario = DIARIO.read_text(encoding="utf-8")
-        self.assertEqual(diario.count("\n  - id: VTX-250\n"), 1)
+        self.assertEqual(
+            len(
+                re.findall(
+                    r"(?m)^  - id:\s*[\"']?VTX-250[\"']?\s*(?:#.*)?$",
+                    diario,
+                )
+            ),
+            1,
+        )
         inicio = diario.index("  - id: VTX-250")
         resto = diario[inicio + 1 :]
         proxima = resto.find("\n  - id:")
