@@ -535,29 +535,37 @@ def _normalizar(texto: str) -> str:
     # Entidade HTML, percent-encoding, escape JSON (\uXXXX/\xXX),
     # CDATA e homóglifo cirílico/grego são o mesmo disfarce de grafia
     # (revisor): decodifica só para detectar, nada é ecoado.
-    sem_ansi = re.sub(
-        r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.DOTALL
-    )
-    sem_ansi = html.unescape(sem_ansi)
-    sem_ansi = re.sub(
-        r"%([0-9A-Fa-f]{2})",
-        lambda m: (
-            chr(int(m.group(1), 16))
-            if 32 <= int(m.group(1), 16) < 127
-            else m.group(0)
-        ),
-        sem_ansi,
-    )
-    sem_ansi = re.sub(
-        r"\\u([0-9A-Fa-f]{4})",
-        lambda m: chr(int(m.group(1), 16)),
-        sem_ansi,
-    )
-    sem_ansi = re.sub(
-        r"\\x([0-9A-Fa-f]{2})",
-        lambda m: chr(int(m.group(1), 16)),
-        sem_ansi,
-    )
+    # Codificacoes empilhadas (percent/HTML/escape JSON) sao comuns em
+    # logs e URLs repassados por mais de uma camada. Uma passada deixava
+    # %25253D, &amp;amp;#x3D; e \\u005cu003d ainda codificados; decodificar
+    # em rodadas limitadas fecha a mesma evasao sem loop ilimitado.
+    for _ in range(5):
+        anterior = sem_ansi
+        sem_ansi = re.sub(
+            r"<!\\[CDATA\\[(.*?)\\]\\]>", r"\\1", sem_ansi, flags=re.DOTALL
+        )
+        sem_ansi = html.unescape(sem_ansi)
+        sem_ansi = re.sub(
+            r"%([0-9A-Fa-f]{2})",
+            lambda m: (
+                chr(int(m.group(1), 16))
+                if 32 <= int(m.group(1), 16) < 127
+                else m.group(0)
+            ),
+            sem_ansi,
+        )
+        sem_ansi = re.sub(
+            r"\\\\u([0-9A-Fa-f]{4})",
+            lambda m: chr(int(m.group(1), 16)),
+            sem_ansi,
+        )
+        sem_ansi = re.sub(
+            r"\\\\x([0-9A-Fa-f]{2})",
+            lambda m: chr(int(m.group(1), 16)),
+            sem_ansi,
+        )
+        if sem_ansi == anterior:
+            break
     decomposto = unicodedata.normalize("NFKD", sem_ansi)
     decomposto = decomposto.translate(_HOMOGLIFOS)
     limpo = "".join(
