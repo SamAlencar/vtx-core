@@ -861,7 +861,7 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Documento 123 de 456 de 789 de 00 pediu parede.",
             "Documento 123 mm 456 mm 789 mm 00 pediu parede.",
             "Documento 12.3456.789.00 pediu parede.",
-            "Documento 1-234-5678-90 pediu parede.",
+            "Documento 12-345-6789-00 pediu parede.",
             "Empresa 1.234.5678.9012.34 pediu parede.",
         ):
             registro = registro_consentido()
