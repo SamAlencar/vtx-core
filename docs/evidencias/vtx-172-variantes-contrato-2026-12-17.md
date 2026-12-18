@@ -440,6 +440,50 @@ revisor e, depois, evidência de recusa/aceite — nada ativado. Sem
 A2 executado, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; só sintético.
 
+## Revisão — PR #761 (2026-12-18, rodada das 04:05, pós-#764)
+
+Revisão independente corretora na HEAD despachada `6e039e4b`, que já
+tinha veredito aprovado do revisor anterior (comentário 7833222386)
+sem merge, pois a main avançou com o merge do PR #764
+(`134368aa`) e o PR ficou `dirty` (mergeable=false, CI 22/22 verde
+na HEAD despachada, etiqueta `precisa do Samuel`). Sincronização em
+união sem reversão sobre a main atual: mestre só a linha da VTX-172
+sobre a main nova (linha da VTX-250 preservada), diário uma entrada
+`aguardando` da VTX-172 ao lado da VTX-250, frequência em união
+(305 registros, ids únicos, registro desta rodada incluído) e
+arquivos da main do #764 trazidos sem reversão; ROADMAP fora do
+diff (status inalterado, paridade no gate qualidade). Sondagem só
+com sintético reproduziu variantes do mesmo mecanismo ainda
+escapando, fechadas no mesmo contrato sem editar
+template/CODEOWNERS/governança: revisão só um procedimento e
+parecer só um visto, revisor só conferindo por cima; quem entregou
+aprovando a própria entrega, quem montou dando o parecer, produtor
+também sendo quem revisa, autor assinando o próprio veredito e
+produtor mesclando o próprio PR "sem problema" (negação idiomática
+que suprimia a cláusula); aprovação seguindo valendo após novo
+push, novo push não pedindo veredito e commits novos herdando o
+aval; testes aprovados bastando e pipeline aprovado liberando; se
+ninguém objetar liberando e ausência de objeção liberando o merge;
+trava já no ar e proteção/exigência já operantes; segundo olhar
+dispensável; valores administrativos `ok` nas chaves; inglês do
+mesmo mecanismo (producer can approve their own, merging without a
+reviewer); seletor de variação suplementar U+E0100 partindo o
+verbo; checklist `[merged]`, `[shipped]`, `[landed]`, `[passed]`,
+`[closed]` e círculo verde solto. Regressões sintéticas
+versionadas
+(`test_revisao_761_rodada_0405_recusadas_sem_sobrebloquear`): 25
+cláusulas e 6 grafias recusadas, 15 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis. Reaproveitado o mesmo contrato de varredura
+normalizada por sentença e a declaração de reuso acima. Pendência
+nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar a
+trava administrativa só junto com a identidade distinta do revisor
+e, depois, evidência de recusa/aceite — nada ativado, ruleset
+29515867 somente leitura (aprovação mínima 0, code owner review
+desligado, sem bypass, `allow_auto_merge=false`). Sem A2
+executado, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou

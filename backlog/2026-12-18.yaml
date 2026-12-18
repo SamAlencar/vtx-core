@@ -318,3 +318,84 @@ tarefas:
       Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
       permissão ou configuração administrativa alterada. Produtor não
       revisa nem mescla o próprio PR.
+
+  - id: VTX-250
+    titulo: "Proteção de branch e portões do GitHub verificados"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      0808ffa4f138fdefac895e837a7d31ef9eae7f63, sincronizado em
+      união sobre a main 5497da97 durante a produção, rodada
+      watchdog das 01:20; sem tocar PRs #751 a #757 nem frentes do
+      ChatGPT VTX-091/118/162/187/261/302 e produtores
+      VTX-172/152. Reverificação somente-leitura pela API: nenhum
+      PR aberto da tarefa, mestre uma entrada em andamento,
+      ROADMAP com 37 pendentes listando a tarefa, main
+      protected=true, ruleset 29515867 ativo em refs/heads/main
+      sem bypass, allow_auto_merge=false, PR obrigatório e checks
+      unittest, lint-python, qualidade e ci-required com política
+      estrita; lacunas inalteradas
+      required_approving_review_count=0,
+      dismiss_stale_reviews_on_push=false,
+      require_code_owner_review=false,
+      require_last_push_approval=false e
+      required_review_thread_resolution=false. Restante executável
+      sondado só com sintético e fechado no mesmo contrato:
+      negação ampla legitimando afirmação seguinte depois de
+      dois-pontos ou contraste, dupla negação, sinônimos
+      declarativos de portão vigente e do estado oposto, valores
+      administrativos por extenso ou com zero à esquerda,
+      homóglifo, travessão, ênfase e link escondendo a
+      reivindicação e chave duplicada no JSON do retrato resolvida
+      em silêncio pelo último valor; contrato agora separa orações
+      também por dois-pontos e contraste, só aceita negação ligada
+      à afirmação, normaliza homóglifos e marcação, recusa as
+      variantes sem sobrebloquear a configuração desejada nem a
+      prosa negada e lê o retrato com JSON estrito. Documento de
+      pontos de aprovação atualizado, evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-250-variantes-contrato-2026-12-18.md,
+      frequência do produtor registrada, ROADMAP fora do diff com
+      paridade no gate de qualidade. Ruff indisponível local
+      declarado; CI integral na HEAD exata a conferir na revisão.
+      Pendência nomeada inalterada, dono Samuel (A2, com
+      VTX-172/VTX-227): ativar aprovação mínima, descarte de
+      aprovações obsoletas, resolução de conversas e revisão de
+      dono de código somente junto com a identidade distinta do
+      revisor e, depois, evidência observável de recusa de push
+      direto em teste controlado e autorizado, não ensaiado. Sem
+      A2 executada, custo, publicação, segredo, dado real ou
+      mudança administrativa; só sintético. Produtor não mescla
+      nem revisa o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main avançar
+      (mestre, diário e frequência), aguarda CI integral na HEAD
+      final exata e dá veredito.
+      Continuidade da revisão (rodada das 02:35):
+      sincronização em união sem reversão sobre a main atual
+      (merges dos PRs #765, #758, #759, #760, #753 e #751) e
+      reverificação somente-leitura com as mesmas lacunas.
+      Variantes sintéticas restantes fechadas no mesmo contrato
+      (status concluído, valor vale/fixado em/definido como,
+      merge automático, administrador singular, bypass para
+      administradores, ruleset em modo evaluate, negação antes
+      de travessão/barra/parêntese, identificador com
+      ponto/barra, merge bloqueado sem aprovação) e lote
+      contraditório inteiro com asserção, sem sobrebloquear a
+      prosa negada; contrato 9/9 local em árvore simulada, ruff
+      indisponível local declarado. Parcial nomeada preservada,
+      pendência A2 do Samuel inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
+      Correção do bloqueio P1 do revisor 2 (rodada das 03:35,
+      HEAD f14be817): negação de afirmação independente na mesma
+      oração não suprime mais a reivindicação positiva seguinte;
+      negação só legitima ligada à afirmação-alvo, sem
+      sobrebloquear lista sob meta-negação, coordenação com nem
+      nem negação da subordinada. Quatorze variantes sintéticas
+      recusadas e quatro legítimas aceitas; contrato 9/9 local
+      em árvore simulada, ruff indisponível local declarado.
+      Reverificação somente-leitura com as mesmas lacunas;
+      parcial nomeada preservada, pendência A2 do Samuel
+      inalterada; sem custo, publicação, segredo, dado real ou
+      mudança administrativa.
