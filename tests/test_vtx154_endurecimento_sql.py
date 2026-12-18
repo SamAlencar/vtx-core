@@ -372,7 +372,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             limpo = re.sub(
                 r"--.*", " ",
                 re.sub(
-                    r"/\*.*?\*/", " ", normalizado, flags=re.S
+                    r"/\*.*?\*/", " ", normalizado, flags=re.DOTALL
                 ),
             )
             colapsado = re.sub(
