@@ -27,6 +27,11 @@ MIGRACAO_DONO = (
     / "templates/api/supabase/migrations"
     / "20261218004000_vtx154_dono_defaults_storage.sql"
 )
+MIGRACAO_STORAGE = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218011000_vtx154_storage_expr_transitiva.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -166,6 +171,617 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         evidencia = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("dono, defaults, FK e Storage direto", evidencia)
         self.assertIn("20261218004000", DOC.read_text(encoding="utf-8"))
+
+    def test_storage_expr_transitiva_e_collation_abortam(self):
+        # Follow-up do PR #748: expressão invertida/concatenada,
+        # filiação transitiva, RLS/dono do Storage e collation.
+        fonte = MIGRACAO_STORAGE.read_text(encoding="utf-8")
+        baixo = "\n".join(
+            linha for linha in fonte.lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "collation divergente nas tabelas vtx_storage",
+            "a.attcollation <> 0",
+            "storage.objects/buckets sem rls ou com dono cliente",
+            "not c.relrowsecurity",
+            "filiação transitiva administrativa",
+            "with recursive alcanca(member, roleid)",
+            "política permissiva de acesso direto do cliente em storage.",
+            "capturado <> 'vtx-project-files'",
+            "fecha = length(expr)",
+            "not col.collisdeterministic",
+            "collation não determinística nas tabelas do storage",
+            "papel alcançável administrativo ou dono",
+            "papel.rolbypassrls",
+            "papel.rolcreaterole",
+            "c.relowner",
+            "pr.proowner",
+            "when pol.cmd = 'insert' then pol.with_check is not null",
+            "else pol.qual is not null",
+            "c.relkind <> 'r'",
+            "c.relpersistence <> 'p'",
+            "pg_catalog.pg_inherits",
+            "inh.inhparent = c.oid",
+            "format_type(a.atttypid, a.atttypmod) <> 'text'",
+            "ns.nspowner",
+            "db.datdba",
+            "pg_catalog.current_database()",
+            "herança, rule, view ou tabela estrangeira",
+            "inh.inhparent = c.oid or inh.inhrelid = c.oid",
+            "r.rulename <> '_return'",
+            "pg_catalog.pg_event_trigger",
+            "et.evtowner",
+            "t.tgfoid",
+            "a.attgenerated <> ''",
+            "a.attidentity <> ''",
+            "c.relkind = 'f'",
+            "função security definer fora do contrato",
+            "pr.prosecdef",
+            "lower(pr.prosrc)",
+            "storage\\s*\\.\\s*(objects|buckets)\\y",
+            "(from|join|into|update|table)",
+            "search_path=%storage%",
+            "corpo_limpo",
+            "corpo_norm",
+            "corpo_limpo ~ 'u&'",
+            "corpo_limpo ~ '\\|\\|'",
+            "corpo_sem_literal",
+            "funcoes_alcancaveis",
+            "dblink(_exec)?",
+            "pg_catalog.pg_depend",
+            "d.objid = f.oid",
+            "acl.privilege_type = 'execute'",
+            "f.proacl is null",
+            "trigger security definer nas tabelas",
+            "not t.tgisinternal",
+            "create function pg_temp.vtx154_codigo",
+            "drop function pg_temp.vtx154_codigo(text)",
+            "pg_temp.vtx154_codigo(prosrc) as codigo",
+            "chr(1) || 'lit' || chr(2)",
+            "spi_\\w+|dblink\\w*|eval|exec",
+            "copy\\y[^;]*\\yprogram\\y",
+        ):
+            self.assertIn(trecho, baixo)
+        self.assertNotIn("drop table", baixo)
+        self.assertNotIn("delete from", baixo)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", baixo)
+        )
+        # Espelho sintético dos padrões de expressão restrita.
+        def capturado(expr, coluna="bucket_id"):
+            padroes = (
+                rf"^\(?{coluna} = '([^']+)'(::text)?\)?$",
+                rf"^\(\(?{coluna} = '([^']+)'(::text)?\) AND ",
+                rf"^\(?'([^']+)'(::text)? = {coluna}\)?$",
+                rf"^\(\(?'([^']+)'(::text)? = {coluna}\) AND ",
+            )
+            for padrao in padroes:
+                achado = re.search(padrao, expr)
+                if achado:
+                    return achado.group(1)
+            return None
+
+        self.assertEqual(
+            capturado("(bucket_id = 'outro'::text)"), "outro"
+        )
+        self.assertEqual(
+            capturado(
+                "((bucket_id = 'outro'::text) AND "
+                "(auth.uid() IS NOT NULL))"
+            ),
+            "outro",
+        )
+        self.assertIsNone(
+            capturado("((bucket_id = 'outro'::text) = false)")
+        )
+        self.assertIsNone(
+            capturado(
+                "(((bucket_id = 'outro'::text) AND "
+                "(auth.uid() IS NOT NULL)) = false)"
+            )
+        )
+        self.assertIsNone(
+            capturado(
+                "(bucket_id = ('vtx-'::text || 'project-files'::text))"
+            )
+        )
+        # Espelho sintético da expressão ausente por comando:
+        # qual ausente vale true mesmo com with_check restrito;
+        # with_check ausente em UPDATE/ALL herda o qual restrito.
+        def restrita(cmd, qual, check):
+            base = check is not None if cmd == "INSERT" else qual is not None
+            return base and all(
+                e == "outro" for e in (qual, check) if e is not None
+            )
+
+        self.assertFalse(restrita("UPDATE", None, "outro"))
+        self.assertFalse(restrita("ALL", None, "outro"))
+        self.assertFalse(restrita("INSERT", None, None))
+        self.assertFalse(restrita("SELECT", None, None))
+        self.assertTrue(restrita("UPDATE", "outro", None))
+        self.assertTrue(restrita("ALL", "outro", None))
+        self.assertTrue(restrita("INSERT", None, "outro"))
+        self.assertTrue(restrita("SELECT", "outro", None))
+        self.assertFalse(restrita("UPDATE", "outro", "vtx-project-files"))
+        # Espelho sintético da igualdade por tipo: citext ignora
+        # caixa e bpchar ignora espaços finais, então literal
+        # capturado diferente de vtx-project-files casaria este
+        # bucket; só text mantém a igualdade exata conferida.
+        def casa(tipo, literal):
+            if tipo == "citext":
+                return literal.lower() == "vtx-project-files"
+            if tipo == "character(32)":
+                return literal.rstrip() == "vtx-project-files"
+            return literal == "vtx-project-files"
+
+        self.assertTrue(casa("citext", "VTX-PROJECT-FILES"))
+        self.assertTrue(casa("character(32)", "vtx-project-files "))
+        self.assertFalse(casa("text", "VTX-PROJECT-FILES"))
+        self.assertFalse(casa("text", "vtx-project-files "))
+        self.assertFalse(casa("text", "outro"))
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("expressão invertida", evidencia)
+        self.assertIn("expressão ausente por comando", evidencia)
+        # Espelho sintético herança/rule/view: filha ou mãe por
+        # herança, rule que não é _RETURN e view dependente do
+        # Storage abortam; tabela comum sem filha/rule/view e
+        # trigger do Storage com dono fora do cliente passam.
+        def fora_do_contrato(heranca, rule, view):
+            return bool(heranca or (rule and rule != "_RETURN") or view)
+
+        self.assertTrue(fora_do_contrato("filha", None, None))
+        self.assertTrue(fora_do_contrato("mae", None, None))
+        self.assertTrue(fora_do_contrato(None, "reescreve", None))
+        self.assertTrue(fora_do_contrato(None, None, "v"))
+        self.assertFalse(fora_do_contrato(None, "_RETURN", None))
+        self.assertFalse(fora_do_contrato(None, None, None))
+        self.assertIn("citext", evidencia)
+        self.assertIn("herança, rule ou view", evidencia)
+        self.assertIn("quarta correção", evidencia.lower())
+        # Espelho sintético da quarta revisão: view dependente de
+        # vtx_storage, secdef fora do contrato executável pelo
+        # cliente, tabela estrangeira e bucket_id/id
+        # generated/identity abortam; função do contrato, secdef
+        # sem citação ou sem execute do cliente e coluna comum
+        # passam.
+        def secdef_fora(nome, cita, execute_cliente):
+            return bool(
+                not nome.startswith("vtx_storage_")
+                and cita
+                and execute_cliente
+            )
+
+        self.assertTrue(secdef_fora("ler_objetos", True, True))
+        self.assertFalse(
+            secdef_fora("vtx_storage_reservar_upload", True, True)
+        )
+        self.assertFalse(secdef_fora("somar", False, True))
+        self.assertFalse(secdef_fora("ler_objetos", True, False))
+        for gerada, identidade in (("s", ""), ("", "a"), ("", "d")):
+            self.assertTrue(bool(gerada or identidade))
+        self.assertFalse(bool("" or ""))
+        # Espelho do bloqueio do revisor dedicado (comentário
+        # 7833463532): trigger SECURITY DEFINER em vtx_storage com
+        # nome arbitrário e dono privilegiado aborta; SECURITY
+        # INVOKER passa nesta conferência e trigger interno do
+        # sistema não conta.
+        def trigger_fora(secdef, interno):
+            return bool(secdef and not interno)
+
+        self.assertTrue(trigger_fora(True, False))
+        self.assertFalse(trigger_fora(False, False))
+        self.assertFalse(trigger_fora(True, True))
+        # Espelho do bloqueio do revisor dedicado (comentário
+        # 7834542578): secdef executável citando o Storage com
+        # identificador entre aspas ou objects/buckets sem
+        # qualificação via search_path aborta; função legítima
+        # sem dependência do Storage passa.
+        def cita_storage(corpo, proconfig=""):
+            normalizado = corpo.lower().replace('"', "")
+            limpo = re.sub(
+                r"--.*", " ",
+                re.sub(
+                    r"/\*.*?\*/", " ", normalizado, flags=re.DOTALL
+                ),
+            )
+            colapsado = re.sub(
+                r"\s*\.\s*", ".",
+                re.sub(r"[^a-z0-9_.]+", " ", limpo),
+            )
+            via_search_path = "search_path" in normalizado or (
+                proconfig.startswith("search_path=")
+                and "storage" in proconfig
+            )
+            sem_literal = re.sub(
+                r"\$\$.*?\$\$",
+                " ",
+                re.sub(
+                    r"\$([a-z_][a-z0-9_]*)\$.*?\$\1\$",
+                    " ",
+                    re.sub(r"'(?:[^']|'')*'", " ", limpo),
+                    flags=re.DOTALL,
+                ),
+                flags=re.DOTALL,
+            )
+            execute_opaco = bool(
+                re.search(
+                    r"\bexecute\b",
+                    re.sub(
+                        r"\bexecute\s*(?:\(\s*)*\s*"
+                        r"(?:\)\s*)*(?:::[a-z_.]+)?\s*"
+                        r"(?:;|,|into\b|using\b|loop\b|:=|\n)",
+                        " ",
+                        sem_literal + ";",
+                    ),
+                )
+                or re.search(r"\bdblink(_exec)?\s", colapsado)
+            )
+            dinamico_opaco = bool(
+                re.search(r"\bexecute\b", colapsado)
+                and (
+                    re.search(
+                        r"\b(chr|encode|decode|convert_from)\s",
+                        colapsado,
+                    )
+                    or (
+                        re.search(r"\bstorage\b", colapsado)
+                        and re.search(
+                            r"\b(objects|buckets)\b", colapsado
+                        )
+                    )
+                    or re.search(r"\be'", limpo)
+                    or "||" in limpo
+                    or re.search(
+                        r"\b(concat|concat_ws|format|"
+                        r"array_to_string|string_agg|reverse)\s",
+                        colapsado,
+                    )
+                )
+            )
+            def codigo(texto):
+                # Espelho da varredura lexical pg_temp: consome
+                # comentário/literal/identificador na ordem.
+                texto = texto.lower()
+                saida = []
+                i = 0
+                while i < len(texto):
+                    par = texto[i:i + 2]
+                    c = texto[i]
+                    if par == "--":
+                        fim = texto.find("\n", i)
+                        i = len(texto) if fim < 0 else fim + 1
+                        saida.append(" ")
+                    elif par == "/*":
+                        profundidade = 1
+                        i += 2
+                        while i < len(texto) and profundidade:
+                            if texto[i:i + 2] == "/*":
+                                profundidade += 1
+                                i += 2
+                            elif texto[i:i + 2] == "*/":
+                                profundidade -= 1
+                                i += 2
+                            else:
+                                i += 1
+                        saida.append(" ")
+                    elif c == '"':
+                        i += 1
+                        while i < len(texto):
+                            if texto[i] == '"':
+                                if texto[i + 1:i + 2] == '"':
+                                    i += 2
+                                else:
+                                    i += 1
+                                    break
+                            else:
+                                i += 1
+                        saida.append(" ")
+                    elif c == "'" or (
+                        c in "ebx"
+                        and texto[i + 1:i + 2] == "'"
+                        and (
+                            i == 0
+                            or not re.match(
+                                r"[a-z0-9_$]", texto[i - 1]
+                            )
+                        )
+                    ):
+                        if c != "'":
+                            i += 1
+                        i += 1
+                        while i < len(texto):
+                            if texto[i] == "\\":
+                                i += 2
+                            elif texto[i] == "'":
+                                if texto[i + 1:i + 2] == "'":
+                                    i += 2
+                                else:
+                                    i += 1
+                                    break
+                            else:
+                                i += 1
+                        saida.append("\x01lit\x02")
+                    elif c == "$" and re.match(
+                        r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                    ):
+                        tag = re.match(
+                            r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                        ).group(0)
+                        fim = texto.find(tag, i + len(tag))
+                        i = (
+                            len(texto)
+                            if fim < 0
+                            else fim + len(tag)
+                        )
+                        saida.append("\x01lit\x02")
+                    else:
+                        saida.append(c)
+                        i += 1
+                return "".join(saida)
+
+            cod = codigo(corpo)
+            execute_codigo = bool(
+                re.search(
+                    r"\bexecute\b",
+                    re.sub(
+                        r"\bexecute\s*(?:\(\s*)*\x01lit\x02"
+                        r"\s*(?:\)\s*)*(?:::[a-z_.]+)?\s*"
+                        r"(?:;|,|into\b|using\b|loop\b|:=|\n)",
+                        " ",
+                        cod + ";",
+                    ),
+                )
+                or re.search(
+                    r"\b(spi_\w+|dblink\w*|eval|exec)\s*\(",
+                    cod,
+                )
+                or re.search(r"\bcopy\b[^;]*\bprogram\b", cod)
+            )
+            return bool(
+                execute_codigo
+                or re.search(
+                    r"storage\s*\.\s*(objects|buckets)\b",
+                    normalizado,
+                )
+                or "vtx_storage_" in normalizado
+                or re.search(
+                    r"\b(from|join|into|update|table)\s+"
+                    r"(only\s+)?(objects|buckets)\b",
+                    normalizado,
+                )
+                or re.search(
+                    r"storage\.(objects|buckets)\b", colapsado
+                )
+                or re.search(r"vtx_\s*storage", colapsado)
+                or re.search(
+                    r"\b(from|join|into|update|table)\s+"
+                    r"(only\s+)?(objects|buckets)\b",
+                    colapsado,
+                )
+                or "u&" in limpo
+                or (
+                    re.search(r"/\*|\*/", limpo)
+                    and re.search(
+                        r"\b(storage|objects|buckets|vtx)", limpo
+                    )
+                )
+                or dinamico_opaco
+                or execute_opaco
+                or (
+                    via_search_path
+                    and re.search(
+                        r"\b(objects|buckets)\b", normalizado
+                    )
+                )
+            )
+
+        self.assertTrue(
+            cita_storage('select * from "storage"."objects"')
+        )
+        self.assertTrue(
+            cita_storage('select * from "Storage" . "Buckets"')
+        )
+        self.assertTrue(
+            cita_storage(
+                "set search_path = storage; select * from objects"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "select * from buckets",
+                "search_path=storage, public",
+            )
+        )
+        self.assertTrue(
+            cita_storage('select * from "vtx_storage_objects"')
+        )
+        self.assertFalse(
+            cita_storage("select * from public.produtos")
+        )
+        self.assertFalse(cita_storage("return a + b"))
+        # Sexta revisão: comentário entre tokens, parênteses,
+        # concatenação dinâmica e escape Unicode abortam;
+        # comentário comum e execute comum passam.
+        self.assertTrue(
+            cita_storage("select * from storage/**/.objects")
+        )
+        self.assertTrue(
+            cita_storage(
+                "select * from storage /*x*/ . /*y*/ objects"
+            )
+        )
+        self.assertTrue(
+            cita_storage("select * from /*x*/ objects")
+        )
+        self.assertTrue(cita_storage("select * from (objects)"))
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from storage' || '.objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from vtx_' || 'storage_objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                'select * from U&"stor\\0061ge"."objects"'
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute format('select * from %I.%I',"
+                " 'storage', 'objects')"
+            )
+        )
+        self.assertFalse(
+            cita_storage("-- lista objects do cliente\nreturn 1")
+        )
+        self.assertFalse(
+            cita_storage(
+                "execute 'select * from public.produtos'"
+            )
+        )
+        self.assertIn("quinta correção", evidencia.lower())
+        # Sétima revisão (bloqueio do revisor dedicado do
+        # ChatGPT, comentário 7836384566): fragmentação do nome
+        # em SQL dinâmico aborta fail-closed; execute de literal
+        # simples e concatenação sem execute passam.
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from ' || 'stor'"
+                " || 'age.objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from s' || 'torage.buckets'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from storage.ob' || 'jects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from vtx_stor'"
+                " || 'age_objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute concat('select * from stor',"
+                " 'age.objects')"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute format('select * from %s%s',"
+                " 'stor', 'age.objects')"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "q := 'select * from ' || 'stor'"
+                " || 'age.objects'; execute q"
+            )
+        )
+        self.assertFalse(cita_storage("return 'a' || 'b'"))
+        self.assertIn("sexta correção", evidencia.lower())
+        self.assertIn("sétima correção", evidencia.lower())
+        # Oitava revisão (bloqueio do revisor dedicado do
+        # ChatGPT, comentário 7837100244): SQL dinâmico
+        # parametrizado aborta fail-closed; literal estático,
+        # using e citação em literal passam. Auxiliar alcançável
+        # por chamada de função privilegiada executável pelo
+        # cliente conta, mesmo sem execute direto do cliente.
+        for corpo in (
+            "begin execute p_sql; end",
+            "execute v_sql",
+            "execute $1",
+            "execute (p_sql)",
+            "q := p_sql; execute q",
+            "execute get_sql()",
+            "for r in execute p_sql loop end loop",
+            "return query execute p_sql",
+            "select dblink(p_sql)",
+            "select dblink_exec(p_sql)",
+        ):
+            self.assertTrue(cita_storage(corpo), corpo)
+        for corpo in (
+            "execute 'select * from public.produtos'",
+            "execute 'select * from public.produtos' into v",
+            "execute 'select $1' using p_id",
+            "execute ('select 1');",
+            "execute $$select * from public.produtos$$",
+            "execute $q$select 1$q$ into v",
+            "for r in execute 'select 1' loop end loop",
+            "return 'execute p_sql'",
+            "raise notice 'execute'; return 1",
+        ):
+            self.assertFalse(cita_storage(corpo), corpo)
+
+        def alcancavel(chamadas, executaveis):
+            vistos = set(executaveis)
+            fila = list(executaveis)
+            while fila:
+                atual = fila.pop()
+                for alvo in chamadas.get(atual, ()):
+                    if alvo not in vistos:
+                        vistos.add(alvo)
+                        fila.append(alvo)
+            return vistos
+
+        grafo = {"wrapper": ("auxiliar",), "auxiliar": ("interno",)}
+        self.assertEqual(
+            alcancavel(grafo, ("wrapper",)),
+            {"wrapper", "auxiliar", "interno"},
+        )
+        self.assertNotIn("auxiliar", alcancavel(grafo, ()))
+        self.assertIn("oitava correção", evidencia.lower())
+        # Nona revisão (sondagem limitada sobre a HEAD com a
+        # oitava correção): delimitador dentro de literal ou
+        # comentário escondia o execute parametrizado da
+        # remoção por regex em sequência, e executor dinâmico
+        # sem a palavra execute escapava; varredura lexical
+        # fecha fail-closed sem sobrebloquear literal comum.
+        for corpo in (
+            "begin x := $$'$$; execute p_sql; y := $$'$$; end",
+            "begin x := $q$'$q$; execute p_sql; "
+            "y := $q$'$q$; end",
+            "begin x := '/*'; execute p_sql; y := '*/'; end",
+            "begin x := 'a /* b'; execute p_sql; "
+            "y := 'c */ d'; end",
+            "begin x := '--'; execute p_sql; end",
+            "begin x := '-- nota'; execute p_sql; end",
+            "x = 'a\\''; cursor.execute(p_sql); y = 'b'",
+            "spi_exec_query(p_sql)",
+            "perform spi_exec(p_sql)",
+            "eval(p_sql)",
+            "exec(p_sql)",
+            "copy (select * from public.produtos) "
+            "to program 'cat'",
+        ):
+            self.assertTrue(cita_storage(corpo), corpo)
+        for corpo in (
+            "return '/*'",
+            "return $$don't$$",
+            "/* nota */ return 'a'",
+            "execute $$select 'a'$$",
+            "x := '/*'; return 1; y := '*/'",
+            "x := $$'$$; return 1",
+            "execute (('select 1'));",
+            "cursor.execute('select 1', p_id)",
+            "return 'eval(p_sql)'",
+            "/* spi_exec_query(p) */ return 1",
+            "copy public.produtos to stdout",
+        ):
+            self.assertFalse(cita_storage(corpo), corpo)
+        self.assertIn("nona correção", evidencia.lower())
+        self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):
         # Espelho sintético do padrão gravado na migração: CR/LF e

@@ -160,3 +160,46 @@ em união sobre a main pós-#766, ids únicos).
 Declaração de reuso: reaproveitados o contrato, o documento de
 pontos de aprovação, o retrato versionado e esta evidência,
 ampliados sem duplicar; nenhum mecanismo novo foi criado.
+
+## Continuidade da revisão (rodada das 08:05)
+
+Revisor corretor independente retomou o PR na HEAD
+`6de13cbc7d2e86d5d5f9f49704e95187223fc11b`, CI 22/22 verde
+reconferido; o parecer favorável do revisor dedicado do
+ChatGPT (comentário 7838323482) cobria a HEAD anterior
+`603da6306f2599ca10faa000b35690ed3b924066` e foi reconciliado
+sem duplicar, supersedido pela correção abaixo, que exige
+veredito novo na HEAD final exata. Sincronização em união sem
+reversão sobre a `main`
+`552aa35ef89b7462810114c21637de0fc1dec657` (pós-#756: mestre
+só a linha VTX-250 sobre a nota VTX-154 da main, diário uma
+entrada `em andamento`, frequência em união, arquivos da main
+preservados, ROADMAP fora do diff com paridade no gate de
+qualidade). Sondagem limitada, só com frases sintéticas,
+reproduziu variantes restantes do mesmo mecanismo escapando e
+fechou no mesmo contrato: contraste sem vírgula ("por outro
+lado", "de fato", "na prática", "na realidade", "ao mesmo
+tempo", "em compensação", "de outro lado") legitimando a
+afirmação seguinte, conclusão com verbo no passado, trava
+dada como acionada, habilitada, em funcionamento ou de pé,
+exigência de revisão dada como ativa, merge dado como só
+entrando ou indo com aprovação, valores "trinta" e "eleven",
+checks ou PR dados como dispensáveis, revisão ou aprovação
+dada como opcional, facultativa ou dispensável, bypass dado
+como configurado e administradores com passe livre, sem
+sobrebloquear a meta-negação correspondente, prosa negada nem
+plano futuro. Regressões sintéticas novas no mesmo arquivo:
+23 frases contraditórias recusadas e 8 legítimas aceitas
+(sondagem do revisor 29/29 e 10/10); contrato local em árvore
+simulada, ruff indisponível local declarado, lint e suíte
+completa no CI integral da HEAD final. Reverificação
+somente-leitura confirmou `main` protegida, ruleset 29515867
+ativo sem bypass e `allow_auto_merge: false`, com as mesmas
+lacunas e nenhuma alteração administrativa. Frequência deste
+revisor registrada em união (373 registros, ids únicos).
+Declaração de reuso: reaproveitados o contrato, o documento de
+pontos de aprovação, o retrato versionado e esta evidência,
+ampliados sem duplicar; nenhum mecanismo novo foi criado.
+Parcial nomeada preservada: pendência dono Samuel (A2, com
+VTX-172/VTX-227) inalterada, incluindo a evidência de recusa
+de push direto em teste controlado e autorizado.

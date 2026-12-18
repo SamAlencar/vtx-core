@@ -95,6 +95,16 @@ nenhuma alteração administrativa:
   recusam no mesmo contrato, sem sobrebloquear meta-negação
   com "ou que", prosa negada nem plano futuro, com evidência em
   `docs/evidencias/vtx-250-followup-coordenacao-2026-12-18.md`.
+  Continuidade da revisão na rodada das 08:05, sincronizada em
+  união sobre a `main` atual e reverificada somente-leitura com
+  as mesmas lacunas: contraste sem vírgula legitimando a
+  afirmação seguinte, conclusão com verbo no passado, trava
+  dada como acionada ou habilitada, exigência de revisão dada
+  como ativa, merge dado como só entrando com aprovação,
+  valores "trinta"/"eleven", checks ou PR dados como
+  dispensáveis e revisão dada como opcional também recusam no
+  mesmo contrato, sem sobrebloquear meta-negação, prosa negada
+  nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

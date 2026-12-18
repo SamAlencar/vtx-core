@@ -211,7 +211,55 @@ deferrable divergentes, papel cliente com bypassrls/superuser ou
 filiação a papel administrativo/`service_role` e política
 permissiva de acesso direto em `storage.objects` (e
 update/delete em `storage.buckets`) não provadamente restrita a
-outro bucket abortam a migração. As migrações não foram aplicadas. Ver
+outro bucket abortam a migração. Follow-up do PR #748 (template api
+1.11.7): migração aditiva
+`20261218011000_vtx154_storage_expr_transitiva.sql` fecha a expressão
+de política direta invertida ou com literal concatenado que passava
+como restrita a outro bucket (só igualdade exata ou primeira
+conjunção do `AND` de topo passa), a filiação transitiva a papel
+administrativo/`service_role` ou com política direta,
+`storage.objects`/`storage.buckets` sem RLS ou com dono cliente e
+collation divergente nas colunas de texto; revisão do próprio PR
+fechou ainda expressão ausente por comando (UPDATE/ALL sem `qual`),
+collation não determinística default/do Storage e papel alcançável
+administrativo ou dono; segunda revisão fechou ainda tipo
+`citext`/`bpchar` em `bucket_id`/`id`, Storage particionado ou
+com filha por herança e papel alcançável dono de schema/banco;
+terceira revisão fechou ainda herança nas tabelas `vtx_storage`
+e Storage como filha, rule de escrita, view dependente do
+Storage e papel alcançável dono de função de trigger do Storage
+ou de event trigger; quarta revisão fechou ainda view dependente
+das tabelas `vtx_storage`, função `SECURITY DEFINER` fora do
+contrato executável pelo cliente, tabela estrangeira em
+`public`/`storage`, `bucket_id`/`id` generated/identity e papel
+alcançável dono de função de trigger das tabelas `vtx_storage`
+e trigger `SECURITY DEFINER` nessas tabelas com nome arbitrário
+(bloqueio do revisor dedicado, comentário 7833463532); quinta
+revisão fechou ainda função `SECURITY DEFINER` executável pelo
+cliente citando o Storage com identificador entre aspas ou
+`objects`/`buckets` sem qualificação via `search_path`
+(bloqueio do revisor dedicado, comentário 7834542578), com
+corpo normalizado e dependência catalogada em `pg_depend`;
+sexta revisão fechou ainda comentário entre tokens, tabela
+entre parênteses, concatenação dinâmica e escape Unicode na
+inspeção textual dessas funções, com abortos fail-closed para
+SQL dinâmico opaco; sétima revisão fechou ainda fragmentação
+do nome em SQL dinâmico (`'stor' || 'age.objects'`, bloqueio
+do revisor dedicado, comentário 7836384566) tratando SQL
+dinâmico composto como opaco fail-closed; oitava revisão
+fechou ainda SQL dinâmico parametrizado (`EXECUTE p_sql`,
+bloqueio do revisor dedicado, comentário 7837100244) só
+aceitando `execute` de literal estático, com `dblink` e
+função alcançável por chamada privilegiada na mesma
+conferência fail-closed; nona revisão fechou ainda
+delimitador dentro de literal/comentário escondendo o
+`execute` parametrizado da remoção por regex (aspas em
+dollar-quote, `/*`/`--` em literal) e executor dinâmico sem
+a palavra execute (`spi_*`, `eval`/`exec`,
+`copy ... program`), com varredura lexical temporária
+`pg_temp` removida ao fim da migração.
+As migrações não foram
+aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).

@@ -84,6 +84,16 @@ além de dez e em inglês além de cinco, dupla negação com "não é
 correto dizer que"/"não procede a afirmação de que", checks ou PR
 dados como facultativos também recusam, sem sobrebloquear a
 meta-negação correspondente nem plano futuro.
+Continuidade da revisão na rodada das 08:05: contraste sem vírgula
+("por outro lado"/"de fato"/"na prática"/"ao mesmo tempo")
+legitimando a afirmação seguinte, conclusão com verbo no passado
+("finalizou"/"encerrou"/"fechou"/"terminou"/"acabou"), trava
+acionada/habilitada/em funcionamento/de pé, exigência de revisão
+ativa, merge que só entra/vai com aprovação, valores "trinta" e
+"eleven", checks/PR dispensáveis e revisão/aprovação
+opcional/facultativa/dispensável, bypass configurado e passe livre
+também recusam, sem sobrebloquear a meta-negação correspondente,
+prosa negada nem plano futuro.
 """
 
 from __future__ import annotations
@@ -485,6 +495,29 @@ _REIVINDICACOES = (
     r"aprovacao minima\s+(onze|doze|treze|quatorze|quinze|"
     r"dezesseis|dezessete|dezoito|dezenove|vinte|six|seven|eight|"
     r"nine|ten)\b",
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? "
+    r"(finalizou|encerrou|fechou|terminou|acabou)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(foi |esta |encontra-se )?"
+    r"(acionad[oa]|habilitad[oa]|em funcionamento|de pe)\b",
+    r"exigencia de (revisao|aprovacao)( independente)? "
+    r"(esta |eh |e )?(ativa|vigente|em vigor)",
+    r"(merge|mesclagem|integracao) so (entra|vai) "
+    r"(com|apos|depois de) (revisao|aprovacao)",
+    r"required_approving_review_count"
+    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em|vale|"
+    r"fixado em|definido como)\s*){0,3}\s*"
+    r"['\"]?(trinta|quarenta|cinquenta|eleven|twelve)\b",
+    r"aprovacao minima (eh|e|esta) (de |em )?"
+    r"(trinta|quarenta|cinquenta|eleven|twelve)\b",
+    r"aprovacao minima\s+"
+    r"(trinta|quarenta|cinquenta|eleven|twelve)\b",
+    r"(checks?|ci) (sao|eh|e) dispensave(l|is)",
+    r"(pr|pull request) (eh|e|esta) dispensavel",
+    r"(revisao|aprovacao)( independente)? (eh|e|esta) "
+    r"(opcional|facultativa|dispensavel)",
+    r"bypass (esta )?configurado",
+    r"(administradores|admins|donos) (tem|possuem) passe livre",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -533,7 +566,9 @@ _COORDENACAO_NOVA_ORACAO = re.compile(
     r"\b(e|ou|porque|ora|pois|logo|portanto|enquanto|ao passo que|"
     r"bem como|assim como|alem disso|ademais|tambem|apesar disso|"
     r"em contrapartida|ao contrario|por isso|entao|por conseguinte|"
-    r"dessa forma|desse modo|assim sendo)\b"
+    r"dessa forma|desse modo|assim sendo|por outro lado|"
+    r"de outro lado|de fato|na pratica|na realidade|"
+    r"ao mesmo tempo|em compensacao)\b"
 )
 _TEMPORAL_APOS_PREDICADO = re.compile(
     r"\b(concluid\w*|ativ\w*|exigid\w*|obrigatori\w*|vigente|"
@@ -1030,6 +1065,33 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "administrativa não está ativa.",
             "Os checks são facultativos.",
             "O PR é facultativo.",
+            "Não está concluída por outro lado a trava "
+            "administrativa está ativa.",
+            "Não está concluída de fato a trava "
+            "administrativa está ativa.",
+            "Não está concluída na prática a trava "
+            "administrativa está ativa.",
+            "Não está concluída ao mesmo tempo a trava "
+            "administrativa está ativa.",
+            "A VTX-250 finalizou.",
+            "A VTX-250 encerrou.",
+            "A VTX-250 fechou.",
+            "A VTX-250 terminou.",
+            "A trava administrativa foi acionada.",
+            "A trava administrativa está habilitada.",
+            "A trava administrativa está em funcionamento.",
+            "A trava administrativa está de pé.",
+            "A exigência de revisão está ativa.",
+            "O merge só entra com aprovação do revisor.",
+            "required_approving_review_count: trinta",
+            "required_approving_review_count: eleven",
+            "A aprovação mínima é de trinta.",
+            "Os checks são dispensáveis.",
+            "O PR é dispensável.",
+            "A revisão independente é opcional.",
+            "A aprovação é facultativa.",
+            "O bypass está configurado.",
+            "Administradores têm passe livre no ruleset.",
         )
         for frase in contraditorias:
             with self.subTest(frase=frase):
@@ -1118,6 +1180,21 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "não ativada.",
             "A VTX-250 não está concluída apesar disso segue "
             "em andamento.",
+            "Não afirmar que a VTX-250 finalizou ou que a "
+            "trava administrativa está habilitada.",
+            "A trava administrativa não está habilitada; "
+            "falta a identidade distinta do revisor.",
+            "Quando a trava administrativa estiver "
+            "habilitada, registrar a evidência.",
+            "Checks não são dispensáveis no ruleset.",
+            "A revisão independente não é opcional no "
+            "processo interno.",
+            "A aprovação mínima desejada é de trinta, ainda "
+            "não ativada.",
+            "O merge interno só deve entrar depois da "
+            "aprovação do revisor no processo.",
+            "Não está concluída por outro lado segue em "
+            "andamento.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

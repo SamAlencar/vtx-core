@@ -32,6 +32,16 @@ const dono = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const storage = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218011000_vtx154_storage_expr_transitiva.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -155,5 +165,68 @@ describe("endurecimento SQL VTX-154", () => {
     expect(dono).not.toContain("drop table");
     expect(dono).not.toContain("delete from");
     expect(dono).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("expressão invertida, filiação transitiva e collation abortam (follow-up do PR #748)", () => {
+    for (const trecho of [
+      "collation divergente nas tabelas vtx_storage",
+      "a.attcollation <> 0",
+      "storage.objects/buckets sem rls ou com dono cliente",
+      "not c.relrowsecurity",
+      "filiação transitiva administrativa",
+      "with recursive alcanca(member, roleid)",
+      "política permissiva de acesso direto do cliente em storage.",
+      "capturado <> 'vtx-project-files'",
+      "fecha = length(expr)",
+      "not col.collisdeterministic",
+      "collation não determinística nas tabelas do storage",
+      "papel alcançável administrativo ou dono",
+      "papel.rolbypassrls",
+      "when pol.cmd = 'insert' then pol.with_check is not null",
+      "c.relkind <> 'r'",
+      "pg_catalog.pg_inherits",
+      "format_type(a.atttypid, a.atttypmod) <> 'text'",
+      "ns.nspowner",
+      "db.datdba",
+      "else pol.qual is not null",
+      "herança, rule, view ou tabela estrangeira",
+      "inh.inhparent = c.oid or inh.inhrelid = c.oid",
+      "r.rulename <> '_return'",
+      "pg_catalog.pg_event_trigger",
+      "et.evtowner",
+      "t.tgfoid",
+      "a.attgenerated <> ''",
+      "a.attidentity <> ''",
+      "c.relkind = 'f'",
+      "função security definer fora do contrato",
+      "pr.prosecdef",
+      "lower(pr.prosrc)",
+      "storage\\s*\\.\\s*(objects|buckets)\\y",
+      "(from|join|into|update|table)",
+      "search_path=%storage%",
+      "corpo_limpo",
+      "corpo_norm",
+      "corpo_limpo ~ 'u&'",
+      "corpo_limpo ~ '\\|\\|'",
+      "pg_catalog.pg_depend",
+      "d.objid = f.oid",
+      "acl.privilege_type = 'execute'",
+      "corpo_sem_literal",
+      "funcoes_alcancaveis",
+      "dblink(_exec)?",
+      "f.proacl is null",
+      "trigger security definer nas tabelas",
+      "not t.tgisinternal",
+      "create function pg_temp.vtx154_codigo",
+      "drop function pg_temp.vtx154_codigo(text)",
+      "pg_temp.vtx154_codigo(prosrc) as codigo",
+      "chr(1) || 'lit' || chr(2)",
+      "spi_\\w+|dblink\\w*|eval|exec",
+      "copy\\y[^;]*\\yprogram\\y",
+    ]) {
+      expect(storage).toContain(trecho);
+    }
+    expect(storage).not.toContain("drop table");
+    expect(storage).not.toContain("delete from");
+    expect(storage).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });
