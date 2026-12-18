@@ -12,6 +12,16 @@ const sql = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const ambiente = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218001000_vtx154_ambiente_divergente.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -92,5 +102,27 @@ describe("endurecimento SQL VTX-154", () => {
     expect(sql).toContain("revoke all on table public.vtx_storage_objects");
     expect(sql).toContain("política inesperada nas tabelas vtx_storage");
     expect(sql).not.toMatch(/grant (insert|update|delete|all)[^;]*to authenticated/);
+  });
+  it("ambiente pré-criado divergente aborta (follow-up do PR #735)", () => {
+    for (const trecho of [
+      "vtx_storage_projects_quota_positiva",
+      "vtx_storage_members_papel",
+      "vtx_storage_reservations_status",
+      "vtx_storage_objects_sha256_formato",
+      "coluna do contrato ausente ou divergente",
+      "pk/fk/unique do contrato ausente",
+      "grant de tabela/coluna fora do contrato",
+      "trigger ou view inesperados",
+      "overload inesperado",
+      "p.proacl is null",
+      "grant de execução fora do contrato",
+      "aclexplode(a.attacl)",
+    ]) {
+      expect(ambiente).toContain(trecho);
+    }
+    expect(ambiente.match(/drop constraint if exists/g)).toHaveLength(7);
+    expect(ambiente).not.toContain("drop table");
+    expect(ambiente).not.toContain("delete from");
+    expect(ambiente).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });

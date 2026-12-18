@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.5 — 2026-12-18
+
+- Follow-up do PR #735 (VTX-154, parcial nomeada): migração aditiva `20261218001000_vtx154_ambiente_divergente.sql` fecha o ambiente pré-criado divergente — constraints inline restantes (cota/uso, papel, status, cronologia, SHA-256) recriadas com a definição exata e abortando em PK/FK/unique/coluna divergente, grant de tabela/coluna ou de execução fora do contrato (inclusive `proacl` nulo, que é execute para public), trigger/view inesperados e overload das funções `vtx_storage_*`. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+
 ## 1.11.4 — 2026-12-17
 
 - Endurecimento fail-closed da camada SQL VTX-154 em migração aditiva `20261217230000_vtx154_endurecimento_sql.sql`: constraints de tabela para tamanho até 50.000.000 bytes, validade da reserva até 2h15, content-type MIME sem controle e chave UUID/UUID; as cinco funções `SECURITY DEFINER` com `search_path = pg_catalog`; reserva e confirmação recusando tamanho acima do teto do bucket; `metadata.size` com 1 a 8 dígitos antes da conversão; trava compartilhada na linha do vínculo; correção do revisor recria constraints homônimas com a definição exata, prende a chave ao projeto da linha e reafirma RLS/grants/políticas. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento.

@@ -141,8 +141,14 @@ Bundle corrompido com nome/carimbo válidos também não conta: só entra no
 conjunto mantido quem prova restauração (clone espelho + `fsck` em
 temporário, como no `--verificar`); quem não prova é preservado como não
 reconhecido e a seleção é refeita sem ele, para a retenção mínima nunca
-ficar só com lixo que não restaura nada. O custo é proporcional ao
-conjunto mantido (no máximo as janelas GFS), não ao excedente removido.
+ficar só com lixo que não restaura nada. Bundle válido de outro
+repositório também não conta nem autoriza apagar: sem commit em comum
+com a referência (snapshot recém-criado, ou o mais recente), ele é
+preservado como não reconhecido — no conjunto mantido a seleção é
+refeita sem ele e no excedente ele não é apagado (corrompido continua
+removível). Histórico reescrito sem commit em comum com a referência é
+preservado pelo mesmo critério, nunca apagado no escuro. O custo é
+proporcional ao conjunto mantido e ao excedente conferido.
 Qualquer entrada conhecida do espelho (`HEAD`, `config`, `objects`,
 `refs`, `packed-refs`, `hooks`, `info`) como link simbólico recusa a
 execução antes de qualquer operação Git no espelho — e link em qualquer
@@ -154,9 +160,13 @@ duplicada, valor plantado ou obrigatória ausente também recusa):
 chave de comando plantada
 no destino (`core.sshCommand`, `credential.helper`, `core.hooksPath`,
 `include.path`, `remote.origin.uploadpack` etc.) recusa antes de qualquer
-operação Git, assim como `commondir`/`config.worktree`/
-`objects/info/alternates`, que redirecionam o Git ou fazem o bundle
-incluir objetos de outro repositório. Autenticação legítima vem do
+operação Git, assim como `commondir`/`config.worktree`/`shallow`/
+`info/grafts`/`objects/info/alternates`, que redirecionam o Git, truncam
+ou reescrevem a história ou fazem o bundle incluir objetos de outro
+repositório. Hook plantado em `hooks/` (arquivo regular, não só link)
+também recusa antes de qualquer operação Git — o `clone --mirror` só
+grava amostras `.sample`, ignoradas pelo Git; hook legítimo vem do
+ambiente, nunca do destino. Autenticação legítima vem do
 ambiente (SSH agent, Credential Manager global, `GIT_SSH_COMMAND`), nunca
 da config local do espelho. O
 relatório é gravado por temporário imprevisível criado com `O_EXCL` e
@@ -213,7 +223,11 @@ temporário descartável):
   restaurável. Pré-requisito no cabeçalho (história incompleta) e
   capability fora de `object-format` (ex.: `filter`, bundle parcial)
   também recusam, e contagem `refs` do relatório divergente das refs
-  do bundle alerta `bundle_refs_divergentes`. O destino não é tocado; o
+  do bundle alerta `bundle_refs_divergentes`. Duração do item maior que
+  a duração total registrada, RTO maior que a duração do item ou soma
+  das durações dos itens maior que o total também alertam
+  `metricas_inconsistentes`: métrica maior que o intervalo que a contém
+  é evidência montada, não medição. O destino não é tocado; o
   custo da verificação é proporcional ao tamanho do snapshot. `refs` não inteiro positivo, métricas RPO/RTO/duração fora
   do formato gravado ou `ultimo_dado_recuperavel_em` não canônico alertam
   `metricas_inconsistentes`; nome duplicado só por caixa alerta

@@ -129,6 +129,36 @@ Python/Vitest; PostgreSQL real, pgTAP e RLS comportamental seguem
 não executados (pendência nomeada abaixo), CI integral na HEAD final
 exata é o gate.
 
+## Follow-up nomeado do revisor (ambiente pré-criado divergente)
+
+Sondagem sintética do revisor independente na revisão do PR #735
+(HEAD mesclada `ccc85db8`, merge `25369cbd`) reproduziu variantes
+do mesmo mecanismo fora daquela HEAD: as tabelas nascem com
+`create table if not exists`, então ambiente onde já existiam
+divergentes mantinha constraints inline fracas/ausentes (cota/uso,
+papel do membro, status da reserva, cronologia, formato do
+SHA-256), PK/FK/unique ausentes (a confirmação depende de
+`on conflict (project_id,sha256)`), grant de coluna ou para papel
+fora do contrato (o `revoke` de tabela não alcança grant de coluna
+nem papel nomeado), trigger/view inesperados sobre as tabelas,
+overload das funções `vtx_storage_*` com outra assinatura e
+`proacl` nulo (padrão do PostgreSQL: execute para public). Correção
+em migração aditiva `20261218001000_vtx154_ambiente_divergente.sql`
+(template api 1.11.5), sem editar as anteriores: constraints
+restantes recriadas com nome e definição exata validando as linhas
+existentes; coluna do contrato com tipo/nulidade divergente,
+PK/FK/unique ausente ou não validada, grant de tabela/coluna/
+execução fora do contrato (dono, papéis administrativos da
+plataforma e `service_role` amplos; `authenticated` só select e
+execute em reservar/liberar; public/anon nada), trigger/view
+inesperados e overload abortam a migração. Sem sobrebloquear o
+ambiente do contrato: dono e `service_role` seguem amplos e
+`authenticated` mantém select/reservar/liberar. Regressões
+estruturais nos mesmos testes Python/Vitest; PostgreSQL real,
+pgTAP e RLS comportamental seguem não executados (pendência
+nomeada abaixo), CI integral na HEAD final exata é o gate.
+Produtor do follow-up não revisa nem mescla o próprio PR.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto
