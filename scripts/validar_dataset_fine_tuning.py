@@ -189,8 +189,8 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
 # ou pontuacao em volta, tambem esconde o agrupamento, ex.
 # 123a456a789a00. Nao e ditado nem simbolo, mas e o mesmo mecanismo
 # de separador entre grupos. Palavra inteira ou duas letras entre
-# grupos nao entra: unidade e prosa legitimas (mm, de, por) nao
-# podem virar separador.
+# grupos (follow-up do PR #774) tambem e separador quando repetida
+# entre os grupos do agrupamento: unidade/conector nao anonimiza.
 _LETRA_SOLTA = r"[^\W\d_]"
 _SEP_LETRA = (
     r"(?:\s*(?:[^\w]|_)*\s*" + _LETRA_SOLTA
@@ -229,7 +229,8 @@ _SEP_GRUPO = (
     r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
     r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
     r"\s*(?:[^\w]|_)*\s*"
-    r"|\s*(?i:[a-zá-ÿ]{2,})\s*"
+    r"|\s*(?:[^\w]|_)*\s*(?:[^\W\d_]{2,}(?:[-_][^\W\d_]+)*|[^\W\d_](?:[-_][^\W\d_]+)+)"
+    r"\s*(?:[^\w]|_)*\s*"
     r"|" + _SEP_LETRA + r")"
 )
 # Separador alternativo dos demais agrupamentos numericos: a classe
@@ -239,7 +240,11 @@ _SEP_GRUPO = (
 # qualquer sequencia sem letra nem digito, sem virgula
 # (lista/medida legitima), ou a letra solta; o CEP tambem sem
 # ponto (medida legitima 12345.678 mm).
-_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_LETRA_NUM + r")"
+_SEP_PALAVRA = (
+    r"(?:\s*(?:[^\w,]|_)*\s*(?:[^\W\d_]{2,}(?:[-_][^\W\d_]+)*|[^\W\d_](?:[-_][^\W\d_]+)+)"
+    r"\s*(?:[^\w,]|_)*\s*)"
+)
+_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_PALAVRA + r"|" + _SEP_LETRA_NUM + r")"
 _SEP_CEP = r"(?:(?:[^\w.,]|_)+|" + _SEP_LETRA_CEP + r")"
 _SEP_DIMENSAO = r"(?:(?:[^\w]|_)+|" + _SEP_LETRA_DIMENSAO + r")"
 # Mistura colada de x com outra letra ou simbolo entre os grupos de
@@ -280,14 +285,32 @@ _SEP_DIM_MISTO = (
 # nao viram dominio).
 _SEP_DOMINIO = r"(?:[^\w\s,;:()[\]{}<>\"']|_)+"
 
+# Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
+# grupos de qualquer tamanho, com separador simbolo, palavra ou
+# letra (pontuacao em volta inclusive) ou virgula/ponto e virgula
+# colados. Lista com virgula espacada, data/hora e dimensao/faixa
+# com x sao preservadas na varredura abaixo.
+_SEP_REAGRUP = (
+    r"(?:[^\w\d]+|[^\w\d]*[^\W\d_]+(?:[-_][^\W\d_]+)*[^\w\d]*)"
+)
 _PADRAO_GRUPOS_NUMERICOS = re.compile(
-    r"(?<!\w)\d{1,6}(?:(?:\s*(?:[^\w\d,;]+|[a-zá-ÿ]+)\s*)\d{1,6}){1,5}(?!\w)",
-    re.IGNORECASE,
+    r"(?<!\w)(?:[^\W\d_])?\d{1,13}(?:"
+    + _SEP_REAGRUP
+    + r"\d{1,13}){1,13}(?:[^\W\d_](?!\w)|(?!\w))"
+)
+# Mistura espacada com um so separador que nao e x, ou palavra
+# qualquer entre os grupos, tambem e IP quando os quatro octetos
+# sao validos (<= 255) e nao ha unidade depois do ultimo grupo:
+# faixa/lista de dimensoes (octeto invalido, unidade ou virgula)
+# continua legitima.
+_SEP_IP_MISTO = (
+    r"(?:[^\w\s\d]*)(x|×|[^\w\s\d]+|[^\W\d_]+(?:[-_][^\W\d_]+)*)"
+    r"(?:[^\w\s\d]*)"
 )
 _PADRAO_IP_MISTO_UM_NAO_X = re.compile(
-    r"(?<!\w)(\d{1,3})\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})"
-    r"\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})"
-    r"\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})(?!\w)",
+    r"(?<!\w)(\d{1,3})\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})"
+    r"\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})"
+    r"\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})(?!\w)",
     re.IGNORECASE,
 )
 
@@ -576,25 +599,67 @@ def _varrer_texto(valor, caminho, erros):
             erros.append(f"{caminho}:identificador_pessoal_{nome}")
 
     for candidato in _PADRAO_GRUPOS_NUMERICOS.finditer(normalizado):
-        grupos = re.findall(r"\d+", candidato.group())
+        texto = candidato.group()
+        grupos = re.findall(r"\d+", texto)
         tamanhos = tuple(len(grupo) for grupo in grupos)
         total = sum(tamanhos)
-        if (total == 11 and tamanhos != (3, 3, 3, 2)) or (
-            total == 14 and tamanhos != (2, 3, 3, 4, 2)
+        if not (
+            (total == 11 and tamanhos != (3, 3, 3, 2))
+            or (total == 14 and tamanhos != (2, 3, 3, 4, 2))
         ):
-            erros.append(f"{caminho}:identificador_pessoal_documento_reagrupado")
-            break
+            continue
+        separadores = re.split(r"\d+", texto)[1:-1]
+        limpos = [
+            re.sub(r"[^\w×]", "", sep, flags=re.UNICODE).lower()
+            for sep in separadores
+        ]
+        # Dimensao com x em todos os separadores e faixa de dimensoes
+        # (x, letra solta, x) nao sao documento reagrupado; a mistura
+        # de IP e decidida pela regra propria abaixo.
+        if all(sep in ("x", "×") for sep in limpos):
+            continue
+        if (
+            len(limpos) == 3
+            and limpos[0] in ("x", "×")
+            and limpos[2] in ("x", "×")
+            and len(limpos[1]) == 1
+            and limpos[1].isalpha()
+        ):
+            continue
+        # Lista com virgula/ponto e virgula espacados, decimal com
+        # uma so virgula e data/hora legitimas nao sobrebloqueiam.
+        if re.search(r"[,;]\s", texto):
+            continue
+        if len(grupos) == 2 and sum(
+            sep.count(",") + sep.count(";") for sep in separadores
+        ) == 1:
+            continue
+        if re.search(r"\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2}", texto) or (
+            re.search(r"\d{1,2}:\d{2}(:\d{2})?", texto)
+            and any("/" in sep or "-" in sep for sep in separadores)
+        ):
+            continue
+        erros.append(f"{caminho}:identificador_pessoal_documento_reagrupado")
+        break
 
     for candidato in _PADRAO_IP_MISTO_UM_NAO_X.finditer(normalizado):
-        separadores = [candidato.group(2), candidato.group(4), candidato.group(6)]
-        nao_x = [sep for sep in separadores if sep.strip().lower() != "x"]
-        if len(nao_x) != 1:
+        octetos = [int(candidato.group(i)) for i in (1, 3, 5, 7)]
+        separadores = [candidato.group(i) for i in (2, 4, 6)]
+        if any(octeto > 255 for octeto in octetos):
             continue
-        contexto = normalizado[max(0, candidato.start() - 80):min(len(normalizado), candidato.end() + 40)]
-        if re.search(r"\b(?:ip(?:v4)?|servidor|host|gateway|roteador|dns|endereço de rede|endereco de rede)\b", contexto, re.IGNORECASE):
+        if any("," in sep or ";" in sep for sep in separadores):
+            continue
+        depois = normalizado[candidato.end():candidato.end() + 12]
+        if re.match(r"\s*(?:mm|cm|km|m|pol|polegadas?)\b", depois, re.IGNORECASE):
+            continue
+        limpos = [
+            re.sub(r"[^\w×]", "", sep, flags=re.UNICODE).lower()
+            for sep in separadores
+        ]
+        nao_x = [sep for sep in limpos if sep not in ("x", "×")]
+        if nao_x:
             erros.append(f"{caminho}:identificador_pessoal_ip_misto")
             break
-
 
 def _varrer_livre(valor, caminho, erros, profundidade=0):
     """Parametros/propriedades: JSON raso, chave limpa, sem identificador."""

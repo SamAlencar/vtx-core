@@ -3,7 +3,8 @@
 ## Base e escopo
 
 - Repositório: SamAlencar/vtx-core.
-- Main reconfirmada pela API antes da produção: 29a4b981bab19f9d48f86b37564389b77802c99f (merge do PR #780).
+- Main reconfirmada antes da produção (merge do PR #780):
+  29a4b981bab19f9d48f86b37564389b77802c99f.
 - PR #774 mesclado; nenhum PR aberto da VTX-162 encontrado antes da produção.
 - Produtor pela rota exclusiva do conector GitHub, sem clone. Só valores sintéticos; nenhuma captura, dado real/pessoal, A2, custo, publicação, segredo ou mudança administrativa.
 
@@ -28,3 +29,24 @@ Reutilizados: validador existente, teste contratual existente, contrato de datas
 VTX-162 continua **não concluída**, status aguardando. Pendências inalteradas com donos: Samuel (lançamento, validação comercial até 3 clientes pagantes, decisão de ativar captura e provedor/custo); advogado + VTX-160 e encarregado VTX-083 (consentimento final/governança); produto (captura somente após opt-in, anonimizador na origem, vínculo fora do dataset, opt-out, expurgo e acesso restrito); qualidade/VTX-163 (lote real validado e evals). Nada disso foi executado.
 
 O produtor não revisa nem mescla o próprio PR. Revisor independente deve sincronizar em união sem reversão se a main avançar, aguardar CI integral verde na HEAD final exata, registrar correções e veredito citando essa HEAD e mesclar sem auto-merge/bypass.
+
+## Correção do revisor corretor independente (rodada das 09:05)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes e sobre-bloqueios na HEAD do produtor e fechou no
+mesmo validador: palavra com pontuação em volta, hífen/sublinhado ou
+outro alfabeto entre grupos; palavra repetida em cartão/telefone;
+palavra qualquer em IP; mistura espaçada com um separador não-x
+decidida por octetos válidos e ausência de unidade depois do último
+grupo, sem depender de palavra de contexto; reagrupamento com grupo
+de qualquer tamanho, muitos grupos, vírgula/ponto e vírgula colados
+e letra solta colada na borda. Sobre-bloqueios corrigidos sem
+afrouxar: dimensão com x em todos os separadores, faixa de
+dimensões, lista com vírgula espaçada, decimal com uma vírgula e
+data/hora. CI vermelho do produtor corrigido (linha em branco dupla
+no contrato) e sincronização em união sem reversão sobre a main
+pós-#778, preservando os arquivos desse PR. Regressões sintéticas
+novas no teste contratual; declaração de reuso acima vale também
+para esta correção (mesmo validador, teste, contrato, mestre, diário
+e frequência; pacote local retido do produtor subagente conferido
+nas variantes, sem duplicar PR).

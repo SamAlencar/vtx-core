@@ -851,7 +851,6 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
-
     def test_followup_162_mistura_palavra_e_reagrupamento(self):
         # Follow-up sintético: IP com um separador espaçado não-x em
         # contexto de rede, palavras entre grupos e CPF/CNPJ reagrupados.
@@ -880,6 +879,42 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Item 123 de 456 pecas.",
             "Medida 12345.678 mm e 01310,100 mm.",
             "Trecho 10 a 20 metros de parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_palavra_octeto_reagrupamento(self):
+        # Correcao do revisor: palavra com pontuacao em volta, palavra
+        # em cartao/telefone/IP, mistura um nao-x por octeto valido
+        # sem unidade e reagrupamento de qualquer tamanho de grupo.
+        for texto in (
+            "192 x 168 a 10 x 25",
+            "192 palavra 168 palavra 10 palavra 25",
+            "192 x 168 ponto 10 x 25 da rede.",
+            "Documento 123 (mm) 456 (mm) 789 (mm) 00 pediu.",
+            "Documento 123 mm. 456 mm. 789 mm. 00 pediu.",
+            "Documento 123 m_m 456 m_m 789 m_m 00 pediu.",
+            "Cartao 4111 mm 1111 mm 1111 mm 1111 pediu.",
+            "Cartao 4111 de 1111 de 1111 de 1111 pediu.",
+            "Documento 1234567.8901 pediu.",
+            "Documento 12,3456,789,00 pediu.",
+            "Documento 12 (mm) 3456 (mm) 789 (mm) 00 pediu.",
+            "a12.3456.789.00 pediu.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Parede 100 x 200 a 300 x 400 mm.",
+            "Parede 100 x 20 a 30 x 40 mm.",
+            "Medidas 1234 x 567 x 8901 mm.",
+            "Dimensao 10 por 20 por 30 por 40 cm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+            "Data 18/12/2026 hora 09:05:30.",
+            "Versao 1.2.3 do modelo.",
+            "Prosa 12 salas e 34 quartos.",
+            "Medida 12345,678901 mm.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto

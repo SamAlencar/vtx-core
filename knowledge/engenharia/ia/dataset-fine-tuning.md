@@ -191,19 +191,22 @@ específico pode ser reconhecível por quem conhece o projeto. Por isso o
 dataset fica em acesso restrito, fora de repositório público, e o opt-out
 da seção 5 continua valendo mesmo depois da anonimização.
 
-
 ### Follow-up sintético — mistura espaçada, palavras e reagrupamento
 
 O endurecimento posterior ao PR #774 mantém o mesmo validador e fecha
 três grafias ainda não cobertas: (1) IP com mistura espaçada de x e
-um único separador diferente de x, recusada quando o contexto declara
-host/rede (para não confundir faixa de dimensões como
-100 x 200 a 300 x 400 mm); (2) palavras ou sequências de duas ou
-mais letras repetidas entre grupos numéricos, que não anonimiza um
-identificador; e (3) CPF/CNPJ reagrupados em comprimentos de grupo
-não canônicos, conferidos pela soma de 11 ou 14 dígitos, sem depender
-de uma partição fixa. Os testes usam exclusivamente valores sintéticos
-e preservam dimensões, listas, medidas e trechos comuns.
+um único separador diferente de x, ou palavra qualquer entre os
+grupos, recusado quando os quatro octetos são válidos e não há
+unidade depois do último grupo (faixa/lista de dimensões como
+100 x 200 a 300 x 400 mm segue aceita); (2) palavras ou sequências
+de duas ou mais letras repetidas entre grupos numéricos de
+documento, cartão e telefone, com pontuação em volta inclusive,
+que não anonimizam um identificador; e (3) CPF/CNPJ reagrupados
+em comprimentos de grupo não canônicos de qualquer tamanho,
+conferidos pela soma de 11 ou 14 dígitos, sem depender de uma
+partição fixa. Os testes usam exclusivamente valores sintéticos
+e preservam dimensões, faixa, listas, medidas, data/hora, versão,
+prosa e trechos comuns.
 
 ## 5. Opção de sair (opt-out) e revogação
 
