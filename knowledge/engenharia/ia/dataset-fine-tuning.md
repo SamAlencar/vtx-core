@@ -138,8 +138,15 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    coordenadas com letra distinta do `x` de dimensão, que continua
    legítimo em `100x200x300x400 mm` — mistura colada de `x` com
    outra letra ou símbolo entre os grupos (`192x168a10a25`,
-   `-22x123456 -47a123456`) também recusa, sem sobrebloquear
-   lista/faixa de dimensões; palavra inteira ou duas letras
+   `-22x123456 -47a123456`) também recusa, assim como a mistura
+   espaçada de `x` com outra letra ou símbolo em IP com ao menos
+   dois separadores que não são `x` (`192 x 168 a 10 a 25`,
+   `192.168 x 10.25`) e ponto/vírgula colados na letra solta em
+   CEP, cartão e telefone (`01310.a100`, `4111,a1111...`) — a
+   exclusão de ponto/vírgula vale só para separador sem letra, que
+   preserva medida e lista —, sem sobrebloquear lista/faixa de
+   dimensões (`100 x 200 a 300 x 400 mm` tem um só separador que
+   não é `x`); palavra inteira ou duas letras
    entre grupos não vira separador, para unidade e prosa legítimas
    como `mm`, `de` e `por` não sobrebloquearem), ou
    sem formato — inclusive como número

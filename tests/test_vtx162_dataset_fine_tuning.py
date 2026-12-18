@@ -775,6 +775,21 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Servidor 192.168x10.25 da parede.",
             "Local -22x123456 -47a123456 da parede.",
             "Local -22a123456 -47x123456 da parede.",
+            # Mistura espacada de x com outra letra/simbolo em IP
+            # (revisor rodada 07:20): ao menos dois separadores que
+            # nao sao x; faixa/lista de dimensoes tem so um, ou
+            # virgula/ponto e virgula de lista.
+            "Servidor 192 x 168 a 10 a 25 da parede.",
+            "Servidor 192 a 168 x 10 a 25 da parede.",
+            "Servidor 192.168 x 10.25 da parede.",
+            "Servidor 192 x 168.10.25 da parede.",
+            "Servidor 192 X 168 A 10 A 25 da parede.",
+            # Ponto/virgula colados na letra solta em CEP, cartao e
+            # telefone: a exclusao vale so sem letra (medida/lista).
+            "Criar parede no CEP 01310.a100.",
+            "Criar parede no CEP 01310a,100.",
+            "Cartao 4111,a1111a1111a1111 da parede.",
+            "Ligar 11,a98765a4321 sobre a parede.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto
@@ -804,6 +819,11 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Trecho 10 a 20 metros de parede.",
             "Parede 100x200, 300x400 mm e 100x200 e 300x400 mm.",
             "Parede 100x200 a 300x400 mm, lista 100x200;300x400.",
+            "Parede 100 x 200 a 300 x 400 mm, 100 x 200 e "
+            "300 x 400 mm.",
+            "Parede 100 x 200, 300 x 400 mm; 100 x 200. "
+            "300 x 400 mm.",
+            "Lista 4111, 1111, 1111, 1111 pecas da parede.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto

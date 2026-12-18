@@ -521,6 +521,28 @@ tarefas:
       #770) durante a revisão (mestre só a linha VTX-162,
       diário uma entrada aguardando, frequência em união ids
       únicos, arquivos do #770 preservados).
+      Continuidade da revisão do PR #774 (rodada das 07:20,
+      HEAD 1ba335af8d934055cff055831dd723d3bb7413b9, CI 22/22
+      verde; aprovação do revisor dedicado comentário
+      7838322830 nessa HEAD reconciliada sem duplicar
+      veredito): sondagem
+      limitada só com sintético reproduziu mistura espaçada de
+      x com outra letra/símbolo em IP e ponto/vírgula colados
+      na letra solta em CEP/cartão/telefone escapando e fechou
+      no mesmo validador (mistura espaçada só com ao menos dois
+      separadores que não são x e sem vírgula/ponto e vírgula;
+      exclusão de ponto/vírgula só sem letra), sem
+      sobrebloquear dimensão, faixa/lista de dimensões,
+      medida, lista sem letra, versão, arquivo, perfil, sala,
+      lote, eixo nem código alfanumérico; regressões
+      sintéticas, evidência e contrato atualizados, frequência
+      em união ids únicos, ROADMAP fora do diff/paridade no
+      gate qualidade. Follow-up nomeado: mistura espaçada com
+      um só separador que não é x, indistinguível de
+      faixa/lista de dimensões; palavra/duas letras segue
+      follow-up. Parcial nomeada e donos inalterados; sem A2,
+      captura, custo, publicação, segredo ou dado
+      real/pessoal; só sintético.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"

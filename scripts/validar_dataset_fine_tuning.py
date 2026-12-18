@@ -196,14 +196,13 @@ _SEP_LETRA = (
     r"(?:\s*(?:[^\w]|_)*\s*" + _LETRA_SOLTA
     + r"\s*(?:[^\w]|_)*\s*)"
 )
-_SEP_LETRA_NUM = (
-    r"(?:\s*(?:[^\w,]|_)*\s*" + _LETRA_SOLTA
-    + r"\s*(?:[^\w,]|_)*\s*)"
-)
-_SEP_LETRA_CEP = (
-    r"(?:\s*(?:[^\w.,]|_)*\s*" + _LETRA_SOLTA
-    + r"\s*(?:[^\w.,]|_)*\s*)"
-)
+# Ponto/virgula colados na letra solta (01310.a100, 4111,a1111)
+# tambem sao separador: a exclusao de ponto/virgula vale so para o
+# separador de simbolo sem letra, que preserva medida e lista
+# legitimas (01310,100 mm; 4111, 1111, ...). Com a letra presente,
+# nao ha medida nem lista a preservar.
+_SEP_LETRA_NUM = _SEP_LETRA
+_SEP_LETRA_CEP = _SEP_LETRA
 # IP/coordenada tem tamanho de dimensao: o x de dimensao entre
 # grupos (100x200x300x400) continua legitimo, outra letra solta
 # nao.
@@ -251,6 +250,23 @@ _SEP_DIM_JUNTO = (
     r"(?:(?:[^\w\s,;]|_)+"
     r"|(?:[^\w\s,;]|_)*" + _LETRA_SOLTA
     + r"(?:[^\w\s,;]|_)*)"
+)
+# Mistura espacada de x com outra letra ou simbolo em IP
+# (192 x 168 a 10 a 25, 192.168 x 10.25) tambem esconde o
+# agrupamento. Exige ao menos dois separadores que nao sao x e
+# nenhum separador com virgula/ponto e virgula, para faixa e lista
+# de dimensoes legitimas (100 x 200 a 300 x 400 mm, 100 x 200 e
+# 300 x 400 mm, 100 x 200, 300 x 400 mm) nao sobrebloquearem: nelas
+# so um separador nao e x, ou o separador de lista tem virgula.
+_SEP_DIM_MISTO_NAO_X = (
+    r"(?:(?:[^\w,;]|_)+"
+    r"|\s*(?:[^\w,;]|_)*\s*(?![xX])" + _LETRA_SOLTA
+    + r"\s*(?:[^\w,;]|_)*\s*)"
+)
+_SEP_DIM_MISTO = (
+    r"(?:(?:[^\w,;]|_)+"
+    r"|\s*(?:[^\w,;]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w,;]|_)*\s*)"
 )
 # Dominio/e-mail: simbolo no lugar do ponto, sem espaco nem
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
@@ -319,6 +335,15 @@ PADROES_IDENTIFICADOR = (
             + _SEP_DIM_JUNTO_NAO_X + r"\d{1,3}" + _SEP_DIM_JUNTO
             + r"|" + _SEP_DIM_JUNTO + r"\d{1,3}" + _SEP_DIM_JUNTO
             + r"\d{1,3}" + _SEP_DIM_JUNTO_NAO_X
+            + r")\d{1,3}\b"
+            r"|\b\d{1,3}(?:"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}" + _SEP_DIM_MISTO
+            + r"|" + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}" + _SEP_DIM_MISTO
+            + r"\d{1,3}" + _SEP_DIM_MISTO_NAO_X
+            + r"|" + _SEP_DIM_MISTO + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X
             + r")\d{1,3}\b"
         ),
     ),

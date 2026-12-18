@@ -92,6 +92,44 @@ lint, suíte integral e paridade do ROADMAP pelo CI na HEAD final
 exata. Palavra inteira ou duas letras entre grupos segue
 follow-up nomeado do produtor, sem ampliação de escopo.
 
+## Continuidade da revisão (rodada das 07:20)
+
+Revisor corretor independente seguinte, na HEAD
+`1ba335af8d934055cff055831dd723d3bb7413b9` sobre a main
+`abd9eb0c57ac7ad99d3b48a459e2d995d46fae89`, CI integral 22/22
+verde reconferido; aprovação do revisor dedicado do ChatGPT
+comentário 7838322830 nessa HEAD, sem bloqueador, reconciliada
+sem duplicar veredito (revisor anterior interrompido por
+timeout, sem veredito/merge); os escapes abaixo são posteriores
+a essa aprovação e exigem veredito novo na HEAD final.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes restantes e fechou no mesmo
+validador: mistura espaçada de `x` com outra letra ou símbolo em
+IP (`192 x 168 a 10 a 25`, `192 a 168 x 10 a 25`,
+`192.168 x 10.25`, `192 x 168.10.25`, caixa alta) e
+ponto/vírgula colados na letra solta em CEP (`01310.a100`,
+`01310a,100`), cartão (`4111,a1111a1111a1111`) e telefone
+(`11,a98765a4321`). A mistura espaçada exige ao menos dois
+separadores que não são `x` e nenhum com vírgula/ponto e
+vírgula; a exclusão de ponto/vírgula passa a valer só para
+separador de símbolo sem letra. Sem sobrebloquear dimensão só
+com `x` (inclusive quatro grupos e espaçada), faixa/lista de
+dimensões (`100 x 200 a 300 x 400 mm`, `100 x 200 e 300 x 400
+mm`, `100 x 200, 300 x 400 mm`, `100 x 200. 300 x 400 mm`),
+medida (`01310,100 mm`, `01310.100 mm`), lista sem letra
+(`4111, 1111, 1111, 1111`), versão, arquivo, perfil, sala/lote,
+eixo nem código alfanumérico. Regressões sintéticas novas no
+mesmo teste (9 recusadas e 3 legítimas a mais); `py_compile` ok,
+ruff indisponível local declarado — lint, suíte integral e
+paridade do ROADMAP pelo CI na HEAD final exata. Follow-up
+nomeado fora desta HEAD: mistura espaçada com um só separador
+que não é `x` (`192 x 168 a 10 x 25`, `192 x 168 x 10 a 25`) é
+indistinguível de faixa/lista de dimensões legítima e não vira
+separador; palavra inteira ou duas letras entre grupos segue
+follow-up nomeado do produtor. Parcial nomeada e donos
+inalterados; sem A2, captura, custo, publicação, segredo ou
+dado real/pessoal; só sintético.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
