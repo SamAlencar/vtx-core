@@ -1823,3 +1823,62 @@ class TestRevisao785Rodada0950(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:48],
                 )
+
+    def test_revisor_798_drenagem_1605_variantes_restantes(self):
+        # Variantes do mesmo mecanismo sondadas pelo revisor
+        # independente do PR #798 (drenagem 16:05), so com
+        # sintetico: ordinal/estado/direcao em portugues
+        # restantes, cerca de pontuacao restante no cabecalho
+        # privado e plural autorizacoes.
+        valor = "synthetic" + "12345"
+        positivos = [
+            f"api_key_{sufixo}={valor}"
+            for sufixo in (
+                "thirteenth", "fourteenth", "fifteenth",
+                "sixteenth", "seventeenth", "eighteenth",
+                "nineteenth", "twentieth", "primeira", "segunda",
+                "terceira", "quarta", "quinta", "decima_primeira",
+                "pending", "revoked", "latest", "shared", "norte",
+                "sul", "leste", "oeste", "nordeste", "noroeste",
+                "sudeste", "sudoeste",
+            )
+        ]
+        privados = "PRIVATE"
+        positivos += [
+            cerca + "BEGIN " + privados + " KEY" + cerca
+            for cerca in (
+                ";;;", ",,,", "\\\\\\", "'''", '"""', "(((", ")))",
+                "[[[", "]]]", "{{{", "}}}", "<<<", ">>>",
+            )
+        ]
+        positivos += [
+            f"autorizacoes={valor}",
+            f"autorizacoes_de_acesso={valor}",
+        ]
+        self.assertEqual(len(positivos), 41)
+        for texto in positivos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    sum(contagens[p] for p in auditor.PADROES_ACHADO), 1
+                )
+        negativos = [
+            f"public_key_primeira={valor}",
+            f"primary_key_thirteenth={valor}",
+            f"public_key_norte={valor}",
+            f"verification_key_pending={valor}",
+            ";;;BEGIN PUBLIC KEY;;;",
+            "(((BEGIN PUBLIC KEY)))",
+            "token_counts=12345678",
+            "autorizacoes_total=12345678",
+            f"codigo_de_barras={valor}",
+            f"hash={valor}",
+        ]
+        self.assertEqual(len(negativos), 10)
+        for texto in negativos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:48],
+                )

@@ -641,3 +641,29 @@ com 403 como lacuna nunca zero e escopo de
 logs/artefatos). Só sintético; sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal nem mudança
 administrativa.
+
+Revisão corretora independente (PR #798, drenagem 16:05 da
+rodada watchdog de 2026-12-18, teto de trabalho em
+andamento de Samuel às 14:49): HEAD despachada `bd4555aa`
+atrás 0 sobre a `main` `bbb5e973`, 0 comentários/reviews e
+etiqueta `precisa do Samuel` reconciliados sem duplicar.
+Sondagem limitada só sintética reproduziu escapes restantes
+do mesmo mecanismo e fechou no mesmo auditor sem duplicar
+achado: ordinal restante (`api_key_thirteenth`,
+`api_key_primeira`), estado/escopo restante
+(`api_key_pending`, `api_key_revoked`, `api_key_latest`,
+`api_key_shared`), direção em português (`api_key_norte`,
+`api_key_nordeste`), cerca de pontuação restante no
+cabeçalho privado e plural `autorizacoes`, sem
+sobrebloquear `public_key_primeira`/
+`primary_key_thirteenth`/cabeçalho público/contagem
+(41 positivos exatamente um achado, 10 controles
+negativos; 51 testes no arquivo, suíte local em árvore
+simulada 51/51, ruff indisponível local declarado, lint no
+CI). Parcial nomeada `em andamento` preservada, etiqueta
+`precisa do Samuel` e pendências de Samuel inalteradas
+(B-09, intenção dos quatro repositórios, credencial de
+leitura de alertas com 403 como lacuna nunca zero e escopo
+de logs/artefatos). Só sintético; sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal nem mudança
+administrativa.

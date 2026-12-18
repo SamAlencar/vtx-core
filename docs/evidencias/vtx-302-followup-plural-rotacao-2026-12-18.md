@@ -292,3 +292,47 @@ credencial de leitura de alertas com 403 como lacuna nunca
 zero e escopo de logs/artefatos). Só sintético; sem A2
 executada, custo, publicação, segredo, dado real ou pessoal
 nem mudança administrativa.
+
+## Revisão corretora — drenagem 16:05 (teto WIP)
+
+HEAD despachada `bd4555aaaa8bad33cce83a606e5803a49cddf831`
+atrás 0 sobre a `main` `bbb5e97333b70e16e864fcd2dd00272d64cf5dad`,
+0 comentários/reviews e etiqueta `precisa do Samuel`
+reconciliados sem duplicar: o efeito do revisor anterior
+interrompido (sincronização em união pós-#793/#787 sobre a
+HEAD despachada `e39d9ec5`) já estava nesta HEAD, sem
+veredito nem merge anteriores. Sondagem limitada só
+sintética reproduziu escapes restantes do mesmo mecanismo e
+fechou no mesmo auditor sem duplicar achado: ordinal
+restante (`api_key_thirteenth` a `api_key_twentieth`,
+`api_key_primeira` a `api_key_quinta` e
+`api_key_decima_primeira`), estado/escopo restante
+(`api_key_pending`, `api_key_revoked`, `api_key_latest`,
+`api_key_shared`), direção em português (`api_key_norte`,
+`api_key_sul`, `api_key_leste`, `api_key_oeste`,
+`api_key_nordeste`, `api_key_noroeste`, `api_key_sudeste`,
+`api_key_sudoeste`), cerca de pontuação restante no
+cabeçalho privado (ponto-e-vírgula, vírgula, barra
+invertida, aspas simples/duplas, parênteses, colchetes,
+chaves e maior/menor) e plural `autorizacoes`, sem
+sobrebloquear `public_key_primeira`/
+`primary_key_thirteenth`/`public_key_norte`/
+`verification_key_pending`/cabeçalho público/contagem/
+`codigo_de_barras`/`hash` (41 positivos exatamente um
+achado, 10 controles negativos; 51 testes no arquivo,
+suíte local em árvore simulada 51/51, `py_compile`/YAML/JSONL
+ok, ruff indisponível local declarado, lint no CI).
+`.gitleaksignore` da `main` como está, frequência em união
+454 registros ids únicos, diário com uma entrada
+`em andamento`, mestre só com a nota da VTX-302 e ROADMAP
+fora do diff, com paridade pelo gate qualidade. Declaração
+de reuso do revisor: reaproveitados e úteis o auditor, o
+contrato sintético, esta evidência, o relatório,
+mestre/diário, INDEX e o esquema do registro de
+frequência; lacuna procurada e não achada além das
+variantes acima. Parcial nomeada preservada e pendências de
+Samuel inalteradas (B-09, intenção dos quatro
+repositórios, credencial de leitura de alertas com 403
+como lacuna nunca zero e escopo de logs/artefatos). Só
+sintético; sem A2 executada, custo, publicação, segredo,
+dado real ou pessoal nem mudança administrativa.

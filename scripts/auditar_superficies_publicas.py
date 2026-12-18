@@ -97,11 +97,15 @@ PADROES = {
         # pos-805). O circunflexo normaliza para o separador
         # simbolo ja conhecido, que entra na cerca. BEGIN
         # PUBLIC KEY segue livre.
-        r"(?i)[-*=#~_+/.:|@^$%!?§]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        # Cerca de ponto-e-virgula/virgula/barra invertida/
+        # aspas/parenteses/colchetes/chaves/maior-menor e a
+        # mesma grafia (;;;BEGIN PRIVATE KEY;;;,
+        # (((BEGIN PRIVATE KEY))); revisor drenagem 16:05).
+        r"(?i)[-*=#~_+/.:|@^$%!?§;,\\\'\"()\[\]{}<>]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
         r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
         r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
         r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
-        r"[-*=#~_+/.:|@^$%!?§]{3,}"
+        r"[-*=#~_+/.:|@^$%!?§;,\\\'\"()\[\]{}<>]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -393,6 +397,9 @@ _PLURAIS = {
     # auths, bearers; revisor rodada 14:20).
     "pwds": "pwd", "creds": "cred", "auths": "auth",
     "bearers": "bearer",
+    # Plural em portugues e a mesma credencial
+    # (autorizacoes; revisor drenagem 16:05).
+    "autorizacoes": "autorizacao",
 }
 
 
@@ -591,6 +598,17 @@ def _chave_de_segredo(chave: str) -> bool:
         "vermelho", "sexta", "setima", "oitava", "nona",
         "decima", "ativo", "inativo", "arquivado", "expirado",
         "contingencia", "recuperacao",
+        # Ordinal/estado/direcao em portugues restantes sao a
+        # mesma rotacao (api_key_thirteenth, api_key_primeira,
+        # api_key_pending, api_key_revoked, api_key_latest,
+        # api_key_shared, api_key_norte, api_key_nordeste;
+        # revisor drenagem 16:05).
+        "thirteenth", "fourteenth", "fifteenth", "sixteenth",
+        "seventeenth", "eighteenth", "nineteenth", "twentieth",
+        "primeira", "segunda", "terceira", "quarta", "quinta",
+        "pending", "revoked", "latest", "shared", "norte",
+        "sul", "leste", "oeste", "nordeste", "noroeste",
+        "sudeste", "sudoeste",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (

@@ -4006,6 +4006,7 @@ tarefas:
     publicação, segredo, dado real ou pessoal nem mudança
     administrativa.
     Revisão corretora drenagem 15:35 (PR #798): sincronização em união sem reversão sobre a main bbb5e973 pós-#793/#787, frequência em união 453 registros ids únicos, .gitleaksignore da main como está e ROADMAP fora do diff/paridade no gate qualidade; correção do revisor anterior já na HEAD despachada, sem sondagem nova; parcial nomeada em andamento e pendências de Samuel inalteradas (B-09, intenção dos quatro, credencial de leitura de alertas com 403 como lacuna nunca zero, escopo logs/artefatos).
+    Revisão corretora drenagem 16:05 (PR #798): HEAD despachada bd4555aa atrás 0 sobre a main bbb5e973, 0 comentários/reviews reconciliados sem duplicar; sondagem só sintética fechou no mesmo auditor ordinal/estado/direção em português restantes, cerca de pontuação restante no cabeçalho privado e plural autorizacoes, sem sobrebloquear public_key_primeira/primary_key_thirteenth/cabeçalho público/contagem (41 positivos exatamente um, 10 controles; 51 testes no arquivo, suíte local 51/51, ruff indisponível local declarado, lint no CI); frequência em união 454 registros ids únicos, .gitleaksignore da main como está e ROADMAP fora do diff/paridade no gate qualidade; parcial nomeada em andamento e pendências de Samuel inalteradas (B-09, intenção dos quatro, credencial de leitura de alertas com 403 como lacuna nunca zero, escopo logs/artefatos).
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
   fase: F8
