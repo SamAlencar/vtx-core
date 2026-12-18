@@ -280,6 +280,34 @@ restaurando os arquivos VTX-147/VTX-152 da main sem reversão
 Ressincronização em união sobre a main `fe294d3c` pós-#769
 sem reversão.
 
+Follow-up do produtor (rodada watchdog das 07:20 de 2026-12-18,
+redespacho após interrupção sem efeito externo, sobre a main
+`8a3def17` pós-#766, pacote anterior #754 mesclado e nenhum PR
+VTX-292 aberto reconfirmados): variantes restantes do mesmo
+mecanismo ainda escapavam só com sintético — conta de serviço
+afirmada no ar/operante/cadastrada/implantada/encontra-se
+ativa/disponível/já pode ser usada/já temos/criada e pronta/já
+opera, integração no ar e acesso técnico já concedido; credencial
+compartilhada que atende, senha compartilhada entre os agentes,
+agentes dividindo uma conta, credencial/login comum, senha única
+para os agentes, conta compartilhada pelos agentes, dividir a
+credencial, mesma chave para todos, chave compartilhada e conta
+de uso coletivo; aprovação posterior por provisionar/autenticar
+agora e aprovar depois, primeiro provisiona depois aprova,
+regularizar depois, começar a usar e pedir depois, decisão A2
+depois do provisionamento, aval/anuência posterior e
+provisionamento primeiro; auditoria facultativa por logs/registro/
+monitoramento/revisão opcionais ou dispensáveis, auditar facultativo,
+sem necessidade de auditar, não é preciso registrar, dispensar a
+auditoria e auditoria só em problema/solicitação — fechadas no
+mesmo contrato sem sobrebloquear prosa negada nem lista continuada
+(44 mutações novas recusadas, 18 frases legítimas novas aceitas;
+contrato 11/11 local em árvore simulada, `py_compile` ok, ruff
+indisponível local declarado, suíte completa não rodou local e
+fica no CI). Pendência nomeada inalterada, dono Samuel: aprovar
+ferramenta concreta (A2) e provisionamento/teste autorizado com
+evidência sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
