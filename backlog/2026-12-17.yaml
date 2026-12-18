@@ -185,6 +185,33 @@ tarefas:
       [at]/arroba sem redação, fases: 0 filtrada), espelhando
       atividade.py, sem sobrebloqueio de token_count/secret_scanning.
       Frequência produtor+revisor (159 registros após sincronização em união com VTX-091, ids únicos).
+      Novo endurecimento fail-closed em 2026-12-17 sobre a main
+      28a43225 (reconciliação sobre a main 4b34146c, que avançou
+      durante a produção): sondagem só com sintético reproduziu
+      diário do snapshot com status ausente/null/inválido
+      sobrescrevendo o mestre e coagindo concluído para a fazer,
+      data declarada divergente do nome do arquivo mudando a
+      precedência, id duplicado no dia com o último vencendo, link
+      simbólico interno no caminho/backlog/diário atribuindo outro
+      snapshot ao repositório declarado ou duplicando o dia, apelido
+      com domínio nu/www espaçado, título/fase com quebra de linha
+      ou invisível, id duplicado só por caixa e tarefa dependendo de
+      si mesma. Correção no mesmo gerador/gerar.py do
+      vtx-acompanhamento PR #27 (branch vtx-097-diario-symlink-
+      catalogo, HEAD 91af127d sobre a main 844741fd daquele
+      repositório, CI 2/2 verde nessa HEAD exata incluindo
+      preview-and-generator-tests, aguardando revisão independente;
+      produtor não revisa/mescla), regra em gerador/README.md, quatro
+      regressões sintéticas novas (test_gerador_projetos +
+      test_gerador 31/31 locais; 307 tarefas/15 fases reais passam
+      na sanitização estrita sem sobrebloqueio; ruff indisponível
+      local e suíte completa só no CI, declarado) e evidência com
+      reuso nos dois repositórios
+      (docs/evidencias/vtx-097-diario-symlink-catalogo-2026-12-17.md).
+      Segue parcial nomeada: inclusão operacional bloqueada pela
+      VTX-094 (uso real e decisão continuar/pivotar, dono Samuel).
+      ROADMAP sem diff. Sem A2, custo, publicação, segredo, dado
+      real ou pessoal, ou mudança administrativa.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
@@ -507,6 +534,24 @@ tarefas:
       gate). Classe sensível (skill): etiqueta "precisa do
       Samuel", revisão independente na HEAD exata; produtor não
       revisa nem mescla.
+      Revisor independente em 2026-12-17: sondagem sintética
+      reproduziu grafias que escondiam o alvo do link da
+      conferência — texto com colchete escapado ou aninhado,
+      definição de referência com tabulação/quebra antes do
+      destino, em citação ou em item de lista, e HTML além de
+      a/img (iframe, srcset, form) — corrigidas no mesmo
+      contrato com regressões sintéticas, regra espelhada no
+      README e evidência atualizada, sem sobrebloquear link real,
+      nota de rodapé ou checklist. Restante inalterado acima.
+      Revisor do follow-up (PR #728) em 2026-12-17: sondagem
+      sintética reproduziu > dentro de atributo entre aspas
+      escondendo href/src, atributos de destino menos comuns
+      (ping, codebase, manifest, dynsrc), meta refresh e
+      definição de referência indentada em continuação de
+      lista ou com tabulação após marcador/citação — fechados
+      no mesmo contrato com regressões sintéticas, sem
+      sobrebloquear details, nota de rodapé ou checklist.
+      Restante inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
@@ -1388,6 +1433,36 @@ tarefas:
       recusa/aceite após ativar. Sem A2 executado, custo,
       publicação, segredo, dado real/pessoal ou mudança
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Variantes (parcial nomeada, não concluída) sobre a main
+      be3ee7c0 (sincronizado em união sobre c9b149b1, merge do
+      PR #728/VTX-081), sem tocar os PRs #731/#733 nem outras frentes.
+      Reverificação pela API: mestre e diário aguardando, uma
+      entrada cada, ROADMAP com 37 pendentes listando a tarefa uma
+      vez, nenhuma decisão sobre ela, ruleset 29515867 sem alteração
+      (aprovação mínima 0, code owner review desligado, sem bypass,
+      allow_auto_merge=false). Lacuna real sondada só com sintético:
+      variantes do mesmo mecanismo escapavam da varredura —
+      dupla negação liberando o produtor, sinônimos do ato
+      (integrar, fazer o merge, decidir sozinho, autoaprovação),
+      revisão recomendada/facultativa/dispensada, mesclar antes do
+      veredito ou revisão depois do merge, silêncio valendo como
+      aprovação, aprovação antiga cobrindo push novo, CI suficiente,
+      trava reivindicada ativa em outra grafia e valor
+      administrativo reivindicado, negação em outra oração,
+      homóglifo/ênfase no verbo, checklist pré-marcado com
+      visto/citação e id/status duplicado em grafia YAML
+      equivalente. Correção no mesmo contrato, sem editar
+      template/CODEOWNERS/governança e sem sobrebloquear prosa
+      negada nem plano futuro de ativação. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md,
+      frequência do produtor, ROADMAP só pelo gerador sem diff.
+      Pendências inalteradas: ativar a trava administrativa é A2 do
+      Samuel com VTX-250 e identidade distinta VTX-227, com
+      evidência de recusa/aceite após ativar; nada foi ativado. Sem
+      A2 executado, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -1564,6 +1639,46 @@ tarefas:
       real, publicação ou mudança administrativa. Classe sensível:
       etiqueta precisa do Samuel. Produtor não mescla nem revisa o
       próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main 01c66b97,
+      sincronizado em união sem reversão sobre a main 52e0de70
+      (merge do PR #722/VTX-062 durante a produção; PR #721 VTX-030
+      aberto em área disjunta, não tocado; frentes do ChatGPT
+      VTX-091/147/187/302/261/285/300/081 não duplicadas):
+      reverificação pela API (mestre e diário em andamento uma
+      entrada, ROADMAP lista a tarefa, nenhuma decisão de
+      ativação, ruleset 29515867 sem alteração com checks
+      obrigatórios unittest, lint-python, qualidade e ci-required)
+      e sondagem adversarial sintética reproduziu fail-open do
+      portão mesclado — comentário liberador editado liberava
+      mantendo a identidade aparente de quem criou (a API não expõe
+      quem editou), checks obrigatórios ausentes ou bucket pass com
+      state FAILURE passavam, bloqueio em link, código inline,
+      itálico, entidade/fullwidth, meio de linha, separador hífen
+      ou tabela sem dois-pontos ficava escondido, bloqueio sem
+      instante ordenava antes da aprovação e sumia, isDraft
+      numérico e etiqueta sensível com invisível passavam e outro
+      repositório integraria pelo mesmo formato. Correção
+      fail-closed em scripts/mesclar_pr.sh (liberação por comentário
+      só sem edição e com instantes válidos, bloqueio editado segue
+      bloqueando; obrigatórios por nome pass/SUCCESS sem duplicado
+      contraditório; bloqueio em qualquer ponto do corpo com só
+      HEAD antiga ignorada; sinal sem instante válido recusa; só
+      SamAlencar/vtx-core, metadados com tipos conferidos), AGENTS.md
+      e porta-para-producao.md §1 alinhados, 5 testes novos
+      sintéticos com stub gh (55 no arquivo, verdes localmente;
+      ruff indisponível local e suíte completa só no CI, declarado)
+      e evidência com declaração de reuso em
+      docs/evidencias/vtx-227-comentario-editado-checks-2026-12-17.md.
+      Mestre e diário mantêm em andamento; ROADMAP sem diff
+      esperado, paridade do gerador no gate qualidade. Falta só o
+      ato A2 de Samuel, com VTX-172/250: criar/configurar a
+      identidade do revisor, definir VTX_REVISOR_LOGINS e
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 no ambiente do verificador,
+      evidência real de aceite/recusa e só depois a trava do
+      ruleset. Sem A2 executado, custo, conta nova, segredo, dado
+      pessoal ou real, publicação ou mudança administrativa.
+      Classe sensível: etiqueta precisa do Samuel. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
@@ -2569,6 +2684,26 @@ tarefas:
       administrativa. ROADMAP sem diff esperado (status efetivo
       inalterado), regeneração só pelo gerador oficial. Produtor
       não mescla nem revisa o próprio PR.
+      Endurecimento do contrato (mesma data, parcial nomeada
+      preservada, uma entrada): reverificação na main 28a43225
+      reproduziu só com sintético que o contrato por presença
+      aceitava cláusula contraditória ao lado dos portões (conta
+      pessoal compartilhada permitida, A2 dispensável/silêncio
+      autorizando, administrador total, token no chat/commit,
+      conta afirmada provisionada/ativa, checklist pré-marcado,
+      MFA automatizado e produção em teste/fork, 8/8). Correção
+      no mesmo contrato: varredura normalizada por sentença sem
+      sobre-bloquear prosa negada, checklist da seção 8 sem
+      pré-marcação (16 itens abertos), entrada e status únicos
+      no texto bruto e linha exata no ROADMAP, regressões
+      sintéticas nos dois testes, guia seção 9 alinhado e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-292-endurecimento-contrato-2026-12-17.md.
+      Pendência inalterada, dono Samuel: aprovar ferramenta
+      concreta (A2) e provisionamento/teste pelo responsável
+      autorizado com evidência sanitizada. Sem A2 executada,
+      conta, credencial, custo, publicação, segredo, dado
+      pessoal ou mudança administrativa; só sintético.
   - id: VTX-275
     titulo: "Evals de ambiente com agente e contexto limitados"
     area: "Qualidade"

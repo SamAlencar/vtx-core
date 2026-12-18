@@ -38,9 +38,14 @@ quem produz não aprova o próprio trabalho.
   que aponta para dentro do repositório — falham; a conferência
   caminha os componentes como escritos, sem resolver o caminho
   antes, e alvo percent-encoded, com fragmento/consulta ou para
-  arquivo com outro nome (hardlink) também falha. Comando fora do bloco cercado, script de
-  outra receita citado na prosa e link com título, por referência
-  ou em HTML também falham.
+  arquivo com outro nome (hardlink) também falha. Comando fora do
+  bloco cercado, script de outra receita citado na prosa e link com
+  título, por referência (em qualquer grafia: citação, lista,
+  tabulação ou quebra antes do destino) ou em HTML (qualquer
+  elemento com `href`/`src`/`srcset`/`action` e afins, inclusive
+  após atributo entre aspas com `>`, e meta refresh) também
+  falham; texto com colchete escapado ou aninhado não esconde o
+  alvo da conferência.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
 - Receita não substitui CI nem revisão independente na HEAD exata.

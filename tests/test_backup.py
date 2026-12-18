@@ -940,6 +940,89 @@ class TestRetencao(unittest.TestCase):
                 ):
                     espelhar(Repositorio("teste", str(remoto)), destino)
 
+    def test_espelho_com_perfil_git_atual_e_variantes(self):
+        # Regressão do CI (Git 2.56.1 do runner): o clone --mirror
+        # grava remote.origin.tagopt = --no-tags, que o perfil por
+        # chave recusava, quebrando toda segunda execução. Perfil
+        # completo do Git atual aceita; variante do mesmo mecanismo
+        # (valor plantado, chave duplicada, obrigatória ausente,
+        # comando/redirecionamento) recusa nomeando a chave.
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            espelho = destino / "teste.git"
+            perfil = (
+                "[core]\n"
+                "\trepositoryformatversion = 0\n"
+                "\tfilemode = true\n"
+                "\tbare = true\n"
+                "\tsymlinks = true\n"
+                "\tignorecase = false\n"
+                "\tprecomposeunicode = false\n"
+                "\thideDotFiles = dotGitOnly\n"
+                "\tlogAllRefUpdates = false\n"
+                '[remote "origin"]\n'
+                f"\turl = {remoto}\n"
+                "\tfetch = +refs/*:refs/*\n"
+                "\tmirror = true\n"
+                "\tprune = false\n"
+                "\ttagOpt = --no-tags\n"
+            )
+            (espelho / "config").write_text(perfil, encoding="utf-8")
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            variantes = {
+                "tagopt_tags": perfil.replace("--no-tags", "--tags"),
+                "tagopt_opcao": perfil.replace(
+                    "--no-tags", "--upload-pack=/bin/evil",
+                ),
+                "tagopt_sem_valor": perfil.replace(
+                    "\ttagOpt = --no-tags\n", "\ttagOpt\n",
+                ),
+                "fetch_apaga_ref": perfil.replace(
+                    "+refs/*:refs/*", ":refs/heads/main",
+                ),
+                "fetch_duplicado": perfil + "\tfetch = +refs/*:refs/*\n",
+                "url_duplicada": perfil + "\turl = /tmp/outro\n",
+                "mirror_falso": perfil.replace(
+                    "\tmirror = true", "\tmirror = false",
+                ),
+                "bare_falso": perfil.replace(
+                    "\tbare = true", "\tbare = false",
+                ),
+                "bare_entre_aspas": perfil.replace(
+                    "\tbare = true", '\tbare = "true"',
+                ),
+                "sem_mirror": perfil.replace("\tmirror = true\n", ""),
+                "sem_url": perfil.replace(f"\turl = {remoto}\n", ""),
+                "worktree": perfil + "[core]\n\tworktree = /tmp\n",
+                "worktree_config": perfil
+                + "[extensions]\n\tworktreeConfig = true\n",
+                "uploadpack": perfil
+                + '[remote "origin"]\n\tuploadpack = /bin/evil\n',
+                "promisor": perfil
+                + '[remote "origin"]\n\tpromisor = true\n',
+                "include_if": perfil
+                + '[includeIf "gitdir:/tmp/"]\n\tpath = /tmp/evil\n',
+            }
+            for nome_variante, config in variantes.items():
+                with self.subTest(variante=nome_variante):
+                    (espelho / "config").write_text(
+                        config, encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(
+                        RuntimeError, "fora do perfil",
+                    ):
+                        espelhar(Repositorio("teste", str(remoto)), destino)
+            (espelho / "config").write_text(
+                variantes["tagopt_tags"], encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                RuntimeError, r"remote\.origin\.tagopt",
+            ):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+
     def test_monitoramento_rejeita_cronologia_e_rpo_forjados(self):
         # Bundle real e hash certo, mas snapshot depois do fim da execução
         # registrada e RPO divergente das datas declaradas: evidência

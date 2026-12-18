@@ -101,3 +101,32 @@ mudar visibilidade é dele), metas de RPO/RTO por classe, ativação das
 classes B–E com evidência própria e restauração operacional completa
 documentada com desvios. VTX-251 segue parcial nomeada, não concluída.
 Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor (CI vermelho na HEAD `5eb6ec7c`)
+
+O CI integral da HEAD sincronizada `5eb6ec7c` (Git 2.56.1 do runner,
+run 50201492255) falhou em `unittest`/`ci-required` (20/22): o perfil
+por chave recusava `remote.origin.tagopt = --no-tags`, que o próprio
+`git clone --mirror` grava no Git atual, quebrando a segunda execução
+de `espelhar()` em 2 testes (veredito de mudanças necessárias,
+comentário 7827001157). Correção do revisor, sem abrir chave executável
+nem de redirecionamento: o perfil passa a conferir chave **e valor**
+(`tagopt` só `--no-tags`; sondas de `init` `core.symlinks`/
+`ignorecase`/`precomposeunicode`/`hideDotFiles` e extensões
+`objectFormat`/`refStorage` só com valores fechados), recusa chave
+duplicada (segunda `url`/`fetch`), valor plantado (`fetch` que apaga
+ref, `mirror`/`bare` falsos, `tagopt` com outra opção ou sem valor),
+obrigatória ausente (`core.bare`, `remote.origin.url`/`fetch`/
+`mirror`) e comando/redirecionamento (`core.worktree`,
+`extensions.worktreeConfig`, `remote.origin.uploadpack`/`promisor`,
+`includeIf`); o diagnóstico nomeia a chave recusada, nunca o valor.
+Regressão sintética nova em `tests/test_backup.py` (perfil completo do
+Git atual aceito na segunda execução; 16 variantes recusadas).
+Sincronização em união sem reversão sobre a `main` `af2d944d` (merges
+#730/#729/#732/#723/#728/#734 preservados em mestre/diário/INDEX/
+frequência), frequência do revisor registrada. Verificação: CI
+integral na HEAD final exata desta correção (ruff e suíte completa no
+CI, como declarado pelo produtor). Pendências nomeadas inalteradas,
+dono Samuel: manifesto real, destino externo independente, metas de
+RPO/RTO por classe, classes B–E e restauração operacional completa.
+VTX-251 segue parcial nomeada, não concluída.

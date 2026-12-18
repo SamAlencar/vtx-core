@@ -159,54 +159,112 @@ def _instante_canonico(valor: object) -> datetime | None:
     return instante if instante.tzinfo is not None else None
 
 
-# Chaves que o clone --mirror grava na config local do espelho. Qualquer
-# outra chave local (core.sshCommand, credential.helper, core.hooksPath,
-# include.path, remote.origin.uploadpack...) é comando/configuração
-# plantada no destino e seria executada/seguida pelo Git na atualização:
-# autenticação legítima vem do ambiente (SSH agent, Credential Manager
-# global, GIT_SSH_COMMAND), nunca da config local do espelho.
-_CONFIG_ESPELHO_PERMITIDA = {
-    "core.repositoryformatversion", "core.filemode", "core.bare",
-    "core.logallrefupdates", "core.hidedotfiles",
-    "extensions.objectformat",
-    "remote.origin.url", "remote.origin.fetch", "remote.origin.mirror",
-    "remote.origin.prune",
+# Chaves e valores que o clone --mirror grava na config local do
+# espelho, nas versões/plataformas do Git em uso (o Git atual grava
+# também remote.origin.tagopt = --no-tags; init sonda symlinks,
+# ignorecase, precomposeunicode e hidedotfiles conforme o sistema).
+# Qualquer outra chave local (core.sshCommand, core.worktree,
+# credential.helper, core.hooksPath, include.path/includeIf,
+# extensions.worktreeConfig, remote.origin.uploadpack/promisor...)
+# é comando ou redirecionamento plantado no destino e seria
+# executado/seguido pelo Git na atualização; valor fora do perfil
+# (fetch que apaga ref, mirror/bare falsos, tagopt com outra opção)
+# e chave duplicada (segunda url/fetch) idem. Autenticação legítima
+# vem do ambiente (SSH agent, Credential Manager global,
+# GIT_SSH_COMMAND), nunca da config local do espelho.
+_CONFIG_ESPELHO_VALORES = {
+    "core.repositoryformatversion": {"0", "1"},
+    "core.filemode": {"true", "false"},
+    "core.bare": {"true"},
+    "core.logallrefupdates": {"true", "false", "always"},
+    "core.hidedotfiles": {"true", "false", "dotgitonly"},
+    "core.symlinks": {"true", "false"},
+    "core.ignorecase": {"true", "false"},
+    "core.precomposeunicode": {"true", "false"},
+    "extensions.objectformat": {"sha1", "sha256"},
+    "extensions.refstorage": {"files", "reftable"},
+    "remote.origin.fetch": {"+refs/*:refs/*"},
+    "remote.origin.mirror": {"true"},
+    "remote.origin.prune": {"true", "false"},
+    "remote.origin.tagopt": {"--no-tags"},
 }
+# Sem estas o espelho não é o que o clone --mirror criou (url é
+# conferida contra o manifesto logo depois, antes da atualização).
+_CONFIG_ESPELHO_OBRIGATORIA = {
+    "core.bare", "remote.origin.url",
+    "remote.origin.fetch", "remote.origin.mirror",
+}
+# Chave sem "= valor" vale true no Git; só as booleanas do perfil.
+_CONFIG_ESPELHO_SEM_VALOR = {"core.bare", "remote.origin.mirror"}
 _SECAO_CONFIG = re.compile(
     r'^\[([A-Za-z0-9.-]+)(?:[ \t]+"((?:[^"\\]|\\.)*)")?\][ \t]*([#;].*)?$'
 )
-_CHAVE_CONFIG = re.compile(r"^[ \t]*([A-Za-z][A-Za-z0-9-]*)[ \t]*(=.*)?$")
+_CHAVE_CONFIG = re.compile(r"^[ \t]*([A-Za-z][A-Za-z0-9-]*)[ \t]*(?:=(.*))?$")
+_VALOR_CONFIG = re.compile(r"^(\S+)(?:[ \t]+[#;].*)?$")
+_CHAVE_SEGURA = re.compile(r"^[a-z0-9][a-z0-9.-]{0,63}$")
+
+
+def _config_fora_do_perfil(nome: str, chave: str | None = None) -> None:
+    # Nomeia a chave recusada (nunca o valor, que pode trazer URL com
+    # credencial) para o diagnóstico não virar caixa-preta.
+    detalhe = (
+        f" ({chave})" if chave and _CHAVE_SEGURA.fullmatch(chave) else ""
+    )
+    raise RuntimeError(f"Config do espelho fora do perfil: {nome}{detalhe}.")
 
 
 def _validar_config_espelho(espelho: Path, nome: str) -> None:
     """Config local do espelho só com o perfil do clone --mirror.
 
     Leitura em texto puro, sem invocar o Git (invocar já seguiria
-    include/comando plantado): linha fora da gramática simples, continuação
-    de valor ou chave fora do perfil recusam antes de qualquer operação.
+    include/comando plantado): linha fora da gramática simples,
+    continuação de valor, chave fora do perfil, valor fora do perfil,
+    chave duplicada ou obrigatória ausente recusam antes de qualquer
+    operação.
     """
     try:
         texto = (espelho / "config").read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         raise RuntimeError(f"Config do espelho ilegível: {nome}.") from None
     secao: str | None = None
+    vistas: set[str] = set()
     for linha in texto.splitlines():
         if not linha.strip() or linha.lstrip()[:1] in "#;":
             continue
         if linha.rstrip().endswith("\\"):
-            raise RuntimeError(f"Config do espelho fora do perfil: {nome}.")
+            _config_fora_do_perfil(nome)
         cabecalho = _SECAO_CONFIG.fullmatch(linha.strip())
         if cabecalho:
             base, subsecao = cabecalho.group(1).lower(), cabecalho.group(2)
             secao = base if subsecao is None else f"{base}.{subsecao}"
             continue
         chave = _CHAVE_CONFIG.fullmatch(linha)
-        if (
-            secao is None or chave is None
-            or f"{secao}.{chave.group(1).lower()}"
-            not in _CONFIG_ESPELHO_PERMITIDA
-        ):
-            raise RuntimeError(f"Config do espelho fora do perfil: {nome}.")
+        if secao is None or chave is None:
+            _config_fora_do_perfil(nome)
+        completa = f"{secao}.{chave.group(1).lower()}"
+        if completa in vistas:
+            _config_fora_do_perfil(nome, completa)
+        vistas.add(completa)
+        bruto = chave.group(2)
+        if completa == "remote.origin.url":
+            if bruto is None or not bruto.strip() or any(
+                ord(c) < 32 or ord(c) == 127 for c in bruto
+            ):
+                _config_fora_do_perfil(nome, completa)
+            continue
+        permitidos = _CONFIG_ESPELHO_VALORES.get(completa)
+        if permitidos is None:
+            _config_fora_do_perfil(nome, completa)
+        if bruto is None:
+            if completa not in _CONFIG_ESPELHO_SEM_VALOR:
+                _config_fora_do_perfil(nome, completa)
+            continue
+        valor = _VALOR_CONFIG.fullmatch(bruto.strip())
+        if valor is None or valor.group(1).lower() not in permitidos:
+            _config_fora_do_perfil(nome, completa)
+    ausentes = sorted(_CONFIG_ESPELHO_OBRIGATORIA - vistas)
+    if ausentes:
+        _config_fora_do_perfil(nome, ausentes[0])
 
 
 def _validar_espelho(espelho: Path, nome: str) -> None:

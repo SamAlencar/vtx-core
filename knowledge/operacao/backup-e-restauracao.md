@@ -148,7 +148,10 @@ Qualquer entrada conhecida do espelho (`HEAD`, `config`, `objects`,
 execução antes de qualquer operação Git no espelho — e link em qualquer
 profundidade também (`refs/heads`, `objects/<fanout>`, arquivo em
 `hooks/` escrevem/executam fora do destino). A config local do espelho só
-pode ter o perfil que o `clone --mirror` grava: chave de comando plantada
+pode ter o perfil que o `clone --mirror` grava, com valores conferidos
+(inclusive `remote.origin.tagopt = --no-tags` do Git atual; chave
+duplicada, valor plantado ou obrigatória ausente também recusa):
+chave de comando plantada
 no destino (`core.sshCommand`, `credential.helper`, `core.hooksPath`,
 `include.path`, `remote.origin.uploadpack` etc.) recusa antes de qualquer
 operação Git, assim como `commondir`/`config.worktree`/
