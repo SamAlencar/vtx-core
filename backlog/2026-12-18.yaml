@@ -48,6 +48,23 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Follow-up da revisão do PR #746 (mesclado pelo Tzu, merge
+      6200ab1b): variantes do mesmo mecanismo reproduzidas só com
+      sintético fora da HEAD mesclada — qualificador longo/com
+      nº/colchetes/guillemets/barra/vírgula/itálico/HTML escondia o
+      bloqueio e etiqueta fullwidth/tab/quebra/sufixo dispensava o
+      aval — fechadas no mesmo portão sem sobrebloquear prosa, HEAD
+      antiga nem etiqueta distinta; 2 testes novos (63 no arquivo),
+      evidência atualizada, frequência do revisor registrada,
+      ROADMAP sem mudança de status/título/entregável. Pendência
+      nomeada e dono Samuel inalterados; produtor do follow-up não
+      revisa nem mescla.
+      Correção do revisor do PR #752: HEAD inicial vermelha em
+      unittest por escape literal no teste fullwidth; qualificador
+      com mais de oito tokens, n.º, chaves/ângulos e etiqueta com
+      prefixo fechados no mesmo portão sem sobrebloquear prosa nem
+      etiqueta distinta; sincronização em união sobre a main do
+      merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -92,3 +109,18 @@ tarefas:
       sem reversão se a main avançar (mestre, diário, INDEX e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Correção do revisor independente dos PRs #28/#757 em
+      2026-12-18: variantes do mesmo mecanismo sondadas só com
+      sintético na HEAD despachada do PR #28 (domínio com ponto
+      médio/grego/katakana/bullet, contato [at]/(at)/arroba de
+      rótulo único, documento em dígito circulado/sobrescrito,
+      esquema com uma barra, apelido com homóglifo cirílico
+      duplicando o comum, fase de tarefa e arquivo de backlog em
+      grafia divergente) fechadas no mesmo gerador sem
+      sobrebloquear separador espaçado nem apelido com versão;
+      suíte local 26/26, HEAD final de6f61c0, CI 2/2 verde nessa
+      HEAD exata, PR #28 mesclado (merge 47885042) e sincronização
+      em união sem reversão deste PR sobre a main 5497da97
+      preservando VTX-172/VTX-227. Pendência nomeada inalterada,
+      dono Samuel: VTX-094, semana de uso real e decisão
+      continuar/pivotar.

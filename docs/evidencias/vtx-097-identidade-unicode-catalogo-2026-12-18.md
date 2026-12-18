@@ -80,3 +80,32 @@ bibliotecas, dependências e serviços novos: nenhum.
 Dono: Samuel. Sem A2 executada, custo, publicação, segredo, dado
 real ou pessoal de cliente, ou mudança administrativa; só sintético.
 Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (PRs #28 e #757)
+
+Sondagem do revisor só com sintético na HEAD despachada do PR #28 do
+`vtx-acompanhamento` (`436c0aa881813435f98e41f1da77235958ddf83f`, CI
+2/2 verde) reproduziu variantes do mesmo mecanismo: domínio com ponto
+médio/grego/katakana/bullet entre letras, contato ofuscado de rótulo
+único (`[at]`/`(at)`/`arroba`), documento em dígito
+circulado/sobrescrito, esquema com uma barra/contrabarra ou
+protocol-relative, apelido com homóglifo cirílico duplicando o comum,
+`fase` de tarefa do snapshot em grafia divergente/inexistente e
+arquivo de backlog em grafia divergente (`.yml`, caixa, dígitos
+fullwidth) ignorado em silêncio. Fechadas no mesmo gerador sem
+sobre-bloquear separador espaçado (`Aurora · Sul`), apelido com versão
+nem fase exata; regressão sintética nova do revisor, suíte local
+26/26 com a biblioteca canônica, ruff indisponível local declarado.
+HEAD final do PR #28 `de6f61c0ff0248735f2f6638da3bd3bf9f305895`, CI
+integral 2/2 verde nessa HEAD exata, veredito citando a HEAD e merge
+confirmado (`478850424a83e7fcbf337ec081505a0ce6b3b73b`). Este PR
+sincronizado em união sem reversão sobre a main
+`5497da9786eec1424d5cffffa85ef08f44321c64`, preservando VTX-172 e
+VTX-227 (mestre, diário, INDEX e frequência em união, ids únicos).
+Reuso: mesmo gerador, fixture sintética, biblioteca canônica
+`backlog_lib` e workflows existentes; nenhum serviço, dependência ou
+dado novo. Pendência nomeada inalterada, dono Samuel: VTX-094,
+semana de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal, ou mudança administrativa; só
+sintético.
