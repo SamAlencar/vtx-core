@@ -169,3 +169,37 @@ tarefas:
       validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
       nem pixel/piso; sincronização em união sobre a main do merge
       do PR #765. Parcial nomeada e donos inalterados.
+  - id: VTX-187
+    titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Auditoria watchdog 2026-12-18 sobre a main 5497da9786eec1424d5cffffa85ef08f44321c64: mestre em andamento;
+      diário anterior de 2026-12-17 em andamento; ROADMAP lista VTX-187.
+      PRs #619, #645, #664, #680 e #696 integrados. PR #696 (HEAD
+      dc3a3f76d4417a011df49e7b725d6c06f97a15c1) concluiu a implementação
+      executável: manifesto/allowlist fail-closed, parse YAML estrito,
+      esquema exato, comparação de blob/bytes contra a árvore real,
+      ponteiros, testes sintéticos e declaração de reuso. CI histórico
+      nessa HEAD: 22/22 jobs verdes (testes 21/21 + supply-chain 1/1);
+      teste contratual 14/14 local conforme evidência do PR.
+      Reverificação atual pela API: ambos os destinos seguem públicos
+      (SamAlencar/4medco-med-hub, main; e SamAlencar/plataforma-projetos,
+      master). Permanecem bloqueados os 23 documentos internos (12 + 11),
+      cópia, remoção do legado e atualização dos links/testes. Dono:
+      Samuel, que deve tornar ambos destinos privados ou autorizar
+      expressamente a publicação. Nenhuma decisão presumida, documento
+      copiado/removido/publicado ou visibilidade alterada. ROADMAP sem diff
+      esperado porque status não mudou; gerador oficial é a única via.
+      Sem A2, custo, segredo ou dado real/pessoal. Frequência da auditoria
+      registrada em registro/frequencia-acesso/2026-12.jsonl.
+      Revisão corretora independente (PR #759): lint-markdown MD018
+      corrigido e variantes sintéticas da nota do manifesto fechadas
+      no mesmo contrato sem sobrebloquear nota legítima; parcial
+      nomeada mantida, bloqueio de Samuel inalterado.
+      Segunda revisão corretora (PR #759): sincronizado em união
+      sobre a main do merge do PR #765 (fingerprints gitleaks),
+      grafia das duas linhas-fonte trocada e variantes sintéticas
+      restantes da nota do manifesto fechadas no mesmo contrato;
+      parcial nomeada e bloqueio de Samuel inalterados.
