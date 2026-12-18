@@ -122,8 +122,8 @@ obrigatória ausente (`core.bare`, `remote.origin.url`/`fetch`/
 `includeIf`); o diagnóstico nomeia a chave recusada, nunca o valor.
 Regressão sintética nova em `tests/test_backup.py` (perfil completo do
 Git atual aceito na segunda execução; 16 variantes recusadas).
-Sincronização em união sem reversão sobre a `main` `af2d944d` (merges
-#730/#729/#732/#723/#728/#734 preservados em mestre/diário/INDEX/
+Sincronização em união sem reversão sobre a `main` `af2d944d`
+(merges #730/#729/#732/#723/#728/#734 preservados em mestre/diário/INDEX/
 frequência), frequência do revisor registrada. Verificação: CI
 integral na HEAD final exata desta correção (ruff e suíte completa no
 CI, como declarado pelo produtor). Pendências nomeadas inalteradas,
