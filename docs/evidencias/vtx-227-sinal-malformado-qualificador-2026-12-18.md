@@ -361,8 +361,15 @@ declarado, lint e CI integral na HEAD final exata. Declaração de
 reuso: mesmos arquivos das seções anteriores
 (`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, esta
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
-de reuso. Sem sincronização necessária (behind 0); ROADMAP fora do
-diff/paridade no gate qualidade; modo 100755 preservado no lote.
+de reuso. A main avançou durante o CI (merge do PR #766, main
+`8a3def176192b9a2ebcc0a2fd17f0964bef6deb6`) e chegou aprovação do
+revisor dedicado na HEAD anterior (comentário 7838323701),
+reconciliada sem duplicar veredito; ressincronização em união sem
+reversão sobre a main pós-#766 (mestre só a linha VTX-227, diário
+uma entrada `em andamento` ao lado da VTX-302, frequência em união
+366 registros ids únicos, arquivos do #766 preservados), aguardando
+CI integral na nova HEAD final. ROADMAP fora do diff/paridade no
+gate qualidade; modo 100755 preservado no lote.
 
 ## Limite nomeado — por que segue parcial
 
