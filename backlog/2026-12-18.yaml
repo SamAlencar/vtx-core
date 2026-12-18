@@ -921,6 +921,32 @@ tarefas:
       aceitos) já falhava fechada, sem correção nova de código;
       ruff indisponível local declarado, lint no CI. Parcial
       nomeada e pendência inalteradas; só sintético.
+      Follow-up do produtor da rodada das 08:05 sobre a main
+      552aa35e (PR #771 mesclado, nenhum PR VTX-081 aberto):
+      variantes restantes do mesmo mecanismo reproduzidas só
+      com sintético e fechadas no mesmo validador fail-closed
+      (attr() tipado com nome com namespace/--/dígito e tipo
+      src, target-counters() plural, instrução xml-model com
+      href e meta de destino fora da lista curta como
+      downloadUrl/logo/og:see_also/article:author/
+      msapplication-badge), sem sobrebloquear attr() de texto,
+      leader()/string(), fonte local nem meta de
+      autor/descrição/cor. Regressões sintéticas (23 recusadas,
+      15 controles aceitos), teste de regressões local em
+      árvore simulada, ruff indisponível local declarado.
+      Evidência com declaração de reuso e frequência do
+      produtor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a
+      coleta da VTX-076, até 2027-01-13; só sintético.
+      Revisor independente fechou variantes restantes do
+      mesmo mecanismo só com sintético (attr(-nome url),
+      instrução de processamento qualquer com href/*schema=
+      e meta audio/video/link/sameAs/license/canonical/
+      mainEntityOfPage/DC.*), sem sobrebloquear meta de
+      descrição/palavras-chave/tipo nem <?xml?>; regressões
+      sintéticas novas, evidência com declaração de reuso e
+      frequência do revisor em união. Parcial nomeada e
+      pendência inalteradas; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
