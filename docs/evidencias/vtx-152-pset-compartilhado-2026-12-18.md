@@ -241,3 +241,7 @@ referência do desempacotamento; novo só o invólucro válido, o
 `wrappedValue` e a preservação do Pset dos outros, sem
 dependência nova. Pendência nomeada inalterada, com donos acima;
 parcial nomeada preservada.
+Sincronização em união sem reversão sobre a main avançada durante
+a revisão (mestre só com a linha VTX-152 sobre a main nova, diário
+com uma entrada VTX-152, frequência em união com 318 registros de
+ids únicos e arquivos da main trazidos sem reversão).
