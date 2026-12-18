@@ -1179,11 +1179,6 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # btrfs).
             "map": {"normal", "off", "acorn"},
             "fatal_errors": {"bug", "panic"},
-            # Revisão rodada das 12:05: domínio fechado
-            # restante (map= do iso9660, fatal_errors= do
-            # btrfs).
-            "map": {"normal", "off", "acorn"},
-            "fatal_errors": {"bug", "panic"},
             "hash": {
                 "md5", "sha1", "sha224", "sha256", "sha384",
                 "sha512", "sha3-256", "crc32", "crc32c",
