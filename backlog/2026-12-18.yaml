@@ -430,6 +430,13 @@ tarefas:
       grafia das duas linhas-fonte trocada e variantes sintéticas
       restantes da nota do manifesto fechadas no mesmo contrato;
       parcial nomeada e bloqueio de Samuel inalterados.
+      Follow-up do produtor (rodada watchdog 2026-12-18 06:50, main
+      5b9dd48a, sem PR aberto da tarefa): variantes sintéticas da
+      nota livre do manifesto fechadas no mesmo contrato sem
+      sobrebloquear nota legítima, evidência com declaração de
+      reuso e frequência do produtor. Parcial nomeada mantida, em
+      andamento: 23 internos só com destino privado ou autorização
+      expressa de Samuel; nada copiado, removido ou publicado.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"

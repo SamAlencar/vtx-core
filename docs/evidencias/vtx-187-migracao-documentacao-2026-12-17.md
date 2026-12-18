@@ -575,3 +575,38 @@ e allowlist na sincronização, sem mudar classificação. Bloqueio
 nomeado inalterado, dono Samuel: destinos públicos; tornar privados
 ou autorizar expressamente a publicação. Parcial nomeada, não
 concluída; nenhum documento interno foi copiado.
+
+## Follow-up do produtor — rodada watchdog de 2026-12-18 06:50
+
+Sobre a main `5b9dd48a0e9ee3dec20007f214d07475d59827f4` (merge do
+PR #757), sincronizado em união sem reversão sobre a main
+`8fab22f791b80d0878bc7c99c958bf14fe83fbf3` (merge do PR #771, que
+avançou durante a produção tocando só mestre, diário e frequência
+compartilhados), sem PR aberto da VTX-187 ao conferir e com o pacote anterior
+do PR #759 já mesclado, a sondagem limitada de variantes do mesmo
+mecanismo (nota livre do manifesto em repositório público) reproduziu
+só com sintético escapes ainda abertos e os fechou no mesmo contrato
+`tests/test_vtx187_migracao.py`: ponto de outro alfabeto entre letras
+(médio, katakana, bullet e rúnico) separando domínio, e-mail ofuscado
+com `[a-t]`, credencial `client_secret`/`client secret`, `passcode`,
+`otp` e `pin` com valor, separador barra vertical ou cerquilha e
+parênteses com dígito no valor, ligação por "vale", documento com
+sublinhado e cartão com barra (só com dígito verificador/Luhn
+válidos), MAC com pontos, homóglifo eta na palavra-chave e formatos
+de token `dop_v1_`, `sbp_` e `pplx-`. Sem sobrebloquear pin de
+versão, segredo no cofre sem valor, bullet espaçado de lista, data
+com barras, nota comum, versão nem contagem (21 mutações novas
+recusadas, 4 notas legítimas novas aceitas, notas reais do manifesto
+sem bloqueio; 12/12 testes do contrato executáveis em árvore
+simulada locais, 3 testes de árvore real fora da simulação e ruff
+indisponível local declarado; CI integral decide na HEAD final).
+
+**Reuso do produtor:** manifesto, allowlist, teste contratual, esta
+evidência, mestre, diário e registro de frequência consultados e
+reaproveitados; nenhuma implementação duplicada, nenhuma
+reclassificação, cópia, remoção ou publicação. Bloqueio nomeado
+inalterado, dono Samuel: os destinos seguem públicos; a migração dos
+23 documentos internos só com destino privado ou autorização
+expressa de publicação dele. Parcial nomeada, não concluída; nenhum
+documento interno foi copiado. ROADMAP fora do diff, com paridade no
+gate qualidade, pois o status não mudou.
