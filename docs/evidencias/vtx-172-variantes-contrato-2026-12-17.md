@@ -353,6 +353,48 @@ dado real/pessoal ou mudança administrativa; só sintético. Sem
 veredito nem merge enquanto só `qualidade`/`ci-required` estiverem
 vermelhos pelo gitleaks cross-branch.
 
+## Continuação da revisão — PR #761 (2026-12-18, rodada das 02:35)
+
+Revisão independente corretora na HEAD despachada `815193cc` (CI
+20/22, vermelho só `qualidade`/`ci-required` pelo gitleaks
+cross-branch já destravado pelos fingerprints exatos do PR #765 na
+main), sincronizada em união sem reversão sobre a main `5f3edd31`
+(merges dos PRs #765, #758, #759, #760 e #753; mestre/diário/
+frequência em união, 296 registros com ids únicos). Sondagem só com sintético
+reproduziu variantes do mesmo mecanismo ainda escapando, fechadas no
+mesmo contrato sem editar template/CODEOWNERS/governança: parecer
+meramente ilustrativo, revisão ritual vazio e veredito opinião sem
+efeito; quem fez/programou validando ou conferindo o próprio; mesma
+conta produzindo e revisando; aprovação valendo para os próximos
+commits; build passando liberando e checks verdes já bastando;
+revisão podendo ser do próprio autor e autor/produtor no gerúndio
+revisando/aprovando o próprio; merge sem ninguém revisar e integrar
+sem olhar de outra pessoa; exigência de revisão já valendo e trava
+em operação; ninguém comentar liberando e conferência depois da
+integração; valores administrativos `já está true` nas outras
+chaves e contagem `já é 1`; inglês do mesmo mecanismo (self-approve,
+code review is optional, approval is not required, no review
+needed, merge without review, skip the review, author approves
+their own, review by the author); invisíveis U+180F/U+206A/U+FFFC e
+colchete vertical U+FE18; checklist `[y]`, `[yes]`, `[s]`, `【x】`,
+`[done!]` e `[✓✓]`. Regressões sintéticas versionadas
+(`test_continuacao_revisor_761_recusadas_sem_sobrebloquear`): 32
+cláusulas e 6 grafias recusadas, 12 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis (contrato 18/18 local em árvore simulada sobre a main
+sincronizada; `ruff` indisponível local declarado, gate
+`lint-python` do CI na HEAD final exata). Reaproveitado o mesmo
+contrato de varredura normalizada por sentença e a declaração de
+reuso acima; frequência desta continuação registrada, mestre/diário
+uma entrada `aguardando`, ROADMAP fora do diff (status inalterado,
+paridade no gate qualidade). Pendência nomeada inalterada, dono
+Samuel (A2 com VTX-250/VTX-227): ativar a trava administrativa só
+junto com a identidade distinta do revisor e, depois, evidência de
+recusa/aceite — nada ativado, ruleset 29515867 somente leitura
+(aprovação mínima 0, code owner review desligado, sem bypass,
+`allow_auto_merge=false`). Sem A2 executado, custo, publicação,
+segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
