@@ -195,7 +195,12 @@ PR #735: constraint homônima fraca/não validada não vale pelo nome
 (recriada com a definição exata), chave de objeto presa ao
 `project_id` da linha, RLS/grants/políticas de tabela reafirmados
 com política inesperada abortando a migração e bucket com limite
-positivo. A migração não foi aplicada. Ver
+positivo. Follow-up nomeado do PR #735 (template api 1.11.5):
+migração aditiva `20261218001000_vtx154_ambiente_divergente.sql`
+fecha o ambiente pré-criado divergente (constraints inline
+restantes recriadas com a definição exata; PK/FK/unique/coluna,
+grant de tabela/coluna/execução, trigger/view e overload fora do
+contrato abortam). As migrações não foram aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).

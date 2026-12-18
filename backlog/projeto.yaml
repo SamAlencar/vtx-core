@@ -1820,6 +1820,15 @@ tarefas:
     (dono Samuel, passará depois; sem cobrar nem pedir chaves);
     Cloudflare Pages só para validação hospedada. Sem A2 executada,
     custo, publicação, segredo ou dado real.
+    Follow-up nomeado do revisor do PR #735 em 2026-12-18 (parcial
+    nomeada): ambiente pré-criado divergente mantinha constraints
+    inline fracas/ausentes, PK/FK/unique ausentes, grant de
+    coluna/papel fora do contrato, trigger/view inesperados, overload
+    das funções vtx_storage_* e proacl nulo (execute para public).
+    Correção em migração aditiva
+    20261218001000_vtx154_ambiente_divergente.sql (template api
+    1.11.5), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

@@ -792,6 +792,23 @@ tarefas:
       executada, custo, publicação, segredo, dado real/pessoal ou
       mudança administrativa. Produtor não mescla nem revisa o
       próprio PR.
+      Follow-up nomeado do revisor do PR #735 em 2026-12-18 sobre a
+      main 25369cbd (parcial nomeada, em andamento preservado):
+      sondagem sintética reproduziu ambiente pré-criado divergente
+      mantendo constraints inline fracas/ausentes, PK/FK/unique
+      ausentes, grant de coluna/papel fora do contrato,
+      trigger/view inesperados, overload das funções vtx_storage_*
+      e proacl nulo (execute para public). Correção em migração
+      aditiva 20261218001000_vtx154_ambiente_divergente.sql
+      (template api 1.11.5), testes estruturais nos mesmos arquivos,
+      documento §10/changelog/INDEX e evidência atualizados,
+      frequência do revisor. Migração não aplicada; PostgreSQL real
+      não rodado localmente (declarado; CI integral na HEAD do PR).
+      ROADMAP sem mudança de status/contagem. Falta, dono Samuel:
+      nome/project_ref do Supabase Free (sem cobrar nem pedir
+      chaves). Sem A2 executada, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa. Produtor do follow-up
+      não revisa nem mescla o próprio PR.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
