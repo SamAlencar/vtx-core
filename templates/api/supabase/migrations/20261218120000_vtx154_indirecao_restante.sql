@@ -874,6 +874,21 @@ begin
                      || '|load|require)\y')
              or f.codigo ~ '\yopen3\s*\.\s*\w+\s*\('
              or f.codigo ~ '\yfork\s*(\(|{)'
+             or f.codigo
+                  ~ ('\y(send|public_send|__send__)'
+                     || '\s*\(?\s*:(instance_eval|class_eval'
+                     || '|module_eval|popen|fork)\y')
+             or f.codigo
+                  ~ ('\ymethod\s*\(?\s*:(eval|exec|system'
+                     || '|spawn|load|require|instance_eval'
+                     || '|class_eval|module_eval|popen|fork)\y')
+             or f.corpo_bruto
+                  ~ ('\y(send|public_send|__send__|method)'
+                     || '\s*\(?\s*[''"](eval|exec|system'
+                     || '|spawn|load|require|instance_eval'
+                     || '|class_eval|module_eval|popen|fork)'
+                     || '[''"]')
+             or f.corpo_bruto ~ '\yopen\s*\(?\s*[''"]\s*\|'
            )
          )
          or (
@@ -885,6 +900,12 @@ begin
              or f.codigo ~ ('\yrequire\s+' || chr(1))
              or f.codigo ~ ('\ydo\s+' || chr(1))
              or f.codigo ~ '\yrequire\s+[a-z_]'
+             or f.corpo_original
+                  ~ '\yuse\s+([A-Z][A-Za-z0-9_]*'
+                    || '|[a-z][a-z0-9_]*::)'
+             or f.codigo
+                  ~ '\yopen\s*\(?[^;,]*,\s*\$[a-z_]\w*'
+                    || '\s*[,);]'
            )
          )
          or (
@@ -896,6 +917,12 @@ begin
              or f.codigo
                   ~ '\yvars\s*\(\s*(os|subprocess|pty)\y'
              or f.codigo ~ '\yglobals\s*\(\s*\)\s*\['
+             or f.codigo ~ '(^|[^.a-z0-9_])compile\s*\('
+             or f.codigo ~ '\y(__builtins__|builtins)\s*\['
+             or f.codigo ~ '\ylocals\s*\(\s*\)\s*\['
+             or f.codigo
+                  ~ '\yvars\s*\(\s*(__builtins__|builtins)\y'
+             or f.codigo ~ '\yctypes\y'
            )
          )
          or (
@@ -910,6 +937,13 @@ begin
              or f.codigo
                   ~ ('\yplv8\s*\.\s*(execute|find_function'
                      || '|prepare)\s*\(')
+             or f.codigo
+                  ~ '\yconstructor\s*\.\s*constructor\y'
+             or f.codigo
+                  ~ '\y(eval|function)\s*\.\s*'
+                    || '(call|apply|bind)\s*\('
+             or f.codigo
+                  ~ '\yconstruct\s*\(\s*(eval|function)\y'
            )
          )
          or (
@@ -921,6 +955,13 @@ begin
                      || '{])\s*(::)?(apply|load|source)\y')
              or f.codigo ~ '\$\w+\s+eval\y'
              or f.codigo ~ '\yopen\s+\|'
+             or f.codigo
+                  ~ ('(^|[;\[' || chr(10)
+                     || '{])\s*[a-z_][a-z0-9_]*\s+eval\y')
+             or f.codigo ~ '\ynamespace\s+(inscope|code)\y'
+             or f.codigo
+                  ~ ('(^|[;\[' || chr(10)
+                     || '{])\s*(::)?package\s+require\y')
            )
          )
          or (
@@ -930,6 +971,11 @@ begin
                ~ ('\y(source|pipe|library|require'
                   || '|dyn\.load|sys\.source)\s*\(')
              or f.codigo ~ '\.\s*(call|external)\s*\('
+             or f.codigo ~ '\ymatch\.fun\s*\('
+             or f.codigo
+                  ~ ('\y(loadnamespace|getfromnamespace'
+                     || '|attach|evalq)\s*\(')
+             or f.codigo ~ '\.internal\s*\('
            )
          )
          or (
@@ -937,8 +983,11 @@ begin
            and (
              f.codigo ~ '\y(require|loadlib)\s*\('
              or f.codigo
-                  ~ ('\y(require|dofile|loadfile)\s+'
-                     || chr(1))
+                  ~ ('\y(require|dofile|loadfile|loadstring'
+                     || '|load)\s*' || chr(1))
+             or f.codigo
+                  ~ '\y(load|loadstring|dofile|loadfile)'
+                    || '\s*[,)]'
            )
          )
          or (

@@ -663,6 +663,38 @@ disciplina de migração aditiva; nenhuma conta, bucket, chave
 ou agendamento novo. Parcial nomeada preservada, pendência
 dono Samuel inalterada.
 
+Segunda revisão corretora independente do PR #800 (rodada
+watchdog das 12:35 de 2026-12-18, sincronizada em união sem
+reversão sobre a main pós-#799; HEAD despachada com CI
+integral verde mas `dirty` pelo avanço da main, 0
+comentários/reviews — nenhum veredito a reconciliar ou
+duplicar): sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes restantes e
+fechou na mesma migração fail-closed:
+`send("system", ...)`/`method(:system)`/
+`send(:instance_eval, ...)`/`open("|cmd")` do PL/Ruby;
+`use Modulo` e `open` com modo opaco em variável do
+PL/Perl; `compile(...)` solto, `__builtins__[...]`,
+`locals()[...]`, `vars(__builtins__)` e `ctypes` do
+PL/Python; `constructor.constructor`, `eval.call(...)` e
+`Reflect.construct(Function, ...)` do PL/V8; interpretador
+escravo sem `$` (`slave eval`), `namespace inscope` e
+`package require` do PL/Tcl; `match.fun(...)`,
+`loadNamespace` e `.Internal` do PL/R; `require[[...]]`
+sem espaço e `load` como valor (`xpcall(load, ...)`) do
+Lua — sem sobrebloquear `method(:upcase)`,
+`send("upcase", ...)`, `open('arquivo')`, `use strict`/
+`use warnings`, `obj.compile`, `locals()` comum,
+`obj.constructor.name`, `Reflect.construct(Date, ...)`,
+`fn.call` comum, `package present`, `rbind` comum
+nem literal comum (23 variantes novas recusadas, 13
+legítimas novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

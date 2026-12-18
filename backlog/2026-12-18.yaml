@@ -245,6 +245,18 @@ tarefas:
       nomeada aguardando preservada, etiqueta precisa do
       Samuel, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Follow-up sintético após o PR #790: autor/produtor usando
+      segunda conta, login alternativo ou identidade paralela para
+      aprovar, conta revisora controlada pelo autor e mesma pessoa
+      usando dois logins fechados no mesmo contrato; controles
+      mantêm negação explícita e plano futuro sem sobrebloqueio.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md.
+      Parcial nomeada aguardando, etiqueta precisa do Samuel e
+      pendência A2/identidade distinta inalteradas; nada
+      administrativo ativado. Rota GitHub API, sem clone; testes e
+      lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -1933,6 +1945,36 @@ tarefas:
       preservada, pendência dono Samuel inalterada (não
       cobrar, sem chave): nome/project_ref do Supabase Free
       e primeira execução real da limpeza. Sem A2
+      executada, custo, conta, publicação, segredo, dado
+      real ou mudança administrativa; só sintético,
+      migração não aplicada.
+
+      Segunda revisão corretora independente (rodada
+      watchdog das 12:35 de 2026-12-18), sincronizada em
+      união sem reversão sobre a main pós-#799 (arquivos do
+      merge preservados, mestre só a nota da VTX-154,
+      diário uma entrada em andamento, frequência em união
+      ids únicos, ROADMAP fora do diff/paridade no gate
+      qualidade; HEAD despachada CI integral verde mas
+      dirty, 0 comentários/reviews, nenhum veredito a
+      duplicar): sondagem limitada de variantes do mesmo
+      mecanismo só com sintético fechou escapes restantes
+      na mesma migração fail-closed (send("system", ...)/
+      method(:system)/open("|cmd") do PL/Ruby; use Modulo/
+      open com modo opaco do PL/Perl; compile solto/
+      __builtins__[...]/locals()[...]/ctypes do PL/Python;
+      constructor.constructor/eval.call/
+      Reflect.construct(Function, ...) do PL/V8; slave
+      eval/namespace inscope/package require do PL/Tcl;
+      match.fun(...)/loadNamespace/.Internal do
+      PL/R; require[[...]]/load como valor do Lua), sem
+      sobrebloquear use strict, obj.compile, fn.call
+      comum, package present nem literal comum (23
+      recusadas novas, 13 legítimas novas), evidência com
+      declaração de reuso atualizada. Parcial nomeada
+      preservada, pendência dono Samuel inalterada (não
+      cobrar, sem chave): nome/project_ref do Supabase
+      Free e primeira execução real da limpeza. Sem A2
       executada, custo, conta, publicação, segredo, dado
       real ou mudança administrativa; só sintético,
       migração não aplicada.

@@ -340,6 +340,10 @@ describe("endurecimento SQL VTX-154", () => {
       "(require|loadlib)",
       "'pg_catalog.pg_ts_template'::pg_catalog.regclass",
       "(send|public_send|__send__)",
+      "constructor\\s*\\.\\s*constructor",
+      "namespace\\s+(inscope|code)",
+      "package\\s+require",
+      "ctypes",
       "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
       "am.member = 0",
     ]) {

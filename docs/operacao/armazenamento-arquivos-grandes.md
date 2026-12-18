@@ -329,6 +329,19 @@ do PL/Python, `plv8.execute`/`find_function` do PL/V8,
 `require 'modulo'`/`dofile 'arquivo'` do Lua, sem
 sobrebloquear `send(:upcase, ...)`, `vars(obj)`,
 `re.compile`, `plv8.elog` nem `open` de leitura.
+A segunda revisão do PR #800 (rodada das 12:35,
+sincronizada em união sobre a main pós-#799) fechou na
+mesma migração `send("system", ...)`/`method(:system)`/
+`open("|cmd")` do PL/Ruby, `use Modulo`/`open` com modo
+opaco do PL/Perl, `compile` solto/`__builtins__[...]`/
+`locals()[...]`/`ctypes` do PL/Python,
+`constructor.constructor`/`eval.call`/
+`Reflect.construct(Function, ...)` do PL/V8, `slave eval`/
+`namespace inscope`/`package require` do PL/Tcl,
+`match.fun(...)`/`loadNamespace`/`.Internal` do
+PL/R e `require[[...]]`/`load` como valor do Lua, sem
+sobrebloquear `use strict`, `obj.compile`, `fn.call`
+comum, `package present` nem literal comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
