@@ -361,3 +361,33 @@ em união, ids únicos. Somente dados sintéticos; sem
 A2/custo/publicação externa/segredos/dados reais ou
 pessoais/mudança administrativa. Produtor não revisa nem
 mescla o próprio PR.
+
+## Correção do revisor independente
+
+Revisor corretor independente da rodada das 08:05 (não é o
+produtor), sobre a HEAD despachada, sondou variantes
+restantes do mesmo mecanismo só com dados sintéticos.
+Passavam e foram fechadas neste PR no mesmo validador
+fail-closed, sem sobrebloquear legítimos: `attr()` tipado
+com nome de hífen simples (`attr(-destino url)`); instrução
+de processamento qualquer com destino (`<?qualquer
+href="...">`, `<?oxygen RNGSchema="...">`/`SCHSchema=`),
+generalizando `xml-stylesheet`/`xml-model`; e meta de
+destino `audio`/`video` (nas duas ordens de `content`),
+`sameAs`, `mainEntityOfPage`, `significantLink`/`relatedLink`,
+`license`, `canonical` e Dublin Core com ponto
+(`DC.identifier`, `dcterms.relation`), generalizando a
+palavra de destino no nome. Controles aceitos: meta de
+descrição/palavras-chave, `og:type`, `<?xml version?>` sem
+destino e `attr(data-x, texto)` como texto. Regressões
+sintéticas novas (13 recusadas, 4 controles aceitos) no
+mesmo contrato; sondagem local sintética reproduziu os
+escapes antes e a recusa depois. Foram consultados/
+reaproveitados `tests/test_vtx081_skills_arsenal.py`, esta
+evidência, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml`
+e `registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo. VTX-081 permanece
+`aguardando`/parcial nomeada; receitas VTX-078/079/080
+somente após a coleta da VTX-076, até 2027-01-13. Somente
+dados sintéticos; sem A2/custo/publicação/segredo/dado real
+ou pessoal/mudança administrativa.

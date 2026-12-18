@@ -803,7 +803,7 @@ tarefas:
   entregavel: agentes/
   depende_de:
   - VTX-065
-  notas: 'Depende do tek-team (SamAlencar/tek-team) concluir TT-096 e TT-100 a TT-103; o Tek avisa quando estiverem prontas. Formato e exportadores são responsabilidade do tek-team; a VTX só usa, sem duplicar. Cancelada: o projeto de validação do Cursor foi substituído pelo piloto interno med-hub. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Depende do tek-team (SamAlencar/tek-team) concluir TT-096 e TT-100 a TT-103; o Tek avisa quando estiverem prontas. Formato e exportadores são responsabilidade do tek-team; a VTX só usa, sem duplicar. Cancelada: o projeto de validação do Cursor foi substituído pelo piloto interno med-hub. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Revisor independente do PR #780 em 2026-12-18 fechou attr(-nome url), instrução de processamento qualquer com href/*schema= e meta de destino audio/video/link/sameAs/license/canonical/mainEntityOfPage/DC.*, com regressões sintéticas sem sobrebloquear meta de descrição/tipo nem <?xml?>; parcial nomeada e restante inalterados: receitas VTX-078/079/080 após coleta VTX-076 até 2027-01-13.'
 - id: VTX-083
   titulo: 'Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)'
   fase: F10
