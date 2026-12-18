@@ -87,3 +87,36 @@ reescrito.
   `registro/frequencia-acesso/2026-12.jsonl` (produtor e revisor).
 - Somente dados sintéticos; sem custo, publicação externa,
   segredos, dados reais/pessoais ou mudanças administrativas.
+
+## Reconfirmação do revisor da rodada das 04:35
+
+O revisor corretor independente da rodada watchdog das 04:35
+reconferiu a HEAD `7923a80806bb5b69daec0ad66f798c46b0c5e341`
+sobre a main `0f72302e63d652527e9a1fc08fb3ffa131bbf3d2`
+(behind 0, diff só os 5 arquivos do escopo, modos 100644,
+etiqueta `precisa do Samuel`). O achado do comentário
+7833491156 (registro de frequência fora do esquema e base
+atrás da main) está reconciliado: o segmento inválido saiu,
+produtor e revisor anterior estão no arquivo mensal com
+enums vigentes (307 registros, ids únicos) e a branch foi
+ressincronizada em união sobre a main pós-#755, com o CI
+integral verde nessa HEAD, inclusive `unittest`.
+
+Varredura limitada de variantes do mesmo mecanismo, só com
+sintético, contra o contrato dessa HEAD: comentário duplo
+entre letras, comentário com quebra, `@import/**/url(` e
+`@import/**/"..."`, `image-/**/set(`, `-webkit-image-set(`,
+`cross-/**/fade(url(...))`, escape ou entidade combinados
+com comentário, comentário em SMIL `to`/`values`, atributo
+sem aspas com comentário e comentário antes de `@import`
+já falham fechado. Controles legítimos preservados:
+citação em `title`/`data-`/`aria-`, `<style>` só com
+comentário sem destino, apresentação `none` e cursor comum.
+`cross-fade`/`element`/`paint` com identificador puro não
+buscam destino externo (identificador puro é inválido em
+`cross-fade`; `element`/`paint` referenciam elemento ou
+worklet já registrado por script, que o contrato bloqueia)
+e ficam como follow-up nomeado se a superfície mudar.
+Sondagem local sintética e `py_compile` ok; Ruff
+indisponível no ambiente local, declarado — lint no CI.
+Parcial nomeada e pendência inalteradas.
