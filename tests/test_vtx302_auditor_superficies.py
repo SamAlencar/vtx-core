@@ -1545,3 +1545,92 @@ class TestRevisao785Rodada0950(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:48],
                 )
+
+    def test_revisor_798_rodada_1235_plural_rotacao_restante(self):
+        # Variantes do mesmo mecanismo sondadas pelo revisor
+        # independente do PR #798 (rodada 12:35), só com sintético:
+        # plural restante, rotação região/cor/ordinal/ambiente,
+        # Digest com separador colado restante, chave composta com
+        # separador fraco restante, cabeçalho com outra pontuação
+        # e cerca de asterisco/igual, colchete opcional com crase
+        # e referência entre parênteses.
+        valor = "synthetic" + "12345"
+        auth = "Author" + "ization"
+        positivos = [
+            f"api_key_{sufixo}={valor}"
+            for sufixo in (
+                "eu", "us", "blue", "green", "alpha", "beta",
+                "sandbox", "qa", "fallback", "legacy", "main",
+                "first", "second", "temp", "v2a",
+            )
+        ]
+        positivos += [
+            f"hmac_digests={valor}",
+            f"mac_digests={valor}",
+            f"pins={valor}",
+            f"passphrases={valor}",
+            f"apikeys={valor}",
+        ]
+        positivos += [
+            f"{auth}: Digest username=exemplo{sep}response={valor}"
+            for sep in ("\\", "~", "*", "%", "!", "?", ".", "$", "^")
+        ]
+        positivos += [
+            f"api{sep}key={valor}"
+            for sep in ("!", "?", "%", "^", "$", "\\")
+        ]
+        positivos += [f"backup%codes={valor}", f"db$pass={valor}"]
+        privados = "PRIVATE"
+        positivos += [
+            "-----BEGIN" + sep + privados + sep + "KEY-----"
+            for sep in (
+                "*", "#", "@", "%", "!", "|", ";", ",", "=", "&",
+                "\\", "?", "^", "$",
+            )
+        ]
+        positivos += [
+            "*****BEGIN " + privados + " KEY*****",
+            "=====BEGIN " + privados + " KEY=====",
+            f"config?.[`api_key`] ?? '{valor}'",
+            f"(config?.api_key) ?? '{valor}'",
+            f"(config?.['api_key']) ?? '{valor}'",
+            f"config?.[`api_key`] if ativo else '{valor}'",
+        ]
+        self.assertEqual(len(positivos), 57)
+        for texto in positivos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    sum(contagens[p] for p in auditor.PADROES_ACHADO), 1
+                )
+        negativos = [
+            f"public_keys={valor}",
+            f"verification_keys={valor}",
+            f"primary_key_eu={valor}",
+            f"primary_key_blue={valor}",
+            f"verification_key_fallback={valor}",
+            f"key_eu={valor}",
+            f"host!key={valor}",
+            f"host%key={valor}",
+            f"public$key={valor}",
+            "-----BEGIN*PUBLIC*KEY-----",
+            "*****BEGIN PUBLIC KEY*****",
+            f"config?.[`host`] ?? '{valor}'",
+            f"config?.[`public_key`] ?? '{valor}'",
+            f"(config?.host) ?? '{valor}'",
+            f"(config?.public_key) ?? '{valor}'",
+            "api_key = config?.api_key",
+            "temperatura = 25 graus",
+            f"codigo_de_barras={valor}",
+            f"status_code={valor}",
+            "token_counts=12345678",
+            "api_keys = ${API_KEYS}",
+        ]
+        self.assertEqual(len(negativos), 21)
+        for texto in negativos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:48],
+                )

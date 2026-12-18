@@ -492,3 +492,27 @@ público/`codigo_de_barras`/`status_code`/prosa (30 positivos
 exatamente um achado, 33 controles negativos; 46 testes no
 arquivo). Parcial nomeada e pendências de Samuel inalteradas,
 incluindo alertas 403 como lacuna, nunca zero.
+
+Revisão corretora (PR #798, rodada 12:35):
+Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
+despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
+0 comentários/reviews reconciliada sem duplicar; main avançou para
+fe59f4d6ab0248050385d9e7b21074c57b41a85f (merge do PR #799),
+sincronizada em união sem reversão. Sondagem limitada só sintética
+reproduziu escapes restantes do mesmo mecanismo e fechou no mesmo
+auditor sem duplicar achado: plural restante (hmac_digests, pins,
+passphrases, apikeys), rotação de região/cor/ordinal/ambiente
+(api_key_eu, api_key_blue, api_key_first, api_key_sandbox,
+api_key_fallback, api_key_v2a), Digest com separador colado restante,
+chave composta com separador fraco restante, cabeçalho privado com outra
+pontuação colada e cerca de asterisco/igual, colchete opcional com crase
+e referência entre parênteses com literal de reserva/ternário, sem
+sobrebloquear public_keys/primary_key_eu/host!key/cabeçalho
+público/referência de host ou pública/prosa (57 positivos exatamente um
+achado, 21 controles negativos; 47 testes no arquivo, suíte local em
+árvore simulada, ruff indisponível local declarado, lint no CI). Parcial
+nomeada em andamento preservada, etiqueta precisa do Samuel e pendências
+de Samuel inalteradas (B-09, intenção dos quatro repositórios,
+credencial de leitura de alertas com 403 como lacuna nunca zero e escopo
+de logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal nem mudança administrativa.

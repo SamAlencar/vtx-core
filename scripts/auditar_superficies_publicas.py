@@ -81,8 +81,14 @@ PADROES = {
         # (BEGIN+PRIVATE+KEY, BEGIN/PRIVATE/KEY,
         # BEGIN::PRIVATE::KEY; revisor PR #798). BEGIN PUBLIC
         # KEY segue livre porque PRIVATE e exigido.
-        r"(?i)-{3,}BEGIN[\s_.+/~:-]+[A-Z\s_.+/~:-]*PRIVATE"
-        r"[\s_.+/~:-]+KEY(?:[\s_.+/~:-]+BLOCK)?-{3,}"
+        # Outra pontuacao colada e cerca de asterisco/igual sao a
+        # mesma grafia (BEGIN*PRIVATE*KEY, BEGIN|PRIVATE|KEY,
+        # *****BEGIN PRIVATE KEY*****; revisor rodada 12:35).
+        r"(?i)[-*=#~]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
+        r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
+        r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
+        r"[-*=#~]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -363,6 +369,10 @@ _PLURAIS = {
     "signatures": "signature", "assinaturas": "assinatura",
     "mnemonics": "mnemonic", "assertions": "assertion",
     "authorizations": "authorization",
+    # Plural restante da mesma chave (hmac_digests, pins,
+    # passphrases, apikeys; revisor rodada 12:35).
+    "digests": "digest", "pins": "pin",
+    "passphrases": "passphrase", "apikeys": "apikey",
 }
 
 
@@ -523,6 +533,13 @@ def _chave_de_segredo(chave: str) -> bool:
         "current", "next", "antiga", "nova", "atual", "anterior",
         "backup", "prod", "production", "live", "dev", "test",
         "staging", "homologacao", "producao",
+        # Regiao/cor de deploy/ordinal/ambiente restante e a
+        # mesma rotacao (api_key_eu, api_key_blue, api_key_first,
+        # api_key_sandbox, api_key_fallback; revisor rodada 12:35).
+        "eu", "us", "br", "blue", "green", "alpha", "beta",
+        "sandbox", "qa", "hml", "fallback", "legacy", "main",
+        "first", "second", "temp", "temporary", "alt",
+        "alternate", "azul", "verde", "principal", "reserva",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (
@@ -534,7 +551,7 @@ def _chave_de_segredo(chave: str) -> bool:
                 seg in _rotacao
                 or (len(seg) == 1 and seg.isalpha())
                 or bruto.isdigit()
-                or re.fullmatch(r"v\d+", bruto) is not None
+                or re.fullmatch(r"v\d+[a-z]?", bruto) is not None
                 for seg, bruto in zip(resto, resto_bruto)
             ):
                 return True
@@ -916,7 +933,10 @@ def contar_padroes(texto: str) -> dict[str, int]:
             # rodada 09:50).
             # Separador /#/+/: colado e o mesmo Digest
             # (username=exemplo/response=valor; revisor PR #798).
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,;|&/+#:]"
+            # Separador \~/*/%/!/?/./$ colado e o mesmo Digest
+            # (username=exemplo\response=valor; revisor 12:35).
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?"
+            r"[\s,;|&/+#:\\~*%!?.^$§]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -939,17 +959,19 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # nome referenciado classifica (HOST/PORT nao contam; produtor).
     _fallback_vistos = set()
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-        r"|[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\)"
+        r"|[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
         # Encadeamento opcional e a mesma referencia
         # (config?.['api_key'] ?? literal; revisor PR #798).
         # (config?.api_key ?? literal; produtor rodada 09:50).
         r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*))"
-        r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
-        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        # Referencia entre parenteses e a mesma referencia
+        # ((config?.api_key) ?? literal; revisor rodada 12:35).
+        r"\)?\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`|§[^§]*§)",
         texto,
     ):
         _nome = _m.group(1) or _m.group(2) or _m.group(3)
@@ -1000,8 +1022,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # : referencia) sao a mesma atribuicao; referencia sem literal
     # segue livre (revisor rodada 09:50).
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
         r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*)"
         r"|[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
@@ -1054,13 +1076,15 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # rodada 09:50).
     # Separador fraco ~/\*/+/#/@ e a mesma chave composta
     # (api~key=, backup~codes=, db~pass=; revisor PR #798).
+    # Separador !/?/%/^/$/\ restante e a mesma chave composta
+    # (api!key=, api$key=, backup%codes=; revisor rodada 12:35).
     atribuicoes += [
-        (re.sub(r"[·•|:;~*+#@]", "_", chave), valor)
+        (re.sub(r"[·•|:;~*+#@!?%^$§]", "_", chave), valor)
         for chave, valor in re.findall(
             r"(?i)\b((?:api|private|access|signing|client|secret|auth"
             r"|backup|recovery|seed|db|admin|master|encryption|session"
             r"|tls|ssl|cert|wallet|keystore|vault)"
-            r"[·•|:;~*+#@](?:key|keys|code|codes|phrase|phrases"
+            r"[·•|:;~*+#@!?%^$§](?:key|keys|code|codes|phrase|phrases"
             r"|pass|passes))"
             r"\s*[:=]\s*(\S+)",
             texto,
