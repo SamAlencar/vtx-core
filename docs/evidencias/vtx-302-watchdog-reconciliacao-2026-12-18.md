@@ -48,6 +48,7 @@ A leitura direta do endpoint de detalhes de branch protection foi recusada pela 
 1. **B-09:** decidir individualmente sobre proteção das oito branches padrão sem proteção.
 2. **Intenção dos quatro repositórios sem referência:** `acestep-runpod`, `percept-drive`, `pub-policy` e `tek-token`; confirmar finalidade e intenção de visibilidade/publicação. Nenhuma finalidade foi inferida.
 3. **Alertas do workflow:** decidir se autoriza credencial de leitura apropriada para consultar alertas; nenhum segredo foi criado ou configurado.
+4. **Ausência absoluta em logs/artefatos não comprovada:** os runs históricos amostram 1 artefato e 1 log por repositório; isso não sustenta conclusão de ausência em todo o conteúdo. A inspeção integral de conteúdo real não foi executada porque esta rodada proibiu dados reais/pessoais. Dono: Samuel, para decidir se autoriza uma rodada separada com escopo e minimização explícitos ou se ajusta formalmente o critério de aceite. Até lá, esta parte do aceite permanece não comprovada.
 
 Esses itens são decisões individuais de Samuel, não autorização implícita. Não foram executadas mudanças administrativas, de visibilidade, permissão, proteção, publicação, conta, segredo ou billing. Nenhum conteúdo de repositório externo foi lido.
 
@@ -75,4 +76,4 @@ PR aberto: [#760](https://github.com/SamAlencar/vtx-core/pull/760), branch conge
 
 ## Resultado
 
-**PARCIAL NOMEADA.** O pacote executável de inventário, classificação, cobertura somente-leitura, testes sintéticos, primeiro run agendado e reconciliação documental está versionado. O aceite integral não pode ser declarado concluído enquanto as três decisões A2 acima permanecerem pendentes. Produtor não revisa nem mescla o próprio PR.
+**PARCIAL NOMEADA.** O pacote executável de inventário, classificação, cobertura somente-leitura, testes sintéticos, primeiro run agendado e reconciliação documental está versionado; a amostragem existente não prova ausência absoluta em todo conteúdo de logs/artefatos. O aceite integral não pode ser declarado concluído enquanto as três decisões A2 e a lacuna de validação de conteúdo acima permanecerem pendentes. Produtor não revisa nem mescla o próprio PR.
