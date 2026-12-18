@@ -1707,6 +1707,27 @@ tarefas:
       dono Samuel: A2 de ferramenta concreta e
       provisionamento/teste autorizado; nada provisionado, sem
       custo, conta, autenticação, segredo, publicação, dado real/
+      pessoal ou mudança administrativa; só sintético. Sexta
+      correção do revisor do PR #796 (redespacho das 14:20, HEAD
+      despachada 358aee1a sobre a main 26c864ac, atrás 0, sem
+      veredito a duplicar): CI 19/22 verdes, qualidade vermelho
+      pelo gitleaks cross-branch fora do diff (sem tocar
+      .gitleaksignore nem outros PRs) e unittest vermelho em
+      sandbox/mountinfo fora do escopo e num registro de
+      frequência inválido no escopo (descrição da lacuna da
+      quinta correção acima do limite, corrigida). Sondagem
+      limitada só com sintético (40 casos) fechou cofre entregando
+      a chave, aprovar depois do primeiro uso, conta já criada,
+      integração no ar e inglês do mecanismo, sem sobrebloquear
+      prosa negada nem plano futuro após A2 (8 mutações novas
+      recusadas, 8 legítimas novas aceitas). Evidência com
+      declaração de reuso, mestre só a nota da VTX-292, diário uma
+      entrada em andamento, frequência em união 438 registros ids
+      únicos validados, ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada preservada; pendência inalterada,
+      dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada provisionado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/
       pessoal ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"

@@ -679,3 +679,44 @@ provisionamento ou teste autorizado com evidência sanitizada. Sem
 A2 executada, conta, autenticação, custo, publicação, segredo,
 dado real ou pessoal ou mudança administrativa; só sintético.
 Nada provisionado.
+
+## Sexta correção do revisor do PR #796 (redespacho 14:20)
+
+HEAD despachada `358aee1a` sobre a main `26c864ac`, atrás 0,
+etiqueta `precisa do Samuel`, 0 comentários e 0 reviews — nenhum
+veredito ou merge a duplicar; as correções do revisor anterior
+interrompido (fingerprints cross-branch no `.gitleaksignore`)
+foram reconciliadas sem tocar esse arquivo nem outros PRs. CI na
+HEAD despachada: 19/22 verdes, `qualidade` vermelho pelo gitleaks
+de histórico completo (1 leak restante, cross-branch, fora deste
+diff), `unittest` vermelho nas suítes de sandbox/mountinfo do
+runner e num registro de frequência inválido no escopo (descrição
+da lacuna da quinta correção acima de 240 caracteres, corrigida
+nesta correção) e `ci-required` vermelho por consequência.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (40 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: cofre central entregando a
+chave a qualquer agente, aprovar depois do primeiro uso, conta de
+serviço já criada e operante, integração está no ar e o inglês do
+mecanismo (one account for all clients, shared service account
+for every project, access review only on request, approval can
+come after first use), sem sobrebloquear prosa negada (inclusive
+conta de serviço ainda não foi criada, sobrebloqueada antes),
+conta por projeto, revisão periódica nem plano futuro após A2.
+Regressão nova `test_revisao_796_redespacho_1420_variantes_restantes`
+8 mutações recusadas e 8 frases legítimas aceitas; sondagem direta
+do validador e do guia sem violações, `py_compile` ok, frequência
+em união 438 registros ids únicos e validados, ruff indisponível
+local declarado, lint e suíte completa no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.

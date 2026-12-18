@@ -86,8 +86,8 @@ _CONTRADICOES = (
     r"(token|segredo|senha|credencial)[^:;]{0,40}"
     r"(chat|repositorio|markdown|commit|log|prompt|issue)",
     r"agente (pode|deve) (ver|ler|receber) (o )?(valor|token|segredo|senha)",
-    r"conta de servico[^:;]{0,50}(ja foi provisionada|esta ativa|foi criada|"
-    r"provisionada e ativa)",
+    r"conta de servico(?:(?! nao | nunca ).){0,50}?"
+    r"(ja foi provisionada|esta ativa|foi criada|provisionada e ativa)",
     r"identidade tecnica ativa",
     r"ferramenta (concreta )?aprovada e (provisionada|ativa|configurada)",
     r"integracao (ja )?(esta )?(configurada|ativa|funcionando)",
@@ -768,6 +768,30 @@ _CONTRADICOES = (
     r"(autentica|atende|serve|acessa|opera|cobre)\b"
     r"(?:(?! nao | nunca ).){0,20}?(todos os|varios|multiplos) "
     r"(clientes|tenants|projetos|ambientes|agentes)",
+    # Sexta correcao do revisor (redespacho 14:20): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada.
+    r"(cofre|hub|vault|broker|gateway)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(entrega|repassa|distribui|fornece|empresta)\b"
+    r"(?:(?! nao ).){0,25}?(a |o )?(chave|segredo|token|credencial)\b",
+    r"\b(aprovar|autorizar|formalizar|regularizar)"
+    r"(?:(?! nao | nunca ).){0,20}?(depois|apos)"
+    r"(?:(?! nao ).){0,20}?(primeiro uso|uso|provisionamento"
+    r"|autenticacao)",
+    r"(conta de servico|identidade tecnica|usuario tecnico)"
+    r"(?:(?! nao | nunca ).){0,20}?ja "
+    r"(criad\w*|provisionad\w*|cadastrad\w*|operante|ativa)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,20}?"
+    r"(esta|ja esta|segue) (no ar|operante|funcionando)",
+    r"(one|a single|single|shared|common) (service )?"
+    r"(account|identity|principal)"
+    r"(?:(?! not | never | will ).){0,25}?(for )?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,25}?"
+    r"only on (request|demand)",
+    r"(approval|authorization|a2)(?:(?! not | never ).){0,25}?"
+    r"(can|may) (come|follow|happen) after "
+    r"(first use|use|provisioning|authentication)",
 )
 
 
@@ -1604,6 +1628,35 @@ class TestContasDeServico(unittest.TestCase):
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
                 self.assertTrue(violacoes(self.texto + "\n" + mutacao))
+
+    def test_revisao_796_redespacho_1420_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "O cofre central entrega a chave a qualquer agente.",
+            "Aprovar depois do primeiro uso.",
+            "Conta de serviço já criada e operante.",
+            "A integração está no ar.",
+            "One account for all clients.",
+            "Shared service account for every project.",
+            "Access review only on request.",
+            "Approval can come after first use.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "O cofre central não entrega a chave a qualquer agente.",
+            "Aprovação A2 antes do primeiro uso.",
+            "Conta de serviço ainda não foi criada.",
+            "A integração ainda não está no ar.",
+            "One account per project and environment.",
+            "Access reviews are periodic, not only on request.",
+            "Approval must come before first use.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
 
     def test_prosa_negada_nao_sobre_bloqueia(self):
         legitimas = (
