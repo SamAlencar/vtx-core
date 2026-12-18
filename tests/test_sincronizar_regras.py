@@ -112,7 +112,7 @@ class TestSincronizarRegras(unittest.TestCase):
 
             aplicado = _rodar(tmp)
             self.assertEqual(aplicado.returncode, 2)
-            self.assertIn("diretório de backup aponta para fora do destino", aplicado.stderr)
+            self.assertIn("caminho de backup com link simbólico", aplicado.stderr)
             self.assertEqual(alvo.read_text(encoding="utf-8"), divergencia)
             self.assertEqual(list(Path(fora).iterdir()), [])
 
@@ -194,6 +194,57 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
             self.assertNotIn("Traceback", r.stderr)
             self.assertFalse((cliente / ".pre-commit-config.yaml").exists())
+
+            cliente = raiz / "backup-link-interno"
+            (cliente / ".vtx" / "backups").mkdir(parents=True)
+            (cliente / "docs").mkdir()
+            (cliente / ".pre-commit-config.yaml").write_text(
+                "velho\n", encoding="utf-8"
+            )
+            (cliente / ".vtx" / "backups" / "sincronizacao").symlink_to(
+                cliente / "docs", target_is_directory=True
+            )
+            r = _rodar(str(cliente))
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("backup", r.stderr)
+            self.assertEqual(list((cliente / "docs").iterdir()), [])
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
+            cliente = raiz / "somente-leitura"
+            cliente.mkdir()
+            gerido = cliente / ".pre-commit-config.yaml"
+            gerido.write_text("velho\n", encoding="utf-8")
+            gerido.chmod(0o444)
+            try:
+                r = _rodar(str(cliente))
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertIn("escrita", r.stderr)
+                self.assertFalse((cliente / GERIDOS[0][1]).exists())
+            finally:
+                gerido.chmod(0o644)
+
+            cliente = raiz / "pai-somente-leitura"
+            (cliente / ".cursor" / "rules" / "assuntos").mkdir(parents=True)
+            pai = cliente / ".cursor" / "rules" / "assuntos"
+            pai.chmod(0o555)
+            try:
+                r = _rodar(str(cliente))
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertIn("escrita", r.stderr)
+                self.assertFalse((cliente / GERIDOS[0][1]).exists())
+            finally:
+                pai.chmod(0o755)
+
+            cliente = raiz / "destino-sem-execucao"
+            cliente.mkdir()
+            cliente.chmod(0o222)
+            try:
+                r = _rodar(str(cliente))
+            finally:
+                cliente.chmod(0o755)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("escrita", r.stderr)
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
 
             if hasattr(os, "mkfifo"):
                 cliente = raiz / "fifo"

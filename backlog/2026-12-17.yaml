@@ -3038,6 +3038,25 @@ tarefas:
       administrativa; sondagens só com sintético. Produtor não revisa
       nem mescla o próprio PR; fechamento sujeito a CI verde e
       veredito independente na HEAD final exata.
+      Follow-up nomeado do revisor do PR #715, entregue em PR próprio
+      sobre a main do merge 60927225 (avançando para 7dce8b7a com o merge
+      do #712/VTX-058 durante a produção; sincronização em união sem
+      reversão preservando VTX-058) sem reabrir a tarefa: link simbólico
+      interno em .vtx/backups/sincronizacao fazia o backup escrever fora
+      dos caminhos geridos, arquivo gerido (ou diretório pai) somente
+      leitura derrubava a cópia com escrita parcial e .envrc/.ENV/*.env
+      vazavam da árvore do template no bootstrap (.npmrc e *.example
+      mantidos de propósito) — pré-voo fail-closed e limpeza sem distinção
+      de caixa, regressões sintéticas, garantias em
+      knowledge/templates/projeto.md e evidência com declaração de reuso
+      em docs/evidencias/vtx-061-followup-bootstrap-sincronizacao-2026-12-17.md.
+      Correção preparada pelo revisor lida e sondada pelo produtor, que
+      alinhou o teste da mensagem do backup externo e cobriu pai somente
+      leitura e variantes de caixa. ROADMAP sem diff esperado/paridade no
+      gate qualidade; ruff indisponível local e suíte completa só no CI,
+      declarados. Sem A2 executada, custo, publicação, segredo, dado real
+      ou pessoal ou mudança administrativa; só sintético. Produtor não
+      revisa nem mescla o próprio PR.
   - id: VTX-058
     titulo: "Regras por assunto com globs: frontend/mobile e segurança"
     area: "Integração Cursor"
