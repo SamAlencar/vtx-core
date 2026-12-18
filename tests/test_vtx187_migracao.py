@@ -63,7 +63,7 @@ NOTA_SENSIVEL = re.compile(
     r"|dop_v1_[A-Za-z0-9]|sbp_[A-Za-z0-9]|pplx-[A-Za-z0-9]"
     r"|r8_[A-Za-z0-9]|sb_secret_[A-Za-z0-9]|shpat_[A-Za-z0-9]"
     r"|SG\.[A-Za-z0-9_-]{8,}|sq0atp-[A-Za-z0-9]|xapp-[A-Za-z0-9]"
-    r"|(?:ABIA|ACCA)[0-9A-Z]|dapi[0-9a-f]{8,}"
+    r"|(?:ABIA|ACCA|AKID|LTAI)[0-9A-Z]|dapi[0-9a-f]{8,}"
     r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\."
     r"|(?:Bearer|Basic)[\s:]+(?!(?:authentication|auth)\b)\S"
     r"|Token\s*:\s*\S|Token\s+(?=\S*\d)\S"
@@ -74,6 +74,8 @@ NOTA_SENSIVEL = re.compile(
     r"|(?<![0-9a-f]{4} )\b[0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}\b(?![ ][0-9a-f]{4}\b)"
     r"|\b(?:[0-9a-f]{2} ){5}[0-9a-f]{2}\b"
     r"|authorization\s*:\s*\S"
+    r"|digest\s+(?:\w+=\"[^\"]*\"|\w+=\S)"
+    r"|digest\s*[:=]\s*(?=\S*\d)\S"
     r"|\bauth\s*[:=]\s*(?!(?:authentication|auth)\b)\S"
     # Credencial com valor ligado por "é"/"is" ou só por espaço também
     # vaza; exigir dígito no valor não sobrebloqueia prosa ("senha é
@@ -81,13 +83,14 @@ NOTA_SENSIVEL = re.compile(
     r"|(?:senhas?|passwords?|passwd|pwd|api[\s_.-]?key|secret[\s_-]?key"
     r"|access[\s_-]?(?:token|key)|tokens?|segredos?|credenciais|credencial"
     r"|chave[\s_-]?de[\s_-]?acesso|chave[\s_-]?secreta|auth"
-    r"|client[\s_-]?secret|passcode|otp|pin)"
+    r"|client[\s_-]?secret|passcode|otp|pin|tan|authenticator|pix)"
     r"\s+(?:é|e|is|vale)\s+(?=\S*\d)\S"
     r"|(?:senhas?|passwords?|passwd|pwd|api[\s_.-]?key|secret[\s_-]?key"
     r"|access[\s_-]?(?:token|key)|tokens?|segredos?|credenciais|credencial"
     r"|chave[\s_-]?de[\s_-]?acesso|chave[\s_-]?secreta)"
     r"\s+(?=\S*\d)\S{8,}"
-    r"|(?:client[\s_-]?secret|passcode|otp|pin|mfa|2fa|cvv|cvc)"
+    r"|(?:client[\s_-]?secret|passcode|otp|pin|mfa|2fa|cvv|cvc|tan"
+    r"|authenticator(?:[\s_-]?code)?|chave[\s_-]?pix|pix)"
     r"\s+(?=\S*\d)\S+"
     r"|(?:secret[\s_-]?key|access[\s_-]?(?:token|key)|api[\s_.-]?key"
     r"|encryption[\s_-]?key|chave[\s_-]?api|senhas?|passwords?|passwd|pwd"
@@ -101,11 +104,14 @@ NOTA_SENSIVEL = re.compile(
     r"|(?:seed|recovery)[\s_-]?phrase|c[lI]ient[\s_-]?secret"
     r"|(?:api|app|shared|webhook)[\s_-]?secret|(?:signing|session)[\s_-]?key"
     r"|(?:otp|pin|sms|email|access)[\s_-]?code"
-    r"|c[oó]digo[\s_-]?(?:sms|de[\s_-]?acesso)|secrets?|chave|key)"
+    r"|c[oó]digo[\s_-]?(?:sms|de[\s_-]?acesso)|secrets?|chave|key"
+    r"|tan|authenticator(?:[\s_-]?code)?|chave[\s_-]?pix|pix"
+    r"|service[\s_-]?account)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
+    r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d{4,}|\s+\d{6})\b"
     r"|(?:senhas?|passwords?|tokens?|segredos?|api[\s_.-]?key"
-    r"|client[\s_-]?secret|passcode|otp|pin)"
-    r"\s*(?:\||#|\(\s*|~|;|/|>|-|»|\u203a|•|·|\*|\+|@|\$|%|\^|&|!|\?|\\)"
+    r"|client[\s_-]?secret|passcode|otp|pin|tan|authenticator|pix)"
+    r"\s*(?:\||#|\(\s*|~|;|/|>|<|\[|\{|-|»|\u203a|•|·|\*|\+|@|\$|%|\^|&|!|\?|\\)"
     r"\s*(?=\S*\d)\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
     r"|(?<!\d)\(?\d{2}\)?[.\s]*9[.\s]?\d{4}[-.\s]?\d{4}(?!\d)"
@@ -672,6 +678,30 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(
                 nota="placa aabb-ccdd-eeff registrada"
             ),
+            # Variantes da terceira revisão corretora do PR #773.
+            lambda m: m["arquivos"][0].update(nota="AKID" + "A1" * 8),
+            lambda m: m["arquivos"][0].update(nota="LTAI" + "A1" * 8),
+            lambda m: m["arquivos"][0].update(nota="tan: 123456"),
+            lambda m: m["arquivos"][0].update(nota="tan vale 123456"),
+            lambda m: m["arquivos"][0].update(
+                nota='Digest username="u9", response="a1b2c3"'
+            ),
+            lambda m: m["arquivos"][0].update(nota="digest: a1b2c3d4"),
+            lambda m: m["arquivos"][0].update(nota="authenticator: 123456"),
+            lambda m: m["arquivos"][0].update(
+                nota="authenticator_code: 123456"
+            ),
+            lambda m: m["arquivos"][0].update(nota="chave_pix: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="pix: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(
+                nota="service_account: " + "x9" * 6
+            ),
+            lambda m: m["arquivos"][0].update(nota="codigo: 123456"),
+            lambda m: m["arquivos"][0].update(nota="code=123456"),
+            lambda m: m["arquivos"][0].update(nota="codigo 123456 anotado"),
+            lambda m: m["arquivos"][0].update(nota="senha < " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha [ " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha { " + "x9" * 6),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)
@@ -708,6 +738,15 @@ class TestVtx187Migracao(unittest.TestCase):
             "otp code no cofre sem valor na nota",
             "contagem 1,2,3 itens registrados",
             "secret guardado no cofre sem valor",
+            "tan registrado sem valor na nota",
+            "digest do arquivo conferido sem valor",
+            "digest sha256 conferido na nota",
+            "authenticator obrigatorio sem valor",
+            "pix registrado sem valor na nota",
+            "service account sem valor na nota",
+            "codigo: VTX-187 registrado na nota",
+            "senha < obrigatoria no destino",
+            "tanque interno registrado na nota",
         ):
             alterado = deepcopy(self.manifesto)
             alterado["arquivos"][0]["nota"] = nota

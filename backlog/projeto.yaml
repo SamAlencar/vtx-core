@@ -1829,6 +1829,48 @@ tarefas:
     20261218001000_vtx154_ambiente_divergente.sql (template api
     1.11.5), evidência atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel inalterada.
+    Follow-up do revisor do PR #748 em 2026-12-18 (parcial nomeada):
+    expressão de política direta do Storage invertida/concatenada,
+    filiação transitiva administrativa, storage.objects/buckets sem
+    RLS ou com dono cliente e collation divergente fora da HEAD
+    mesclada. Correção em migração aditiva
+    20261218011000_vtx154_storage_expr_transitiva.sql (template api
+    1.11.7), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
+    Revisão do próprio PR fechou ainda expressão ausente por
+    comando, collation não determinística default/do Storage e
+    papel alcançável administrativo ou dono, na mesma migração.
+    Segunda revisão do PR #756 fechou ainda tipo citext/bpchar
+    em bucket_id/id, Storage particionado/com filha e papel
+    alcançável dono de schema/banco, na mesma migração.
+    Terceira revisão do PR #756 fechou ainda herança nas
+    tabelas vtx_storage e Storage como filha, rule de escrita,
+    view dependente do Storage e papel alcançável dono de função
+    de trigger do Storage ou de event trigger, na mesma migração;
+    sincronização em união sobre a main do PR #751.
+    Quarta revisão do PR #756 fechou ainda view dependente das
+    tabelas vtx_storage, função SECURITY DEFINER fora do contrato
+    executável pelo cliente, tabela estrangeira em public/storage,
+    bucket_id/id generated/identity e dono alcançável de função de
+    trigger das tabelas vtx_storage e trigger SECURITY DEFINER
+    nessas tabelas com nome arbitrário (bloqueio do revisor
+    dedicado), na mesma migração; INDEX
+    corrigido (linhas repetidas) e sincronização em união sobre a
+    main do PR #764. Quinta revisão do PR #756 fechou ainda
+    função SECURITY DEFINER executável pelo cliente citando o
+    Storage com identificador entre aspas ou objects/buckets sem
+    qualificação via search_path (bloqueio do revisor dedicado
+    7834542578), com corpo normalizado e pg_depend, na mesma
+    migração. Sexta revisão do PR #756 fechou ainda comentário
+    entre tokens, tabela entre parênteses, concatenação dinâmica
+    e escape Unicode na inspeção textual de função SECURITY
+    DEFINER executável pelo cliente, com abortos fail-closed
+    para SQL dinâmico opaco, na mesma migração. Sétima revisão
+    do PR #756 fechou ainda fragmentação do nome em SQL
+    dinâmico ('stor' || 'age.objects', bloqueio do revisor
+    dedicado 7836384566) tratando SQL dinâmico composto como
+    opaco fail-closed, na mesma migração; sincronização em
+    união sobre a main pós-#761, sem reversão.
     Follow-up do produtor em 2026-12-18 sobre a main 6319f409
     (parcial nomeada): variantes do ambiente pré-criado divergente
     fora do PR #743 — dono cliente de tabela/função isento da
@@ -1842,6 +1884,18 @@ tarefas:
     20261218004000_vtx154_dono_defaults_storage.sql (template api
     1.11.6), evidência atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel inalterada.
+    Oitava revisão do PR #756 fechou ainda SQL dinâmico
+    parametrizado (EXECUTE p_sql, bloqueio do revisor dedicado
+    7837100244) só aceitando execute de literal estático, com
+    dblink e função alcançável por chamada privilegiada na
+    mesma migração; sincronização em união sobre a main
+    pós-#771/#770, sem reversão. Nona revisão do PR #756
+    fechou ainda delimitador dentro de literal/comentário
+    escondendo o execute parametrizado da remoção por regex e
+    executor dinâmico sem a palavra execute (spi_*, eval/exec,
+    copy program), com varredura lexical temporária pg_temp
+    na mesma migração; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
@@ -2313,6 +2367,12 @@ tarefas:
     session_key/otp_code/sms_code/codigo_de_acesso e secret/chave/key
     com valor, documento/cartão com */# e MAC com sublinhado/hífen
     fechados no mesmo contrato sem sobrebloquear nota legítima;
+    parcial e bloqueio inalterados.
+    Terceira revisão corretora do PR #773 (rodada 08:05): formatos
+    AKID/LTAI, tan e Digest sem Authorization, authenticator,
+    chave_pix/pix, service_account, codigo/code numérico e
+    separadores < [ { fechados no mesmo contrato sem sobrebloquear
+    nota legítima; sincronização em união sobre a main 552aa35e;
     parcial e bloqueio inalterados.
 
 - id: VTX-188

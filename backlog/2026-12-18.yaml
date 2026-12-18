@@ -523,6 +523,11 @@ tarefas:
       alfabeto, separadores simbólicos, palavras-chave compostas,
       documento/cartão/MAC com separador novo) sem sobrebloquear nota
       legítima; parcial nomeada e bloqueio de Samuel inalterados.
+      Terceira revisão corretora do PR #773 (rodada 08:05) fechou
+      variantes sintéticas restantes da nota (AKID/LTAI, tan, Digest
+      sem Authorization, authenticator, pix, service_account, codigo
+      numérico, separadores < [ {) sem sobrebloquear nota legítima;
+      parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"

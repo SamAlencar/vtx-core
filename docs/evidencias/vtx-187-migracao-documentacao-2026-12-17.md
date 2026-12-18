@@ -674,3 +674,9 @@ publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
 documentos internos só com destino privado ou autorização expressa
 de publicação dele. ROADMAP fora do diff, com paridade no gate
 qualidade, pois o status não mudou.
+
+## Terceira revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 08:05
+
+Sobre a HEAD `e5eb14ef8cda332692c555806e2e2f428ee0e530` (CI 22/22 verde, branch atrás da main `552aa35ef89b7462810114c21637de0fc1dec657`; veredito do revisor dedicado do ChatGPT comentário 7838322149 aprovando como parcial nomeada em HEAD anterior `c94c32c0`, reconciliado sem duplicar), a sondagem limitada de variantes do mesmo mecanismo, só com sintético, reproduziu escapes — incluindo o follow-up nomeado da segunda revisão — e os fechou no mesmo contrato: formatos `AKID`/`LTAI`, `tan` com valor (dois pontos, vale, espaço), `Digest` sem `Authorization` (parâmetro com `=` ou valor após dois pontos/igual), `authenticator`/`authenticator_code`, `chave_pix`/`pix` e `service_account` com valor, `codigo`/`code` só com valor numérico e separadores `<`, `[` e `{` com dígito no valor, sem sobrebloquear `tan`/`digest`/`pix`/`service account` sem valor, `digest sha256`, `codigo: VTX-187`, tanque nem nota legítima (17 mutações novas recusadas, 9 notas legítimas novas aceitas, 27 notas reais do manifesto sem bloqueio; py_compile e YAML válidos, ruff indisponível local declarado; CI integral decide na HEAD final). Sincronização em união sem reversão sobre a main `552aa35e`.
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre, diário e registro de frequência consultados e reaproveitados; nenhuma implementação duplicada, reclassificação, cópia, remoção ou publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23 documentos internos só com destino privado ou autorização expressa de publicação dele. ROADMAP fora do diff, com paridade no gate qualidade, pois o status não mudou.
