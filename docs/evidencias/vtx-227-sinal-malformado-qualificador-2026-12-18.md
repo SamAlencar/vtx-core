@@ -156,7 +156,7 @@ nem etiqueta distinta (`não precisa do Samuel`, inclusive com
 prefixo). Regressões nos mesmos dois testes (63 no arquivo, verdes
 localmente; ruff indisponível local declarado, CI integral na HEAD
 final exata). Sincronização em união sem reversão sobre a main com o
-merges dos PRs #747/VTX-251, #750/VTX-300 e #748/VTX-154 (mestre e frequência).
+merges dos PRs #747/VTX-251, #750/VTX-300 e #748/VTX-154 e #749/VTX-172 (mestre e frequência).
 
 ## Limite nomeado — por que segue parcial
 
