@@ -622,6 +622,24 @@ tarefas:
       Revisão corretora rodada 07:20: variantes do mesmo mecanismo
       fechadas no mesmo auditor (37 testes no arquivo), parcial
       nomeada B-09 inalterada, dono Samuel.
+      Follow-up produtor rodada 08:05 sobre a main 552aa35e (PR #766
+      mesclado, nenhum PR VTX-302 aberto): variantes restantes do
+      mesmo mecanismo fechadas no mesmo auditor (esquema
+      Authorization genérico/parâmetro hash/response, chaves
+      frase/seed/material/assinatura/código, separador símbolo,
+      fallback de referência genérica, metadado com valor opaco;
+      referência sem literal sem sobrebloquear), 38 testes no
+      arquivo, evidência
+      docs/evidencias/vtx-302-followup-esquema-referencia-2026-12-18.md
+      com declaração de reuso. Parcial nomeada inalterada, dono
+      Samuel: B-09, intenção dos quatro repositórios, credencial de
+      leitura para alertas e escopo de logs/artefatos. Sem A2/custo/
+      publicação/segredo/dado real/mudança administrativa; só
+      sintético. Produtor não revisa nem mescla o próprio PR.
+      Revisão corretora rodada 08:05: variantes do mesmo mecanismo
+      fechadas no mesmo auditor e sobrebloqueio de referência por
+      atributo/caminho corrigido (39 testes no arquivo), parcial
+      nomeada e pendências do dono Samuel inalteradas.
 
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
