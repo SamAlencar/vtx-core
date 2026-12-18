@@ -203,6 +203,33 @@ nenhuma lacuna nova de reuso). Revisor não mescla com CI vermelho:
 (diagnosticador dedicado), pronto aguardando CI integral verde na
 HEAD final exata para veredito e merge.
 
+## Continuação da revisão do PR #763 (2026-12-18)
+
+Com o gate `qualidade` destravado na main pelos fingerprints exatos
+do PR #765, a revisão independente sincronizou esta branch em união
+sem reversão sobre a main atual e sondou variantes do mesmo
+mecanismo só com sintético na HEAD despachada
+`33fb0a1fa342f28b0325b17a09024fdbfde452d0`: qualificador com mais
+de 128 tokens, colchetes `〈〉`/`《》`/`〔〕`/`⟦⟧`/`⟪⟫`/`❨❩`/`⦃⦄`,
+separadores fracos `^`, `\`, `"`, `'`, crase, `_`, `*`, `+`, `&`,
+`@`, `#`, `$`, `%` e de colchete, símbolos `^ \ " '` e crase no
+qualificador, marcadores `›`/`‣`/`◦`/`▪` e etiqueta sensível em
+small caps, sobrescrito/modificador e indicador regional liberavam
+atrás de aprovação anterior ou dispensavam o aval delegado.
+Correção no mesmo portão: qualificador até 512 tokens, os colchetes
+acima como par e soltos, separadores fracos novos só com valor de
+veredito na linha, símbolos novos como token do qualificador e
+letras small caps/sobrescrito/regional normalizadas na etiqueta
+(inclusive a negação e o sufixo distinto) — sem sobrebloquear prosa
+com separador fraco, bloqueio só de HEAD antiga nem etiqueta
+distinta negada. Regressões nos mesmos dois testes (63 no arquivo,
+verdes localmente em árvore simulada; ruff indisponível local
+declarado, CI integral na HEAD final exata); declaração de reuso
+acima vale também para esta continuação (mesmos arquivos
+reaproveitados, nenhuma lacuna nova de reuso). Mestre/diário uma
+entrada `em andamento`, frequência em união, ROADMAP fora do diff
+(status/título/entregável inalterados; paridade no gate qualidade).
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
