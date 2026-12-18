@@ -565,6 +565,41 @@ catalogada real em `pg_depend` e o comportamento RLS só se
 provam no projeto Supabase de desenvolvimento (pendência
 abaixo).
 
+Revisão do PR #794 (revisor corretor independente, sondagem
+limitada de variantes do mesmo mecanismo só com sintético):
+referência catalogada restante também escapava das sementes —
+tipo/domínio (`pg_type`), estatística estendida, filtro de
+publicação, suporte de índice/opfamily (`pg_amproc`/`pg_opclass`),
+transform, conversão, dicionário/parser de busca textual,
+aggregate/corpo SQL (`pg_proc`) e validador de FDW chamam a
+função sem EXECUTE do cliente nem trigger; e a varredura v3
+ainda escondia executor atrás de `q {}`/`qx {}` com espaço
+antes do delimitador e heredoc após `puts`/`.=`/append
+(PL/Perl e PL/Ruby), `%x{}` e crase de comando e interpolação
+`#{...}` (PL/Ruby), interpolação `${\...}` (PL/Perl),
+comando qualificado `::eval`/`::spi_*` e aspa dupla dentro de
+chaves (PL/Tcl — aspa dupla é citação com substituição, não
+identificador), `Function(...)` sem `new` e `require` em
+template literal (PL/V8), `load(...)` (Lua) e
+`os.exec*`/`os.spawn*` (PL/Python). Fechados na mesma migração
+aditiva ainda não aplicada, sem sobrebloquear função anônima
+`function(){}`, interpolação comum, `%q{}` com crase literal,
+aspa dupla comum do PL/Tcl, `load` em literal, `os.path` comum
+nem função limpa referenciada pelas novas classes. Regressões
+estruturais e espelho sintético (18 variantes recusadas, 10
+legítimas aceitas, 11 classes de referência) nos mesmos testes
+Python/Vitest; suíte `test_vtx154_endurecimento_sql` 8/8 local
+em árvore simulada, `py_compile` ok, ruff e PostgreSQL real
+indisponíveis local declarados, CI integral na HEAD final
+exata. Sincronização em união sem reversão sobre a main dos
+merges dos PRs #792/#784 (frequência em união com 405
+registros, ids únicos, mestre só a nota da
+VTX-154, diário uma entrada `em andamento`, ROADMAP fora do
+diff/paridade no gate qualidade). Declaração de reuso da
+revisão: reaproveitados migração, espelho e contrato textual
+deste follow-up e dos PRs #748/#782; nenhuma conta, bucket,
+chave ou agendamento novo.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

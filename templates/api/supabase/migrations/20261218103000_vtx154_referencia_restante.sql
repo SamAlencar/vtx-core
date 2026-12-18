@@ -32,7 +32,23 @@
 -- %q{}/raw string/heredoc/POD/comentário comuns, chave do
 -- PL/Tcl com texto comum, regex literal comum, divisão do
 -- PL/V8, deslocamento << de variável nem execute de literal
--- estático. As conferências do PR #782 (filiação a PUBLIC,
+-- estático. Revisão do PR #794 (sondagem limitada só com
+-- sintético): referência catalogada também por tipo/domínio,
+-- estatística estendida, filtro de publicação, suporte de
+-- índice/opfamily, transform, conversão, dicionário/parser de
+-- busca textual, aggregate/corpo SQL e validador de FDW vira
+-- semente; q/qx com espaço antes do delimitador e heredoc
+-- após puts/.=/append do PL/Perl e do PL/Ruby, %x{} e crase
+-- de comando e interpolação #{...} do PL/Ruby, interpolação
+-- ${\...} do PL/Perl, comando qualificado ::eval/::spi_* e
+-- aspa dupla dentro de chaves do PL/Tcl (aspa dupla não é
+-- identificador em Tcl, é citação com substituição),
+-- Function(...) sem new e require em template do PL/V8,
+-- load(...) do Lua e os.exec*/os.spawn* do PL/Python também
+-- abortam, sem sobrebloquear função anônima function(){},
+-- interpolação comum, %q{} com crase literal, aspa dupla
+-- comum do PL/Tcl, load em literal nem os.path comum.
+-- As conferências do PR #782 (filiação a PUBLIC,
 -- trigger do Storage, assinatura exata do contrato, trigger
 -- de qualquer tabela como semente) seguem repetidas abaixo
 -- com a varredura v3, para a migração valer sozinha.
@@ -142,9 +158,11 @@ begin
          or substring(corpo from i + 3 for 1) in ('''', '"', '`')
          or rtrim(substring(corpo from 1 for i - 1)) = ''
          or right(rtrim(substring(corpo from 1 for i - 1)), 1)
-              in ('=', '(', ',', ';', '!', '&', '|', '?', '{', ':')
+              in ('=', '(', ',', ';', '!', '&', '|', '?', '{', ':',
+                  '.', '>', '<')
          or rtrim(substring(corpo from 1 for i - 1))
-              ~ '\y(return|print|say|printf)$'
+              ~ ('\y(return|print|say|printf|puts|p|raise|warn'
+                 || '|push|append|concat)$')
        ) then
       tag := (
         regexp_match(
@@ -206,7 +224,8 @@ begin
     elsif linguagem like 'plperl%'
        and (i = 1 or substring(corpo from i - 1 for 1) !~ '[a-z0-9_$@%{]')
        and substring(corpo from i)
-             ~ '^(qq|qw|qx|qr|q|m|s|tr|y)[^a-z0-9_[:space:]=;,.?:]'
+             ~ ('^(qq|qw|qx|qr|q|m|s|tr|y)[[:space:]]*'
+                || '[^a-z0-9_[:space:]=;,.?:]')
     then
       tag := (
         regexp_match(
@@ -214,6 +233,9 @@ begin
         )
       )[1];
       i := i + length(tag);
+      while substring(corpo from i for 1) ~ '[[:space:]]' loop
+        i := i + 1;
+      end loop;
       partes := case when tag in ('s', 'tr', 'y') then 2 else 1 end;
       while partes > 0 and i <= n loop
         abertura := substring(corpo from i for 1);
@@ -257,9 +279,11 @@ begin
     elsif linguagem like 'plruby%'
        and (i = 1 or substring(corpo from i - 1 for 1) !~ '[]a-z0-9_)]')
        and substring(corpo from i)
-             ~ '^%[qQwWiIrs]?[^a-z0-9_[:space:]=]' then
+             ~ '^%[qQwWiIrsx]?[^a-z0-9_[:space:]=]' then
       i := i + 1;
-      if substring(corpo from i for 1) ~ '[qQwWiIrs]' then
+      tag := '';
+      if substring(corpo from i for 1) ~ '[qQwWiIrsx]' then
+        tag := substring(corpo from i for 1);
         i := i + 1;
       end if;
       abertura := substring(corpo from i for 1);
@@ -284,7 +308,11 @@ begin
           i := i + 1;
         end if;
       end loop;
-      saida := saida || chr(1) || 'lit' || chr(2);
+      if tag = 'x' then
+        saida := saida || ' exec ( ';
+      else
+        saida := saida || chr(1) || 'lit' || chr(2);
+      end if;
     elsif c = '/'
        and (
          linguagem like 'plv8%'
@@ -411,6 +439,7 @@ begin
        and (
          linguagem like 'plv8%'
          or linguagem in ('javascript', 'pljs')
+         or linguagem like 'plruby%'
        ) then
       i := i + 1;
       while i <= n loop
@@ -424,8 +453,12 @@ begin
           i := i + 1;
         end if;
       end loop;
-      saida := saida || chr(1) || 'lit' || chr(2);
-    elsif c = '"' then
+      if linguagem like 'plruby%' then
+        saida := saida || ' exec ( ';
+      else
+        saida := saida || chr(1) || 'lit' || chr(2);
+      end if;
+    elsif c = '"' and linguagem not like 'pltcl%' then
       ident := '';
       i := i + 1;
       while i <= n loop
@@ -572,6 +605,7 @@ begin
       select oid, esquema, proname, prosecdef, proacl, proconfig,
              linguagem,
              contrato, corpo, corpo_limpo, corpo_bruto,
+             corpo_original,
              pg_temp.vtx154_codigo3(prosrc, linguagem) as codigo,
              regexp_replace(
                regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
@@ -605,6 +639,7 @@ begin
                    lower(pr.prosrc), '"', '', 'g'
                  ) as corpo,
                  lower(pr.prosrc) as corpo_bruto,
+                 pr.prosrc as corpo_original,
                  regexp_replace(
                    regexp_replace(
                      regexp_replace(
@@ -673,7 +708,19 @@ begin
            'pg_catalog.pg_constraint'::pg_catalog.regclass,
            'pg_catalog.pg_class'::pg_catalog.regclass,
            'pg_catalog.pg_cast'::pg_catalog.regclass,
-           'pg_catalog.pg_operator'::pg_catalog.regclass
+           'pg_catalog.pg_operator'::pg_catalog.regclass,
+           'pg_catalog.pg_type'::pg_catalog.regclass,
+           'pg_catalog.pg_statistic_ext'::pg_catalog.regclass,
+           'pg_catalog.pg_publication_rel'::pg_catalog.regclass,
+           'pg_catalog.pg_amproc'::pg_catalog.regclass,
+           'pg_catalog.pg_opclass'::pg_catalog.regclass,
+           'pg_catalog.pg_transform'::pg_catalog.regclass,
+           'pg_catalog.pg_conversion'::pg_catalog.regclass,
+           'pg_catalog.pg_ts_dict'::pg_catalog.regclass,
+           'pg_catalog.pg_ts_parser'::pg_catalog.regclass,
+           'pg_catalog.pg_proc'::pg_catalog.regclass,
+           'pg_catalog.pg_foreign_data_wrapper'
+             ::pg_catalog.regclass
          )
     ), funcoes_alcancaveis as (
       select oid from sementes
@@ -750,15 +797,28 @@ begin
               || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
          or f.corpo_bruto
               ~ '`[^`]*\$\{[^}]*'
-              || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
+              || ('\y(eval|exec|execute|require|spi_\w+|plpy'
+                  || '|storage|objects|buckets)\y')
          or f.codigo
               ~ '\y(getattr\s*\(\s*(plpy|pg|spi)\y'
               || '|__import__|importlib'
-              || '|(loadstring|dofile|loadfile)\s*\(|uplevel\y)'
+              || '|(loadstring|dofile|loadfile|load)\s*\('
+              || '|uplevel\y)'
          or (f.linguagem like 'plperl%' and f.corpo ~ '`')
          or (
            f.linguagem like 'plperl%'
            and f.corpo_bruto ~ '@\{\s*\['
+         )
+        or (
+           f.linguagem like 'plperl%'
+           and f.corpo_bruto
+                 ~ '\$\{\\?\s*(eval|exec|system)\y'
+         )
+        or (
+           f.linguagem like 'plruby%'
+           and f.corpo_bruto
+                 ~ ('#\{[^}]*\y(eval|exec|system|spawn|popen'
+                    || '|storage|objects|buckets)\y')
          )
          or (
            f.linguagem like 'plperl%'
@@ -777,9 +837,9 @@ begin
            and (
              f.codigo
                ~ '(^|[;\[' || chr(10)
-                 || '{])\s*(eval|exec|subst|uplevel|spi_\w+)\y'
+                 || '{])\s*(::)?(eval|exec|subst|uplevel|spi_\w+)\y'
              or f.corpo_bruto
-                  ~ '\[\s*(spi_\w+|eval|exec|uplevel|subst)\y'
+                  ~ '\[\s*(::)?(spi_\w+|eval|exec|uplevel|subst)\y'
            )
          )
          or (
@@ -794,7 +854,7 @@ begin
          or (
            f.linguagem like 'plpython%'
            and f.codigo
-                 ~ ('\y(os\s*\.\s*(system|popen)'
+                 ~ ('\y(os\s*\.\s*(system|popen|exec\w*|spawn\w*)'
                     || '|subprocess|pty\s*\.\s*spawn)\y')
          )
          or (
@@ -802,7 +862,10 @@ begin
              f.linguagem like 'plv8%'
              or f.linguagem in ('javascript', 'pljs')
            )
-           and f.codigo ~ '\y(new\s+function|require)\s*\('
+           and (
+             f.codigo ~ '\y(new\s+function|require)\s*\('
+             or f.corpo_original ~ '\yFunction\s*\('
+           )
          )
          or (
            f.linguagem like 'plsh%'

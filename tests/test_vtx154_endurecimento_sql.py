@@ -327,6 +327,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "'pg_catalog.pg_class'::pg_catalog.regclass",
             "'pg_catalog.pg_cast'::pg_catalog.regclass",
             "'pg_catalog.pg_operator'::pg_catalog.regclass",
+            "'pg_catalog.pg_type'::pg_catalog.regclass",
+            "'pg_catalog.pg_statistic_ext'::pg_catalog.regclass",
+            "'pg_catalog.pg_publication_rel'::pg_catalog.regclass",
+            "'pg_catalog.pg_amproc'::pg_catalog.regclass",
+            "'pg_catalog.pg_transform'::pg_catalog.regclass",
+            "'pg_catalog.pg_ts_dict'::pg_catalog.regclass",
+            "'pg_catalog.pg_proc'::pg_catalog.regclass",
+            "corpo_original",
             "d.refclassid = 'pg_catalog.pg_proc'::pg_catalog.regclass",
             "pendente text := ''",
             "^(__end__|__data__)",
@@ -609,9 +617,10 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or heredoc.group(2)
                         or not texto[:i].rstrip()
                         or texto[:i].rstrip()[-1]
-                        in "=(:,;!&|?{:"
+                        in "=(:,;!&|?{:.><"
                         or re.search(
-                            r"\b(return|print|say|printf)$",
+                            r"\b(return|print|say|printf|puts|p"
+                            r"|raise|warn|push|append|concat)$",
                             texto[:i].rstrip(),
                         )
                     ):
@@ -647,7 +656,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         saida.append(" ")
                         continue
                     perl_q = re.match(
-                        r"(qq|qw|qx|qr|q|m|s|tr|y)"
+                        r"(qq|qw|qx|qr|q|m|s|tr|y)\s*"
                         r"[^a-z0-9_\s=;,.?:]",
                         texto[i:],
                     ) if linguagem.startswith("plperl") and (
@@ -659,6 +668,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     if perl_q:
                         operador = perl_q.group(1)
                         i += len(operador)
+                        while texto[i:i + 1].isspace():
+                            i += 1
                         partes = (
                             2 if operador in ("s", "tr", "y") else 1
                         )
@@ -704,16 +715,18 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         )
                         continue
                     ruby_pct = re.match(
-                        r"%[qQwWiIrs]?[^a-z0-9_\s=]", texto[i:]
+                        r"%[qQwWiIrsx]?[^a-z0-9_\s=]", texto[i:]
                     ) if linguagem.startswith("plruby") and (
                         i == 0
                         or not re.match(r"[a-z0-9_)\]]", texto[i - 1])
                     ) else None
                     if ruby_pct:
                         i += 1
+                        letra_pct = ""
                         if texto[i:i + 1] and re.match(
-                            r"[qQwWiIrs]", texto[i]
+                            r"[qQwWiIrsx]", texto[i]
                         ):
+                            letra_pct = texto[i]
                             i += 1
                         abertura = texto[i]
                         fechamento = {
@@ -736,7 +749,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                                 i += 1
                             else:
                                 i += 1
-                        saida.append("\x01lit\x02")
+                        saida.append(
+                            " exec ( "
+                            if letra_pct == "x"
+                            else "\x01lit\x02"
+                        )
                         continue
                     if (
                         c == "/"
@@ -839,7 +856,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         )
                         saida.append("\x01lit\x02")
                     elif c == "`" and linguagem.startswith(
-                        "plv8"
+                        ("plv8", "plruby")
                     ):
                         i += 1
                         while i < len(texto):
@@ -850,8 +867,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                                 break
                             else:
                                 i += 1
-                        saida.append("\x01lit\x02")
-                    elif c == '"':
+                        saida.append(
+                            " exec ( "
+                            if linguagem.startswith("plruby")
+                            else "\x01lit\x02"
+                        )
+                    elif c == '"' and not linguagem.startswith(
+                        "pltcl"
+                    ):
                         i += 1
                         ident = []
                         while i < len(texto):
@@ -951,7 +974,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 )
                 or re.search(
                     r"`[^`]*\$\{[^}]*"
-                    r"\b(eval|exec|execute"
+                    r"\b(eval|exec|execute|require"
                     r"|spi_\w+|plpy|storage|objects|buckets)\b",
                     corpo.lower(),
                 )
@@ -961,7 +984,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 or re.search(
                     r"\b(getattr\s*\(\s*(plpy|pg|spi)\b"
                     r"|__import__|importlib"
-                    r"|(loadstring|dofile|loadfile)"
+                    r"|(loadstring|dofile|loadfile|load)"
                     r"\s*\(|uplevel\b)",
                     cod,
                 )
@@ -972,6 +995,21 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 or (
                     linguagem.startswith("plperl")
                     and re.search(r"@\{\s*\[", corpo.lower())
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and re.search(
+                        r"\$\{\\?\s*(eval|exec|system)\b",
+                        corpo.lower(),
+                    )
+                )
+                or (
+                    linguagem.startswith("plruby")
+                    and re.search(
+                        r"#\{[^}]*\b(eval|exec|system|spawn"
+                        r"|popen|storage|objects|buckets)\b",
+                        corpo.lower(),
+                    )
                 )
                 or (
                     linguagem.startswith("plperl")
@@ -993,12 +1031,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     linguagem.startswith("pltcl")
                     and (
                         re.search(
-                            r"(^|[;\[\n{])\s*"
+                            r"(^|[;\[\n{])\s*(::)?"
                             r"(eval|exec|subst|uplevel|spi_\w+)\b",
                             cod,
                         )
                         or re.search(
-                            r"\[\s*(spi_\w+|eval|exec"
+                            r"\[\s*(::)?(spi_\w+|eval|exec"
                             r"|uplevel|subst)\b",
                             corpo.lower(),
                         )
@@ -1021,15 +1059,19 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 or (
                     linguagem.startswith("plpython")
                     and re.search(
-                        r"\b(os\s*\.\s*(system|popen)"
+                        r"\b(os\s*\.\s*(system|popen|exec\w*|spawn\w*)"
                         r"|subprocess|pty\s*\.\s*spawn)\b",
                         cod,
                     )
                 )
                 or (
                     linguagem.startswith("plv8")
-                    and re.search(
-                        r"\b(new\s+function|require)\s*\(", cod
+                    and (
+                        re.search(
+                            r"\b(new\s+function|require)\s*\(",
+                            cod,
+                        )
+                        or re.search(r"\bFunction\s*\(", corpo)
                     )
                 )
                 or (
@@ -1466,7 +1508,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         referencias = {
             "pg_policy", "pg_rewrite", "pg_attrdef",
             "pg_constraint", "pg_class", "pg_cast",
-            "pg_operator",
+            "pg_operator", "pg_type", "pg_statistic_ext",
+            "pg_publication_rel", "pg_amproc", "pg_opclass",
+            "pg_transform", "pg_conversion", "pg_ts_dict",
+            "pg_ts_parser", "pg_proc",
+            "pg_foreign_data_wrapper",
         }
 
         def semente_referencia(classe, execute_cliente, trigger):
@@ -1479,8 +1525,22 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             self.assertTrue(
                 semente_referencia(classe, False, False), classe
             )
+        # Revisão do PR #794: referencia catalogada restante
+        # (tipo/dominio, estatistica, publicacao, suporte de
+        # indice, transform, conversao, busca textual,
+        # aggregate/corpo SQL, FDW) tambem e semente.
+        for classe in (
+            "pg_type", "pg_statistic_ext",
+            "pg_publication_rel", "pg_amproc", "pg_opclass",
+            "pg_transform", "pg_conversion", "pg_ts_dict",
+            "pg_ts_parser", "pg_proc",
+            "pg_foreign_data_wrapper",
+        ):
+            self.assertTrue(
+                semente_referencia(classe, False, False), classe
+            )
         self.assertFalse(
-            semente_referencia("pg_proc", False, False)
+            semente_referencia("pg_extension", False, False)
         )
         for corpo, ling in (
             ("my $x = q{a'}; spi_exec_query($p); my $y = q{b};",
@@ -1539,6 +1599,55 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo
             )
+# Revisão do PR #794 (sondagem limitada do revisor):
+        # escapes restantes do mesmo mecanismo abortam;
+        # controles limpos passam.
+        for corpo, ling in (
+            ("my $x = q {a'}; spi_exec_query($p); "
+             "my $y = q {b};", "plperl"),
+            ("my $x = qx {cat arquivo};", "plperl"),
+            ("$x .= <<EOF; spi_exec_query($p);\n"
+             "nota ' solta\nEOF\nreturn 1;", "plperl"),
+            ("qq{${\\eval $p}};", "plperl"),
+            ("puts <<EOF\nnota ' solta\nEOF\neval(p_sql)",
+             "plruby"),
+            ("x << <<EOF\nnota ' solta\nEOF\neval(p_sql)",
+             "plruby"),
+            ("x = %x{cat arquivo}", "plruby"),
+            ("x = `cat arquivo`", "plruby"),
+            ('x = "#{system(p_sql)}"', "plruby"),
+            ("x = %Q{#{eval(p_sql)}}", "plruby"),
+            ("::eval $p", "pltcl"),
+            ("::spi_exec_query $p", "pltcl"),
+            ('set x {"}; spi_exec_query $p; set y {"}',
+             "pltcl"),
+            ("return Function(p_sql)()", "plv8"),
+            ("x = `${require(p_sql)}`", "plv8"),
+            ("load(p_sql)()", "pllua"),
+            ("import os; os.execl(p_sql)", "plpython3u"),
+            ("import os; os.spawnl(p_sql)", "plpython3u"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("my $x = q {nome}; return 1;", "plperl"),
+            ("puts <<EOF\nnota comum\nEOF\nreturn 1",
+             "plruby"),
+            ('x = "nome #{nome}"; return 1', "plruby"),
+            ("x = %q{`nome`}; return 1", "plruby"),
+            ('set x "nome $nome"; return 1', "pltcl"),
+            ('set x {nome "solto}; return 1', "pltcl"),
+            ("x = function() { return 1 }; return x", "plv8"),
+            ("x = `nome ${nome}`; return 1", "plv8"),
+            ("return 'load(p_sql)'", "pllua"),
+            ("return os.path.basename(p_nome)",
+             "plpython3u"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        self.assertIn("revisão do pr #794", evidencia.lower())
         self.assertIn("follow-up do pr #782", evidencia.lower())
         self.assertIn(
             "20261218103000", DOC.read_text(encoding="utf-8")
