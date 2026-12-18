@@ -579,8 +579,9 @@ def _normalizar(texto: str) -> str:
     # e enumeracao seguem livres; revisor rodada 09:50). Operadores
     # ASCII com papel proprio ($ + < = > | ~) ficam.
     def _separador_simbolo(caractere: str) -> str:
-        if caractere in "$+<=>|~" or ord(caractere) < 128 and (
-            caractere.isalnum() or caractere in " \t\n\r"
+        if caractere in "$+<=>|~" or (
+            ord(caractere) < 128
+            and (caractere.isalnum() or caractere in " \t\n\r")
         ):
             return caractere
         categoria = unicodedata.category(caractere)
