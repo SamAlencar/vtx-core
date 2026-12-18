@@ -1949,6 +1949,28 @@ class TestMesclarPr(unittest.TestCase):
             "precisa do Sa\u1dacuel",
             "precisa do Sam\u0289el",
             "precisa do Samue\u026c",
+            # Revisao rodada 13:50: digito/simbolo como letra e
+            # homoglifo restante na etiqueta tambem exige o aval
+            # (escapes Unicode, RUF001/RUF003).
+            "precisa d0 Samuel",
+            "prec1sa do Samuel",
+            "pr3cisa do Samuel",
+            "preci5a do Samuel",
+            "precisa do S@muel",
+            "precisa do Samue1",
+            "precisa d\u00ba Samuel",
+            "precisa d\u00b0 Samuel",
+            "precisa do Samue|",
+            "x|precisa do Samuel",
+            "@precisa do Samuel",
+            "precisa do Samu\u03f5l",
+            "prec\u0457sa do Samuel",
+            "p\u027cecisa do Samuel",
+            "pre\u03f2isa do Samuel",
+            "precisa do Samue\u04c0",
+            "precisa \u0256o Samuel",
+            "precisa do Sa\u0271uel",
+            "prec\u2139sa do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1984,6 +2006,10 @@ class TestMesclarPr(unittest.TestCase):
             "\u1d3erecisa do Samuelzinho",
             "nao \ua7fcrecisa do Samuel",
             "\ua7fcrecisa do Samuelzinho",
+            "n\u00e3o precisa d0 Samuel",
+            "n\u00e3o prec1sa do Samuel",
+            "precisa do samuel2",
+            "precisa do Samue1zinho",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)

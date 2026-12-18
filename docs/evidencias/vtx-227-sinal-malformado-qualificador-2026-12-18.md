@@ -485,6 +485,41 @@ reuso: mesmos arquivos das seções anteriores
 evidência e o registro de frequência), úteis; nenhuma lacuna
 nova de reuso.
 
+## Revisão independente — rodada 13:50 (PR #763, redespacho)
+
+HEAD despachada `8cee5fe6b8c98a67a72a3a37a26d0c25031b7494`, CI
+22/22 verde nessa HEAD, etiqueta `precisa do Samuel` presente,
+branch atrás 8 da main `26c864ac4e06f547fd979dd8e13a3c9a73f64303`
+(merge do #802) e mergeable dirty. Nove comentários e zero reviews
+reconciliados sem duplicar veredito: aprovações do revisor dedicado
+em HEADs antigas, triagens e a triagem de reconciliação 7845721778
+na HEAD despachada (sem novo veredito) — nenhum estendido à HEAD
+final sem novo veredito. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético (etiqueta, bloqueio com qualificador e
+controles legítimos), reproduziu dispensa do aval com etiqueta com
+dígito/símbolo como letra (`d0`, `prec1sa`, `pr3cisa`, `preci5a`,
+`S@muel`, `Samue1`, ordinal/grau como o, barra final como l) e
+homóglifo restante (épsilon lunate, yi cirílico, r longa, c lunate
+como c, d retroflexo, m com gancho, palochka como l, i de
+informação); bloqueio com qualificador não escapou nas variantes
+sondadas. Correção no mesmo mapa de normalização da etiqueta do
+portão fail-closed (dígito/símbolo só colado a letra, sem derrubar
+fronteira de prefixo com barra/@), sem sobrebloquear etiqueta
+distinta negada (inclusive negação com dígito), `Samuelzinho` nem
+`samuel2`. Regressões sintéticas no mesmo teste (escapes Unicode,
+sem RUF001/RUF003); testes focados locais em árvore simulada, ruff
+indisponível local declarado, lint e CI integral na HEAD final
+exata. Sincronização em união sem reversão sobre a main atual
+(arquivos da main pós-#799/#802 preservados, mestre só a nota da
+VTX-227, diário uma entrada `em andamento`, frequência em união
+com ids únicos, `scripts/mesclar_pr.sh` 100755, ROADMAP fora do
+diff/paridade no gate qualidade). Declaração de reuso: mesmos
+arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
+`tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
