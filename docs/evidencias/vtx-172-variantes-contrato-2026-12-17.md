@@ -707,8 +707,8 @@ O pacote do #778 é o mais completo (produtor e correção de
 revisor anterior) e foi o escolhido; o #777 será fechado sem
 merge, com as variantes únicas dele incorporadas aqui. Causa do
 CI vermelho do #778: registro de frequência do revisor anterior
-com `resultado` fora do domínio controlado, corrigido para o
-valor válido, e sincronização em união sem reversão sobre a main
+inválido (`resultado` fora do domínio e descrição de lacuna
+acima do teto), corrigido para valores válidos, e sincronização em união sem reversão sobre a main
 atual (arquivos dos merges posteriores preservados). Sondagem
 limitada de variantes do mesmo mecanismo só com sintético
 reproduziu escapes, fechados no mesmo contrato sem editar
