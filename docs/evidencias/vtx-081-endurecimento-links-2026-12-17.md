@@ -193,6 +193,32 @@ espelhada em `skills/README.md`; mestre/diário reconciliados
 sem apagar histórico e registro de frequência do revisor.
 Pendência nomeada inalterada abaixo.
 
+### Correção da revisão do follow-up (PR #733 mesclado)
+
+O PR #733 foi aprovado e mesclado pelo revisor paralelo (Tzu)
+na HEAD `9dc3fb40`, CI 22/22 verde, durante a sondagem deste
+revisor — nenhuma sincronização, veredito ou merge duplicado.
+As variantes abaixo, fora da HEAD mesclada, viram follow-up
+nomeado próprio, com revisão independente (o produtor do
+follow-up não revisa nem mescla). Sondagem sintética do
+revisor reproduziu destinos do mesmo mecanismo ainda aceitos:
+destino escondido em código (elemento de script com
+import/fetch inline e manipulador de evento mudando a
+localização), destinos de plugin/applet (`pluginspage`,
+`pluginurl`, `object` de applet e `value` de `param`),
+animação SMIL (`animate`/`set`) mirando `href` e função CSS
+`image()` em elemento/atributo `style`. Correção no mesmo
+contrato, sem ampliar escopo: essas grafias falham fechado,
+sem sobrebloquear `details` (inclusive `style` sem destino),
+título citando manipulador, atributo `data-`, gradiente CSS,
+nota de rodapé, checklist nem prosa com colchetes (sondagem
+local do revisor: 16 recusas e 8 aceites legítimos
+sintéticos; ruff indisponível local, suíte completa e lint
+na CI integral da HEAD final exata). Regra espelhada em
+`skills/README.md`; mestre/diário reconciliados sem apagar
+histórico e registro de frequência do revisor. Pendência
+nomeada inalterada abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078
