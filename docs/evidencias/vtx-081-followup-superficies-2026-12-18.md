@@ -289,3 +289,75 @@ VTX-078/079/080 somente após a coleta da VTX-076, até
 2027-01-13; VTX-077 cancelada sem receita. Somente dados
 sintéticos; sem A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa.
+
+## Follow-up do produtor da rodada das 08:05
+
+Produtor da rodada watchdog das 08:05 de 2026-12-18, sobre a
+main `552aa35ef89b7462810114c21637de0fc1dec657` (pacote
+anterior PR #771 mesclado, nenhum PR VTX-081 aberto
+reconfirmado antes de escrever), sondou variantes restantes
+do mesmo mecanismo (destino CSS/`attr()` tipado/meta/PI
+fail-closed), só com dados sintéticos, contra o contrato
+dessa main. Passavam e foram fechadas neste PR no mesmo
+validador, sem sobrebloquear legítimos:
+
+1. `attr()` tipado com nome de atributo fora do padrão
+   simples — com namespace (`attr(xlink:href url)`), com
+   `--` (`attr(--destino url)`) ou começando por dígito
+   (`attr(1destino url)`) — em atributo `style`, em
+   `<style>` e em valores SMIL; e tipo `src` sem colchetes
+   (`attr(data-x src)`), coerente com `type(<src>)` já
+   recusado. O nome do atributo agora aceita essas grafias
+   e o tipo é o token seguinte, então `attr(xlink:href)`,
+   `attr(--titulo)`, `attr(1titulo)` e `attr(data-src)`
+   como texto seguem permitidos.
+2. Plural de impressão `target-counters(attr(data-x),page)`
+   em atributo `style`, em `<style>` e em valores SMIL (o
+   singular já falhava fechado). `leader()`/`string()` e
+   fonte local (`src:local(...)`) seguem permitidos.
+3. Instrução XML `<?xml-model href="...">` (inclusive com
+   `schematypens` antes do `href`), irmã da
+   `xml-stylesheet` já recusada.
+4. Meta de destino fora da lista curta, nas duas ordens de
+   `content`: `downloadUrl`/`installUrl`, `logo`/`photo`/
+   `screenshot`, `primaryImageOfPage`, `associatedMedia`,
+   `og:logo`, `og:see_also`, `article:author` e
+   `msapplication-badge`/`-notification`/`-starturl` (com
+   `polling-uri` no `content`). A conferência passou a
+   reconhecer a palavra de destino (`image`/`url`/`logo`/
+   `media`/`screenshot`) em qualquer posição do nome, sem
+   bloquear meta de autor/criador, descrição, título,
+   `og:site_name`, `theme-color`, `viewport` nem
+   `msapplication-TileColor`/`-navbutton-color`.
+
+Regressões sintéticas dos itens fechados (23 recusadas) e
+dos controles (15 aceitos) foram acrescentadas ao mesmo
+contrato; sondagem local sintética reproduziu os escapes
+antes e a recusa depois, o teste de regressões passou
+local em árvore simulada e `py_compile` ok. Ruff
+indisponível no ambiente local do produtor, declarado —
+lint e suíte completa rodam no CI na HEAD exata. Não
+rodaram localmente: Ruff, suíte completa do repositório e
+gerador do ROADMAP (status, título e entregável
+inalterados, sem edição manual; paridade pelo gate de
+qualidade do CI).
+
+Reconciliação e reuso: VTX-081 permanece
+`aguardando`/parcial nomeada, etiqueta `precisa do Samuel`;
+mestre e diário de 2026-12-18 reconciliados com uma entrada
+`aguardando`, sem apagar histórico. Pendência intacta:
+receitas das VTX-078, VTX-079 e VTX-080 somente depois da
+coleta da VTX-076, até 2027-01-13; VTX-077 cancelada não
+gera receita. Foram consultados/reaproveitados
+`tests/test_vtx081_skills_arsenal.py`,
+`docs/evidencias/vtx-081-followup-superficies-2026-12-18.md`,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema.
+Nenhuma skill, script ou template novo foi criado; a
+lacuna registrada é a pendência das receitas
+VTX-078/079/080. Frequência de acesso do produtor
+registrada em `registro/frequencia-acesso/2026-12.jsonl`
+em união, ids únicos. Somente dados sintéticos; sem
+A2/custo/publicação externa/segredos/dados reais ou
+pessoais/mudança administrativa. Produtor não revisa nem
+mescla o próprio PR.

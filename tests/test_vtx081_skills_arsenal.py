@@ -73,6 +73,15 @@ O revisor independente fechou ainda ``attr(data-x <image>)``/
 atributo de destino com namespace, sem sobrebloquear
 ``attr(data-url)``/``attr(url)`` como texto, SMIL mirando
 ``data-*`` nem entidade interna com a palavra ``system``.
+O follow-up da rodada das 08:05 fechou variantes restantes
+do mesmo mecanismo: ``attr()`` tipado com nome de atributo
+com namespace/``--``/dígito e tipo ``src``, o plural
+``target-counters()``, instrução ``xml-model`` com ``href``
+e meta de destino fora da lista curta (``downloadUrl``,
+``logo``, ``og:see_also``, ``article:author``,
+``msapplication-badge``/``-notification``), sem bloquear
+``attr()`` de texto, ``leader()``/``string()``, fonte local
+nem meta de autor/descrição/cor.
 """
 from __future__ import annotations
 
@@ -249,15 +258,17 @@ _LINK_REFERENCIA = re.compile(
 # ``href``) ou com função de destino nos valores, base XML que
 # muda a resolução do relativo, ``src()`` em CSS, meta de
 # imagem/URL com ``content`` (inclusive fora de og/twitter,
-# como ``article:image`` e ``msapplication-TileImage``),
+# como ``article:image``, ``downloadUrl``, ``logo`` e
+# ``msapplication-badge``/``-notification``),
 # elemento/atributo ``handler`` (inclusive com namespace, como
-# ``ev:handler``) e instrução de folha de estilo XML com
-# ``href``. ``cross-fade``/``element``/``paint`` com
+# ``ev:handler``) e instrução XML ``xml-stylesheet``/
+# ``xml-model`` com ``href``. ``cross-fade``/``element``/``paint`` com
 # identificador puro não buscam destino externo e seguem
 # permitidos; o destino entra por ``attr()`` tipado
-# (``attr(data-x url)``/``type(<url>)``/``type(<image>)``,
+# (``attr(data-x url)``/``type(<url>)``/``type(<image>)``;
+# nome com namespace/``--``/dígito e tipo ``src`` inclusos,
 # inclusive dentro de ``cross-fade``/``paint``), por
-# ``target-counter``/``target-text``/``target-content`` de
+# ``target-counter(s)``/``target-text``/``target-content`` de
 # impressão, por ``expression()``/``AlphaImageLoader()``
 # legados, por atributo ``resource`` (XForms)/
 # ``backgroundImage`` (SMIL) e por DTD/entidade/notação
@@ -291,38 +302,46 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
-    r"(?:\"[^\"]*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
-    r"|'[^']*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
-    r"|[^\s>\"']*?(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\([^\s>]*)"
+    r"(?:\"[^\"]*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
+    r"|'[^']*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
+    r"|[^\s>\"']*?(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?!data-|title\b|alt\b|aria-)"
     r"-?[a-z][a-z0-9:.-]*\s*=\s*"
-    r"(?:\"[^\"]*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
-    r"|'[^']*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
-    r"|[^\s>\"']*?\b(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\([^\s>]*)"
+    r"(?:\"[^\"]*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
+    r"|'[^']*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
+    r"|[^\s>\"']*?\b(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?:xml:base|(?:[a-z][a-z0-9.-]*:)?handler)\s*="
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
-    r"|<\?\s*xml-stylesheet\b"
+    r"|<\?\s*xml-(?:stylesheet|model)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bhref\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*(?:image|url|video|audio|player)"
-    r"[a-z:_-]*|image|url|contenturl|embedurl|thumbnailurl"
-    r"|thumbnail|image[_-]src"
-    r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director)[a-z:_-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot)[a-z0-9_-]*"
+    r"|thumbnail|photo"
+    r"|msapplication-[a-z0-9-]*"
+    r"(?:badge|notification|config)"
     r"[a-z0-9-]*)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*(?:image|url|video|audio|player)"
-    r"[a-z:_-]*|image|url|contenturl|embedurl|thumbnailurl"
-    r"|thumbnail|image[_-]src"
-    r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director)[a-z:_-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot)[a-z0-9_-]*"
+    r"|thumbnail|photo"
+    r"|msapplication-[a-z0-9-]*"
+    r"(?:badge|notification|config)"
     r"[a-z0-9-]*)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
-    r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
     r"|(?m:(?:^|>|[\[;])[ \t]*<!\s*"
     r"(?:doctype\s+[\w:.-]+|entity\s+(?:%\s*)?[\w:.-]+"
     r"|notation\s+[\w:.-]+)\s+"
@@ -983,6 +1002,46 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             'to="../fora"/></svg>',
             '<!DOCTYPE exemplo [ <!ENTITY e SYSTEM '
             '"../fora" NDATA gif> ]>',
+            '<div data-x="../fora.png" style="background:'
+            'attr(xlink:href url)">x</div>',
+            '<div style="background:attr(--destino url)">x</div>',
+            '<div style="background:attr(1destino url)">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x src)">x</div>',
+            '<style>.a{background:attr(xlink:href url)}</style>',
+            '<svg><rect><animate attributeName="fill" '
+            'values="attr(xlink:href url)"/></rect></svg>',
+            '<div data-x="../fora" style="content:'
+            'target-counters(attr(data-x),page)">x</div>',
+            '<style>.a{content:'
+            'target-counters(attr(data-x),page)}</style>',
+            '<svg><rect><animate attributeName="fill" '
+            'values="target-counters(attr(data-x),page)"/>'
+            '</rect></svg>',
+            '<?xml-model href="../fora.rng"?>\n',
+            '<?xml-model schematypens="exemplo" '
+            'href="../fora.rng"?>\n',
+            '<meta itemprop="downloadUrl" '
+            'content="../fora.bin">\n',
+            '<meta content="../fora.bin" '
+            'itemprop="downloadUrl">\n',
+            '<meta itemprop="installUrl" '
+            'content="../fora.bin">\n',
+            '<meta itemprop="logo" content="../fora.png">\n',
+            '<meta property="og:logo" content="../fora.png">\n',
+            '<meta property="og:see_also" content="../fora">\n',
+            '<meta property="article:author" '
+            'content="../fora">\n',
+            '<meta name="msapplication-badge" '
+            'content="frequency=30;polling-uri=../fora.xml">\n',
+            '<meta content="frequency=30;polling-uri=../fora.xml" '
+            'name="msapplication-notification">\n',
+            '<meta itemprop="primaryImageOfPage" '
+            'content="../fora.png">\n',
+            '<meta itemprop="associatedMedia" '
+            'content="../fora.bin">\n',
+            '<meta itemprop="screenshot" '
+            'content="../fora.png">\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1070,6 +1129,23 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<!DOCTYPE exemplo [ <!ENTITY interno '
             '"system"> ]>',
             '<!DOCTYPE exemplo [ <!-- system --> ]>',
+            '<div style="content:attr(xlink:href)">x</div>',
+            '<div style="content:attr(--titulo)">x</div>',
+            '<div style="content:attr(1titulo)">x</div>',
+            '<div style="content:attr(data-src)">x</div>',
+            '<div style="content:leader(dotted)">x</div>',
+            '<div style="content:string(titulo)">x</div>',
+            '<style>@font-face{src:local(Exemplo)}</style>',
+            '<meta name="author" content="equipe">\n',
+            '<meta name="creator" content="equipe">\n',
+            '<meta itemprop="author" content="equipe">\n',
+            '<meta property="og:site_name" content="exemplo">\n',
+            '<meta name="theme-color" content="#123456">\n',
+            '<meta name="msapplication-navbutton-color" '
+            'content="#123456">\n',
+            '<details title="target-counters(attr(data-x),page)">'
+            'x</details>',
+            '<details data-x="attr(xlink:href url)">x</details>',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
