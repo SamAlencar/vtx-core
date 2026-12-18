@@ -254,3 +254,43 @@ Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
 real e decisão continuar/pivotar antes de cliente ou repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético.
+
+## Reconciliação da rodada watchdog das 04:35 (2026-12-18)
+
+Revisor corretor independente na HEAD despachada
+`5b87dfe46e608db0c8c049b38fe8dfc1fb6defd3` sobre a main
+`0f72302e63d652527e9a1fc08fb3ffa131bbf3d2` (atrás 0, mergeável
+limpo, etiqueta `precisa do Samuel`, CI integral 22/22 verde nessa
+HEAD exata, incluindo `unittest`, `lint-python`, `lint-markdown`,
+`qualidade` e `ci-required`; 0 reviews). Os 2 comentários do
+revisor dedicado do ChatGPT (7833464044 e 7833469143) cobrem HEADs
+antigas (`3b1c3761` e `cb088d15`), sem achado bloqueante — o
+segundo só condicionava o veredito ao CI então em andamento; não
+há veredito na HEAD despachada para duplicar.
+
+Coerência reconciliada sem duplicar: o `vtx-acompanhamento` PR #29
+está mesclado (HEAD final `1a20a97726955a6062b4344af249a52dfd903a5c`,
+CI 2/2 verde, merge `5f432bea4e5b8d9067b5b605eae1eb52b10d58f9`) e
+o PR #30 também (HEAD final
+`3dcb4ba6aebd76683050053f549d4dcad3c48e7b`, CI 2/2 verde, merge
+`3ea31d5dc064d0b37616180e03da17df11a8ca19`, main atual daquele
+repositório, sem PR aberto ao conferir); as menções anteriores a
+follow-up aguardando revisão ficam supersedidas por esta seção.
+A frequência de acesso canônica é a deste repositório
+(`registro/frequencia-acesso/2026-12.jsonl`): o acompanhamento
+referencia este registro e não mantém arquivo próprio, e nenhum
+registro foi fabricado lá; aqui, frequência em união com ids
+únicos, incluindo o registro deste revisor. Mestre e diário com
+uma entrada `em andamento` cada, ROADMAP fora do diff (status e
+dependência não mudam, paridade no gate qualidade), modos 100644
+conferidos. Reuso: mesmo gerador do `vtx-acompanhamento`, fixture
+sintética, biblioteca canônica `backlog_lib`, evidência/INDEX e
+workflows existentes; nenhum serviço, dependência ou dado novo.
+Ruff indisponível local declarado; YAML válido local e o CI
+integral na HEAD final exata são a evidência. Variante fora da
+HEAD final vira follow-up nomeado, sem reabrir o mecanismo neste
+PR documental. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar antes de
+cliente ou repositório real. Sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal, ou mudança administrativa; só
+sintético. Parcial nomeada preservada, não concluída.
