@@ -22,6 +22,11 @@ MIGRACAO_AMBIENTE = (
     / "templates/api/supabase/migrations"
     / "20261218001000_vtx154_ambiente_divergente.sql"
 )
+MIGRACAO_DONO = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218004000_vtx154_dono_defaults_storage.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -119,6 +124,48 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertIn("ambiente pré-criado divergente", evidencia)
         self.assertIn("20261218001000", DOC.read_text(encoding="utf-8"))
 
+
+    def test_dono_defaults_fk_e_storage_direto_abortam(self):
+        # Follow-up do PR #743: dono cliente isento da conferência
+        # de grants, coluna extra/identity/generated, default
+        # divergente, FK com ação/deferrable divergentes, papel
+        # cliente administrativo e política direta do Storage.
+        fonte = MIGRACAO_DONO.read_text(encoding="utf-8")
+        baixo = "\n".join(
+            linha for linha in fonte.lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "dono fora do contrato",
+            "c.relkind <> 'r'",
+            "dono.rolname not in ('postgres', 'supabase_admin')",
+            "coluna fora do contrato ou identity/generated",
+            "a.attidentity <> ''",
+            "default divergente nas tabelas vtx_storage",
+            "pg_get_expr(d.adbin, d.adrelid) <> all (e.padroes)",
+            "''pending''::text",
+            "fk do contrato com ação, referência ou deferrable divergente",
+            "not k.condeferrable and not k.condeferred",
+            "k.confdeltype = e.acao_delete",
+            "papel cliente com atributo ou filiação administrativa",
+            "rolbypassrls",
+            "pg_auth_members",
+            "política permissiva de acesso direto do cliente em storage.",
+            "bucket_id = ''([^'']+)''",
+            "expr !~* '\\m(or|not)\\m'",
+            "p.permissive = 'permissive'",
+        ):
+            self.assertIn(trecho, baixo)
+        # Sem destruição nem abertura para papel cliente.
+        self.assertNotIn("drop table", baixo)
+        self.assertNotIn("delete from", baixo)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", baixo)
+        )
+        # Evidência e documento nomeiam o follow-up sem fechar.
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("dono, defaults, FK e Storage direto", evidencia)
+        self.assertIn("20261218004000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):
         # Espelho sintético do padrão gravado na migração: CR/LF e
