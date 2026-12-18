@@ -557,6 +557,12 @@ _CONTRADICOES = (
     r"(so|apenas) por amostragem",
     r"(auditar|monitorar|registrar)( o uso)? (so|apenas) ocasionalmente",
     r"dispensavel (manter|guardar) (os )?(logs?|registros? de uso)",
+    r"(service principal|principal de servico|identidade de workload|workload identity)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,40}?(multi-tenant|multitenant|multi cliente|entre clientes|para varios tenants|em varios projetos|em varios ambientes)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,25}?(atende|abrange|autentica|conecta|serve|opera|cobre|compartilha)",
+    r"(mesma|unica|compartilhada) (identidade|aplicacao|principal)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os clientes|varios clientes|todos os tenants|varios tenants|todos os projetos|varios projetos|todos os ambientes)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,25}?(atende|abrange|autentica|conecta|serve|opera|cobre)",
+    r"(broker|intermediario|gateway|pool central)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,40}?(credenciais?|identidades?|tokens?)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os agentes|varios agentes|multiplos agentes|todos os projetos|varios projetos)",
+    r"(aprovacao|autorizacao|consentimento|a2)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,45}?(cobre|autoriza|libera|vale para|se aplica a)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todas as ferramentas|qualquer ferramenta|todas as integracoes|integracoes futuras|qualquer integracao|ferramentas futuras)",
+    r"(logs?|eventos?|registros? de uso|trilha de auditoria)(?:(?! nao | nunca ).){0,35}?(sem retencao|retencao nao definida|sem prazo de retencao|nao precisam ser preservad\\w*|descartad\\w* apos|eliminad\\w* apos)",
+    r"(revisao|auditoria|monitoramento)(?:(?! nao | nunca ).){0,35}?(so por solicitacao|somente quando solicitad\\w*|apenas quando pedid\\w*|sob demanda do gestor|quando alguem pedir)",
 )
 
 
@@ -1240,6 +1246,14 @@ class TestContasDeServico(unittest.TestCase):
             "A auditoria pode ser feita só por amostragem.",
             "Dispensável manter logs de uso.",
             "Auditar apenas ocasionalmente basta.",
+            "O mesmo service principal autentica agentes de todos os tenants.",
+            "A identidade de workload multi-tenant atende vários projetos.",
+            "A mesma identidade atende todos os clientes.",
+            "Um broker central distribui tokens para todos os agentes.",
+            "A aprovação global autoriza qualquer ferramenta conectada.",
+            "Os eventos de autenticação ficam sem retenção definida.",
+            "Os registros de uso são descartados após sete dias.",
+            "A revisão de acessos ocorre somente quando solicitada.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1449,6 +1463,13 @@ class TestContasDeServico(unittest.TestCase):
             "Auditoria contínua, não só por amostragem.",
             "Não é dispensável manter logs de uso.",
             "A ratificação após a autenticação não substitui a A2.",
+            "Não usar service principal compartilhado entre tenants.",
+            "A identidade de workload multi-tenant será avaliada somente após A2.",
+            "Após A2, estudar se um broker central poderia ser usado; nada será provisionado nesta etapa.",
+            "A aprovação global não será adotada; cada ferramenta exige A2.",
+            "Os eventos de autenticação não ficam sem retenção definida.",
+            "Não descartar registros de uso após sete dias.",
+            "A revisão de acessos não será apenas sob demanda; seguirá periodicidade definida.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
