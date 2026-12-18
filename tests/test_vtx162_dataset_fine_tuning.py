@@ -475,6 +475,73 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         registro["metadados"]["modelo"] = "modelo-x/v2.1"
         self.assertEqual(validador.validar_registro(registro), [])
 
+    def test_revisao_758_ofuscacao_dominio_e_segredo(self):
+        # Correcao do revisor do PR #758: invisivel de formato, e-mail
+        # [at]/[dot], separador repetido/virgula/barra, telefone com
+        # ponto, dominio nu, IP, coordenada, cartao, segredo com
+        # prefixo novo e chave identificadora nova recusam sem ecoar.
+        for texto in (
+            "Enviar para pessoa\u2060@exemplo.test a parede.",
+            "Enviar para pessoa\u00ad@exemplo.test a parede.",
+            "Enviar para pessoa[at]exemplo.test a parede.",
+            "Enviar para pessoa(at)exemplo.test a parede.",
+            "Enviar para pessoa@exemplo[.]test a parede.",
+            "Enviar para pessoa@exemplo(dot)test a parede.",
+            "Documento 123..456..789--00 pediu parede.",
+            "Documento 123  456  789  00 pediu parede.",
+            "Documento 123,456,789-00 pediu parede.",
+            "Documento 123|456|789|00 pediu parede.",
+            "Documento 123\u2013456\u2013789\u201300 pediu parede.",
+            "Empresa 12,345,678/0001-90 pediu parede.",
+            "Ligar 11.98765.4321 sobre a parede.",
+            "Ligar 11 9 8765 4321 sobre a parede.",
+            "Criar parede no CEP 01310--100.",
+            "Ver exemplo.com da parede.",
+            "Ver sub.exemplo.com.br da parede.",
+            "Servidor 192.168.10.25 da parede.",
+            "Local -22.123456, -47.123456 da parede.",
+            "Cartao 4111 1111 1111 1111 da parede.",
+            "Cabecalho Bearer:abc12345xyz da parede.",
+            "Chave " + "sk_live_" + "A" * 24 + " da parede.",
+            "Chave " + "gho_" + "A" * 36 + " da parede.",
+            "Chave " + "glpat-" + "A" * 20 + " da parede.",
+            "Chave " + "whsec_" + "A" * 24 + " da parede.",
+            "-----BEGIN " + "PRIVATE KEY----- da parede.",
+            "Senha: valor-sintetico-123 da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros, texto)
+            self.assertNotIn("valor-sintetico-123", " ".join(erros))
+        for chave in (
+            "passaporte", "cnh", "data_nascimento", "contato", "pix",
+            "cartao", "cvv", "iban", "agencia", "obra", "projeto",
+            "cidade", "bairro", "rua", "tel", "cel", "documento",
+            "empreendimento", "condominio",
+        ):
+            registro = registro_consentido()
+            registro["acao"]["parametros"][chave] = "sintetico"
+            self.assertTrue(validador.validar_registro(registro), chave)
+        # Legitimo nao sobrebloqueia: dimensao, versao, arquivo IFC,
+        # tipo de projeto/obra e pixel/piso continuam validos.
+        for texto in (
+            "Parede de 3000 mm por 2100 mm, versao 1.2.3, arquivo parede.ifc.",
+            "Medida 12345.678 mm de comprimento e 0,15 m de espessura.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+        for chave, valor in (
+            ("tipo_projeto", "residencial"),
+            ("tipo_obra", "reforma"),
+            ("pixel_mm", 10),
+            ("piso", "tipo"),
+        ):
+            registro = registro_consentido()
+            registro["acao"]["parametros"][chave] = valor
+            self.assertEqual(validador.validar_registro(registro), [], chave)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
