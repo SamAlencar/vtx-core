@@ -602,15 +602,33 @@ def validar_worktree(worktree: Path) -> Path:
     # exporia conteúdo de fora dela (gravável) atrás de nome inocente:
     # a cópia descartável é uma árvore só, no mesmo dispositivo da raiz.
     # Bind mount do mesmo sistema de arquivos tem o mesmo st_dev, então
-    # o ponto de montagem estritamente dentro da raiz também recusa.
+    # o ponto de montagem estritamente dentro da raiz também recusa. A
+    # raiz ela própria como ponto de montagem recusa pelo mesmo motivo:
+    # bind mount de diretório do host (ou outro sistema de arquivos
+    # montado nela) atrás de nome inocente não é cópia descartável, e a
+    # escrita do agente iria para fora dela.
     if any(
-        ponto != raiz and raiz in ponto.parents
+        ponto == raiz or raiz in ponto.parents
         for ponto in _pontos_de_montagem()
     ):
         raise SandboxError(
             "ponto de montagem ou outro sistema de arquivos na cópia"
         )
     dispositivo_raiz = os.lstat(raiz).st_dev
+    # Sem mountinfo (fora do Linux), raiz em dispositivo diferente do
+    # pai também é ponto de montagem; cópia comum dentro de um ponto de
+    # montagem (ex.: subdiretório de /tmp) tem o mesmo dispositivo do pai
+    # e continua permitida.
+    try:
+        dispositivo_pai = os.lstat(raiz.parent).st_dev
+    except OSError as erro:
+        raise SandboxError(
+            "cópia descartável ilegível durante a validação"
+        ) from erro
+    if dispositivo_pai != dispositivo_raiz:
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
     arquivos = 0
     diretorios = 0
     bytes_total = 0
