@@ -26,3 +26,71 @@ A validação de `addr=`, `clientaddr=` e `mountaddr=` no mesmo `opcoes_validas(
 ## Parcial nomeada e limites
 
 VTX-147 continua **em andamento**, não concluída. Permanecem inalteradas, sob responsabilidade de Samuel: imagem aprovada para o host; agente real (não sintético) em worktree descartável com essa imagem; imposição no runtime Cursor/VS Code (piloto VTX-279). Esta rodada usou somente valores sintéticos; não executou A2, agente real, publicação, custo, segredo, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR. CI integral e revisão independente devem ocorrer na HEAD final exata.
+
+## Correção do revisor corretor independente (rodada das 09:50)
+
+Na HEAD despachada `71b9656b48c2985c8335c030ac3b264c799dfe3d`,
+o CI tinha `lint-markdown` vermelho (MD012, linhas em branco
+consecutivas no guia §4) e `lint-python` vermelho (RUF001,
+dígitos fullwidth literais na regressão do produtor, trocados
+por escapes `\uff11`/`\uff12`/`\uff17` sem mudar o caso) e
+os demais checks na fila/em
+andamento, sem comentários nem reviews. Sondagem limitada só
+com sintético reproduziu escapes do mesmo mecanismo ainda
+aceitos nessa HEAD e o legítimo `time_offset=-180` recusado:
+versão de protocolo só numérica (`vers=999`, `vers=4.9`,
+`nfsvers=9`, `mountvers=9`, `minproto=9`, `maxproto=1`),
+nível de compressão sem domínio por algoritmo
+(`compress=zstd:999`, `zlib:0`, `lzo:3`,
+`compress-force=no:3`), endereço com último rótulo numérico
+(`addr=exemplo.123`; `addr=999.999.999.999`, `addr=:::`,
+`clientaddr=-exemplo.com` e `mountaddr=12345::1` já
+recusavam pelo produtor), percentual acima do total
+(`size=999%`, `nr_inodes=101%`, `resize=999%`), porta acima
+de 16 bits (`port=99999`, `mountport=65536`),
+`journal_ioprio=8`, `time_offset=9999`, forma de flag sem
+valor de chave enumerada/de nome (`checkpoint`, `memory`,
+`mpol`, `huge`, `fsname`, `subtype`, `aname`, `uname`,
+`domain`, `username`, `snapdirname`, `mds_namespace`,
+`crush_location`, `usrjquota`, `grpjquota`,
+`compress_extension`, `nocompress_extension`) e mesmo
+estado em duas chaves (`compress_extension=so` com
+`nocompress_extension=so`, `local_lock=none` com a flag
+`lock`). Tudo fechado no mesmo `opcoes_validas()`
+fail-closed, nos dois campos, sem segundo parser: domínio
+NFS/CIFS de `vers=`, NFS de `nfsvers=`, `mountvers=` 1–3,
+`minproto=`/`maxproto=` 2–5, `journal_ioprio=` 0–7, nível
+`zlib` 1–9 / `zstd` −15..15 / `lzo` e `no` sem nível,
+percentual até 100%, porta até 65535, `time_offset=`
+−720..840 com sinal e as chaves acima só com valor (forma
+ambígua `name`/`device`/`context`/`check` segue fora).
+Sem sobrebloqueio: `vers=4.2`, `vers=3.1.1`, `vers=default`,
+`compress=zstd:15`, `compress=zstd:-15`, `compress=lzo`,
+`addr=servidor.exemplo`, `size=100%`, `port=2049`,
+`time_offset=-180`, `iocharset=utf8` com a flag `utf8`,
+`checkpoint=disable`, `domain=sintetico` e
+`compress_extension=so` com `nocompress_extension=apk`
+seguem aceitos, assim como o mountinfo real do ambiente
+de revisão (só leitura, sem copiar conteúdo). Regressões
+sintéticas novas no mesmo teste (40 linhas forjadas e 8
+linhas legítimas, nos dois campos, somadas às do produtor);
+suíte do arquivo 16/16 local em árvore simulada e
+`py_compile` ok; `ruff` indisponível local declarado (lint
+pelo CI) e suíte completa a cargo do CI integral na HEAD
+final exata. Guia §4 corrigido (MD012) e atualizado com a
+regra; mestre só a nota da VTX-147, diário uma entrada
+`em andamento`, frequência do revisor em união com IDs
+únicos, ROADMAP fora do diff/paridade no gate qualidade.
+Declaração de reuso do revisor: skill
+`github_official_change` e conector `custom.github-vtx`
+consultados e úteis; `scripts/sandbox_agente.py`,
+`tests/test_sandbox_agente.py`, guia §4, INDEX, evidência
+do produtor, mestre, diário e registro de frequência
+reaproveitados; nenhum template se aplicava, nenhuma
+dependência, ferramenta, fixture real ou segundo validador
+criado; lacuna procurada e não encontrada: catálogo
+canônico de opções de montagem por sistema de arquivos na
+knowledge e `ruff` local. Parcial nomeada inalterada, dono
+Samuel: imagem aprovada, agente real e runtime VTX-279.
+Sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa; só sintético.

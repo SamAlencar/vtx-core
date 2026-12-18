@@ -504,7 +504,27 @@ tarefas:
       guia §4, INDEX e frequência em união; ROADMAP não
       editado diretamente. Parcial em andamento; imagem
       aprovada, agente real e runtime VTX-279 seguem com
-      Samuel.
+      Samuel. Correção do revisor corretor independente
+      rodada das 09:50: lint-markdown/lint-python vermelhos (MD012 no
+      guia, RUF001 nos dígitos fullwidth) e escapes do mesmo mecanismo reproduzidos só
+      com sintético na HEAD do produtor (vers=999/4.9,
+      nfsvers=9, mountvers=9, minproto=9, maxproto=1,
+      compress=zstd:999/zlib:0/lzo:3, addr=exemplo.123,
+      size=999%, port=99999, journal_ioprio=8,
+      time_offset=9999 e o legítimo time_offset=-180
+      recusado, forma de flag de checkpoint/memory/mpol/
+      huge/fsname/domain/usrjquota/compress_extension e
+      mesmo estado em duas chaves) fechados no mesmo
+      opcoes_validas() fail-closed, sem sobrebloquear
+      vers=4.2, vers=3.1.1, compress=zstd:15, size=100%,
+      time_offset=-180, iocharset=utf8 com a flag utf8
+      nem o mountinfo real; regressões sintéticas novas
+      (40 forjadas, 8 legítimas; suíte do arquivo 16/16
+      local em árvore simulada, ruff indisponível local
+      declarado), evidência e guia atualizados,
+      frequência do revisor em união com IDs únicos.
+      Parcial nomeada preservada, pendências de Samuel
+      inalteradas.
 
 
   - id: VTX-162

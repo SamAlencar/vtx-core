@@ -1204,7 +1204,7 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,clientaddr=2001:db8::zz\n",
             b"2 1 0:1 / /tmp/copia rw,mountaddr=999.1.1.1\n",
-            "2 1 0:1 / /tmp/copia rw,addr=１２７.0.0.1\n".encode(),
+            "2 1 0:1 / /tmp/copia rw,addr=\uff11\uff12\uff17.0.0.1\n".encode(),
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,addr=x\n",
             b"2 1 0:1 / /tmp/copia rw,clientaddr=x\n",
@@ -1220,6 +1220,71 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,workdir\n",
             b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
             b" rw,subvol\n",
+            # Follow-up rodada das 09:50: domínio restante do
+            # mesmo mecanismo (versão de protocolo, nível de
+            # compressão, endereço, percentual, porta,
+            # journal_ioprio, time_offset e forma de flag de
+            # chave enumerada/de nome), nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,vers=999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,vers=4.9\n",
+            b"2 1 0:1 / /tmp/copia rw,nfsvers=9\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,mountvers=9\n",
+            b"2 1 0:1 / /tmp/copia rw,minproto=9\n",
+            b"2 1 0:1 / /tmp/copia rw - autofs sintetico"
+            b" rw,maxproto=1\n",
+            b"2 1 0:1 / /tmp/copia rw,compress=zstd:999\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,compress=zlib:0\n",
+            b"2 1 0:1 / /tmp/copia rw,compress=lzo:3\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,compress-force=no:3\n",
+            b"2 1 0:1 / /tmp/copia rw,addr=999.999.999.999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,addr=:::\n",
+            b"2 1 0:1 / /tmp/copia rw,clientaddr=-exemplo.com\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,mountaddr=12345::1\n",
+            b"2 1 0:1 / /tmp/copia rw,size=999%\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,nr_inodes=101%\n",
+            b"2 1 0:1 / /tmp/copia rw,resize=999%\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,port=99999\n",
+            b"2 1 0:1 / /tmp/copia rw,mountport=65536\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,journal_ioprio=8\n",
+            b"2 1 0:1 / /tmp/copia rw,time_offset=9999\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,checkpoint\n",
+            b"2 1 0:1 / /tmp/copia rw,memory\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs rw,mpol\n",
+            b"2 1 0:1 / /tmp/copia rw,huge\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,fsname\n",
+            b"2 1 0:1 / /tmp/copia rw,subtype\n",
+            b"2 1 0:1 / /tmp/copia rw - 9p hostshare rw,aname\n",
+            b"2 1 0:1 / /tmp/copia rw,uname\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,domain\n",
+            b"2 1 0:1 / /tmp/copia rw,username\n",
+            b"2 1 0:1 / /tmp/copia rw - ceph servidor:/"
+            b" rw,snapdirname\n",
+            b"2 1 0:1 / /tmp/copia rw,mds_namespace\n",
+            b"2 1 0:1 / /tmp/copia rw - ceph servidor:/"
+            b" rw,crush_location\n",
+            b"2 1 0:1 / /tmp/copia rw,usrjquota\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,grpjquota\n",
+            b"2 1 0:1 / /tmp/copia rw,compress_extension\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,nocompress_extension\n",
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,compress_extension=so,nocompress_extension=so"
+            b" - f2fs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,local_lock=none,lock\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1478,6 +1543,39 @@ class TestSandboxAgente(unittest.TestCase):
             b" - nfs4 servidor:/export"
             b" rw,addr=storage.example.test,"
             b"clientaddr=2001:db8::1,mountaddr=192.0.2.1\n"
+            # Follow-up rodada das 09:50 sem sobrebloqueio:
+            # versão/nível/endereço/percentual/porta legítimos,
+            # time_offset negativo, iocharset=utf8 com a flag
+            # utf8 e valor das chaves de nome seguem aceitos.
+            + b"85 1 0:5 / /tmp/vers-dominio rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,vers=4.2,mountvers=3,port=2049,"
+            b"addr=servidor.exemplo\n"
+            + b"86 1 0:5 / /tmp/cifs-vers rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.1.1,domain=sintetico,"
+            b"username=sintetico\n"
+            + b"87 1 0:5 / /tmp/compress-nivel rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,compress=zstd:15,subvol=/a\n"
+            + b"88 1 0:5 / /tmp/compress-nivel2 rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,compress-force=zlib:9,subvol=/a\n"
+            + b"89 1 0:5 / /tmp/tmpfs-percentual rw,relatime"
+            b" - tmpfs tmpfs"
+            b" rw,size=100%,nr_inodes=50%,mpol=bind,"
+            b"huge=always\n"
+            + b"90 1 0:5 / /tmp/vfat-offset rw,relatime"
+            b" - vfat /dev/sintetico"
+            b" rw,dotsOK,utf8,iocharset=utf8,time_offset=-180\n"
+            + b"91 1 0:5 / /tmp/f2fs-nome rw,relatime"
+            b" - f2fs /dev/sintetico"
+            b" rw,checkpoint=disable,memory=low,"
+            b"compress_extension=so,nocompress_extension=apk\n"
+            + b"92 1 0:5 / /tmp/ext4-quota-arquivo rw,relatime"
+            b" - ext4 /dev/sintetico"
+            b" rw,journal_ioprio=3,usrjquota=aquota.user,"
+            b"grpjquota=aquota.group\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
