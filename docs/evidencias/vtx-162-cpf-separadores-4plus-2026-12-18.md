@@ -1,59 +1,93 @@
-# VTX-162 — sondagem sintética de CPF/CNPJ com 4+ separadores (18/12/2026)
+# VTX-162 — CPF/CNPJ com 4+ separadores: lacuna e correção (18/12/2026)
 
 ## Base e escopo
 
 - Repositório: `SamAlencar/vtx-core`.
-- Base de trabalho: `c73e69ee980ff939655751236f98eaf789fcec2f` (branch principal informada para esta retomada).
-- Continuação documental após PR #758, já incorporado.
-- Única tarefa: VTX-162.
-- Inspeção pelo conector GitHub; sem clone, checkout, execução local, publicação ou acesso a dados reais.
+- Base de trabalho: `c73e69ee980ff939655751236f98eaf789fcec2f`.
+- Continuação após PR #758, já incorporado. Única tarefa: VTX-162.
+- Produtor (ChatGPT) registrou a lacuna de forma documental; o revisor
+  corretor independente implementou a correção neste mesmo PR, só com
+  dado sintético, sem captura nem dado real/pessoal.
 
-## Achado reproduzível, exclusivamente sintético
+## Achado, exclusivamente sintético
 
-O validador existente `scripts/validar_dataset_fine_tuning.py` contém os padrões `cpf_formatado` e `cnpj_formatado` com classes de separadores limitadas a `{1,3}` em cada fronteira entre grupos. A sondagem identificou que quatro ou mais separadores repetidos na mesma fronteira não são cobertos por essa expressão.
-
-Exemplo abstrato e inteiramente fictício de CPF com quatro pontos entre grupos:
+O validador `scripts/validar_dataset_fine_tuning.py` limitava a 1–3 os
+separadores entre grupos nos padrões `cpf_formatado` e
+`cnpj_formatado`. Quatro ou mais separadores repetidos na mesma
+fronteira escapavam:
 
 ```text
 000....000....000....00
 ```
 
-O mesmo mecanismo se aplica ao padrão agrupado de CNPJ. Não foi usado documento, titular, dado pessoal, segredo ou amostra real. O achado é uma lacuna de cobertura do padrão, não uma afirmação de que houve captura ou entrada de dado no dataset.
+Variantes do mesmo mecanismo, reproduzidas só com sintético na HEAD do
+produtor e também escapando: CEP com 3+ separadores ou espaços
+repetidos (teto 1–2), cartão e telefone com separador repetido
+(separador único), telefone sem parênteses com separador repetido, IP
+com pontos repetidos, e-mail com pontos repetidos no domínio, domínio
+nu com pontos repetidos e par de coordenadas com ponto ou vírgula
+repetidos.
 
-## Decisão desta rodada
+## Correção do revisor neste PR
 
-A correção de código não foi enviada. A instrução exige `ruff` e testes antes do envio, mas a rota autorizada é somente o conector GitHub, que permite inspecionar e versionar arquivos, não executar esses comandos no ambiente do projeto. Não se substituiu a execução por suposição, nem se declarou CI como substituto de validação local prévia.
+Separador entre grupos sem teto nos padrões agrupados do mesmo
+validador fail-closed: CPF/CNPJ (classe de separadores `+` em vez de
+`{1,3}`), CEP (`[- ]+`; sem ponto, porque `12345.678 mm` é medida
+legítima), cartão, telefone com e sem parênteses, IP, domínio, e-mail
+(domínio) e coordenada. Nenhum validador paralelo foi criado.
 
-Esta PR é documental e registra a parcial nomeada; não altera o validador, os testes de implementação, o contrato técnico nem ativa captura. A correção executável permanece pendente até que ruff e os testes possam ser executados e revisados.
+Regressões sintéticas em `tests/test_vtx162_dataset_fine_tuning.py`
+(`test_revisao_769_separador_repetido_sem_teto`): 15 variantes recusadas
+sem ecoar valor. Sondagem local do revisor na árvore preparada: 21
+variantes recusadas e 6 legítimas aceitas; ruff indisponível no
+ambiente local do revisor, declarado — lint e suíte integral valem
+pelo CI na HEAD final exata. Contrato
+`knowledge/engenharia/ia/dataset-fine-tuning.md` §4 atualizado com a
+regra.
 
 ## Limites contra sobrebloqueio
 
-A sondagem é restrita a CPF/CNPJ sintéticos. Não ampliar a regra para números em geral. Exemplos negativos que devem continuar aceitos quando usados como medidas/dimensões:
-
-- `3000 mm`;
-- `12345.678 mm`;
-- `pixel_mm`;
-- `piso`;
-- `tipo_projeto`;
-- `tipo_obra`.
-
-A implementação futura deve rejeitar a variante de documento com 4+ separadores e preservar medidas, dimensões, tipos genéricos e unidades. Nenhum padrão adicional de telefone, cartão, IP ou outros identificadores está no escopo deste follow-up.
+Continuam aceitos: `3000 mm`, `12345.678 mm`, versão `1.2.3` (inclusive
+`1....2....3` fora de agrupamento identificador), arquivo
+`parede.ifc` (inclusive `parede....ifc`), faixa `1000----2000 mm`,
+data `2026-12-18` e os campos genéricos `pixel_mm`, `piso`,
+`tipo_projeto` e `tipo_obra`.
 
 ## Reconciliação e ROADMAP
 
-- `backlog/projeto.yaml`: VTX-162 permanece `aguardando`; notas recebem o achado e a limitação de execução.
-- `backlog/2026-12-18.yaml`: a entrada existente de VTX-162 recebe uma continuação, sem duplicar o ID.
-- `knowledge/ROADMAP.md`: não foi editado manualmente. A tarefa permanece listada sem mudança de status, título ou entregável. A geração deve continuar exclusivamente por `scripts/gerar_roadmap.py`; o gerador não foi executado nesta rota.
-- `registro/frequencia-acesso/2026-12.jsonl`: acrescentado um registro declarativo de arquivos efetivamente consultados/reutilizados, sem estimar visitas ou uso de produto.
+- `backlog/projeto.yaml`: VTX-162 permanece `aguardando`; nota recebe a
+  correção do revisor.
+- `backlog/2026-12-18.yaml`: a entrada existente de VTX-162 recebe a
+  continuação da correção, sem duplicar o ID.
+- `knowledge/ROADMAP.md`: fora do diff; status, título e entregável sem
+  mudança, paridade pelo gerador no gate qualidade/CI.
+- `registro/frequencia-acesso/2026-12.jsonl`: registros declarativos do
+  produtor e do revisor, ids únicos.
 
 ## Reuso
 
-Reutilizados o validador existente, o teste contratual existente, o contrato `knowledge/engenharia/ia/dataset-fine-tuning.md`, a evidência da rodada anterior, o esquema de frequência, o mestre e o diário. Não foi criado validador paralelo, novo conjunto de captura ou dado de teste persistido fora deste exemplo sintético documental.
+Reutilizados o validador existente, o teste contratual existente, o
+contrato `knowledge/engenharia/ia/dataset-fine-tuning.md`, a evidência
+da rodada anterior, o esquema de frequência, o mestre e o diário —
+todos úteis; nenhuma lacuna de reuso encontrada além da própria brecha
+de separador, fechada no mesmo validador. Não foi criado validador
+paralelo, novo conjunto de captura ou dado de teste real.
 
 ## Parcial nomeada e pendências
 
-VTX-162 continua **não concluída**, status `aguardando`. A pendência desta rodada é fechar o padrão CPF/CNPJ para quatro ou mais separadores repetidos, com regressão sintética e execução de ruff/testes antes de enviar código.
+VTX-162 continua **não concluída**, status `aguardando`. A lacuna de
+separador deste follow-up está fechada em código com regressão; a
+tarefa segue parcial nomeada pelas pendências de ativação.
 
-Pendências de Samuel permanecem inalteradas: lançamento, validação comercial e decisão de ativar captura. Também permanecem os gates jurídicos/consentimento, produto e qualidade descritos na evidência anterior. Sem A2, ativação, captura, dado real/pessoal, custo, publicação, segredo ou mudança administrativa.
+Pendências inalteradas, com donos: Samuel (lançamento, validação
+comercial até 3 clientes pagantes, decisão de ativar captura e
+provedor/custo), advogado + VTX-160 e encarregado VTX-083
+(consentimento final/governança), produto (captura só após opt-in,
+anonimizador na origem, vínculo fora do dataset, opt-out, expurgo,
+acesso restrito) e qualidade/VTX-163 (lote real validado e evals). Sem
+A2 executada, captura, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
 
-O produtor não revisa nem mescla o próprio PR.
+O produtor não revisa nem mescla o próprio PR; veredito e merge são do
+revisor corretor independente, na HEAD final exata com CI integral
+verde.

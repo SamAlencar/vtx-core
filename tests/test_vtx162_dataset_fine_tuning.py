@@ -542,6 +542,55 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["acao"]["parametros"][chave] = valor
             self.assertEqual(validador.validar_registro(registro), [], chave)
 
+    def test_revisao_769_separador_repetido_sem_teto(self):
+        # Correcao do revisor do PR #769: o teto de 1-3 separadores
+        # entre grupos de CPF/CNPJ deixava 4+ escaparem; o mesmo teto
+        # existia em CEP (1-2) e separador unico em cartao, telefone,
+        # IP, dominio, e-mail e coordenada. So sintentico, sem ecoar.
+        for texto in (
+            "Documento 000....000....000....00 pediu parede.",
+            "Documento 000....000.000-00 pediu parede.",
+            "Empresa 00....000....000....0000....00 pediu parede.",
+            "Empresa 00.000.000/0000----00 pediu parede.",
+            "Documento 000____000____000____00 pediu parede.",
+            "Criar parede no CEP 01310---100.",
+            "Criar parede no CEP 01310    100.",
+            "Cartao 4111----1111----1111----1111 da parede.",
+            "Ligar (11) 98765----4321 sobre a parede.",
+            "Ligar 11----98765----4321 sobre a parede.",
+            "Ligar 11..3456..7890 sobre a parede.",
+            "Servidor 192..168..10..25 da parede.",
+            "Enviar para pessoa@exemplo....test a parede.",
+            "Ver exemplo....com da parede.",
+            "Local -22....123456, -47....123456 da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        # Legitimo nao sobrebloqueia: dimensao, versao, arquivo e
+        # faixa continuam validos, inclusive com ponto repetido fora
+        # de agrupamento identificador e medida 12345.678 mm (o CEP
+        # nao aceita ponto justamente por ela).
+        for texto in (
+            "Parede de 3000 mm por 2100 mm, versao 1.2.3, "
+            "arquivo parede.ifc.",
+            "Medida 12345.678 mm de comprimento e 0,15 m de espessura.",
+            "Versao 1....2....3 do arquivo parede....ifc.",
+            "Faixa 1000----2000 mm, versao 2.0.1, data 2026-12-18.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+        for chave, valor in (
+            ("tipo_projeto", "residencial"),
+            ("tipo_obra", "reforma"),
+            ("pixel_mm", 10),
+            ("piso", "tipo"),
+        ):
+            registro = registro_consentido()
+            registro["acao"]["parametros"][chave] = valor
+            self.assertEqual(validador.validar_registro(registro), [], chave)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

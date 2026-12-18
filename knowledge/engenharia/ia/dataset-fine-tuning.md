@@ -127,11 +127,14 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
 4. **Varredura automática.** O validador recusa padrão de e-mail (também
    espaçado, com `(arroba)`, `[at]`/`(at)`, `[.]`/`(dot)` ou a palavra
    `arroba`/`ponto`, largura cheia ou caractere invisível/de formato no
-   meio), CPF/CNPJ com separador misto, repetido, vírgula ou barra
-   vertical ou sem formato — inclusive como número JSON, sem formato de
-   texto —, telefone com ou sem parênteses e com ponto ou grupo do 9,
-   CEP, URL com ou sem esquema (`www.`), domínio nu, IP, par de
-   coordenadas, cartão agrupado, GlobalId IFC de 22 caracteres, segredo
+   meio), CPF/CNPJ com separador misto, repetido sem teto (4+ também),
+   vírgula ou barra vertical ou sem formato — inclusive como número
+   JSON, sem formato de texto —, telefone com ou sem parênteses, com
+   ponto, grupo do 9 ou separador repetido sem teto, CEP com separador
+   repetido (sem ponto: `12345.678 mm` é medida legítima), URL com ou
+   sem esquema (`www.`), domínio nu, IP, par de coordenadas e cartão
+   agrupado, todos também com separador repetido sem teto entre
+   grupos, GlobalId IFC de 22 caracteres, segredo
    colado (JWT, `Bearer` com ou sem espaço após os dois-pontos, chave de
    acesso com prefixo de provedor, cabeçalho de chave privada, senha
    atribuída) e chave com

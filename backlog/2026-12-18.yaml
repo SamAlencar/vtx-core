@@ -182,6 +182,13 @@ tarefas:
       ROADMAP sem edição manual; gerador oficial permanece a única
       fonte. Status aguardando e donos inalterados: Samuel mantém
       lançamento, validação comercial e decisão de ativar captura.
+      Correção do revisor independente do PR #769: lacuna fechada
+      em código no mesmo PR, separador entre grupos sem teto em
+      CPF/CNPJ (4+ também), CEP, cartão, telefone, IP, domínio,
+      e-mail e coordenada, só sintético, sem sobrebloquear
+      dimensão, versão, arquivo, tipo_projeto/tipo_obra nem
+      pixel/piso; regressões e evidência atualizadas. Parcial
+      nomeada e donos inalterados.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
