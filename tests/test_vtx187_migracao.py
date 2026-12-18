@@ -110,7 +110,9 @@ NOTA_SENSIVEL = re.compile(
     r"|(?:otp|pin|sms|email|access)[\s_-]?code"
     r"|c[oó]digo[\s_-]?(?:sms|de[\s_-]?acesso)|secrets?|chave|key"
     r"|tan|authenticator(?:[\s_-]?code)?|chave[\s_-]?pix|pix"
-    r"|service[\s_-]?account|passphrase|mnemonic|seed|assinatura|hmac"
+    r"|service[\s_-]?account|passphrase|mnemonic(?:[\s_-]?phrase)?"
+    r"|seed(?:[\s_-]?words)?|password[\s_-]?hash|senha[\s_-]?hash"
+    r"|(?:db|database)[\s_-]?pass|assinatura|hmac"
     r"|dsn|connection[\s_-]?string|database[\s_-]?url|webhook|csrf|nonce"
     r"|username|login|rg|cnh|passaporte"
     r"|senhas?[\s_-]\w+|chave[\s_-](?:mestra|mestre|ssh|de[\s_-]\w+)"
@@ -138,6 +140,14 @@ NOTA_SENSIVEL = re.compile(
     r"|sftp|file|git|ipfs|ipns|rtsp|rtmp|telnet|ldaps|imaps?|pop3s?"
     r"|smtps?|irc|gopher|nntp|news|mms)://\S"
     r"|(?:magnet|bitcoin|ethereum|sip|sips|xmpp):\S"
+    r"|(?:javascript|vbscript|blob|view-source|about|turn|stun):\S"
+    r"|(?:chrome|chrome-extension|moz-extension|coap|coaps|mqtt|mqtts"
+    r"|nats|kafka|grpc|grpcs|cassandra|couchdb|elasticsearch|neo4j|bolt"
+    r"|memcached|zookeeper|docker|kubernetes)://\S"
+    r"|(?:litecoin|dogecoin|monero|zcash|solana|cardano|polkadot"
+    r"|avalanche|cosmos|near|algorand|stellar|ripple|tron|tezos|eos"
+    r"|iota|nano|dash|decred|digibyte|ravencoin|vertcoin|peercoin"
+    r"|namecoin|primecoin|feathercoin|terracoin|novacoin):\S"
     r"|data:(?:[\w.+-]+/[\w.+-]+|;base64,)\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
@@ -164,7 +174,30 @@ NOTA_SENSIVEL = re.compile(
     r"|beer|wine|pizza|delivery|catering|events|wedding|flowers"
     r"|florist|diamonds|watches|bikes|boats|yachts|motorcycles|auto"
     r"|parts|repair|tires|tools|equipment|industrial|manufacturing"
-    r"|logistics|shipping|transport|storage|warehouse|office|workplace)"
+    r"|logistics|shipping|transport|storage|warehouse|office|workplace"
+    r"|business|computer|hosting|marketing|management|international"
+    r"|foundation|institute|directory|enterprises|industries|partners"
+    r"|productions|photography|pictures|plumbing|property|realty"
+    r"|reviews|singles|soccer|stream|style|supplies|supply|surf|surgery"
+    r"|tattoo|team|tennis|theatre|tips|town|trade|tube|uno|vacations"
+    r"|ventures|villas|vip|vision|vote|watch|webcam|wiki|win|works|zone"
+    r"|actor|adult|airforce|army|associates|auction|band|bargains|best"
+    r"|bid|bike|bingo|bio|black|blue|bond|boo|build|builders|buzz|cab"
+    r"|camera|camp|cards|careers|cash|casino|center|ceo|charity|cheap"
+    r"|church|city|claims|cleaning|coach|codes|college|condos|contact"
+    r"|contractors|cooking|cool|country|coupons|creditcard|cruises|dad"
+    r"|dance|date|day|democrat|dentist|desi|direct|discount|dog|domains"
+    r"|download|earth|engineer|expert|exposed|express|fail|faith|fans"
+    r"|fish|fishing|fit|fly|foo|forsale|fun|furniture|futbol|fyi|game"
+    r"|gay|gives|glass|golf|graphics|gratis|gripe|guide|guitars|guru"
+    r"|hair|haus|help|hiphop|hockey|holdings|holiday|horse|host|how|icu"
+    r"|immo|immobilien|ink|insure|kaufen|kim|lease|lgbt|lighting|limited"
+    r"|limo|live|living|loan|lol|ltd|luxe|luxury|maison|markets|memorial"
+    r"|men|menu|moda|moe|mom|monster|nagoya|navy|ninja|now|observer"
+    r"|okinawa|one|ong|physio|pics|pink|place|plus|poker|porn|promo|prof"
+    r"|qpon|quebec|racing|radio|red|rehab|reisen|rent|report|republican"
+    r"|rip|rocks|rodeo|rugby|run|schule|select|sex|sexy|show|ski|soy"
+    r"|study|sucks|accountants|financial|audio)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -764,6 +797,32 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(nota="correio imaps://exemplo"),
             lambda m: m["arquivos"][0].update(nota="chamada sip:contato@exemplo"),
             lambda m: m["arquivos"][0].update(nota="anexo data:text/plain;base64,QUJD"),
+            # Revisao corretora rodada 12:05: TLDs/esquemas restantes.
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.business/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.computer/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.hosting/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.international/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.foundation/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.team/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.wiki/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.zone/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.city/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.live/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.host/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.one/guia"),
+            lambda m: m["arquivos"][0].update(nota="link javascript:exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link blob:exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link chrome://exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link mqtt://exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link kafka://exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link grpc://exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link neo4j://exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link litecoin:exemplo"),
+            lambda m: m["arquivos"][0].update(nota="link solana:exemplo"),
+            lambda m: m["arquivos"][0].update(nota="password_hash: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="mnemonic_phrase: alfa bravo"),
+            lambda m: m["arquivos"][0].update(nota="seed_words: alfa bravo"),
+            lambda m: m["arquivos"][0].update(nota="db_pass: " + "x9" * 6),
             # Variantes do follow-up pós-#773, só com sintético.
             lambda m: m["arquivos"][0].update(nota="passphrase: " + "x9" * 6),
             lambda m: m["arquivos"][0].update(nota="mnemonic: alfa bravo"),
@@ -898,6 +957,18 @@ class TestVtx187Migracao(unittest.TestCase):
             "loja e mercado internos sem endereco na nota",
             "data: 2026-12-18 registrada na nota",
             "familia e criancas no escopo da migracao",
+            "nota sobre javascript: linguagem do documento",
+            "about: documento interno registrado",
+            "equipe team registrada na nota",
+            "arquivo config.yaml e dados.json revisados",
+            "script deploy.sh e consulta.sql revisados",
+            "pagina index.html e estilo.css revisados",
+            "modulo app.py e teste.ts revisados",
+            "nota sobre cidade, igreja e escola sem destino",
+            "banda e show internos sem endereco",
+            "arquivo de audio e video classificado",
+            "live registrada sem endereco na nota",
+            "host registrado sem valor na nota",
         ):
             alterado = deepcopy(self.manifesto)
             alterado["arquivos"][0]["nota"] = nota
