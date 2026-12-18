@@ -223,7 +223,7 @@ futuro; a evidência do follow-up das 12:05 entra também na
 varredura de reivindicações, como já declarado.
 Redespacho da revisão na rodada das 12:35 sobre a HEAD
 2ca86d35, sincronizado em união sem reversão sobre a main
-pós-#799 e reverificado somente-leitura (ruleset 29515867
+pós-#802 e reverificado somente-leitura (ruleset 29515867
 ativo sem bypass, allow_auto_merge=false, lacunas
 inalteradas): variantes sintéticas restantes (crivo de
 aprovação dado como valendo, anuência prévia dada como

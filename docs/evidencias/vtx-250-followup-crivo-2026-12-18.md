@@ -164,7 +164,7 @@ aprovação dada como de pé e conclusão dada como saída do
 radar de pendências — sem sobrebloquear prosa negada nem
 plano futuro (18 frases contraditórias novas recusadas,
 18 legítimas novas aceitas). Frequência em união com o
-registro deste revisor (431 registros, ids únicos).
+registro deste revisor (434 registros, ids únicos).
 Declaração de reuso deste revisor: skill
 `github_official_change`, documento de pontos de
 aprovação, evidências anteriores da tarefa, contrato

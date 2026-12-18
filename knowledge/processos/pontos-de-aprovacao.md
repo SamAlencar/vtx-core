@@ -274,7 +274,7 @@ nenhuma alteração administrativa:
   prosa negada nem plano futuro, com a evidência do
   follow-up das 12:05 também na varredura.
   Redespacho da revisão na rodada das 12:35, sincronizado em
-   união sem reversão sobre a main pós-#799: crivo de aprovação
+   união sem reversão sobre a main pós-#802: crivo de aprovação
    dado como valendo, anuência prévia dada como condição do
    merge, main dada como só recebendo código aprovado, checks
    dados como só enfeite e checks verdes dados como
