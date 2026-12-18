@@ -374,7 +374,6 @@ token, documento com outros separadores, e-mail at/dot, telefone
 formatado, superfícies ecoadas por enum/nome seguro e runs divergente
 da página), 29 testes no arquivo, sem sobrebloquear prosa.
 
-
 ## 20. Revalidação watchdog e reconciliação — 18/12/2026
 
 Rodada somente-leitura pela API do GitHub sobre a `main`
@@ -408,12 +407,12 @@ reexecutados nesta rodada.
 A busca por PRs abertos da VTX-302 retornou zero. Branches antigas
 com prefixo VTX-302 continuam no repositório, mas não há PR aberto
 para completar; não foram apagadas nem reutilizadas. As pendências
-continuam exatamente as três decisões individuais de Samuel: (1)
+continuam exatamente as quatro pendências individuais de Samuel — três decisões A2 e uma decisão de escopo/aceite: (1)
 B-09 — proteção de branch nas oito branches padrão sem proteção;
 (2) intenção dos quatro repositórios sem referência documental
 (`acestep-runpod`, `percept-drive`, `pub-policy`,
 `tek-token`); e (3) credencial de leitura para que o workflow
-consulte alertas; (4) inspeção integral de conteúdo de logs/artefatos
+consulte alertas; e (4) inspeção integral de conteúdo de logs/artefatos
 não comprovada pela amostragem, bloqueada nesta rodada pela proibição
 de dados reais/pessoais (dono Samuel para definir escopo futuro ou
 ajuste formal do aceite). Nenhuma decisão A2 foi executada nesta rodada.

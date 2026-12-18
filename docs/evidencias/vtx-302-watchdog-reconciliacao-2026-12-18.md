@@ -62,7 +62,7 @@ Esses itens são decisões individuais de Samuel, não autorização implícita.
 
 ## Reconciliação
 
-- Mestre: VTX-302 permanece `em andamento`, com as três pendências A2 explicitadas.
+- Mestre: VTX-302 permanece `em andamento`, com as três pendências A2 e a lacuna de escopo/aceite explicitadas.
 - Diário: adicionada uma entrada VTX-302 em `backlog/2026-12-18.yaml`.
 - Relatório: seção 20 adicionada com retrato da main atual, evidências e limites.
 - ROADMAP: não alterado manualmente; VTX-302 continua listada, pois status, título e entregável não mudaram. Paridade deve ser confirmada pelo gate oficial de qualidade no CI do PR.
@@ -73,6 +73,18 @@ Esses itens são decisões individuais de Samuel, não autorização implícita.
 Reutilizados sem duplicação: auditor e workflow de cobertura contínua; testes contratuais existentes; relatório de exposição; evidências de inventário, proposta dos quatro repositórios, primeiro run e endurecimentos anteriores; esquema de frequência e gerador/ROADMAP existente. Não foi criado novo código de auditoria nem novo mecanismo de cobertura. Nenhum outro repositório foi modificado.
 
 PR aberto: [#760](https://github.com/SamAlencar/vtx-core/pull/760), branch congelada para revisão independente após o registro de frequência.
+
+## Correção do revisor independente
+
+Na revisão desta parcial, o CI da HEAD inicial ficou vermelho em
+`lint-markdown` (MD012: linhas em branco consecutivas antes da seção
+20 do relatório) e o texto chamava de "três decisões" uma lista de
+quatro pendências. O revisor corrigiu no próprio PR, sem ampliar o
+escopo: uma linha em branco removida e a contagem reconciliada como
+três decisões A2 mais uma decisão de escopo/aceite, nos dois
+documentos. Nenhuma pendência do dono Samuel foi executada ou
+alterada. Variantes do auditor fora desta HEAD documental vão para
+follow-up nomeado, sem misturar código nesta reconciliação.
 
 ## Resultado
 
