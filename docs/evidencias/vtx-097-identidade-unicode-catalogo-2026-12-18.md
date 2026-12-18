@@ -371,3 +371,18 @@ Aguardando CI integral verde na nova HEAD final exata,
 veredito citando a HEAD e merge com `merged=true`. Reuso e
 pendência VTX-094 (Samuel) inalterados; só sintético, parcial
 nomeada preservada, não concluída.
+
+A main avançou outra vez durante o CI da HEAD
+`2e7e6d340a4cbb8f350c1298cccd895d0572ab05` (CI integral 22/22
+verde nessa HEAD): merge do PR #769 (VTX-162) levou a main a
+`fe294d3cd425bef1d7147e614de50677c8e1f910`.
+Ressincronização em união sem reversão sobre a main pós-#769:
+mestre só a nota da VTX-097 sobre a main nova, diário uma
+entrada `em andamento`, INDEX inalterado pelo #769, frequência
+em união com ids únicos e arquivos da main pós-#769 sem
+reversão (modo 100755 de `scripts/validar_dataset_fine_tuning.py`
+preservado); ROADMAP fora do diff/paridade no gate qualidade.
+Aguardando CI integral verde na nova HEAD final exata,
+veredito citando a HEAD e merge com `merged=true`. Reuso e
+pendência VTX-094 (Samuel) inalterados; só sintético, parcial
+nomeada preservada, não concluída.
