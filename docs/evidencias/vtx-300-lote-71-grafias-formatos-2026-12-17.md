@@ -356,5 +356,39 @@ follow-ups nomeados inalterados; só sintético.
 Sincronização do produtor antes da abertura sobre a main
 pós-#771 (`8fab22f7`): união sem reversão (mestre só a linha
 VTX-300, diário uma entrada `em andamento` ao lado da
-VTX-081, frequência em união com ids únicos, arquivos do
-#771 preservados; ROADMAP fora do diff).
+VTX-081, frequência em união com ids únicos, arquivos do PR 771 preservados; ROADMAP fora do diff).
+
+Revisão independente do lote 74 (2026-12-18, rodada watchdog das
+06:50): a HEAD despachada tinha CI vermelho — `lint-markdown`
+MD018 (linha da evidência começando com `#771`), `unittest` com
+responsável do diário sem arquivo `agents/` correspondente
+(`agente-produtor-vtx`; restaurado `agente-orquestrador`, o do
+diário anterior da VTX-300) e registro de frequência do produtor
+sem o campo `pr` exigido pelo esquema (preenchido com o PR deste
+lote). Corrigidos no mesmo PR, sem tocar outros PRs/frentes.
+Sondagem limitada de variantes do mesmo mecanismo só com
+sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: rótulo `código de acesso`, `one time code`
+espaçado, campo/rótulo `2fa_code`, PIN composto
+(`security_pin`/`access_pin`/`verification_pin`/`mfa_pin`/
+`backup_pin`) em campo e rótulo, campo `recovery_key`, CVV entre
+aspas, frase de recuperação em português entre aspas, código
+opaco em query `auth_code` (e compostos de verificação/
+recuperação/segurança/backup), webhook com segmento opaco
+partido por `+` e telefone brasileiro com ponto ou hífen após o
+DDD, sem sobrebloquear prosa sem valor, slug `assinatura+v2`,
+contagem (`pin_count`/`security_pin_count`) nem versão.
+Regressões sintéticas no mesmo teste (sondagem do revisor 18/18
+recusadas e 9/9 legítimas aceitas; 2/2 testes de grafias/formatos
+locais em árvore simulada, `py_compile` ok, ruff indisponível
+local declarado; suíte completa e ruff no CI da HEAD final).
+Reaproveitados o mesmo validador, teste coringa, evidência, INDEX
+e registro de frequência; nenhum arquivo novo de mecanismo,
+nenhuma skill/template novo procurado e não encontrado além dos
+já declarados. ROADMAP fora do diff, paridade no gate de
+qualidade, sem edição manual. VTX-300 segue parcial/em andamento:
+10 bloqueados intactos (6 exclusões da matriz do lote 36, dono
+Samuel revogar, A2-2026-003 não executada; VTX-251/VTX-147/
+VTX-292/VTX-285, dono cada tarefa fechar com evidência). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.

@@ -811,6 +811,29 @@ class TestCatalogoCoringa(unittest.TestCase):
             "11 98765 " + "4321",
             {"oneTime" + "Code": "123456"},
             {"authenticator_" + "code": "123456"},
+            # Revisao do lote 74: codigo de acesso, "one time
+            # code" espacado, 2FA, PIN composto, chave de
+            # recuperacao, CVV entre aspas, frase PT entre
+            # aspas, query auth_code, webhook com "+" e
+            # telefone com ponto/hifen apos o DDD.
+            "c\u00f3digo de acesso: 123456",
+            "one time " + "code: 123456",
+            "2fa_" + "code: 123456",
+            "security_" + "pin: 1234",
+            {"security_" + "pin": "1234"},
+            {"access_" + "pin": "1234"},
+            {"verification_" + "pin": "1234"},
+            {"recovery_" + "key": amostra},
+            {"2fa_" + "code": "123456"},
+            "cv" + "v = '123'",
+            "frase de recupera\u00e7\u00e3o: "
+            "'alfa beta gama delta'",
+            "https://example.invalid/cb?auth_" + "code="
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/"
+            + "abc12345+def67890",
+            "11.98765-" + "4321",
+            "11-98765-" + "4321",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -869,6 +892,13 @@ class TestCatalogoCoringa(unittest.TestCase):
             {"config": {"client_id": "exemplo",
                         "card_count": 3,
                         "verification_count": 2}},
+            "codigo de acesso: documentado no cofre",
+            "one time code: etapa do fluxo",
+            "security pin: obrigatorio no login",
+            "frase de recuperacao: documentada no cofre",
+            "https://example.invalid/webhook/assinatura+v2",
+            {"config": {"pin_count": 2,
+                        "security_pin_count": 1}},
             {
                 "config": {
                     "pin": "1.2.3",

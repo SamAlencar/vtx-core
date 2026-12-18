@@ -1029,7 +1029,7 @@ tarefas:
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
     status: "em andamento"
-    responsavel: "agente-produtor-vtx"
+    responsavel: "agente-orquestrador"
     notas: |
       Lote 74 parcial nomeada (não concluída), 2026-12-18,
       rodada watchdog das 06:05; lote 73 mesclado no PR #755,
@@ -1060,3 +1060,20 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado
       real/pessoal ou mudança administrativa; só sintético.
       Produtor não revisa nem mescla o próprio PR.
+      Revisão independente do lote 74 (rodada watchdog das
+      06:50): CI vermelho corrigido no mesmo PR (lint-markdown
+      MD018 na evidência, responsável do diário sem perfil
+      agents/ e registro de frequência do produtor sem o
+      campo pr) e variantes vizinhas do mesmo mecanismo
+      fechadas só com sintético (código de acesso, one time
+      code espaçado, 2FA, PIN composto, chave de recuperação,
+      CVV entre aspas, frase de recuperação PT entre aspas,
+      query auth_code, webhook com + e telefone com ponto ou
+      hífen após o DDD), sem sobrebloquear prosa sem valor,
+      slug com versão nem contagem; regressões sintéticas
+      (2/2 testes de grafias locais, py_compile ok, ruff
+      indisponível local declarado; CI é o gate), evidência
+      com declaração de reuso e frequência do revisor em
+      união ids únicos. Parcial nomeada preservada, 10
+      bloqueados intactos, A2-2026-003 não executada; só
+      sintético.
