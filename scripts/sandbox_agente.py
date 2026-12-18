@@ -1108,6 +1108,26 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "write_from_replica": {
                 "false", "no", "balance", "localize", "read",
             },
+            # Follow-up rodada das 08:05: domínio das chaves
+            # de valor livre nomeadas no PR #776
+            # (cache_strategy=, hash=) e das demais do mesmo
+            # mecanismo (threads=, type=, tz=, iocharset=
+            # abaixo). Valor legítimo segue aceito, inclusive
+            # o do mountinfo real (cache_strategy=readaround,
+            # threads=percpu).
+            "cache_strategy": {
+                "readaround", "readahead", "none", "loose",
+                "strict", "mmap", "fscache", "auto", "always",
+                "writethrough", "writeback", "write-through",
+                "write-back", "direct", "buffered",
+            },
+            "hash": {
+                "md5", "sha1", "sha224", "sha256", "sha384",
+                "sha512", "sha3-256", "crc32", "crc32c",
+                "xxhash", "xxhash64", "blake2b", "blake3",
+                "legacy", "half_md4", "tea", "legacy_unsigned",
+                "half_md4_unsigned", "tea_unsigned", "siphash",
+            },
         }
         # Chave de valor numérico ou octal: uid=x, port=x,
         # rsize=x, mode=999 e umask=888 são forma que o kernel
@@ -1131,6 +1151,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "min_batch_time", "logbufs", "allocsize", "rtextsize",
             "max_inline", "alloc_start", "fragment", "logbsize",
             "size", "nr_inodes", "pagesize", "min_size",
+            "sb", "resize", "ratio", "metadata_ratio",
+            "sbsector", "block_unit", "unusable_cap",
+            # Revisão rodada das 08:05: afid/cruid/creator
+            # também só levam número (uid/fid).
+            "afid", "cruid", "creator",
         }
         chaves_valor_octal = {
             "mode", "umask", "fmask", "dmask", "file_mode",
@@ -1151,7 +1176,15 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "hidepid", "shortname", "redirect_dir", "metacopy",
             "xino", "nfs_export", "uuid", "jqfmt", "xprtsec",
             "minorversion", "recover_session",
-            "write_from_replica",
+            "write_from_replica", "cache_strategy", "threads",
+            "hash", "type", "tz", "iocharset",
+            # Revisão rodada das 08:05: chave de nome/caminho/
+            # endereço que o kernel só emite com valor; a
+            # forma de flag sem valor é forjada (o valor de
+            # nome/caminho segue livre, sem catálogo fechado).
+            "mountvers", "addr", "clientaddr", "mountaddr",
+            "lowerdir", "upperdir", "workdir", "subvol",
+            "logdev", "rtdev",
         } | chaves_valor_numerico | chaves_valor_octal
         conjunto = set(chaves)
         valores = {
@@ -1223,7 +1256,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for chave, valor in valores.items()
             )
             and all(
-                chave not in {"vers", "nfsvers"}
+                chave not in {"vers", "nfsvers", "mountvers"}
                 or valor == "default"
                 or re.fullmatch(r"\d+(\.\d+)*", valor)
                 for chave, valor in valores.items()
@@ -1240,6 +1273,52 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave not in chaves_valor_octal
                 or re.fullmatch(r"[0-7]{1,4}", valor)
+                for chave, valor in valores.items()
+            )
+            # threads= leva contagem ou o percpu do mountinfo
+            # real; type= leva nome de tipo em caixa baixa
+            # (ext4, 9p, autofs), nunca uma letra só nem caixa
+            # alta; tz= do vfat leva UTC ou deslocamento em
+            # minutos com sinal; iocharset= leva nome de
+            # charset (utf8, iso8859-1), nunca uma letra só.
+            and all(
+                chave != "threads"
+                or valor == "percpu"
+                or re.fullmatch(r"\d+", valor)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "type"
+                or (
+                    re.fullmatch(
+                        r"[a-z0-9][a-z0-9]*([._-][a-z0-9]+)*", valor,
+                    )
+                    and len(valor) >= 2
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "tz"
+                or valor == "UTC"
+                or re.fullmatch(r"-?\d+", valor)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "iocharset"
+                or re.fullmatch(r"[a-z][a-z0-9_-]{2,}", valor)
+                for chave, valor in valores.items()
+            )
+            # addr=/clientaddr=/mountaddr= do NFS levam
+            # endereço IP (v4 pontuado ou v6 com dois-pontos)
+            # ou nome pontuado, nunca nome solto (addr=x).
+            and all(
+                chave not in {"addr", "clientaddr", "mountaddr"}
+                or re.fullmatch(
+                    r"(\d{1,3}\.){3}\d{1,3}"
+                    r"|[0-9a-fA-F:]*:[0-9a-fA-F:]+"
+                    r"|[a-z0-9-]+(\.[a-z0-9-]+)+",
+                    valor,
+                )
                 for chave, valor in valores.items()
             )
             and not (
