@@ -14,6 +14,12 @@
 # liberação e bloqueio recusam o merge (fail-closed). Sem allowlist (fase
 # atual), só o veredito liberador do próprio usuário autenticado (executor,
 # distinto do autor) conta: autor e terceiro qualquer nunca liberam.
+# Comentário liberador editado não libera: a API expõe o login de quem
+# criou o comentário, não de quem o editou, então edição posterior pode
+# trocar o texto mantendo a identidade aparente do revisor; veredito novo
+# se publica em comentário novo (bloqueio editado continua bloqueando).
+# O portão só integra SamAlencar/vtx-core, exige os checks obrigatórios do
+# ruleset por nome em pass/SUCCESS e recusa metadado/sinal malformado.
 set -euo pipefail
 
 uso() {
@@ -30,11 +36,25 @@ precisa() {
 }
 
 REPO="$(gh repo view --json nameWithOwner --jq '.nameWithOwner')"
+repo_min="$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
+[[ "$repo_min" == "samalencar/vtx-core" ]] \
+  || precisa "este portão só integra SamAlencar/vtx-core (repositório atual: $REPO)."
 meta="$(gh pr view "$PR" --json headRefOid,state,labels,url,author,baseRefName,isDraft)"
+printf '%s' "$meta" | jq -e '
+  type == "object"
+  and (.state | type == "string")
+  and (.headRefOid | type == "string")
+  and (.url | type == "string")
+  and (.baseRefName | type == "string")
+  and (.isDraft | type == "boolean")
+  and (.author | type == "object" and (.login | type == "string"))
+  and (.labels | type == "array"
+       and all(.[]; type == "object" and (.name | type == "string")))
+' >/dev/null || precisa "metadados do PR #$PR malformados; recuso o merge."
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | ascii_downcase | gsub("^\\s+|\\s+$";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u0430\u03b1]"; "a") | gsub("[\u0435\u03b5]"; "e") | gsub("[\u043e\u03bf]"; "o") | ascii_downcase | gsub("\\s+"; " ") | gsub("^ | $";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -95,8 +115,13 @@ fi
 # pending = pendente, fail/cancel = vermelho. Sem `|| true` o comando sai 1
 # (vermelho) ou 8 (pendente) e, com set -e, o script morreria antes de recusar.
 checks_json="$(gh pr checks "$PR" --json name,state,bucket || true)"
-printf '%s' "$checks_json" | jq -e 'type == "array"' >/dev/null \
-  || precisa "falha ao ler os checks do PR #$PR."
+printf '%s' "$checks_json" | jq -e '
+  type == "array"
+  and all(.[]; type == "object"
+    and (.name | type == "string" and length > 0)
+    and (.bucket | type == "string")
+    and (.state | type == "string"))
+' >/dev/null || precisa "falha ao ler os checks do PR #$PR (entrada malformada)."
 total="$(printf '%s' "$checks_json" | jq 'length')"
 [[ "$total" -gt 0 ]] || precisa "PR #$PR não tem checks."
 
@@ -104,20 +129,38 @@ falha=0
 pend=0
 ok=0
 verde=0
-while IFS=$'\t' read -r bucket name; do
+while IFS=$'\t' read -r bucket name estado_check; do
   b="$(printf '%s' "$bucket" | tr '[:upper:]' '[:lower:]')"
-  case "$b" in
-    pass) ok=$((ok + 1)); verde=$((verde + 1)) ;;
-    skipping) ok=$((ok + 1)) ;;
-    pending) pend=$((pend + 1)) ;;
-    fail|cancel) falha=$((falha + 1)) ;;
+  e="$(printf '%s' "$estado_check" | tr '[:lower:]' '[:upper:]')"
+  # Bucket e state precisam concordar: pass com FAILURE (ou skipping com
+  # SUCCESS) é sinal contraditório e conta como vermelho, nunca verde.
+  case "$b/$e" in
+    pass/SUCCESS) ok=$((ok + 1)); verde=$((verde + 1)) ;;
+    skipping/SKIPPED) ok=$((ok + 1)) ;;
+    pending/IN_PROGRESS|pending/QUEUED|pending/PENDING|pending/EXPECTED|pending/REQUESTED|pending/WAITING)
+      pend=$((pend + 1)) ;;
+    fail/FAILURE|fail/ERROR|fail/TIMED_OUT|fail/ACTION_REQUIRED|fail/STARTUP_FAILURE|fail/STALE)
+      falha=$((falha + 1)) ;;
+    cancel/CANCELLED) falha=$((falha + 1)) ;;
     *) falha=$((falha + 1)) ;;
   esac
-done < <(printf '%s' "$checks_json" | jq -r '.[] | [.bucket, .name] | @tsv')
+done < <(printf '%s' "$checks_json" | jq -r '.[] | [.bucket, .name, .state] | @tsv')
 
 [[ "$falha" -eq 0 ]] || precisa "PR #$PR tem check vermelho ($falha). Recuso o merge."
 [[ "$pend" -eq 0 ]] || precisa "PR #$PR tem check pendente ($pend). Recuso o merge."
 [[ "$verde" -gt 0 ]] || precisa "PR #$PR não tem check verde (skipping sozinho não libera)."
+# Checks obrigatórios do ruleset 29515867 por nome: um pass genérico não
+# prova o CI do portão. Cada obrigatório precisa de ao menos um pass/SUCCESS
+# e nenhum registro com outro bucket/state (duplicado contraditório recusa).
+for obrigatorio in unittest lint-python qualidade ci-required; do
+  printf '%s' "$checks_json" | jq -e --arg nome "$obrigatorio" '
+    ([.[] | select(.name == $nome)] | length) > 0
+    and all(.[] | select(.name == $nome);
+            (.bucket | ascii_downcase) == "pass"
+            and (.state | ascii_upcase) == "SUCCESS")
+  ' >/dev/null \
+    || precisa "PR #$PR não tem o check obrigatório «$obrigatorio» verde (pass/SUCCESS); recuso o merge."
+done
 
 # Sem --paginate o gh só devolve os 30 comentários mais antigos; jq -s add
 # junta as páginas (cada uma é um array) numa lista só.
@@ -181,33 +224,96 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         then "Aprovado (formato ambíguo recusado)"
         else $v end
     end;
+  def normalizar_sinal:
+    gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "")
+    | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ")
+    | gsub("[\u0300-\u036f]"; "")
+    | gsub("(?i)&colon;|&#0*58;?|&#x0*3a;?"; ":")
+    | gsub("\uff1a"; ":")
+    | gsub("[\uff21\uff41]"; "A") | gsub("[\uff24\uff44]"; "d")
+    | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i")
+    | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p")
+    | gsub("[\uff32\uff52]"; "r") | gsub("[\uff34\uff54]"; "t")
+    | gsub("[\uff36\uff56]"; "v")
+    | gsub("[\u0430\u03b1]"; "a") | gsub("[\u0435\u03b5]"; "e")
+    | gsub("[\u0456\u03b9]"; "i") | gsub("[\u043e\u03bf]"; "o")
+    | gsub("[\u0440\u03c1]"; "p") | gsub("\u03bd"; "v");
   def bloqueio_no_corpo:
-    # Bloqueio explícito em qualquer linha do corpo nunca fica escondido
+    # Bloqueio explícito em qualquer ponto do corpo nunca fica escondido
     # atrás de liberação anterior ou na primeira linha do mesmo corpo:
-    # indentado, citado, em lista/checkbox/tabela/cabeçalho, caixa alta,
-    # negrito em outra grafia (inclusive só no valor ou em HTML), sem
-    # negrito nenhum, com invisível/BOM partindo a palavra, sem HEAD ou
-    # com HEAD em caixa alta. Só é ignorado quando todas as HEAD citadas
-    # são diferentes da atual (sinal antigo) — citar HEAD antiga antes da
-    # atual não esconde o bloqueio. Liberação continua exigindo a
-    # primeira linha no formato exato: a assimetria é intencional e
-    # fail-closed.
-    (gsub("[\u200b-\u200f\u202a-\u202e\u2060\ufeff]"; "")
-     | gsub("\u00a0"; " ")) as $corpo
-    | [ $corpo | split("\n")[]
-      | (capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*(?:\\*\\*|__|<strong>|<b>)\\s*Veredito\\s*:\\s*(?<v>.+?)(?:\\*\\*|__|<\\/strong>|<\\/b>)(?<resto>.*)$")?
-         // capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*(?:\\*\\*|__|<strong>|<b>)\\s*Veredito\\s*:(?:\\*\\*|__|<\\/strong>|<\\/b>)\\s*(?<v>[^(]+)(?<resto>\\(.*|)$")?
-         // capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*Veredito\\s*:\\s*(?:\\*\\*|__|<strong>|<b>)?\\s*(?<v>[^(]+?)(?:\\*\\*|__|<\\/strong>|<\\/b>)?\\s*(?<resto>\\(.*|HEAD.*|)$")?
-         // empty)
-      | ([.resto | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
-          | .captures[0].string]) as $heads
-      | select(($heads | length) == 0
-               or ([$heads[] | . as $h
-                    | select($sha | startswith($h | ascii_downcase))]
-                   | length) > 0)
-      | (.v | gsub("^\\s+|\\s+$"; ""))
-      | select(liberador | not)
-    ] | .[0] // null;
+    # todos os sinais do corpo são varridos (dois na mesma linha, o
+    # segundo não some atrás do primeiro), com separador :, =, ;, ., -,
+    # travessão, |, > ou nenhum antes de valor de veredito, entidade
+    # HTML com ou sem ponto e vírgula, fullwidth misturado, homoglifo ou
+    # combinante na palavra, valor na linha seguinte e negação entre
+    # parênteses depois de valor liberador (resto que não é só a
+    # citação da HEAD é ambíguo e bloqueia). Só é ignorado o sinal com
+    # todas as HEAD citadas na sua linha diferentes da atual. Liberação
+    # continua exigindo a primeira linha no formato exato: a assimetria
+    # é intencional e fail-closed.
+    (normalizar_sinal) as $corpo
+    | ([ $corpo | match("(?i)veredito"; "g") | .offset ]) as $inicios
+    | [ range(0; $inicios | length) as $i
+        | $corpo[$inicios[$i]
+                 : (if $i + 1 < ($inicios | length)
+                    then $inicios[$i + 1] else ($corpo | length) end)]
+        | .[8:] as $depois
+        | ($depois | split("\n")) as $linhas
+        | (($linhas[0]
+            | capture("^\\s*(?<sep>[:=;\\.\\-\\u2014\\u2013|>]?)"
+                      + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
+                      + "(?<linha>.*)$")) // {sep: "", linha: ""}) as $cabeca
+        | (if ($cabeca.linha | gsub("^\\s+|\\s+$"; "")) == ""
+           then ([$linhas[1:3][]
+                  | gsub("^\\s*(?:[-*>#]+\\s*)?"; "")
+                  | select(gsub("^\\s+|\\s+$"; "") != "")] | .[0] // "")
+           else $cabeca.linha end) as $linha
+        | select($cabeca.sep != ""
+                 or ($linha | test("(?i)^(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b")))
+        | (($linha
+            | capture("^(?<v>Aprovado \\(aval do Samuel delegado ao Tzu\\)"
+                      + "|Aprovado \\(review formal\\)|[^(|]+?)"
+                      + "(?:\\*\\*|__|<\\/strong>|<\\/b>)?\\s*"
+                      + "(?<resto>\\(.*|HEAD.*|\\|.*|)$")) // null) as $sinal
+        | select($sinal != null)
+        | ([ $linha | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
+             | .captures[0].string ]) as $heads
+        | select(($heads | length) == 0
+                 or ([$heads[] | . as $h
+                      | select($sha | startswith($h | ascii_downcase))]
+                     | length) > 0)
+        | ($sinal.v | gsub("^\\s+|\\s+$"; "")
+                      | gsub("[\\s\\*_`\\].]+$"; "")) as $valor
+        | select($valor != "")
+        | if ($valor | liberador)
+          then select(($sinal.resto
+                       | test("^(\\(\\s*HEAD[ `]*`[0-9a-fA-F]{7,40}`\\s*\\)"
+                              + "|HEAD[ `]*`[0-9a-fA-F]{7,40}`"
+                              + "|\\|\\s*HEAD[ `]*`[0-9a-fA-F]{7,40}`\\s*\\|?)"
+                              + "\\s*[\\].*_`]*$|^\\s*[\\].*_`]*$") | not))
+               | "\($valor) (resto ambíguo recusado)"
+          else $valor end
+      ] | .[0] // null;
+  def instante_valido:
+    # Formato da API e data real: mês/dia/hora fora do calendário
+    # ordenaria depois de qualquer bloqueio e liberaria sem ordem.
+    (capture("^(?<a>[0-9]{4})-(?<m>[0-9]{2})-(?<d>[0-9]{2})"
+             + "T(?<hh>[0-9]{2}):(?<mm>[0-9]{2}):(?<ss>[0-9]{2})Z$")?
+     // null) as $t
+    | $t != null
+      and ($t.m | tonumber) >= 1 and ($t.m | tonumber) <= 12
+      and ($t.d | tonumber) >= 1
+      and ($t.d | tonumber) <=
+          ([31,
+            (if (($t.a | tonumber) % 4 == 0
+                 and ((($t.a | tonumber) % 100 != 0)
+                      or (($t.a | tonumber) % 400 == 0)))
+             then 29 else 28 end),
+            31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+           [($t.m | tonumber) - 1])
+      and ($t.hh | tonumber) <= 23
+      and ($t.mm | tonumber) <= 59
+      and ($t.ss | tonumber) <= 59;
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
@@ -228,8 +334,17 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
      | select(if $bloqueio != null then revisor_valido($login)
               else liberador_valido($login) end)
      | select(($captura | na_head) or $bloqueio != null)
-     | {veredito: ($bloqueio // ($captura | texto_veredito)), login: $login,
-        tempo: (.updated_at // .created_at // ""), ordem: $ordem}),
+     | (.created_at // "") as $criado | (.updated_at // "") as $editado
+     | (if ($criado | instante_valido) and ($editado | instante_valido)
+        then $editado else "9999-12-31T23:59:59Z" end) as $tempo
+     | {veredito: (if $bloqueio != null then $bloqueio
+                   elif $tempo == "9999-12-31T23:59:59Z"
+                     then "Sinal sem instante válido recusado"
+                   elif ($captura | texto_veredito | liberador)
+                        and $criado != $editado
+                     then "Aprovado (comentário editado recusado)"
+                   else ($captura | texto_veredito) end),
+        login: $login, tempo: $tempo, ordem: $ordem}),
     ($reviews | to_entries[]
      | .key as $ordem | .value
      | select(.user.login and .commit_id == $sha)
@@ -241,6 +356,8 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                and ($revisores | length) > 0)
               or (.state == "COMMENTED" and $bloqueio != null))
      | {veredito: (if $bloqueio != null then $bloqueio
+                   elif (((.submitted_at // "") | instante_valido) | not)
+                     then "Sinal sem instante válido recusado"
                    elif .state == "COMMENTED"
                      then ($captura | texto_veredito)
                    elif .state == "CHANGES_REQUESTED"
@@ -253,7 +370,9 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                    elif .state == "CHANGES_REQUESTED"
                      then "Mudanças necessárias (review formal)"
                    else empty end),
-        login: $login, tempo: (.submitted_at // ""),
+        login: $login,
+        tempo: (if ((.submitted_at // "") | instante_valido)
+                then .submitted_at else "9999-12-31T23:59:59Z" end),
         ordem: (1000000 + $ordem)})
   ] | sort_by([.tempo, .ordem]) as $fila
     | if ($fila | length) == 0 then empty

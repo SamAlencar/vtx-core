@@ -14,6 +14,14 @@ RAIZ = Path(__file__).resolve().parents[1]
 SCRIPT = RAIZ / "scripts" / "mesclar_pr.sh"
 FIXTURES = RAIZ / "tests" / "fixtures" / "mesclar_pr"
 CHECKS_PASS = json.loads((FIXTURES / "checks-pass-pr36.json").read_text(encoding="utf-8"))
+# Fixture histórica do PR #36 não tinha lint-python/ci-required; o portão
+# exige os obrigatórios do ruleset por nome, então o conjunto verde dos
+# testes completa a fixture com esses dois pass/SUCCESS sintéticos.
+CHECKS_OK = [
+    *CHECKS_PASS,
+    {"bucket": "pass", "name": "lint-python", "state": "SUCCESS"},
+    {"bucket": "pass", "name": "ci-required", "state": "SUCCESS"},
+]
 
 # Campos reais de `gh pr checks --json` no gh 2.103.0 (ver checks-pass-pr36.meta.txt).
 CAMPOS_PR_CHECKS = {
@@ -39,7 +47,7 @@ def _check(*, name: str = "unittest", bucket: str, state: str) -> dict:
 def _gh_stub(
     dir_tmp: Path, *, checks, labels, comments, estado="OPEN",
     autor="produtor", executor="verificador", reviews=None,
-    base="main", rascunho=False,
+    base="main", rascunho=False, repo="SamAlencar/vtx-core",
 ) -> Path:
     binario = dir_tmp / "gh"
     payload = {
@@ -53,6 +61,7 @@ def _gh_stub(
         "reviews": reviews or [],
         "base": base,
         "rascunho": rascunho,
+        "repo": repo,
     }
     (dir_tmp / "payload.json").write_text(json.dumps(payload), encoding="utf-8")
     binario.write_text(
@@ -66,10 +75,10 @@ log.write_text((log.read_text() if log.exists() else "") + " ".join(sys.argv[1:]
 args = sys.argv[1:]
 campos = {sorted(CAMPOS_PR_CHECKS)!r}
 if args[:2] == ["repo", "view"]:
-    print(json.dumps({{"nameWithOwner": "SamAlencar/vtx-core"}}))
+    print(payload["repo"] if "--jq" in args else json.dumps({{"nameWithOwner": payload["repo"]}}))
     sys.exit(0)
 if args[:2] == ["pr", "view"]:
-    labels = [{{"name": n}} for n in payload["labels"]]
+    labels = [n if isinstance(n, dict) else {{"name": n}} for n in payload["labels"]]
     print(json.dumps({{
         "headRefOid": payload["sha"],
         "state": payload["estado"],
@@ -152,7 +161,10 @@ def _rodar(
 
 
 def _comentario(
-    veredito: str, sha: str = CURTO, login: str = "revisor-ia", tempo: str | None = None
+    veredito: str,
+    sha: str = CURTO,
+    login: str = "revisor-ia",
+    tempo: str | None = "2026-12-17T02:00:00Z",
 ) -> dict:
     comentario = {
         "body": f"**Veredito: {veredito}** (HEAD `{sha}`)\n\nTexto.",
@@ -204,7 +216,7 @@ class TestMesclarPr(unittest.TestCase):
     def test_stub_recusa_campo_conclusion(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            _gh_stub(d, checks=CHECKS_PASS, labels=[], comments=[])
+            _gh_stub(d, checks=CHECKS_OK, labels=[], comments=[])
             r = subprocess.run(
                 [str(d / "gh"), "pr", "checks", "1", "--json", "name,state,conclusion"],
                 check=False,
@@ -220,7 +232,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado")],
                 autor="samuel",
@@ -282,8 +294,8 @@ class TestMesclarPr(unittest.TestCase):
             _gh_stub(
                 d,
                 checks=[
-                    _check(name="qualidade", bucket="skipping", state="SKIPPED"),
-                    _check(name="unittest", bucket="pass", state="SUCCESS"),
+                    *CHECKS_OK,
+                    _check(name="opcional", bucket="skipping", state="SKIPPED"),
                 ],
                 labels=[],
                 comments=[_comentario("Aprovado")],
@@ -297,7 +309,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", sha="deadbee")],
             )
@@ -310,7 +322,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[{"body": f"Aprovado na HEAD `{CURTO}`. Sem o cabeçalho do revisor."}],
             )
@@ -324,7 +336,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[{
                     "body": (
@@ -343,7 +355,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado com ressalvas")],
             )
@@ -357,7 +369,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=["precisa do Samuel"],
                 comments=[_comentario("Aprovado")],
             )
@@ -371,7 +383,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado")],
             )
@@ -386,7 +398,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=["precisa do Samuel"],
                 comments=[_comentario("Aprovado (aval do Samuel delegado ao Tzu)")],
             )
@@ -400,7 +412,7 @@ class TestMesclarPr(unittest.TestCase):
             antigos = [{"body": f"comentario {i}"} for i in range(30)]
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[*antigos, _comentario("Aprovado")],
             )
@@ -414,7 +426,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado")],
                 estado="MERGED",
@@ -431,7 +443,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="intruso")],
             )
@@ -447,7 +459,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="produtor")],
             )
@@ -463,7 +475,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="Revisor-IA[bot]")],
             )
@@ -477,7 +489,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     _comentario("Aprovado"),
@@ -493,7 +505,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado")],
             )
@@ -510,7 +522,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="verificador")],
             )
@@ -526,7 +538,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="samuel")],
             )
@@ -538,7 +550,7 @@ class TestMesclarPr(unittest.TestCase):
     def test_exigir_identidade_valor_invalido_recusa(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            _gh_stub(d, checks=CHECKS_PASS, labels=[], comments=[_comentario("Aprovado")])
+            _gh_stub(d, checks=CHECKS_OK, labels=[], comments=[_comentario("Aprovado")])
             r = _rodar(d, exigir="sim")
             self.assertNotEqual(r.returncode, 0, r.stderr)
             self.assertFalse((d / "merged").exists())
@@ -547,7 +559,7 @@ class TestMesclarPr(unittest.TestCase):
     def test_exigir_identidade_com_allowlist_e_veredito_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            _gh_stub(d, checks=CHECKS_PASS, labels=[], comments=[_comentario("Aprovado")])
+            _gh_stub(d, checks=CHECKS_OK, labels=[], comments=[_comentario("Aprovado")])
             r = _rodar(d, exigir="1")
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertTrue((d / "merged").exists())
@@ -557,7 +569,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", login="produtor")],
             )
@@ -573,7 +585,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[_review("APPROVED")],
@@ -592,7 +604,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[_review("COMMENTED", corpo=corpo)],
@@ -607,7 +619,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[_review("APPROVED", login="intruso")],
@@ -623,7 +635,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[_review("APPROVED", commit="0" * 40)],
@@ -637,7 +649,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[_review("DISMISSED")],
@@ -651,7 +663,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado", tempo="2026-12-17T02:00:00Z")],
                 reviews=[_review("CHANGES_REQUESTED", tempo="2026-12-17T03:00:00Z")],
@@ -666,7 +678,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     _comentario("Mudanças necessárias", tempo="2026-12-17T02:00:00Z")
@@ -686,7 +698,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     rejeicao,
@@ -702,7 +714,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=["precisa do Samuel"],
                 comments=[],
                 reviews=[_review("APPROVED")],
@@ -718,7 +730,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=["precisa do Samuel"],
                 comments=[],
                 reviews=[_review("APPROVED", corpo=corpo)],
@@ -734,7 +746,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Aprovado")],
                 autor="SamAlencar",
@@ -758,14 +770,20 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=[_comentario_corpo(corpo)],
                 )
                 r = _rodar(d)
                 self.assertNotEqual(r.returncode, 0, r.stderr)
                 self.assertFalse((d / "merged").exists())
-                self.assertIn("formato ambíguo recusado", r.stderr)
+                # O primeiro corpo também é bloqueio explícito amplo;
+                # nos dois caminhos a recusa é fail-closed, sem merge.
+                self.assertTrue(
+                    "formato ambíguo recusado" in r.stderr
+                    or "não está Aprovado" in r.stderr,
+                    r.stderr,
+                )
 
     def test_veredito_bloqueador_fora_do_formato_exato_bloqueia(self) -> None:
         # A ambiguidade só recusa liberação: bloqueio fora do formato
@@ -778,7 +796,7 @@ class TestMesclarPr(unittest.TestCase):
             )
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
@@ -806,7 +824,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=labels,
                     comments=[],
                     reviews=[_review("CHANGES_REQUESTED", corpo=corpo)],
@@ -825,7 +843,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[],
                 reviews=[
@@ -850,7 +868,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
@@ -876,7 +894,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario("Mudanças necessárias", tempo=tempo)],
                 reviews=[_review("APPROVED", tempo=tempo)],
@@ -911,7 +929,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=[
                         _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
@@ -930,7 +948,7 @@ class TestMesclarPr(unittest.TestCase):
             )
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[_comentario_corpo(corpo)],
             )
@@ -969,7 +987,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=comments,
                     reviews=reviews,
@@ -987,7 +1005,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=[_comentario("Aprovado", login=login)],
                 )
@@ -1017,7 +1035,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=[
                         _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
@@ -1033,7 +1051,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=[],
                 comments=[
                     _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
@@ -1051,7 +1069,7 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_PASS,
+                checks=CHECKS_OK,
                 labels=["Precisa do Samuel"],
                 comments=[_comentario("Aprovado")],
             )
@@ -1069,7 +1087,7 @@ class TestMesclarPr(unittest.TestCase):
                 d = Path(tmp)
                 _gh_stub(
                     d,
-                    checks=CHECKS_PASS,
+                    checks=CHECKS_OK,
                     labels=[],
                     comments=[_comentario("Aprovado")],
                     **kwargs,
@@ -1094,6 +1112,212 @@ class TestMesclarPr(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0, r.stderr)
             self.assertFalse((d / "merged").exists())
             self.assertIn("não tem check verde", r.stderr)
+
+
+    def test_comentario_liberador_editado_nao_mescla(self) -> None:
+        # A API expõe quem criou o comentário, não quem editou: texto
+        # liberador editado pode não ser do revisor aparente. Veredito
+        # novo se publica em comentário novo; bloqueio editado bloqueia
+        # (teste do comentário editado por último, acima).
+        editado = _comentario("Aprovado", tempo="2026-12-17T04:00:00Z")
+        editado["created_at"] = "2026-12-17T01:00:00Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[
+                    _comentario(
+                        "Mudanças necessárias", tempo="2026-12-17T03:00:00Z"
+                    ),
+                    editado,
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("comentário editado recusado", r.stderr)
+
+    def test_checks_obrigatorios_por_nome_e_bucket_state(self) -> None:
+        # Um pass genérico não prova o CI do portão: faltar obrigatório,
+        # obrigatório skipping/duplicado contraditório ou bucket pass
+        # com state FAILURE recusam.
+        casos = [
+            [_check(name="foo", bucket="pass", state="SUCCESS")],
+            [
+                _check(name=n, bucket="pass", state="SUCCESS")
+                for n in ("unittest", "qualidade")
+            ],
+            [
+                *CHECKS_OK,
+                _check(name="unittest", bucket="skipping", state="SKIPPED"),
+            ],
+            [
+                _check(name=n, bucket="pass", state="FAILURE")
+                if n == "unittest"
+                else _check(name=n, bucket="pass", state="SUCCESS")
+                for n in ("unittest", "lint-python", "qualidade", "ci-required")
+            ],
+        ]
+        for checks in casos:
+            with self.subTest(checks=checks), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=checks,
+                    labels=[],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+
+    def test_outro_repositorio_e_metadado_malformado_nao_mesclam(self) -> None:
+        casos = [
+            ({"repo": "outro/repo"}, "só integra SamAlencar/vtx-core"),
+            ({"rascunho": 1}, "metadados"),
+            ({"labels": [{"name": 123}]}, "metadados"),
+            ({"labels": ["precisa\u200b do Samuel"]}, "aval do Samuel delegado"),
+        ]
+        for kwargs, trecho in casos:
+            with self.subTest(kwargs=kwargs), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                labels = kwargs.pop("labels", [])
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=labels,
+                    comments=[_comentario("Aprovado")],
+                    **kwargs,
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn(trecho, r.stderr)
+
+    def test_sinal_sem_instante_valido_nao_fica_escondido(self) -> None:
+        # Bloqueio sem tempo ordenava antes da aprovação e sumia;
+        # liberação sem tempo também não prova ordem. Ambos recusam.
+        sem_tempo = _comentario("Mudanças necessárias", tempo=None)
+        liberador_sem_tempo = _comentario("Aprovado", tempo=None)
+        casos = [
+            [sem_tempo, _comentario("Aprovado")],
+            [liberador_sem_tempo],
+        ]
+        for comments in casos:
+            with self.subTest(comments=comments), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(d, checks=CHECKS_OK, labels=[], comments=comments)
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+
+    def test_bloqueio_em_link_codigo_entidade_e_meio_de_linha(self) -> None:
+        corpos = [
+            f"[Veredito: Mudanças necessárias](https://example.invalid) (HEAD `{SHA}`)",
+            f"`Veredito: Mudanças necessárias` (HEAD `{SHA}`)",
+            f"_Veredito: Mudanças necessárias_ (HEAD `{SHA}`)",
+            f"Veredito&#58; Mudanças necessárias (HEAD `{SHA}`)",
+            "\uff36\uff45\uff52\uff45\uff44\uff49\uff54\uff4f\uff1a "
+            f"Mudanças necessárias (HEAD `{SHA}`)",
+            f"texto **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"Veredito - Mudanças necessárias (HEAD `{SHA}`)",
+            f"| Veredito | Mudanças necessárias | HEAD `{SHA}` |",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[
+                        _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("Mudanças necessárias", r.stderr)
+
+
+    def test_bloqueio_em_outros_separadores_e_sinais_no_mesmo_corpo(self) -> None:
+        # Variantes do mesmo mecanismo (revisão independente): só o
+        # primeiro sinal da linha era varrido, negação entre parênteses
+        # depois de valor liberador sumia e separador =/;/nenhum,
+        # entidade sem ponto e vírgula, homoglifo/combinante na palavra
+        # e valor na linha seguinte ficavam escondidos atrás da
+        # aprovação anterior.
+        corpos = [
+            "Veredito: Aprovado (não mesclar)",
+            f"Veredito: Aprovado (HEAD `{CURTO}`) Veredito: Reprovado",
+            "Veredito = Reprovado",
+            "Veredito; Reprovado",
+            "Veredito Reprovado",
+            "Veredito&colon; Reprovado",
+            "Veredito&#58 Reprovado",
+            "Ver\u0435dito: Reprovado",
+            "Vere\u0301dito: Reprovado",
+            "Veredito:\nReprovado",
+            f"**Veredito: Aprovado** (HEAD `{CURTO}`)\n\n"
+            "Veredito: Aprovado (não mesclar)",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[
+                        _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+
+    def test_instante_fora_do_calendario_e_etiqueta_variante_recusam(self) -> None:
+        # Instante com formato certo mas data impossível ordenava
+        # depois do bloqueio; etiqueta sensível com outro invisível,
+        # espaço Unicode ou espaços duplos não exigia o aval delegado.
+        liberador = _comentario("Aprovado", tempo="2026-13-40T99:99:99Z")
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[
+                    _comentario_corpo("Veredito: Reprovado"),
+                    liberador,
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("sem instante válido", r.stderr)
+        for etiqueta in (
+            "preci\u00adsa do Samuel",
+            "precisa\u00a0do Samuel",
+            "precisa\u061c do Samuel",
+            "precisa  do  Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
 
 
 if __name__ == "__main__":
