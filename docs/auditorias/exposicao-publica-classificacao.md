@@ -497,8 +497,7 @@ Revisão corretora (PR #798, rodada 12:35):
 Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
 despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
 0 comentários/reviews reconciliada sem duplicar; main avançou para
-26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o
-#799), sincronizada em união sem reversão. O CI da HEAD intermediária
+26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o #799), sincronizada em união sem reversão. O CI da HEAD intermediária
 ficou vermelho só na intermitência conhecida do sandbox VTX-147 da main
 (ponto de montagem na cópia do runner, fora deste diff), reexecutado na
 mesma HEAD. Sondagem limitada só sintética reproduziu escapes restantes
