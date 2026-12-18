@@ -1,0 +1,50 @@
+data: "2026-12-18"
+tarefas:
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      387cbe70940150247e211fa2016f96f30c6dc52e, rodada watchdog das
+      23:50 de 2026-12-17; sem tocar PRs #733/#735/#742, VTX-081/154/
+      251/300 nem frentes do ChatGPT VTX-091/187/302/118/162/285. PR
+      anterior da tarefa, #723, já mesclado. Reverificação pela API:
+      mestre e diário de 2026-12-17 em andamento uma entrada,
+      entregável scripts/mesclar_pr.sh, ROADMAP lista a tarefa,
+      nenhuma decisão de ativação em backlog/decisoes.yaml, ruleset
+      29515867 sem alteração (aprovação mínima 0, code owner review
+      desligado, sem bypass, allow_auto_merge=false). Restante
+      executável real sondado só com sintético e fechado no mesmo
+      portão: bloqueio com qualificador/plural/fechamento de
+      negrito, acento precomposto e invisível novo (tag, braille)
+      ficava escondido atrás de aprovação anterior, e a classe do
+      separador casava letra/dígito por faixa acidental; sinal com
+      identidade ausente, estado de review em caixa variante ou
+      corpo não-texto sumia da fila; aprovação com instante futuro
+      vencia o bloqueio e bloqueio com cronologia invertida ordenava
+      antes da aprovação; etiqueta sensível com combinante,
+      pontuação ou hífen não exigia o aval delegado e autor com
+      espaço no login parecia outra pessoa. Correção fail-closed sem
+      sobrebloquear prosa que só menciona o veredito, bloqueio só de
+      HEAD antiga, DISMISSED/PENDING nem comentário comum; AGENTS.md
+      e porta-para-producao.md §1 alinhados, 4 testes novos
+      sintéticos com stub gh (61 no arquivo), evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-227-sinal-malformado-qualificador-2026-12-18.md,
+      frequência do produtor registrada, ROADMAP regenerado pelo
+      gerador oficial (base 18/12/2026, 37 pendentes). Ruff indisponível local
+      declarado; CI integral na HEAD exata. Pendência nomeada
+      inalterada, dono Samuel (A2/conta, com VTX-172/250):
+      criar/configurar a identidade do revisor, definir
+      VTX_REVISOR_LOGINS e VTX_EXIGIR_IDENTIDADE_REVISOR=1 no
+      ambiente do verificador, evidência real de aceite/recusa na
+      HEAD exata e só depois a trava do ruleset. Sem A2 executada,
+      custo, conta nova, segredo, dado real ou pessoal, publicação
+      ou mudança administrativa; só sintético. Classe sensível:
+      etiqueta precisa do Samuel. Produtor não mescla nem revisa o
+      próprio PR; branch congelada após abrir. Revisor sincroniza em
+      união sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.
