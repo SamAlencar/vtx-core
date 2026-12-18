@@ -342,8 +342,11 @@ PADROES_SENSIVEIS = [
         # parenteses/colchetes, "is:" ou nenhum) e o mesmo
         # valor sem aspas; prosa sem valor abaixo passa.
         # Revisao 12:35: separador repetido ou com cerquilha/
+        # Revisao 13:50: barra invertida, aspa simples, aspas
+        # angulares e travessao/meia-risca idem; prosa sem
+        # valor abaixo passa.
         # arroba/mais/sublinhado e valor entre angulos idem.
-        r"(?:\s*(?:->|=>|>>|>|\.{2,}|[:=|;,/\-\[({~*#@+_]+|\bis\b\s*:?|\beh\b|\be\b)"
+        r"(?:\s*(?:->|=>|>>|>|\.{2,}|'(?![sS]\b)|[:=|;,/\-\[({~*#@+_\\\u2013\u2014\u00ab\u00bb]+|\bis\b\s*:?|\beh\b|\be\b)"
         r"\s*[\[(<\{\"'`]?\s*|\s+)"
         r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
         r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
@@ -601,8 +604,24 @@ PADROES_SENSIVEIS = [
         r"\d{4})(?!\d)",
         r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
         r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
-        r"(?:[./\-_:;,|~*#+=][ \t]*)?[\[(](?:9\d{4}|[2-5]\d{3})"
-        r"[\])][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?[\[({](?:9\d{4}|[2-5]\d{3})"
+        r"[\])}][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        # Revisao 13:50 lote 75: DDD entre colchetes/chaves e
+        # separador tipografico (travessao, meia-risca, ponto
+        # medio) apos o DDD ou no assinante sao o mesmo
+        # telefone; DDD valido no continuo e assinante
+        # canonico sao o portao, data/versao passam.
+        r"[\[{]\s*\d{2}\s*[\]}][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[\u2013\u2014\u00b7](?:9\d{8}|[2-5]\d{7}|"
+        r"9\d{4}[\u2013\u2014\u00b7\-]\d{4}|"
+        r"[2-5]\d{3}[\u2013\u2014\u00b7\-]\d{4})|"
+        r"[ \t](?:9\d{4}|[2-5]\d{3})[\u2013\u2014\u00b7]\d{4})"
+        r"(?!\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",

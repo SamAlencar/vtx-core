@@ -770,3 +770,45 @@ nomeada/em andamento (não concluída), 10 bloqueados intactos
 A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
 Sem A2 executada, custo, publicação, segredo, dado real/pessoal
 ou mudança administrativa; só sintético.
+
+### Revisão corretora independente do lote 75 (rodada das 13:50)
+
+Revisor corretor independente, rodada watchdog das 13:50 de
+2026-12-18, redespacho após revisores anteriores interrompidos;
+HEAD despachada `4d2d44a8` sobre a main `26c864ac` (merge do
+PR 802), atrás 0, etiqueta `precisa do Samuel`, 0
+comentários/reviews — nenhum veredito a reconciliar ou
+duplicar. CI na HEAD despachada: 20 verdes, `qualidade` e
+`ci-required` vermelhos pelo gitleaks (1 achado no histórico
+de todas as refs): falso positivo do PR 804, o SHA público da
+main citado por extenso na evidência da VTX-187, regra
+sourcegraph-access-token; corrigido em união no
+`.gitleaksignore` com o fingerprint exato já usado nos PRs
+804/788, sem afrouxar regra alguma (não é segredo, nada a
+revogar). Sondagem limitada de variantes do mesmo mecanismo
+(35 casos), só com sintético, reproduziu escapes e fechou no
+mesmo validador fail-closed: telefone com DDD entre
+colchetes/chaves, assinante entre chaves e separador
+tipográfico (travessão, meia-risca, ponto médio) após o DDD
+ou no assinante, e resposta de segurança sem aspas com barra
+invertida, aspa simples, aspas angulares ou travessão, sem
+sobrebloquear data/versão com separador tipográfico, contagem
+entre colchetes/chaves, possessivo em inglês nem prosa sem
+valor (13 recusadas/7 legítimas novas na regressão, 2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Declaração de
+reuso: reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml`,
+`registro/frequencia-acesso/2026-12.jsonl` e `.gitleaksignore`,
+todos úteis; nenhuma lacuna nova de
+skill/knowledge/script/template além das variantes do mesmo
+mecanismo. ROADMAP fora do diff/paridade no gate qualidade,
+sem edição manual. VTX-300 segue parcial nomeada/em andamento
+(não concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não executada;
+VTX-251/VTX-147/VTX-292/VTX-285). Sem A2 executada, custo,
+publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.

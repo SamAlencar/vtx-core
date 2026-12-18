@@ -2065,3 +2065,24 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       pós-#802 durante o CI, frequência ids únicos, ROADMAP
       fora do diff; parcial nomeada, 10 bloqueados intactos.
+      Revisão corretora independente (rodada watchdog das 13:50,
+      redespacho): CI `qualidade`/`ci-required` vermelho na HEAD
+      `4d2d44a8` pelo gitleaks de todas as refs (falso positivo
+      do PR #804: SHA público da main citado por extenso na
+      evidência da VTX-187, regra sourcegraph-access-token)
+      corrigido em união no `.gitleaksignore` com fingerprint
+      exato, sem afrouxar regra; sondagem sintética limitada (35
+      casos) fechou telefone com DDD entre colchetes/chaves,
+      assinante entre chaves e separador tipográfico, e resposta
+      de segurança com barra invertida/aspa simples/aspas
+      angulares/travessão, sem sobrebloquear
+      data/versão/contagem/possessivo/prosa sem valor (13
+      recusadas/7 legítimas novas, 2/2 testes locais, py_compile
+      ok, ruff indisponível local declarado); evidência com
+      declaração de reuso e frequência do revisor atualizados.
+      ROADMAP fora do diff/paridade no gate qualidade. Pendência
+      inalterada: 10 bloqueados intactos, exclusões dono Samuel
+      revogar não executadas. Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético. VTX-300 segue parcial/em
+      andamento, não concluída.

@@ -87,3 +87,9 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
 # regra alguma; a fonte do PR dono deve montar o valor em tempo de
 # execucao.
+# Falso positivo do PR #804 (VTX-187), commit do produtor: o SHA
+# publico da main (merge do PR #802) citado na evidencia; regra
+# sourcegraph-access-token. Nao e segredo: e o hash de um commit
+# publico. Fingerprint exato, sem afrouxar regra alguma; a fonte
+# atual cita o SHA curto.
+2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738

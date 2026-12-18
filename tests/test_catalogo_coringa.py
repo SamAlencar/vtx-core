@@ -1028,6 +1028,23 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer -- alfa beta",
             "security " + "answer :: alfa beta",
             "resposta de seguranca # alfa beta",
+            # Revisao 13:50 lote 75: DDD entre colchetes/chaves,
+            # assinante entre chaves, separador tipografico no
+            # telefone e resposta com barra invertida, aspa
+            # simples, aspas angulares ou travessao escapavam.
+            "[11] 98765-" + "4321",
+            "{11} 98765-" + "4321",
+            "11 {98765} " + "4321",
+            "11\u201398765\u2013" + "4321",
+            "11\u201498765\u2014" + "4321",
+            "11\u00b798765\u00b7" + "4321",
+            "11 98765\u2013" + "4321",
+            "11 3456\u2013" + "7890",
+            "security " + "answer \\ alfa beta",
+            "security " + "answer 'alfa beta'",
+            "security " + "answer \u00abalfa beta\u00bb",
+            "security " + "answer \u2013 alfa beta",
+            "resposta de seguranca \u2014 alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1152,6 +1169,16 @@ class TestCatalogoCoringa(unittest.TestCase):
             "data 11 / / 12 / 2026 do registro",
             "security " + "answer # documentada no cofre",
             "security " + "answer -- pendente de configuracao",
+            # Revisao 13:50 sem sobrebloqueio: data/versao com
+            # separador tipografico, contagem entre colchetes/
+            # chaves, possessivo e prosa sem valor passam.
+            "data 11 \u2013 12 \u2013 2026 do registro",
+            "versao 11\u00b72\u00b70 do documento",
+            "contagem [11] registros do lote",
+            "enumeracao {11} itens do lote",
+            "security " + "answer's field is required",
+            "security " + "answer \u2013 obrigatoria no login",
+            "security " + "answer 'documentada no cofre'",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",
