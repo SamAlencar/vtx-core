@@ -274,6 +274,9 @@ frequência em união ids únicos, ROADMAP fora do diff/paridade
 no gate qualidade). Pendência nomeada inalterada, dono Samuel:
 aprovar ferramenta concreta (A2) e provisionamento/teste
 autorizado com evidência sanitizada — nada executado.
+Ressincronização em união sobre a main `1855947f` pós-#762
+restaurando os arquivos VTX-147/VTX-152 da main sem reversão
+(árvore completa conferida contra a main).
 
 ## Declaração de reuso
 
