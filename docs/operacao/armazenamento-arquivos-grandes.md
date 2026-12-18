@@ -270,7 +270,13 @@ triplas/f-string dinâmica procedurais, filiação concedida a
 `PUBLIC` e trigger `SECURITY DEFINER` do Storage fora do
 schema `storage`, com varredura lexical v2 ciente da linguagem
 e abortos fail-closed sem sobrebloquear função limpa, literal
-comum nem `execute` estático.
+comum nem `execute` estático. A revisão do PR #782 fechou na
+mesma migração assinatura exata do contrato, trigger de
+qualquer tabela como semente, f-string com aspas
+duplas/triplas/rf, comentário do PL/R e do PL/V8, template
+literal/aninhado, long string do Lua e executor por
+indireção (`getattr(plpy, ...)`, `__import__`,
+`loadstring`/`dofile`, `uplevel`, crase do PL/Perl).
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

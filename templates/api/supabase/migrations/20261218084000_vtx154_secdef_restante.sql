@@ -23,6 +23,20 @@
 -- papel sem passar por anon/authenticated; e trigger SECURITY
 -- DEFINER em storage.objects/buckets com função fora do schema
 -- storage disparava sob o dono fora das políticas conferidas.
+-- Revisão do PR #782 (sondagem limitada do revisor, só
+-- sintético): overload com nome do contrato e assinatura
+-- diversa era isento só pelo nome nesta migração, trigger em
+-- tabela fora das conferidas com EXECUTE revogado não era
+-- semente (trigger dispara sem EXECUTE do cliente), f-string
+-- com aspas duplas/triplas ou prefixo rf/fr, comentário # do
+-- PL/R, comentário // e template literal do PL/V8, long
+-- string/comentário longo do Lua e executor por indireção
+-- (getattr(plpy, nome partido/dinâmico), __import__,
+-- loadstring/dofile, uplevel, crase de comando do PL/Perl)
+-- escapavam; tudo fecha abaixo na mesma migração ainda não
+-- aplicada, sem sobrebloquear f-string/template sem expressão
+-- dinâmica, comentário comum, long string comum nem
+-- getattr de objeto comum.
 -- Tudo aborta abaixo fail-closed, sem sobrebloquear as cinco
 -- funções do contrato, função SECURITY DEFINER limpa em
 -- qualquer schema não sistema, literal SQL comum com barra sem
@@ -36,7 +50,10 @@
 -- não ASCII sem começar por dígito, identificador entre aspas
 -- simples preserva o conteúdo (executor citado conta) e
 -- comentário #/aspas triplas de linguagem procedural são
--- consumidos na ordem. Função temporária, removida ao fim.
+-- consumidos na ordem; a revisão do PR #782 acrescenta
+-- comentário # do PL/R, // e template literal do PL/V8 e
+-- long string/comentário longo do Lua. Função temporária,
+-- removida ao fim.
 create function pg_temp.vtx154_codigo2(
   p_corpo text, p_linguagem text
 )
@@ -65,12 +82,41 @@ begin
   while i <= n loop
     c := substring(corpo from i for 1);
     par := substring(corpo from i for 2);
-    if par = '--'
+    if linguagem like 'pllua%'
+       and substring(corpo from i) ~ '^(--)?\[=*\[' then
+      tag := substring(
+        substring(corpo from i) from '^(?:--)?\[(=*)\['
+      );
+      delimitador := ']' || coalesce(tag, '') || ']';
+      fecha := position(
+        delimitador in substring(
+          corpo from i + (case when par = '--' then 2 else 0 end)
+            + 2 + length(coalesce(tag, ''))
+        )
+      );
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + (case when par = '--' then 2 else 0 end)
+          + 2 + length(coalesce(tag, '')) + fecha - 1
+          + length(delimitador);
+      end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif par = '--'
        or (
          c = '#'
          and (
            linguagem like 'plpython%'
            or linguagem like 'plperl%'
+           or linguagem = 'plr'
+           or linguagem like 'plruby%'
+         )
+       )
+       or (
+         par = '//'
+         and (
+           linguagem like 'plv8%'
+           or linguagem in ('javascript', 'pljs')
          )
        ) then
       fecha := position(E'\n' in substring(corpo from i));
@@ -106,6 +152,24 @@ begin
       else
         i := i + 3 + fecha - 1 + 3;
       end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '`'
+       and (
+         linguagem like 'plv8%'
+         or linguagem in ('javascript', 'pljs')
+       ) then
+      i := i + 1;
+      while i <= n loop
+        c := substring(corpo from i for 1);
+        if c = '\' then
+          i := i + 2;
+        elsif c = '`' then
+          i := i + 1;
+          exit;
+        else
+          i := i + 1;
+        end if;
+      end loop;
       saida := saida || chr(1) || 'lit' || chr(2);
     elsif c = '"' then
       ident := '';
@@ -249,7 +313,8 @@ begin
        where membro.rolname in ('anon', 'authenticated')
     ), candidatas as (
       select oid, esquema, proname, prosecdef, proacl, proconfig,
-             contrato, corpo, corpo_limpo,
+             linguagem,
+             contrato, corpo, corpo_limpo, corpo_bruto,
              pg_temp.vtx154_codigo2(prosrc, linguagem) as codigo,
              regexp_replace(
                regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
@@ -271,17 +336,18 @@ begin
                  lg.lanname as linguagem,
                  (
                    n.nspname = 'public'
-                   and pr.proname in (
-                     'vtx_storage_reservar_upload',
-                     'vtx_storage_confirmar_upload',
-                     'vtx_storage_liberar_upload',
-                     'vtx_storage_expirar_reservas',
-                     'vtx_storage_expirar_reservas_lote'
+                   and pr.oid in (
+                     'public.vtx_storage_reservar_upload(uuid,bigint,interval)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_liberar_upload(uuid)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_expirar_reservas()'::pg_catalog.regprocedure,
+                     'public.vtx_storage_expirar_reservas_lote(integer)'::pg_catalog.regprocedure
                    )
                  ) as contrato,
                  regexp_replace(
                    lower(pr.prosrc), '"', '', 'g'
                  ) as corpo,
+                 lower(pr.prosrc) as corpo_bruto,
                  regexp_replace(
                    regexp_replace(
                      regexp_replace(
@@ -326,22 +392,12 @@ begin
       union
       select oid from candidatas where contrato
       union
+      -- Trigger dispara sem EXECUTE do cliente: função de
+      -- qualquer trigger não interno é semente, não só das
+      -- tabelas conferidas (revisão do PR #782).
       select t.tgfoid
         from pg_catalog.pg_trigger t
-        join pg_catalog.pg_class c on c.oid = t.tgrelid
-        join pg_catalog.pg_namespace n
-          on n.oid = c.relnamespace
        where not t.tgisinternal
-         and (
-           (n.nspname = 'storage'
-            and c.relname in ('objects', 'buckets'))
-           or (n.nspname = 'public' and c.relname in (
-             'vtx_storage_projects',
-             'vtx_storage_project_members',
-             'vtx_storage_upload_reservations',
-             'vtx_storage_objects'
-           ))
-         )
       union
       select et.evtfoid from pg_catalog.pg_event_trigger et
     ), funcoes_alcancaveis as (
@@ -414,9 +470,18 @@ begin
          or f.codigo
               ~ '\y(plpy\s*\.\s*(execute_plan|prepare|cursor)'
               || '|execute_plan|exec_plan|spi\s*\.\s*\w+)\s*\('
-         or f.corpo
-              ~ '\yf''[^'']*\{[^}]*'
+         or f.corpo_bruto
+              ~ '\y(f|rf|fr)[''"][^;]*\{[^}]*'
               || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
+         or f.corpo_bruto
+              ~ '`[^`]*\$\{[^}]*'
+              || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
+         or f.codigo
+              ~ '\y(getattr\s*\(\s*(plpy|pg|spi)\y'
+              || '|__import__|importlib'
+              || '|(loadstring|dofile|loadfile)\s*\(|uplevel\y)'
+         or (f.linguagem like 'plperl%' and f.corpo ~ '`')
+         or f.corpo_bruto ~ '\$\{[^}]*`'
          or f.codigo ~ '\ycopy\y[^;]*\yprogram\y'
          or f.corpo_norm ~ '\ydblink(_exec)?\s'
          or (

@@ -256,6 +256,13 @@ describe("endurecimento SQL VTX-154", () => {
       "execute_plan|exec_plan|spi\\s*\\.\\s*\\w+",
       "'pg_catalog', 'information_schema', 'pg_toast'",
       "join pg_catalog.pg_language lg",
+      "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+      "::pg_catalog.regprocedure",
+      "select t.tgfoid",
+      "linguagem = 'plr'",
+      "linguagem like 'plv8%'",
+      "linguagem like 'pllua%'",
+      "getattr\\s*\\(\\s*(plpy|pg|spi)",
     ]) {
       expect(restante).toContain(trecho);
     }

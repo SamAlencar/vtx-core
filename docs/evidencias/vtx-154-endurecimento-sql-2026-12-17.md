@@ -495,6 +495,30 @@ sintético nos mesmos testes Python/Vitest. PostgreSQL real e
 ruff indisponíveis local declarados; CI integral é o gate na
 HEAD final exata.
 
+Revisão do PR #782 (revisor corretor independente, sondagem
+limitada de variantes do mesmo mecanismo só com sintético):
+overload com nome do contrato e assinatura diversa era isento
+só pelo nome nesta migração (assinatura exata via
+`regprocedure` agora), trigger em tabela fora das conferidas
+com EXECUTE revogado não era semente (trigger dispara sem
+EXECUTE do cliente; qualquer trigger não interno agora é
+semente), f-string com aspas duplas/triplas ou prefixo rf/fr,
+comentário `#` do PL/R, comentário `//`, template literal e
+template aninhado do PL/V8, long string/comentário longo do
+Lua e executor por indireção (`getattr(plpy, ...)` com nome
+partido/dinâmico, `__import__`, `loadstring`/`dofile`,
+`uplevel`, crase de comando do PL/Perl) escapavam do espelho
+sintético e fecham na mesma migração ainda não aplicada, sem
+sobrebloquear f-string/template sem expressão dinâmica,
+comentário comum, long string comum nem `getattr` de objeto
+comum. A correção também anota a linguagem PL/Python do caso
+`cursor.execute` do espelho, que a varredura v2 (barra só em
+procedural/E) escondia ao ser chamado como plpgsql.
+Follow-up nomeado fora desta HEAD: função referenciada só por
+policy/view/rule/default sem trigger nem EXECUTE do cliente, e
+strings/comentários das demais linguagens procedurais
+(PL/Perl `q{}`, PL/Tcl chaves, PL/R raw string).
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

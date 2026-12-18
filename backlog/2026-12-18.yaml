@@ -377,6 +377,62 @@ tarefas:
       inalteradas: imagem aprovada, agente real e runtime
       VTX-279.
 
+      Follow-up produtor rodada das 07:20 sobre a main
+      abd9eb0c pós-#770 (sem PR aberto da tarefa
+      reconfirmado): sinônimo de valor de eixo em chave
+      não enumerada reproduzido só com sintético (cache=
+      do CIFS com directio/forcedirectio/strictcache,
+      allow_other com allow_root, rescue=nologreplay com
+      a flag nologreplay) e domínio de valor fechado
+      (fsync=x, case=x, cache=x, rescue=x, caixa alta no
+      valor) fechados no mesmo opcoes_validas()
+      fail-closed, sem sobrebloquear um lado só de cada
+      eixo, valor legítimo (fsync=volatile, case=lower,
+      cache=mmap, rescue=usebackuproot com nologreplay)
+      nem o mountinfo real. Regressões sintéticas (20
+      forjadas novas recusadas, 8 legítimas novas
+      aceitas; suíte 16/16 local em árvore simulada, ruff
+      indisponível local declarado, suíte completa não
+      rodou local), evidência
+      docs/evidencias/vtx-147-sinonimo-valor-eixo-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX, mestre só
+      a nota da VTX-147 e frequência em união (353
+      registros, IDs únicos); ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR.
+      Revisão independente rodada das 07:20: domínio de
+      valor das demais chaves enumeradas (data=x, errors=x,
+      compress=x, proto=TCP e afins), sinônimo valor/flag
+      (cache= com loose/fscache/fsc, rescue= com flag de
+      mesmo nome) e chave só com valor em forma de flag
+      fechados no mesmo validador, sem sobrebloquear valor
+      legítimo nem o mountinfo real (regressões sintéticas
+      20 forjadas/6 legítimas novas; suíte 16/16 local em
+      árvore simulada, ruff indisponível local declarado).
+      Frequência em união 361 registros IDs únicos; ROADMAP
+      fora do diff/paridade no gate qualidade. Parcial
+      nomeada, pendências com Samuel inalteradas: imagem
+      aprovada, agente real e runtime VTX-279.
+      Revisão independente rodada das 08:05: domínio das
+      chaves enumeradas restantes (xprtsec=x,
+      minorversion=9, recover_session=x,
+      write_from_replica=x), valor numérico/octal forjado
+      (uid=x, port=x, mode=999, umask=888), sinônimo
+      trans=tcp com a flag tcp e chave só com valor em
+      forma de flag fechados no mesmo validador, sem
+      sobrebloquear valor legítimo (size=50%, mode=1777,
+      threads=percpu) nem o mountinfo real (regressões
+      sintéticas 14 forjadas/4 legítimas novas; suíte
+      16/16 local em árvore simulada, ruff indisponível
+      local declarado). Sincronização em união sem
+      reversão sobre a main 552aa35e pós-#756; frequência
+      em união 372 registros IDs únicos; ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279.
+
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
@@ -1171,4 +1227,17 @@ tarefas:
       nem mescla o próprio PR; branch congelada após abrir.
       Revisor sincroniza em união sem reversão se a main
       avançar (mestre, diário e frequência), aguarda CI
-      integral na HEAD final exata e dá veredito.
+      integral na HEAD final exata e dá veredito. Revisão do
+      PR #782 (revisor corretor independente): sondagem
+      limitada só com sintético reproduziu escapes e fechou
+      na mesma migração ainda não aplicada assinatura exata
+      do contrato, trigger de qualquer tabela como semente,
+      f-string com aspas duplas/triplas/rf, comentário do
+      PL/R e do PL/V8, template literal/aninhado, long
+      string do Lua e executor por indireção
+      (getattr(plpy, ...), __import__, loadstring/dofile,
+      uplevel, crase do PL/Perl), sem sobrebloquear
+      controles limpos; caso cursor.execute do espelho
+      anotado como PL/Python. Sincronização em união sobre
+      a main pós-#776 sem reversão. Parcial nomeada segue,
+      pendência dono Samuel inalterada.
