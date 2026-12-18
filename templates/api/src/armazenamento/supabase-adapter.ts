@@ -67,7 +67,7 @@ function temControleEspacoOuBarra(valor: string): boolean {
   return false;
 }
 function temSegmentoPonto(valor: string): boolean {
-  const caminho = valor.split(/[?#]/, 1)[0];
+  const caminho = valor.split(/[?#]/, 1)[0] ?? "";
   return caminho.split("/").some((segmento) => {
     const decodificado = segmento.replace(/%2e/gi, ".");
     return decodificado === "." || decodificado === "..";
@@ -75,7 +75,7 @@ function temSegmentoPonto(valor: string): boolean {
 }
 function temCredencialOuFragmento(valor: string): boolean {
   if (valor.includes("#")) return true;
-  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0];
+  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0] ?? "";
   return autoridade.includes("@");
 }
 function registroValido(valor: unknown): valor is Record<string, unknown> {

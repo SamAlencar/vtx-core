@@ -63,7 +63,7 @@ function temControleEspacoOuBarra(valor: string): boolean {
 // Segmento "." ou ".." (inclusive com %2e) é resolvido pelo parser/cliente
 // e muda o caminho assinado: a URL entregue apontaria para outro objeto.
 function temSegmentoPonto(valor: string): boolean {
-  const caminho = valor.split(/[?#]/, 1)[0];
+  const caminho = valor.split(/[?#]/, 1)[0] ?? "";
   return caminho.split("/").some((segmento) => {
     const decodificado = segmento.replace(/%2e/gi, ".");
     return decodificado === "." || decodificado === "..";
@@ -74,7 +74,7 @@ function temSegmentoPonto(valor: string): boolean {
 // fragmento vazio.
 function temCredencialOuFragmento(valor: string): boolean {
   if (valor.includes("#")) return true;
-  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0];
+  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0] ?? "";
   return autoridade.includes("@");
 }
 function urlAssinadaValida(valor: unknown): valor is string {
