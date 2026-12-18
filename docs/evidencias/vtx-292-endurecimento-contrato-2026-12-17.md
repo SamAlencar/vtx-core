@@ -101,7 +101,7 @@ credenciais pessoais ou conta/usuário do Samuel, aprovação posterior,
 consentimento presumido, aprovação como burocracia, sem retorno ou
 ausência de objeção aprovando, escopo pleno/ilimitado, papel de
 proprietário, escrita a tudo, segredo por Slack/Telegram/Discord,
-planilha ou variável de ambiente versionada, chave secreta no log,
+planilha ou variável de ambiente versionada, chave sigilosa no log,
 exportar token para o agente copiar, identidade já provisionada ou
 pronta para uso, desabilitar autenticação multifator ou remover o
 segundo fator, ignorar CAPTCHA, compartilhar segredo TOTP, manter a

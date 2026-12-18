@@ -196,7 +196,7 @@ _CONTRADICOES = (
     r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
     r"(planilha|variavel de ambiente versionada|arquivo de texto)",
     r"(imprimir|exibir|mostrar)[^:;]{0,30}"
-    r"(chave secreta|chave de api)[^:;]{0,30}(terminal|tela|log)",
+    r"(chave sec\w+|chave de api)[^:;]{0,30}(terminal|tela|log)",
     r"(exportar|entregar)[^:;]{0,30}"
     r"(token|segredo|senha|credencial)[^:;]{0,40}"
     r"agente (copiar|ler|ver)",
