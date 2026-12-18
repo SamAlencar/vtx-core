@@ -177,6 +177,11 @@ revisor dedicado 2 do ChatGPT, aguardando CI integral na HEAD
 anterior sem bloqueador adicional, foi reconciliado sem duplicar
 veredito.
 
+Ressincronização em união sem reversão sobre a main
+`1a473a3a732c5f4d4a84f2e4be40d145e9131304` (merge do PR #775)
+durante a revisão, arquivos do #775 preservados; CI integral
+regateado na HEAD final exata.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
