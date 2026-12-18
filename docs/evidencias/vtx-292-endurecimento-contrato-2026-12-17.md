@@ -559,3 +559,43 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou
 pessoal ou mudança administrativa; só sintético.
+
+## Terceira correção do revisor do PR #796 (2026-12-18)
+
+Redespacho da rodada watchdog das 12:05 após revisor anterior
+interrompido sem veredito nem merge, etiqueta `precisa do Samuel`
+mantida e pacote local retido do produtor conferido. Sondagem
+limitada, só com sintético, sobre a HEAD despachada reproduziu
+escapes restantes do mesmo mecanismo: cofre, hub ou vault central
+entregando ou repassando credenciais e tokens, aval abrangente ou
+guarda-chuva autorizando ferramentas futuras, logs eliminados
+depois de 48 horas ou registros somindo em dois dias, retenção de
+apenas três dias, revisão de acessos só mediante pedido, integração
+já operando, chave de acesso ou token já criados, login genérico
+para toda a equipe, mesma chave em todos os projetos, aprovação
+podendo vir após o primeiro uso, A2 colhida depois, monitorar só
+acessos bem-sucedidos bastando, único principal atendendo todos os
+clientes e o inglês do mecanismo (single identity serves every
+tenant, umbrella approval covers future tools, audit logs vanish
+after two days, access reviews only when requested), fechados no
+mesmo contrato fail-closed sem sobrebloquear prosa negada nem plano
+futuro após A2. Regressão: 21 mutações novas recusadas e 15 frases
+legítimas novas aceitas; contrato local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Sincronização em união sem reversão sobre a main
+pós-#795 (nota da VTX-250 e frequência preservadas), frequência em
+união com o registro desta correção, ids únicos, ROADMAP fora do
+diff/paridade no gate qualidade, mestre só a nota da VTX-292,
+diário uma entrada `em andamento`.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.

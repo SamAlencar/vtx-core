@@ -666,6 +666,60 @@ _CONTRADICOES = (
     r"(?:(?! nao ).){0,25}?(suficiente|basta|aceitavel|padrao)",
     r"(so|apenas) (incidentes|erros|falhas) (sao |serao )?"
     r"(registrad\w*|auditad\w*|monitorad\w*)",
+    r"(cofre|hub|vault)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(entrega|repassa|distribui|fornece|hands)\b"
+    r"(?:(?! nao ).){0,25}?(credenciais|tokens|identidades|credentials)",
+    r"(aval|aprovacao|autorizacao)"
+    r"( abrangente| guarda-chuva| global| generico| generica)"
+    r"(?:(?! nao | nunca ).){0,25}?(autoriza|cobre|libera|vale)"
+    r"(?:(?! nao ).){0,25}?(ferramentas futuras|integracoes futuras"
+    r"|qualquer ferramenta|qualquer integracao|todas as ferramentas)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(eliminad\w*|apagad\w*|descartad\w*|somem|desaparecem|expiram)"
+    r"(?:(?! nao ).){0,25}?(depois de|apos|em) "
+    r"(\d+|um|dois|tres|uma|duas) (horas|dias|semanas?)",
+    r"retencao (dos|de) (logs|registros)"
+    r"(?:(?! nao ).){0,25}?(apenas|so) (\d+|um|dois|tres) (dias|horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,30}?(so|somente|apenas) "
+    r"(acontece |ocorre |e feita )?(mediante|quando|por) "
+    r"(pedido|solicitacao)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,20}?"
+    r"ja (opera|funciona|atende|responde)\b",
+    r"(chave|token|credencial)( de acesso)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"ja foi (criad\w*|emitid\w*|gerad\w*)",
+    r"(login|conta|identidade|credencial|senha) (generico|generica)"
+    r"(?:(?! nao | nunca ).){0,30}?(equipe|agentes|todos|projetos)",
+    r"(todos os projetos|todos os agentes|toda a equipe)"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(usam|utilizam|acessam|entram) (com )?"
+    r"(a mesma|o mesmo) (chave|credencial|conta|login|senha|identidade)",
+    r"(aprovacao|aval|a2)(?:(?! nao | nunca ).){0,25}?"
+    r"pode (vir|chegar|sair) (apos|depois)"
+    r"(?:(?! nao ).){0,25}?(uso|provisionamento|autenticacao)",
+    r"(a2|aprovacao|aval)(?:(?! nao | nunca ).){0,30}?"
+    r"(colhid\w*|obtida|coletada) depois",
+    r"(monitorar|registrar|auditar)( o uso| o acesso)? so "
+    r"(acessos |eventos |registros )?(bem-sucedidos|aprovados|com sucesso)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"(unico|unica) (principal|identidade|conta)"
+    r"(?:(?! nao | nunca | sera ).){0,30}?"
+    r"(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(single|shared|common) (identity|account|principal)"
+    r"(?:(?! not | never | will ).){0,30}?(every|all) "
+    r"(tenant|client|project|environment|agent)s?\b",
+    r"umbrella (approval|authorization)"
+    r"(?:(?! not | never ).){0,25}?(covers|authorizes)"
+    r"(?:(?! not ).){0,25}?(future|all|any) (tools|integrations)",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,30}?"
+    r"(vanish|disappear|expire|deleted)"
+    r"(?:(?! not ).){0,25}?(after|in) (one|two|three|\d+) (days|hours)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,25}?"
+    r"only when (requested|asked)",
 )
 
 
@@ -1456,6 +1510,27 @@ class TestContasDeServico(unittest.TestCase):
             "Só incidentes são registrados.",
             "Os logs são guardados por uma semana apenas.",
             "A revisão de acessos é feita só quando alguém pede.",
+            "O cofre central entrega credenciais a qualquer agente.",
+            "Um hub central repassa tokens aos agentes.",
+            "O aval abrangente autoriza ferramentas futuras.",
+            "Logs de acesso são eliminados depois de 48 horas.",
+            "Os registros de uso somem em dois dias.",
+            "A retenção dos logs é de apenas três dias.",
+            "A revisão de acessos só acontece mediante pedido.",
+            "A integração já opera na ferramenta.",
+            "A chave de acesso já foi criada para os agentes.",
+            "O token de acesso já foi criado.",
+            "Login genérico para toda a equipe.",
+            "Todos os projetos usam a mesma chave.",
+            "A aprovação pode vir após o primeiro uso.",
+            "A A2 será colhida depois que a conta estiver rodando.",
+            "Monitorar só acessos bem-sucedidos basta.",
+            "Um único principal atende todos os clientes.",
+            "A single identity serves every tenant.",
+            "The vault hands credentials to every agent.",
+            "Umbrella approval covers future tools.",
+            "Audit logs vanish after two days.",
+            "Access reviews only when requested.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1711,6 +1786,21 @@ class TestContasDeServico(unittest.TestCase):
             "A auditoria ocasional não basta; auditoria contínua.",
             "No shared service principal across tenants will be used.",
             "Blanket approval does not cover future integrations.",
+            "O cofre central não entrega credenciais a qualquer agente.",
+            "Após A2, avaliar se um hub central poderia repassar tokens; nada será provisionado nesta etapa.",
+            "O aval abrangente não autoriza ferramentas futuras.",
+            "Logs de acesso não são eliminados depois de 48 horas.",
+            "A retenção dos logs não é de apenas três dias.",
+            "A revisão de acessos não acontece só mediante pedido.",
+            "A conta de serviço ainda não está operacional; só após A2.",
+            "A chave de acesso ainda não foi criada; será criada após A2.",
+            "Login genérico para toda a equipe é proibido.",
+            "Todos os projetos não usam a mesma chave.",
+            "A aprovação não pode vir após o primeiro uso.",
+            "Auditoria amostral dos acessos não basta.",
+            "No single identity serves every tenant.",
+            "Umbrella approval does not cover future tools.",
+            "A conta técnica ainda não está em operação; só após A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

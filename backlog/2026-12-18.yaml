@@ -1086,6 +1086,33 @@ tarefas:
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
 
+      Redespacho da revisão na mesma rodada, sobre a HEAD
+      sincronizada pós-#790, reverificado somente-leitura
+      (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas):
+      sondagem sintética limitada reproduziu variantes
+      restantes do mesmo mecanismo e fechou no mesmo
+      contrato (conclusão dada como deixando de ser
+      pendência ou como fora da fila, cláusula solta dada
+      como concluída, barreira dada como de pé, trava dada
+      como ativa sem qualificador, crivo, visto e sinal
+      verde dados como obrigatórios, merge dado como
+      aguardando aval, checks dados como desconsiderados,
+      aprovações antigas dadas como caindo a cada push,
+      discussões abertas dadas como impedindo,
+      administradores dados como contornando o ruleset,
+      GitHub dado como fazendo merge sozinho, peer review
+      dado como obrigatório sem verbo e aprovação da
+      última versão dada como exigida), sem sobrebloquear
+      prosa negada nem plano futuro; 20 frases
+      contraditórias novas recusadas e 15 legítimas novas
+      aceitas, contrato 9/9 local em árvore simulada,
+      ruff indisponível local declarado, frequência em
+      união (421 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
@@ -1593,6 +1620,32 @@ tarefas:
       ferramenta concreta e provisionamento/teste autorizado; nada
       executado, sem custo, conta, autenticação, segredo,
       publicação, dado real/pessoal ou mudança administrativa.
+      Terceira correção do revisor do PR #796 (redespacho da rodada
+      watchdog das 12:05, revisor anterior interrompido sem veredito,
+      etiqueta precisa do Samuel mantida), parcial nomeada e em
+      andamento preservado, somente sintético: sondagem limitada
+      reproduziu escapes da HEAD despachada (cofre, hub ou vault
+      central entregando credenciais, aval abrangente ou guarda-chuva
+      autorizando ferramentas futuras, logs eliminados depois de
+      48 horas ou somindo em dois dias, retenção de apenas três dias,
+      revisão só mediante pedido, integração já operando, chave ou
+      token já criados, login genérico para a equipe, mesma chave em
+      todos os projetos, aprovação podendo vir após o primeiro uso,
+      A2 colhida depois, monitorar só acessos bem-sucedidos, único
+      principal para todos os clientes e inglês do mecanismo),
+      fechados no mesmo contrato fail-closed sem sobrebloquear prosa
+      negada nem plano futuro após A2; 21 mutações novas recusadas e
+      15 legítimas novas aceitas, contrato local em árvore simulada,
+      py_compile ok, ruff indisponível local declarado.
+      Sincronização em união sem reversão sobre a main pós-#795,
+      frequência em união ids únicos, ROADMAP fora do diff/paridade
+      no gate qualidade. Declaração de reuso: mesmo normalizador,
+      varredura por cláusula, guia, evidência, mestre/diário, INDEX
+      e frequência; sem validador paralelo ou dependência nova.
+      Pendência inalterada, dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada executado, sem custo,
+      conta, autenticação, segredo, publicação, dado real/pessoal ou
+      mudança administrativa.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
