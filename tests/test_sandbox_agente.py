@@ -684,6 +684,57 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/com\\barra\ttab\nnl"), pontos)
         self.assertIn(Path("/tmp/apagada-sintetica"), pontos)
 
+    def test_recusa_mountinfo_com_separador_forjado(self):
+        # Separador fiel ao kernel: linha termina só em "\n" e campo
+        # é separado só por espaço simples, porque o kernel escapa
+        # espaço/tabulação/quebra/barra em octal e emite cru qualquer
+        # outro caractere do nome. Com split()/splitlines(), linha
+        # forjada com espaço, NBSP ou tabulação crus no ponto de
+        # montagem e um campo omitido truncava o caminho e passava
+        # como válida, escondendo o bind mount da cópia; e nome
+        # legítimo com NBSP/U+2028/form feed era recusado.
+        base = Path(self.temporary.name)
+        raiz = b"1 0 0:1 / / rw - ext4 /dev/sintetico rw\n"
+        forjados = [
+            b"2 1 0:1 / /tmp/copia x - ext4 /dev/sintetico rw\n",
+            "2 1 0:1 / /tmp/copia\u00a0x - ext4 /dev/sintetico rw\n".encode(),
+            b"2 1 0:1 / /tmp/copia\tx - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia xx - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia nosuid,nodev - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - /dev/sintetico rw extra\n",
+            "٢ 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n".encode(),
+            b"01 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia  rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 /host/../etc /tmp/copia rw - ext4 /dev/sintetico rw\n",
+        ]
+        for indice, linha in enumerate(forjados):
+            mountinfo = base / f"mountinfo-separador-{indice}"
+            mountinfo.write_bytes(raiz + linha)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente._pontos_de_montagem(mountinfo)
+        # Sem sobrebloqueio: nome legítimo com caractere que o kernel
+        # emite cru casa com o ponto de montagem real, opções ro/rw
+        # do kernel e raiz de arquivo apagado seguem aceitos.
+        legitimo = base / "mountinfo-separador-legitimo"
+        legitimo.write_bytes(
+            raiz
+            + "2 1 0:1 / /tmp/copia\u00a0x rw - ext4 /dev/sintetico rw\n".encode()
+            + "3 1 0:1 / /tmp/copia\u2028x rw,relatime - ext4 /dev/sintetico rw\n".encode()
+            + b"4 1 0:1 / /tmp/copia\x0cx ro,nosuid,nodev,noexec"
+            b" - fuse.portal portal ro\n"
+            + b"5 1 0:1 /.#mascara//deleted /proc/mascara ro - proc proc ro\n"
+        )
+        pontos = sandbox_agente._pontos_de_montagem(legitimo)
+        self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
+        self.assertIn(Path("/tmp/copia\u2028x"), pontos)
+        self.assertIn(Path("/tmp/copia\x0cx"), pontos)
+        self.assertIn(Path("/proc/mascara"), pontos)
+        # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
+        if sys.platform.startswith("linux") and Path(
+            "/proc/self/mountinfo"
+        ).exists():
+            self.assertIn(Path("/"), sandbox_agente._pontos_de_montagem())
+
     def test_timeout_remove_container_e_preserva_falha(self):
         calls = []
 

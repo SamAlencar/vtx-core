@@ -615,26 +615,56 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
 
     pontos = set()
     ids = set()
+
+    def numero(campo: str) -> bool:
+        # O kernel emite inteiro ASCII sem zero à esquerda; dígito
+        # Unicode ou "01" é mountinfo forjado (e furaria a unicidade
+        # do id de montagem, comparada como texto).
+        return bool(re.fullmatch(r"0|[1-9][0-9]*", campo))
+
     # surrogateescape: nome de ponto de montagem com bytes não UTF-8
     # precisa casar com o caminho da raiz como o sistema de arquivos o
     # devolve; "replace" trocaria o byte por U+FFFD e o bind mount do
     # mesmo dispositivo passaria atrás do nome ilegível.
-    for linha in bruto_bytes.decode("utf-8", errors="surrogateescape").splitlines():
-        campos = linha.split()
+    # Linha termina só em "\n" e campo é separado só por espaço
+    # simples: o kernel escapa espaço, tabulação, quebra de linha e
+    # barra em octal e emite cru qualquer outro caractere do nome
+    # (NBSP, U+2028, form feed...). split()/splitlines() quebrariam
+    # nome legítimo com esses caracteres e, pior, linha forjada com
+    # espaço/NBSP/tabulação crus no ponto de montagem e um campo
+    # omitido truncava o caminho no campo 5 e passava como válida,
+    # escondendo o bind mount da cópia atrás do nome truncado.
+    texto = bruto_bytes.decode("utf-8", errors="surrogateescape")
+    linhas = texto.split("\n")
+    if linhas and linhas[-1] == "":
+        linhas.pop()
+    for linha in linhas:
+        campos = linha.split(" ")
         # Linha malformada não é pulada em silêncio: mountinfo
         # mascarado/forjado com a montagem da cópia numa linha curta,
         # sem o separador "-" ou com campo opcional desconhecido
-        # viraria "sem montagem" com a raiz "/" presente.
+        # viraria "sem montagem" com a raiz "/" presente. Opções de
+        # montagem do kernel começam sempre com rw/ro: campo
+        # deslocado (resto do nome truncado no lugar das opções) ou
+        # tipo de sistema de arquivos em forma de caminho recusa.
         if (
             len(campos) < 10
-            or not campos[0].isdigit()
-            or not campos[1].isdigit()
-            or not re.fullmatch(r"\d+:\d+", campos[2])
+            or any(campo == "" for campo in campos)
+            or not numero(campos[0])
+            or not numero(campos[1])
+            or not re.fullmatch(
+                r"(0|[1-9][0-9]*):(0|[1-9][0-9]*)", campos[2]
+            )
+            or not re.fullmatch(
+                r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campos[5]
+            )
             or campos[-4] != "-"
+            or not re.fullmatch(r"[A-Za-z0-9_.-]+", campos[-3])
             or any(
                 opcional != "unbindable"
                 and not re.fullmatch(
-                    r"(shared|master|propagate_from):\d+", opcional
+                    r"(shared|master|propagate_from):(0|[1-9][0-9]*)",
+                    opcional,
                 )
                 for opcional in campos[6:-4]
             )
@@ -642,12 +672,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         ):
             raise SandboxError(erro_montagem)
         ids.add(campos[0])
-        # A raiz dentro do sistema de arquivos (campo 4) pode trazer
-        # forma de arquivo apagado ("/.#nome//deleted" em máscaras de
-        # /proc); só o escape é conferido, o ponto de montagem é o
-        # campo que precisa casar com a cópia.
-        if not desescapar(campos[3]).startswith("/"):
-            raise SandboxError(erro_montagem)
+        # A raiz dentro do sistema de arquivos (campo 4) também é
+        # caminho absoluto canônico do kernel, inclusive na forma de
+        # arquivo apagado ("/.#nome//deleted" em máscaras de /proc);
+        # forma relativa ou não canônica é mountinfo forjado.
+        caminho_canonico(campos[3])
         pontos.add(caminho_canonico(campos[4]))
     if Path("/") not in pontos:
         # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
