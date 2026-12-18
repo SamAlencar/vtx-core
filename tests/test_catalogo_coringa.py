@@ -456,6 +456,119 @@ class TestCatalogoCoringa(unittest.TestCase):
         recurso["config"] = {"token_count": 42}
         self.assertEqual(validar([recurso]), [])
 
+    def test_grafias_e_formatos_que_escondiam_dado_sensivel_recusados(self):
+        # Lote 71: variantes dos mecanismos dos lotes 67/69/70 ainda
+        # escapavam só pela grafia/formato. Amostras sintéticas
+        # montadas em tempo de execução, como nos demais testes,
+        # para não virarem achado do gitleaks.
+        cpf = "".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 9]))
+        cnpj = "".join(
+            map(str, [1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 1, 9, 5])
+        )
+        # Separador qualquer, agrupamento alternativo, dígito a
+        # dígito e notação científica textual do identificador.
+        for separador in ("*", "#", "~", "=", "\\", "'", "()"):
+            valor = separador.join(
+                (cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])
+            )
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+        for valor in (
+            " ".join(cpf),
+            ".".join(cpf),
+            f"{cpf[:4]}.{cpf[4:8]}.{cpf[8:]}",
+            f"{cnpj[:2]}*{cnpj[2:5]}*{cnpj[5:8]}*"
+            f"{cnpj[8:12]}*{cnpj[12:]}",
+            f"{cpf[0]}.{cpf[1:]}e10",
+            # Cartão com Luhn válido, agrupado ou contínuo, e
+            # telefone brasileiro formatado.
+            "4242 " * 3 + "4242",
+            "4242-" * 3 + "4242",
+            "(11) 98765-" + "4321",
+            "+55 11 98765-" + "4321",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Campo de credencial sinônimo/composto aninhado, com
+        # sufixo numérico ou em largura cheia, valor opaco.
+        opaco = "opa" + "co123"
+        for nome in (
+            "encryption_" + "key",
+            "signing_" + "key",
+            "chave_" + "acesso",
+            "chave_" + "privada",
+            "pw" + "d",
+            "pass" + "phrase",
+            "jw" + "t",
+            "session_" + "id",
+            "to" + "ken2",
+            "\uff54\uff4f\uff4b\uff45\uff4e",
+        ):
+            valor = {"config": {nome: opaco}}
+            self.assertTrue(contem_sensivel_recursivo(valor), nome)
+
+        # Atribuição com sinônimo, código numérico, token sem
+        # separador, segredo em query e webhook genérico.
+        amostra = "abcd" + "1234" + "efgh"
+        for valor in (
+            "pw" + "d=" + amostra,
+            "pass" + "phrase=" + amostra,
+            "au" + "th=" + amostra,
+            "cha" + "ve=" + amostra,
+            "pi" + "n=123456",
+            "ot" + "p: 123456",
+            "to" + "ken " + amostra + "5678",
+            "to" + "ken(" + amostra + ")",
+            "https://example.invalid/x?ke" + "y=" + amostra,
+            "https://example.invalid/x?signa" + "ture=" + amostra,
+            "https://example.invalid/web" + "hook/" + amostra + "5678",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Formato conhecido de provedor, sem atribuição.
+        for valor in (
+            "sk_" + "live_" + amostra + amostra,
+            "wh" + "sec_" + amostra + amostra,
+            "gl" + "pat-" + amostra + amostra,
+            "hf_" + amostra + amostra,
+            "npm_" + amostra + amostra,
+            "SG." + amostra + "5678." + amostra + amostra,
+            "ya" + "29." + amostra + amostra,
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # E-mail ofuscado com chaves, palavra at/dot, ponto
+        # ideográfico ou underscore no domínio.
+        for valor in (
+            "contato{at}exemplo{dot}com",
+            "contato[arroba]exemplo.com",
+            "contato at exemplo dot com",
+            "contato@exemplo\u3002com",
+            "contato@exemplo_com.com",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
+        # de autenticação/chave, campo pin de versão fixada, chave
+        # pública/palavra-chave e webhook sem segmento opaco.
+        for valor in (
+            "versão 1.2.3.4 do documento",
+            "data 2026-12-17 e hora 22:35",
+            "4242 " * 3 + "4241",
+            "auth: obrigatorio para chamadas",
+            "chave: primaria da tabela",
+            "pass: aprovado nos testes",
+            "https://example.invalid/webhook/configuracao",
+            {
+                "config": {
+                    "pin": "1.2.3",
+                    "public_key": "exemplo",
+                    "palavra_chave": "catalogo",
+                    "token_count": 42,
+                }
+            },
+        ):
+            self.assertFalse(contem_sensivel_recursivo(valor), valor)
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
