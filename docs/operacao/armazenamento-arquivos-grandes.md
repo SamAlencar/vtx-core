@@ -243,7 +243,10 @@ corpo normalizado e dependência catalogada em `pg_depend`;
 sexta revisão fechou ainda comentário entre tokens, tabela
 entre parênteses, concatenação dinâmica e escape Unicode na
 inspeção textual dessas funções, com abortos fail-closed para
-SQL dinâmico opaco.
+SQL dinâmico opaco; sétima revisão fechou ainda fragmentação
+do nome em SQL dinâmico (`'stor' || 'age.objects'`, bloqueio
+do revisor dedicado, comentário 7836384566) tratando SQL
+dinâmico composto como opaco fail-closed.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

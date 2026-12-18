@@ -111,6 +111,16 @@
 -- `objects`/`buckets` separados, como em `format %I`), sem
 -- sobrebloquear função legítima sem dependência do Storage,
 -- comentário comum nem `execute` comum sem essas marcas.
+-- Sétima revisão independente deste PR (2026-12-18, bloqueio do
+-- revisor dedicado do ChatGPT comentário 7836384566 na HEAD
+-- 3bc6c2d1) reproduziu ainda fragmentação do nome em SQL
+-- dinâmico (`'stor' || 'age.objects'`): nenhum fragmento contém
+-- a palavra completa e a normalização não recompõe a
+-- concatenação. SQL dinâmico composto é opaco por construção,
+-- então `execute` com concatenação `||` ou com
+-- concat/concat_ws/format/array_to_string/string_agg/reverse
+-- aborta fail-closed, sem sobrebloquear `execute` de literal
+-- simples nem concatenação sem `execute`.
 
 do $$
 declare
@@ -463,6 +473,9 @@ begin
                and f.corpo_norm ~ '\y(objects|buckets)\y'
              )
              or f.corpo_limpo ~ '\ye'''
+             or f.corpo_limpo ~ '\|\|'
+             or f.corpo_norm
+                  ~ '\y(concat|concat_ws|format|array_to_string|string_agg|reverse)\s'
            )
          )
          or (

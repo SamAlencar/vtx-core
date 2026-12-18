@@ -225,6 +225,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "corpo_limpo",
             "corpo_norm",
             "corpo_limpo ~ 'u&'",
+            "corpo_limpo ~ '\\|\\|'",
             "pg_catalog.pg_depend",
             "d.objid = f.oid",
             "acl.privilege_type = 'execute'",
@@ -397,6 +398,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         )
                     )
                     or re.search(r"\be'", limpo)
+                    or "||" in limpo
+                    or re.search(
+                        r"\b(concat|concat_ws|format|"
+                        r"array_to_string|string_agg|reverse)\s",
+                        colapsado,
+                    )
                 )
             )
             return bool(
@@ -504,7 +511,53 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             )
         )
         self.assertIn("quinta correção", evidencia.lower())
+        # Sétima revisão (bloqueio do revisor dedicado do
+        # ChatGPT, comentário 7836384566): fragmentação do nome
+        # em SQL dinâmico aborta fail-closed; execute de literal
+        # simples e concatenação sem execute passam.
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from ' || 'stor'"
+                " || 'age.objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from s' || 'torage.buckets'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from storage.ob' || 'jects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from vtx_stor'"
+                " || 'age_objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute concat('select * from stor',"
+                " 'age.objects')"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute format('select * from %s%s',"
+                " 'stor', 'age.objects')"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "q := 'select * from ' || 'stor'"
+                " || 'age.objects'; execute q"
+            )
+        )
+        self.assertFalse(cita_storage("return 'a' || 'b'"))
         self.assertIn("sexta correção", evidencia.lower())
+        self.assertIn("sétima correção", evidencia.lower())
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

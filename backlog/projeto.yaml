@@ -1861,7 +1861,16 @@ tarefas:
     Storage com identificador entre aspas ou objects/buckets sem
     qualificação via search_path (bloqueio do revisor dedicado
     7834542578), com corpo normalizado e pg_depend, na mesma
-    migração.
+    migração. Sexta revisão do PR #756 fechou ainda comentário
+    entre tokens, tabela entre parênteses, concatenação dinâmica
+    e escape Unicode na inspeção textual de função SECURITY
+    DEFINER executável pelo cliente, com abortos fail-closed
+    para SQL dinâmico opaco, na mesma migração. Sétima revisão
+    do PR #756 fechou ainda fragmentação do nome em SQL
+    dinâmico ('stor' || 'age.objects', bloqueio do revisor
+    dedicado 7836384566) tratando SQL dinâmico composto como
+    opaco fail-closed, na mesma migração; sincronização em
+    união sobre a main pós-#761, sem reversão.
     Follow-up do produtor em 2026-12-18 sobre a main 6319f409
     (parcial nomeada): variantes do ambiente pré-criado divergente
     fora do PR #743 — dono cliente de tabela/função isento da

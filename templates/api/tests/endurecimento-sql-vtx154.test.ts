@@ -206,6 +206,7 @@ describe("endurecimento SQL VTX-154", () => {
       "corpo_limpo",
       "corpo_norm",
       "corpo_limpo ~ 'u&'",
+      "corpo_limpo ~ '\\|\\|'",
       "pg_catalog.pg_depend",
       "d.objid = f.oid",
       "acl.privilege_type = 'execute'",

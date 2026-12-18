@@ -389,6 +389,23 @@ função legítima sem dependência do Storage, comentário comum
 nem `execute` comum. Regressões estruturais e espelho
 sintético nos mesmos testes Python/Vitest.
 
+Sétima correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7836384566, HEAD
+`3bc6c2d1`): fragmentação do nome em SQL dinâmico
+(`'stor' || 'age.objects'`) escapava porque nenhum fragmento
+contém a palavra completa e a normalização não recompõe a
+concatenação. Fechado na mesma migração aditiva ainda não
+mesclada/aplicada tratando SQL dinâmico composto como opaco:
+`execute` com concatenação `||` ou com
+`concat`/`concat_ws`/`format`/`array_to_string`/`string_agg`/
+`reverse` aborta fail-closed, sem sobrebloquear `execute` de
+literal simples nem concatenação sem `execute`. Regressões
+estruturais e espelho sintético (fragmentação em schema,
+tabela e `vtx_storage_`, `concat`, `format` e variável montada
+antes do `execute`) nos mesmos testes Python/Vitest;
+sincronização em união sem reversão sobre a main pós-#761.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

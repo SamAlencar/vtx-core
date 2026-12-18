@@ -925,7 +925,12 @@ tarefas:
       entre parênteses, concatenação dinâmica e escape Unicode
       na inspeção textual de função SECURITY DEFINER executável
       pelo cliente, com abortos fail-closed para SQL dinâmico
-      opaco, na mesma migração.
+      opaco, na mesma migração. Sétima revisão do PR #756
+      fechou ainda fragmentação do nome em SQL dinâmico
+      ('stor' || 'age.objects', bloqueio do revisor dedicado
+      7836384566) tratando SQL dinâmico composto como opaco
+      fail-closed, na mesma migração; sincronização em união
+      sobre a main pós-#761, sem reversão.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
