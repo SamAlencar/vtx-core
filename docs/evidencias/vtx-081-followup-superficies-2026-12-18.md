@@ -516,8 +516,8 @@ segredo/dado real ou pessoal/mudança administrativa.
 Continuação da revisão corretora independente do PR #788
 (rodada watchdog das 11:35 de 2026-12-18): HEAD despachada
 `a41acf1330de09f8bf03459c2d19f0df58166a37` sobre a main
-`52143742a758e62215da86b4c5b40d55e3471b6c` (merge do PR
-#790, atrás 0, diff só os 5 arquivos do escopo, etiqueta
+`52143742a758e62215da86b4c5b40d55e3471b6c` (merge do
+PR #790, atrás 0, diff só os 5 arquivos do escopo, etiqueta
 `precisa do Samuel` mantida), CI vermelho só em
 `unittest`/`ci-required` (20 verdes) por falha do sandbox
 VTX-147 na main (`ponto de montagem ou outro sistema de
