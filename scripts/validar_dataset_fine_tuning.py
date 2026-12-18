@@ -187,7 +187,7 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
 # Separador entre grupos de CPF/CNPJ: qualquer pontuacao repetida sem
 # teto, ou ditado (ponto/traco) entre os grupos.
 _SEP_GRUPO = (
-    r"(?:[.\s_/|,:;*+=~^\\#$%&!?@·•°′’∕→×÷()\[\]{}<>\"'-]+"
+    r"(?:[.\s_/|,:;*+=~^\\#$%&!?@·•°\u2032\u2019\u2215→\u00d7÷()\[\]{}<>\"'-]+"
     r"|\s+(?:ponto|traco|traço|hifen|hífen)\s+)"
 )
 
