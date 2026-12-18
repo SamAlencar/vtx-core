@@ -148,7 +148,11 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    dimensões (`100 x 200 a 300 x 400 mm` tem um só separador que
    não é `x`); palavra inteira ou duas letras
    entre grupos não vira separador, para unidade e prosa legítimas
-   como `mm`, `de` e `por` não sobrebloquearem), ou
+   como `mm`, `de` e `por` não sobrebloquearem; letra solta colada
+   na borda do agrupamento (`a123a456a789a00`, `12345678900a`),
+   glifo único que a normalização expande para várias letras entre
+   grupos e par de coordenadas com `x` nos dois separadores
+   internos (`-22x123456 -47x123456`) também recusam), ou
    sem formato — inclusive como número
    JSON, sem formato de texto —, telefone com ou sem parênteses, com
    ponto, grupo do 9 ou separador repetido/alternativo sem teto, CEP

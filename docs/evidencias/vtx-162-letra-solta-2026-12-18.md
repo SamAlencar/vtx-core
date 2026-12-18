@@ -135,6 +135,40 @@ Ressincronização em união sem reversão sobre a main
 durante a revisão, arquivos do #766 preservados; CI integral
 regateado na HEAD final exata.
 
+## Continuidade da revisão rodada das 08:05 (revisor corretor)
+
+Veredito do revisor dedicado do ChatGPT comentário 7838322830
+aprovando como parcial nomeada a HEAD anterior
+`1ba335af8d934055cff055831dd723d3bb7413b9`, reconciliado sem
+duplicar; ele não cobre a HEAD despachada nem a final. Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada
+`cbd73ab7c18bc2e9e0dca4dfe62f4f28b1775e69` e fechou no mesmo
+validador: letra solta colada na borda do agrupamento ou da
+sequência contínua (`a123a456a789a00`, `12345678900a`, cartão e
+CEP agrupados), glifo único que o NFKC expande para duas ou mais
+letras entre grupos (numeral romano, ligadura, unidade em um só
+caractere — letra solta visual, não palavra digitada) e par de
+coordenadas com `x` nos dois separadores internos, colado ou
+espaçado (`-22x123456 -47x123456`), sem sobrebloquear dimensão
+`100x200x300x400 mm` (inclusive com `x` de largura cheia), faixa
+`100 x 200 a 300 x 400 mm`, medida com unidade em glifo único,
+código com duas ou mais letras coladas, eixo em numeral romano,
+sala/lote, versão nem lista. Regressões no mesmo teste (16
+recusadas e 3 legítimas a mais); suíte do arquivo local em árvore
+simulada e `py_compile` ok, ruff indisponível local declarado —
+lint, suíte integral e paridade do ROADMAP pelo CI na HEAD final
+exata. Follow-ups nomeados fora desta HEAD: mistura espaçada com
+um só separador que não é `x` e palavra/duas letras entre grupos
+(acima) e reagrupamento dos dígitos em tamanhos diferentes dos
+canônicos. Parcial nomeada e donos inalterados; sem A2, captura,
+custo, publicação, segredo ou dado real/pessoal; só sintético.
+
+Ressincronização em união sem reversão sobre a main
+`552aa35ef89b7462810114c21637de0fc1dec657` (merge do PR #756)
+durante a revisão, arquivos do #756 preservados; CI integral
+regateado na HEAD final exata.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status

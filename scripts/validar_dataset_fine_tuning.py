@@ -210,6 +210,12 @@ _SEP_LETRA_DIMENSAO = (
     r"(?:\s*(?:[^\w]|_)*\s*(?![xX])" + _LETRA_SOLTA
     + r"\s*(?:[^\w]|_)*\s*)"
 )
+# Letra solta colada na borda do agrupamento (a123a456a789a00,
+# 12345678900a) tambem esconde a fronteira: uma unica letra colada
+# antes ou depois, sem outra letra/digito em volta, nao anonimiza.
+# Codigo com duas ou mais letras coladas nao entra.
+_BORDA_LETRA_ANTES = r"(?<!\w)(?:" + _LETRA_SOLTA + r")?"
+_BORDA_LETRA_DEPOIS = r"(?:" + _LETRA_SOLTA + r"(?!\w)|(?!\w))"
 # Separador entre grupos de CPF/CNPJ: qualquer sequencia sem letra
 # nem digito (pontuacao ou simbolo, repetida sem teto), ditado
 # entre os grupos (ponto/traco/barra/virgula e demais nomes de
@@ -292,16 +298,17 @@ PADROES_IDENTIFICADOR = (
     (
         "cpf_formatado",
         re.compile(
-            r"\b\d{3}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
-            + r"\d{3}" + _SEP_GRUPO + r"\d{2}\b"
+            _BORDA_LETRA_ANTES + r"\d{3}" + _SEP_GRUPO + r"\d{3}"
+            + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO + r"\d{2}"
+            + _BORDA_LETRA_DEPOIS
         ),
     ),
     (
         "cnpj_formatado",
         re.compile(
-            r"\b\d{2}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
-            + r"\d{3}" + _SEP_GRUPO + r"\d{4}" + _SEP_GRUPO
-            + r"\d{2}\b"
+            _BORDA_LETRA_ANTES + r"\d{2}" + _SEP_GRUPO + r"\d{3}"
+            + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO + r"\d{4}"
+            + _SEP_GRUPO + r"\d{2}" + _BORDA_LETRA_DEPOIS
         ),
     ),
     ("telefone", re.compile(
@@ -359,15 +366,29 @@ PADROES_IDENTIFICADOR = (
             + r"|" + _SEP_LETRA + r"\d{4,}" + _SEP_DIMENSAO
             + r"-?\d{1,3}" + _SEP_DIMENSAO
             + r")\d{4,}"
+            # x nos dois separadores internos tambem e coordenada
+            # (-22x123456 -47x123456, espacado inclusive): par com
+            # sinal e grupos de 4+ digitos nao e dimensao legitima.
+            + r"|-?\d{1,2}" + _SEP_LETRA + r"\d{4,}"
+            + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_LETRA
+            + r"\d{4,}"
         ),
     ),
-    ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
+    (
+        "documento_sem_formato",
+        re.compile(
+            _BORDA_LETRA_ANTES + r"\d{11,14}" + _BORDA_LETRA_DEPOIS
+        ),
+    ),
     (
         "cartao",
         re.compile(
-            r"\b\d{4}(?:" + _SEP_NUM + r"\d{4}){3}\b"
-            r"|\b\d{4}" + _SEP_NUM + r"\d{6}" + _SEP_NUM + r"\d{5}\b"
-            r"|\b\d{15,19}\b"
+            _BORDA_LETRA_ANTES + r"\d{4}(?:" + _SEP_NUM
+            + r"\d{4}){3}" + _BORDA_LETRA_DEPOIS
+            + r"|" + _BORDA_LETRA_ANTES + r"\d{4}" + _SEP_NUM
+            + r"\d{6}" + _SEP_NUM + r"\d{5}" + _BORDA_LETRA_DEPOIS
+            + r"|" + _BORDA_LETRA_ANTES + r"\d{15,19}"
+            + _BORDA_LETRA_DEPOIS
         ),
     ),
     (
@@ -381,7 +402,13 @@ PADROES_IDENTIFICADOR = (
         ),
     ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}" + _SEP_CEP + r"\d{3}\b")),
+    (
+        "cep",
+        re.compile(
+            _BORDA_LETRA_ANTES + r"\d{5}" + _SEP_CEP + r"\d{3}"
+            + _BORDA_LETRA_DEPOIS
+        ),
+    ),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",
@@ -507,6 +534,17 @@ def _nome_identificador(valor):
 def _varrer_texto(valor, caminho, erros):
     # NFKC dobra largura cheia (arroba cheia vira @) e largura zero
     # nao esconde o identificador da varredura.
+    # Glifo unico que o NFKC expande para duas ou mais letras
+    # (numeral romano, ligadura, unidade em um so caractere) entre
+    # grupos e letra solta visual, nao palavra: vira uma letra so
+    # antes da normalizacao, sem tocar palavra/duas letras digitadas.
+    valor = "".join(
+        "a"
+        if len(unicodedata.normalize("NFKC", caractere)) > 1
+        and unicodedata.normalize("NFKC", caractere).isalpha()
+        else caractere
+        for caractere in valor
+    )
     normalizado = unicodedata.normalize("NFKC", valor)
     # Todo caractere de formato (Cf: largura zero, word joiner, soft
     # hyphen, separador invisivel) e seletor de variacao sai da

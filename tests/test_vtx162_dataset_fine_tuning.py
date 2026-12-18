@@ -790,6 +790,25 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Criar parede no CEP 01310a,100.",
             "Cartao 4111,a1111a1111a1111 da parede.",
             "Ligar 11,a98765a4321 sobre a parede.",
+            # Revisor rodada 08:05: letra solta colada na borda,
+            # glifo unico que o NFKC expande para varias letras e
+            # coordenada com x nos dois separadores internos.
+            "Documento a123a456a789a00 pediu parede.",
+            "Documento 123a456a789a00a pediu parede.",
+            "Documento a123.456.789-00 pediu parede.",
+            "Documento 123.456.789-00a pediu parede.",
+            "Documento a12345678900 pediu parede.",
+            "Documento 12345678900a pediu parede.",
+            "Empresa a12345678000100 pediu parede.",
+            "Cartao a4111111111111111 da parede.",
+            "Cartao 4111111111111111a da parede.",
+            "Criar parede no CEP a01310-100.",
+            "Documento 123\u216b456\u216b789\u216b00 pediu parede.",
+            "Documento 123\ufb00456\ufb00789\ufb0000 pediu parede.",
+            "Documento 123\u339c456\u339c789\u339c00 pediu parede.",
+            "Local -22x123456 -47x123456 da parede.",
+            "Local -22 x 123456 -47 x 123456 da parede.",
+            "Local -22x123456a-47x123456 da parede.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto
@@ -824,6 +843,9 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Parede 100 x 200, 300 x 400 mm; 100 x 200. "
             "300 x 400 mm.",
             "Lista 4111, 1111, 1111, 1111 pecas da parede.",
+            "Codigo a123456789 e referencia abc12345678900 parede.",
+            "Parede 3000\u339c por 2100\u339c, eixo \u216b da parede.",
+            "Parede 100\uff58200\uff58300\uff58400 mm da parede.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto

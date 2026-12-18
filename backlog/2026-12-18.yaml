@@ -547,7 +547,24 @@ tarefas:
       8a3def176192b9a2ebcc0a2fd17f0964bef6deb6 (merge do PR
       #766) durante a revisão (mestre só a linha VTX-162,
       diário uma entrada aguardando, frequência em união ids
-      únicos, arquivos do #766 preservados).
+      únicos, arquivos do #766 preservados). Continuidade da
+      revisão rodada das 08:05: veredito do revisor dedicado
+      7838322830 na HEAD anterior reconciliado sem duplicar;
+      letra solta colada na borda, glifo único que o NFKC
+      expande para várias letras entre grupos e coordenada com
+      x nos dois separadores internos fechados no mesmo
+      validador só com sintético, sem sobrebloquear dimensão,
+      faixa, medida, código com duas ou mais letras nem eixo;
+      follow-ups nomeados: mistura espaçada com um só separador
+      que não é x, palavra/duas letras e reagrupamento em
+      tamanhos não canônicos. Parcial nomeada e donos
+      inalterados; sem A2, captura, custo, publicação, segredo
+      ou dado real/pessoal; só sintético. Ressincronização em
+      união sem reversão sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (merge do PR
+      #756) durante a revisão (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #756 preservados).
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
