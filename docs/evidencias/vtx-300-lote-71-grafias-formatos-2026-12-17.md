@@ -497,3 +497,13 @@ diff, paridade no gate qualidade). Sem correção nova de
 mecanismo nesta ressincronização. VTX-300 segue parcial/em
 andamento, 10 bloqueados intactos, A2-2026-003 não executada;
 só sintético.
+
+Ressincronização do revisor sobre a main `00fa4f71` (merge do
+PR 779, VTX-292), que avançou durante o CI verde 22/22 da HEAD
+`52c9c19b`: união sem reversão (arquivos do PR 779 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 389 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.
