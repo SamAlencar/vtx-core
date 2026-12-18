@@ -688,3 +688,55 @@ main citado na evidência da VTX-187, regra
 os PRs abertos; fingerprint exato adicionado ao
 `.gitleaksignore` neste PR, sem afrouxar regra alguma e sem
 valor real. Demais checks verdes nessa HEAD.
+
+## Redespacho da revisão corretora — rodada das 13:50
+
+Reconfirmação pela API: HEAD despachada `eed92035` sobre a
+main `26c864ac` (merge do PR #802), atrás 0, diff só os 6
+arquivos do escopo, etiqueta `precisa do Samuel`, status
+`aguardando` preservado; CI com 20 verdes e
+`qualidade`/`ci-required` vermelhos só pelo Gitleaks no
+histórico completo (1 achado cross-ref, demais jobs do
+gate verdes, inclusive ROADMAP por paridade). Comentário
+de veredito anterior em HEAD superada e review antiga
+reconciliados sem duplicar veredito nem merge.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (44 casos), reproduziu escapes e os fechou no
+mesmo validador fail-closed: separador restante entre
+tokens de `property`/`itemprop`/`name`/`rel`/`rev`
+(`nome+image`, `nome#image`, `nome~image`, `nome*image`,
+`nome=image`, `nome@image`, `nome%image`, `nome!image`,
+`nome?image`, `nome(image` e prefixo `+og:image`,
+`#og:image`, `~og:image`, `*og:image`), `http-equiv` de
+origem/serviço alternativo (`Alt-Svc`,
+`Access-Control-Allow-Origin`, `Timing-Allow-Origin`,
+`Permissions-Policy`), instrução de processamento com
+`host`/`origin`/`server`/`feed`/`service`/`remote`/
+`proxy`/`mirror`/`upstream`/`address`, relação de esquema
+restante (`isRelatedTo`/`isSimilarTo`/`additionalType`/
+`parentOrganization`/`subOrganization`/`successorOf`/
+`predecessorOf`) e `fb:app_id`/`twitter:domain`, sem
+sobreloquear `nome+descricao`, `og:title+og:description`,
+`name#description`, `+og:title`, `X-Content-Type-Options`,
+`Referrer-Policy`, marca nem `twitter:card`. Regressões
+sintéticas novas (37 recusadas, 8 controles aceitos);
+teste de regressões local em árvore simulada verde,
+`py_compile` ok, ruff indisponível local declarado (lint
+no CI). Fingerprint exato do falso positivo cross-ref do
+commit de redespacho do PR #804 também registrado no
+`.gitleaksignore`, sem afrouxar regra.
+
+Declaração de reuso deste redespacho: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml`,
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema
+e `.gitleaksignore`; nenhuma skill, script ou template
+novo, e a lacuna segue a pendência nomeada. Frequência
+deste revisor registrada em união, ids únicos. VTX-081
+permanece `aguardando`/parcial nomeada, etiqueta `precisa
+do Samuel`; receitas VTX-078/079/080 somente após a coleta
+da VTX-076, até 2027-01-13. Somente sintético; sem
+A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa. ROADMAP fora do diff,
+paridade pelo gate de qualidade.

@@ -1316,6 +1316,24 @@ tarefas:
       positivo do produtor do PR #804, SHA público na evidência
       da VTX-187); fingerprint exato no .gitleaksignore, sem
       afrouxar regra nem valor real.
+      Redespacho da revisão do PR #788 (rodada das 13:50)
+      sobre a HEAD eed92035 (atrás 0, CI 20 verdes e
+      qualidade/ci-required vermelhos só pelo Gitleaks
+      cross-ref, veredito/review anteriores reconciliados
+      sem duplicar) fechou variantes restantes do mesmo
+      mecanismo só com sintético (separador restante entre
+      tokens e prefixo, http-equiv de origem, PI com
+      host/origin e afins, relação de esquema restante,
+      fb:app_id/twitter:domain) sem sobrebloquear
+      nome+descricao, og:title+og:description,
+      X-Content-Type-Options, Referrer-Policy nem
+      twitter:card. Regressões sintéticas novas (37
+      recusadas, 8 controles), evidência com declaração de
+      reuso, frequência do revisor em união e fingerprint
+      exato do falso positivo cross-ref do redespacho do
+      PR #804. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
