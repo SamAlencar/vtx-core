@@ -429,3 +429,31 @@ qualidade, sem edição manual. VTX-300 segue parcial/em
 andamento, 10 bloqueados intactos, A2-2026-003 não executada;
 sem A2/custo/publicação/segredo/dado real ou pessoal/mudança
 administrativa; só sintético.
+
+Correção do revisor na rodada watchdog das 08:05 pós-PR 756
+(18/12/2026): a HEAD `fc8bb575` já tinha veredito favorável
+7838718924 e CI 22/22 verde, mas a main avançou para `552aa35e`
+(merge do PR 756, VTX-154) e a branch ficou atrás/divergente;
+ressincronização em união sem reversão (arquivos do PR 756
+preservados, mestre só a linha VTX-300, diário uma entrada
+`em andamento`, INDEX só o acréscimo do lote 74, frequência em
+união ids únicos; ROADMAP fora do diff, paridade no gate
+qualidade). Sondagem limitada de variantes do mesmo mecanismo
+só com sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: campo `access_code`/`mnemonic`/
+`recovery_words`/`backup_phrase`/`login_pin`/`confirm_pin`/
+`two_factor_pin`/`wallet_seed_phrase`, rótulo `access code`/
+`auth code`/`two-factor code` numérico ou opaco e
+`recovery words`/`seed words` entre aspas, e código opaco em
+query `access_code`/`two_factor_code`/`authcode`, sem
+sobrebloquear prosa sem valor nem contagem
+(`access_code_count`/`mnemonic_count`/`login_pin_count`).
+Regressões sintéticas no mesmo teste (sondagem 16/16 recusadas
+e 7/7 legítimas aceitas; 2/2 testes de grafias/formatos locais
+em árvore simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Reaproveitados o mesmo validador, teste coringa, evidência,
+INDEX e registro de frequência. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+sem A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.

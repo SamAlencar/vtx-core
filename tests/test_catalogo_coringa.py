@@ -853,6 +853,26 @@ class TestCatalogoCoringa(unittest.TestCase):
             "c\u00f3digo de confirma\u00e7\u00e3o: 123456",
             "https://example.invalid/cb?pass" + "code="
             + amostra + "5678",
+            # Revisao pos-756: access/auth/two-factor code em
+            # campo, rotulo e query; mnemonic, palavras/frase de
+            # recuperacao/backup e PIN de login/confirmacao.
+            {"access_" + "code": "123456"},
+            {"mnemonic": "alfa beta gama delta"},
+            {"recovery_" + "words": "alfa beta gama"},
+            {"backup_" + "phrase": "alfa beta gama"},
+            {"login_" + "pin": "1234"},
+            {"confirm_" + "pin": "1234"},
+            {"two_factor_" + "pin": "1234"},
+            {"wallet_seed_" + "phrase": "alfa beta gama"},
+            "access " + "code: 123456",
+            "auth " + "code: 123456",
+            "two-factor " + "code: 123456",
+            "recovery " + "words: 'alfa beta gama delta'",
+            "seed " + "words: 'alfa beta gama delta'",
+            "https://example.invalid/cb?access_" + "code="
+            + amostra + "5678",
+            "https://example.invalid/cb?two_factor_" + "code="
+            + amostra + "5678",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -920,6 +940,13 @@ class TestCatalogoCoringa(unittest.TestCase):
                         "security_pin_count": 1}},
             "pass" + "code: obrigatorio no login",
             "login code: etapa do fluxo",
+            "access code: etapa do fluxo",
+            "auth code: documentado no cofre",
+            "two-factor code: obrigatorio no login",
+            "recovery words: documentadas no cofre",
+            {"config": {"access_code_count": 2,
+                        "mnemonic_count": 1,
+                        "login_pin_count": 1}},
             {"config": {"login_count": 2, "totp_enabled": True}},
             {
                 "config": {

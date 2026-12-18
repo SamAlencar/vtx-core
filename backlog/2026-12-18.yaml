@@ -1190,3 +1190,15 @@ tarefas:
       testes de grafias locais, ruff indisponível local
       declarado, CI é o gate. Parcial nomeada preservada, 10
       bloqueados intactos; só sintético.
+      Correção do revisor na rodada das 08:05 pós-#756:
+      ressincronização em união sem reversão sobre a main
+      552aa35e (arquivos do PR 756 preservados) e variantes
+      vizinhas fechadas só com sintético (access_code em
+      campo/rótulo/query, auth code e two-factor code
+      rotulados, mnemonic/recovery_words/backup_phrase,
+      login_pin/confirm_pin/two_factor_pin/
+      wallet_seed_phrase, recovery/seed words entre aspas),
+      sem sobrebloquear prosa/contagem; 2/2 testes de grafias
+      locais, ruff indisponível local declarado, CI é o gate.
+      Parcial nomeada preservada, 10 bloqueados intactos; só
+      sintético.

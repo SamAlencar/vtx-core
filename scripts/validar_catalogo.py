@@ -127,6 +127,13 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "confirmationcode", "confirmationcodes", "authpin",
     "smspin", "cardpin", "twofactorcode", "twofactorcodes",
     "seedwords", "walletseed",
+    # Revisao pos-756 do lote 74: codigo de acesso em ingles,
+    # mnemonic/palavras de recuperacao, frase de backup, PIN de
+    # login/confirmacao/two-factor e frase-semente da carteira
+    # nomeiam o mesmo valor; contagem nao entra.
+    "accesscode", "accesscodes", "mnemonic", "mnemonics",
+    "recoverywords", "backupphrase", "loginpin", "confirmpin",
+    "confirmationpin", "twofactorpin", "walletseedphrase",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -273,7 +280,7 @@ PADROES_SENSIVEIS = [
         # sem digito passa).
         r"(?i)\bauthorization\s*:\s*(?:api[_-]?key)\s+"
         r"[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)\b(?:verification|recovery|backup|security|mfa|"
+        r"(?i)\b(?:verification|recovery|backup|security|mfa|access|auth|two[ _-]?factor|"
         r"pin|otp|totp|authenticator|one[ _-]?time|sms|email|2fa|login|confirm(?:ation)?)"
         r"[ _-]?codes?\s*[:=]\s*[\[({\"'`]?\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
@@ -292,7 +299,7 @@ PADROES_SENSIVEIS = [
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,})\b",
         r"(?i)\b(?:cvv|cvc)2\s*[:=]\s*\d{3,4}\b",
-        r"(?i)\b(?:(?:seed|recovery|mnemonic)[ _-]phrase|"
+        r"(?i)\b(?:(?:seed|recovery|mnemonic|backup)[ _-](?:phrase|words)|"
         r"frase\s+de\s+recupera[c\u00e7][a\u00e3]o)\s*[:=]\s*"
         r"[\"'][a-z]+(?:\s+[a-z]+){2,}[\"']",
         # Revisao do lote 74: PIN composto rotulado e o mesmo
@@ -369,7 +376,7 @@ PADROES_SENSIVEIS = [
         # promocional sem mistura longa passa.
         r"(?i)[?&](?:code|otp|pin|totp|mfa|auth_code|"
         r"verification_code|recovery_code|security_code|"
-        r"backup_code|passcode|login_code|confirm_code)="
+        r"backup_code|passcode|login_code|confirm_code|access_code|two_factor_code|authcode)="
         r"(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{16,}",
