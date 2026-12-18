@@ -214,7 +214,12 @@ pontuação interna entre as palavras, token alfanumérico repetido
 entre os grupos e frase curta numa fronteira só de reagrupamento
 em dois grupos e frase com acento divergente numa fronteira
 (a comparação ignora diacríticos); prosa longa entre dois números
-e lista com vírgula seguem aceitas.
+e lista com vírgula seguem aceitas. Frase repetida com uma
+fronteira divergente próxima da maioria repetida (ordem trocada,
+plural, letra dobrada, palavra extra ou ausente, frase colada)
+também é separador disfarçado; prosa com frases distintas por
+fronteira e enumeração alfanumérica com dígito variando seguem
+aceitas.
 
 ## 5. Opção de sair (opt-out) e revogação
 

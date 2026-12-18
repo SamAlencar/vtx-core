@@ -999,6 +999,38 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_787_revisor_frase_fronteira_divergente(self):
+        # Correcao do revisor (rodada 13:50): frase repetida com uma
+        # fronteira divergente proxima da maioria (ordem trocada,
+        # plural, letra dobrada, palavra extra/ausente ou frase
+        # colada) tambem e separador disfarcado.
+        for texto in (
+            "Documento 123 foo bar 456 bar foo 789 foo bar 01 pediu.",
+            "Documento 123 foo bars 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo barr 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo bar baz 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foobar 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo_bar 456 foo-bar 789 foo bar 01 pediu.",
+            "Documento 1234 foo bar 5678 bar foo 901 pediu.",
+            "Telefone 11 foo bar 98765 bar foo 4321 pediu.",
+            "192 foo bar baz 168 foo bar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Foram 1234 caixas grandes 5678 caixas pequenas 901 pecas.",
+            "Foram 1234 itens da parede 5678 pecas da parede 901 caixas.",
+            "Lotes 1234 lote1 5678 lote2 901 caixas no patio.",
+            "Dimensao 1200 x 800 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

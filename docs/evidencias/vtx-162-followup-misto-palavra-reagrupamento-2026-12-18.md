@@ -124,3 +124,28 @@ a linha VTX-162, diário uma entrada `aguardando`, ROADMAP fora do
 diff/paridade no gate qualidade. Parcial nomeada e pendências
 inalteradas; só sintético, sem A2, captura, custo, publicação,
 segredo ou dado real/pessoal.
+
+## Correção do revisor corretor independente (rodada das 13:50)
+
+Redespacho após revisores anteriores interrompidos: HEAD
+`e7590edbda8abdcaeba0a29c4850530fdf36956a` sobre a main
+`26c864ac4e06f547fd979dd8e13a3c9a73f64303` (atrás 0, CI 22/22
+verde, etiqueta `precisa do Samuel`), vereditos anteriores em
+HEADs superadas reconciliados sem duplicar. Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético (cerca de 40
+casos), reproduziu escapes na HEAD despachada e fechou no mesmo
+validador: frase repetida com uma fronteira divergente próxima
+da maioria repetida — ordem das palavras trocada, plural, letra
+dobrada, palavra extra ou ausente e frase colada (`foobar`,
+`foo_bar`, largura zero) — em documento, empresa, cartão,
+telefone e IP, inclusive em duas fronteiras. Prosa com frases
+distintas por fronteira, enumeração alfanumérica com dígito
+variando (`lote1`/`lote2`, limite nomeado preservado), lista com
+vírgula, dimensão com unidade, medida, data/hora e versão
+seguem aceitas (regressão sintética nova no teste contratual).
+Declaração de reuso acima vale também para esta correção;
+frequência do revisor registrada em união, mestre só a nota da
+VTX-162, diário uma entrada `aguardando`, ROADMAP fora do
+diff/paridade no gate qualidade. Parcial nomeada e pendências
+inalteradas; só sintético, sem A2, captura, custo, publicação,
+segredo ou dado real/pessoal.

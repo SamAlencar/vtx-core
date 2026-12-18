@@ -763,6 +763,13 @@ tarefas:
       longa, lista, dimensão nem medida. Rodada das 12:35: frase
       repetida com acento divergente numa fronteira fechada no
       mesmo validador (comparação sem diacríticos), só sintético.
+      Rodada das 13:50: frase repetida com uma fronteira
+      divergente próxima da maioria repetida (ordem trocada,
+      plural, letra dobrada, palavra extra/ausente, frase
+      colada) fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta nem enumeração alfanumérica
+      com dígito variando. Status aguardando e donos
+      inalterados.
 
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"

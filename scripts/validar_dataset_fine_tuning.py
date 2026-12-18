@@ -312,7 +312,9 @@ _SEP_IP_MISTO = (
 # espacada repetida (1234 foo, 5678 foo, 901), frase com pontuacao
 # interna entre as palavras (foo/bar, foo, bar, foo.bar), token
 # alfanumerico repetido (foo1, 1foo, foo_1), frase com acento
-# divergente numa fronteira (foo bar / foo bár) e frase numa fronteira
+# divergente numa fronteira (foo bar / foo bár), frase com uma so
+# fronteira divergente proxima da maioria repetida (ordem trocada,
+# plural, palavra extra/ausente ou frase colada) e frase numa fronteira
 # so de reagrupamento em dois grupos (1234567 foo bar 8901) tambem
 # sao separador disfarcado; prosa com substantivos distintos por
 # fronteira (1234 itens e 5678 pecas e 901 caixas) nao e.
@@ -696,18 +698,68 @@ def _varrer_texto(valor, caminho, erros):
                     atual = []
                 grupos.append(token)
             else:
-                atual.append(
-                    "".join(
-                        caractere
-                        for caractere in unicodedata.normalize(
-                            "NFKD", token.lower().strip("_")
+                limpo = "".join(
+                    caractere
+                    for caractere in unicodedata.normalize(
+                        "NFKD", token.lower().strip("_")
+                    )
+                    if unicodedata.category(caractere) != "Mn"
+                )
+                # foo_bar e a mesma frase que foo bar/foo-bar.
+                atual.extend(parte for parte in limpo.split("_") if parte)
+        separadores = re.split(r"\d+", texto)[1:-1]
+        if not frases or not any(frases):
+            continue
+        # Frase repetida identica, ou com uma so fronteira divergente
+        # proxima da maioria repetida (ordem trocada, plural, letra
+        # dobrada, palavra extra/ausente ou frase colada foobar),
+        # tambem e separador disfarcado; prosa com frases distintas
+        # por fronteira, sem maioria repetida, segue aceita.
+        frase_ref = max(set(frases), key=frases.count)
+        if len(set(frases)) != 1:
+            if len(frases) == 2:
+                frase_ref = max(frases, key=len)
+            elif frases.count(frase_ref) < 2 or frases.count(frase_ref) < (
+                len(frases) - 1
+            ):
+                continue
+            if len(frase_ref) < 2:
+                continue
+            divergente = next(frase for frase in frases if frase != frase_ref)
+
+            def _radical(token):
+                return re.sub(r"(.)\1+", r"\1", token.rstrip("s"))
+
+            perto = (
+                bool(divergente)
+                and (
+                    sorted(divergente) == sorted(frase_ref)
+                    or "".join(divergente) == "".join(frase_ref)
+                    or any(
+                        frase_ref[i : i + len(divergente)] == divergente
+                        for i in range(len(frase_ref) - len(divergente) + 1)
+                    )
+                    or any(
+                        divergente[i : i + len(frase_ref)] == frase_ref
+                        for i in range(len(divergente) - len(frase_ref) + 1)
+                    )
+                    or (
+                        len(divergente) == len(frase_ref)
+                        and sum(
+                            1
+                            for a, b in zip(divergente, frase_ref, strict=True)
+                            if a != b
                         )
-                        if unicodedata.category(caractere) != "Mn"
+                        == 1
+                        and all(
+                            _radical(a) == _radical(b)
+                            for a, b in zip(divergente, frase_ref, strict=True)
+                        )
                     )
                 )
-        separadores = re.split(r"\d+", texto)[1:-1]
-        if not frases or len(set(frases)) != 1 or not frases[0]:
-            continue
+            )
+            if not perto:
+                continue
         # So o que as regras anteriores nao cobrem: frase com duas
         # ou mais palavras, palavra com virgula/ponto e virgula
         # repetida ou token alfanumerico repetido. Fronteira unica
@@ -715,18 +767,18 @@ def _varrer_texto(valor, caminho, erros):
         # vira separador) e sem palavra unica com virgula (lista).
         alfanumerico = any(
             any(caractere.isdigit() for caractere in token)
-            for token in frases[0]
+            for token in frase_ref
         )
         if len(frases) == 1 and (
-            len(frases[0]) > 3
-            or (len(frases[0]) < 2 and not alfanumerico)
+            len(frase_ref) > 3
+            or (len(frase_ref) < 2 and not alfanumerico)
         ):
             continue
-        if len(frases[0]) < 2 and not alfanumerico and not any(
+        if len(frase_ref) < 2 and not alfanumerico and not any(
             "," in sep or ";" in sep for sep in separadores
         ):
             continue
-        if frases[0] in (("x",), ("\u00d7",)):
+        if frase_ref in (("x",), ("\u00d7",)):
             continue
         total = sum(len(grupo) for grupo in grupos)
         depois = normalizado[candidato.end():candidato.end() + 12]
