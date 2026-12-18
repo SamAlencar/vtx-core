@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -159,15 +159,144 @@ def _instante_canonico(valor: object) -> datetime | None:
     return instante if instante.tzinfo is not None else None
 
 
+# Chaves e valores que o clone --mirror grava na config local do
+# espelho, nas versões/plataformas do Git em uso (o Git atual grava
+# também remote.origin.tagopt = --no-tags; init sonda symlinks,
+# ignorecase, precomposeunicode e hidedotfiles conforme o sistema).
+# Qualquer outra chave local (core.sshCommand, core.worktree,
+# credential.helper, core.hooksPath, include.path/includeIf,
+# extensions.worktreeConfig, remote.origin.uploadpack/promisor...)
+# é comando ou redirecionamento plantado no destino e seria
+# executado/seguido pelo Git na atualização; valor fora do perfil
+# (fetch que apaga ref, mirror/bare falsos, tagopt com outra opção)
+# e chave duplicada (segunda url/fetch) idem. Autenticação legítima
+# vem do ambiente (SSH agent, Credential Manager global,
+# GIT_SSH_COMMAND), nunca da config local do espelho.
+_CONFIG_ESPELHO_VALORES = {
+    "core.repositoryformatversion": {"0", "1"},
+    "core.filemode": {"true", "false"},
+    "core.bare": {"true"},
+    "core.logallrefupdates": {"true", "false", "always"},
+    "core.hidedotfiles": {"true", "false", "dotgitonly"},
+    "core.symlinks": {"true", "false"},
+    "core.ignorecase": {"true", "false"},
+    "core.precomposeunicode": {"true", "false"},
+    "extensions.objectformat": {"sha1", "sha256"},
+    "extensions.refstorage": {"files", "reftable"},
+    "remote.origin.fetch": {"+refs/*:refs/*"},
+    "remote.origin.mirror": {"true"},
+    "remote.origin.prune": {"true", "false"},
+    "remote.origin.tagopt": {"--no-tags"},
+}
+# Sem estas o espelho não é o que o clone --mirror criou (url é
+# conferida contra o manifesto logo depois, antes da atualização).
+_CONFIG_ESPELHO_OBRIGATORIA = {
+    "core.bare", "remote.origin.url",
+    "remote.origin.fetch", "remote.origin.mirror",
+}
+# Chave sem "= valor" vale true no Git; só as booleanas do perfil.
+_CONFIG_ESPELHO_SEM_VALOR = {"core.bare", "remote.origin.mirror"}
+_SECAO_CONFIG = re.compile(
+    r'^\[([A-Za-z0-9.-]+)(?:[ \t]+"((?:[^"\\]|\\.)*)")?\][ \t]*([#;].*)?$'
+)
+_CHAVE_CONFIG = re.compile(r"^[ \t]*([A-Za-z][A-Za-z0-9-]*)[ \t]*(?:=(.*))?$")
+_VALOR_CONFIG = re.compile(r"^(\S+)(?:[ \t]+[#;].*)?$")
+_CHAVE_SEGURA = re.compile(r"^[a-z0-9][a-z0-9.-]{0,63}$")
+
+
+def _config_fora_do_perfil(nome: str, chave: str | None = None) -> None:
+    # Nomeia a chave recusada (nunca o valor, que pode trazer URL com
+    # credencial) para o diagnóstico não virar caixa-preta.
+    detalhe = (
+        f" ({chave})" if chave and _CHAVE_SEGURA.fullmatch(chave) else ""
+    )
+    raise RuntimeError(f"Config do espelho fora do perfil: {nome}{detalhe}.")
+
+
+def _validar_config_espelho(espelho: Path, nome: str) -> None:
+    """Config local do espelho só com o perfil do clone --mirror.
+
+    Leitura em texto puro, sem invocar o Git (invocar já seguiria
+    include/comando plantado): linha fora da gramática simples,
+    continuação de valor, chave fora do perfil, valor fora do perfil,
+    chave duplicada ou obrigatória ausente recusam antes de qualquer
+    operação.
+    """
+    try:
+        texto = (espelho / "config").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        raise RuntimeError(f"Config do espelho ilegível: {nome}.") from None
+    secao: str | None = None
+    vistas: set[str] = set()
+    for linha in texto.splitlines():
+        if not linha.strip() or linha.lstrip()[:1] in "#;":
+            continue
+        if linha.rstrip().endswith("\\"):
+            _config_fora_do_perfil(nome)
+        cabecalho = _SECAO_CONFIG.fullmatch(linha.strip())
+        if cabecalho:
+            base, subsecao = cabecalho.group(1).lower(), cabecalho.group(2)
+            secao = base if subsecao is None else f"{base}.{subsecao}"
+            continue
+        chave = _CHAVE_CONFIG.fullmatch(linha)
+        if secao is None or chave is None:
+            _config_fora_do_perfil(nome)
+        completa = f"{secao}.{chave.group(1).lower()}"
+        if completa in vistas:
+            _config_fora_do_perfil(nome, completa)
+        vistas.add(completa)
+        bruto = chave.group(2)
+        if completa == "remote.origin.url":
+            if bruto is None or not bruto.strip() or any(
+                ord(c) < 32 or ord(c) == 127 for c in bruto
+            ):
+                _config_fora_do_perfil(nome, completa)
+            continue
+        permitidos = _CONFIG_ESPELHO_VALORES.get(completa)
+        if permitidos is None:
+            _config_fora_do_perfil(nome, completa)
+        if bruto is None:
+            if completa not in _CONFIG_ESPELHO_SEM_VALOR:
+                _config_fora_do_perfil(nome, completa)
+            continue
+        valor = _VALOR_CONFIG.fullmatch(bruto.strip())
+        if valor is None or valor.group(1).lower() not in permitidos:
+            _config_fora_do_perfil(nome, completa)
+    ausentes = sorted(_CONFIG_ESPELHO_OBRIGATORIA - vistas)
+    if ausentes:
+        _config_fora_do_perfil(nome, ausentes[0])
+
+
+def _validar_espelho(espelho: Path, nome: str) -> None:
+    # Link simbólico em qualquer profundidade é seguido pelo Git
+    # (refs/heads, objects/<fanout>, hooks/<arquivo> escrevem/executam
+    # fora do destino), não só nas entradas de topo já recusadas antes.
+    for raiz, diretorios, arquivos in os.walk(espelho):
+        for entrada in (*diretorios, *arquivos):
+            if (Path(raiz) / entrada).is_symlink():
+                raise RuntimeError(
+                    f"Entrada do espelho é link simbólico: {nome}."
+                )
+    # Arquivos regulares que redirecionam o Git para fora do espelho:
+    # commondir troca o diretório Git e alternates faz o bundle incluir
+    # objetos de outro repositório.
+    if any(
+        (espelho / entrada).exists()
+        for entrada in (
+            "commondir", "config.worktree",
+            "objects/info/alternates", "objects/info/http-alternates",
+        )
+    ):
+        raise RuntimeError(f"Espelho redireciona para fora do destino: {nome}.")
+    _validar_config_espelho(espelho, nome)
+
+
 def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     inicio = time.monotonic()
     espelho = destino / f"{repositorio.nome}.git"
     if espelho.is_symlink():
         raise RuntimeError(f"Destino do espelho é link simbólico: {repositorio.nome}.")
     if espelho.exists():
-        # Qualquer entrada conhecida do espelho como link simbólico é
-        # seguida pelo Git (config/hooks executam, objects/refs escrevem
-        # fora do destino): recusa antes de qualquer operação no espelho.
         if any(
             (espelho / entrada).is_symlink()
             for entrada in ("HEAD", "config", "objects", "refs", "packed-refs", "hooks", "info")
@@ -175,6 +304,7 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
             raise RuntimeError(f"Entrada do espelho é link simbólico: {repositorio.nome}.")
         if not (espelho / "HEAD").is_file() or not (espelho / "config").is_file():
             raise RuntimeError(f"Destino existe mas não é um repositório Git: {repositorio.nome}.")
+        _validar_espelho(espelho, repositorio.nome)
         remoto = executar(["git", "remote", "get-url", "origin"], cwd=espelho)
         if remoto != repositorio.url:
             raise RuntimeError(f"URL do espelho {repositorio.nome} diverge do manifesto.")
@@ -275,7 +405,9 @@ def aplicar_retencao(
 ) -> dict[str, object]:
     """Dry-run por padrão; só apaga bundles datados do próprio repositório,
     fora da retenção, nunca o mais recente nem o snapshot recém-criado.
-    Arquivos com nome não reconhecido são preservados e listados."""
+    Arquivos com nome não reconhecido são preservados e listados. Bundle
+    corrompido (nome válido, conteúdo que não restaura) também não conta
+    como snapshot mantido nem autoriza apagar os reais."""
     reconhecidos: list[tuple[str, datetime]] = []
     nao_reconhecidos: list[str] = []
     agora = datetime.now(UTC)
@@ -294,10 +426,29 @@ def aplicar_retencao(
             nao_reconhecidos.append(arquivo.name)
         else:
             reconhecidos.append((arquivo.name, instante))
-    manter, remover = selecionar_retencao(reconhecidos, politica)
-    if protegido is not None and protegido in remover:
-        remover.remove(protegido)
-        manter.append(protegido)
+    # Bundle corrompido com nome/carimbo válidos também não conta: como
+    # "mais recente" válido ele autorizaria apagar os snapshots reais
+    # antigos e a retenção mínima ficaria só com lixo restaurável de
+    # nada. Só o conjunto manter precisa provar restauração (clone
+    # espelho + fsck em temporário, como no --verificar); quem não prova
+    # é preservado como não reconhecido e a seleção é refeita sem ele,
+    # até o manter inteiro ser restaurável. O excedente a remover não
+    # precisa provar nada para sair.
+    while True:
+        manter, remover = selecionar_retencao(reconhecidos, politica)
+        if protegido is not None and protegido in remover:
+            remover.remove(protegido)
+            manter.append(protegido)
+        invalidos = [
+            arquivo for arquivo in manter
+            if _bundle_restauravel(destino / arquivo) is None
+        ]
+        if not invalidos:
+            break
+        nao_reconhecidos.extend(invalidos)
+        reconhecidos = [
+            item for item in reconhecidos if item[0] not in invalidos
+        ]
     removidos: list[str] = []
     if aplicar:
         for arquivo in remover:
@@ -527,7 +678,11 @@ def verificar_saude(
         )
         executado_em = _instante_canonico(relatorio["executado_em"])
         itens = relatorio["repositorios"]
-        if executado_em is None or not isinstance(itens, list) or not itens:
+        duracao_total = relatorio["duracao_total_segundos"]
+        if (
+            executado_em is None or not isinstance(itens, list) or not itens
+            or not _metrica_valida(duracao_total)
+        ):
             raise ValueError("relatório sem repositórios ou sem instante canônico")
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         alertar(None, "relatorio_ilegivel", "Relatório mais recente corrompido ou incompleto.")
@@ -639,6 +794,37 @@ def verificar_saude(
         if snapshot_em is None:
             alertar(nome, "snapshot_sem_data", "Snapshot sem instante canônico registrado.")
             continue
+        # Cronologia do próprio relatório: o snapshot nasce durante a
+        # execução que o relatório encerra (executado_em é o fim, com a
+        # duração total registrada) e o RPO é a diferença declarada entre
+        # snapshot e último dado recuperável. Snapshot depois do fim da
+        # execução, antes do início dela ou RPO divergente das datas
+        # declaradas é evidência montada, não medição.
+        inicio_execucao = executado_em - timedelta(seconds=float(duracao_total))
+        if (
+            snapshot_em > executado_em + timedelta(seconds=1)
+            or snapshot_em < inicio_execucao - timedelta(seconds=2)
+        ):
+            alertar(
+                nome, "snapshot_fora_da_execucao",
+                "Snapshot fora do intervalo da execução registrada.",
+            )
+        ultimo_instante = _instante_canonico(ultimo_dado)
+        rpo_registrado = item.get("rpo_observado_segundos")
+        if (ultimo_dado is None) != (rpo_registrado is None):
+            alertar(
+                nome, "rpo_inconsistente",
+                "RPO e último dado recuperável divergem em presença.",
+            )
+        elif ultimo_instante is not None and _metrica_valida(rpo_registrado):
+            rpo_esperado = max(
+                0.0, (snapshot_em - ultimo_instante).total_seconds(),
+            )
+            if abs(float(rpo_registrado) - rpo_esperado) > 1.001:
+                alertar(
+                    nome, "rpo_inconsistente",
+                    "RPO registrado diverge das datas declaradas.",
+                )
         carimbo_snapshot = _instante_snapshot(nome, snapshot)
         if carimbo_snapshot is not None and abs(
             (snapshot_em - carimbo_snapshot).total_seconds(),
