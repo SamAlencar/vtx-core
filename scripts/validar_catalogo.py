@@ -134,6 +134,14 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "accesscode", "accesscodes", "mnemonic", "mnemonics",
     "recoverywords", "backupphrase", "loginpin", "confirmpin",
     "confirmationpin", "twofactorpin", "walletseedphrase",
+    # Revisao rodada 09:50 do lote 74: PIN de otp/totp/
+    # authenticator/carteira/banco, resposta de seguranca/
+    # recuperacao e passcode de login nomeiam o mesmo valor;
+    # contagem nao entra.
+    "otppin", "totppin", "authenticatorpin", "walletpin",
+    "bankpin", "securityanswer", "recoveryanswer",
+    "respostaseguranca", "respostarecuperacao", "loginpasscode",
+    "accesspasscode", "securitypasscode",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -304,8 +312,23 @@ PADROES_SENSIVEIS = [
         r"[\"'][a-z]+(?:\s+[a-z]+){2,}[\"']",
         # Revisao do lote 74: PIN composto rotulado e o mesmo
         # valor numerico; prosa sem digito passa.
-        r"(?i)\b(?:security|access|verification|mfa|backup)"
+        r"(?i)\b(?:security|access|verification|mfa|backup|otp|totp|"
+        r"authenticator|wallet|bank)"
         r"[ _-]?pin\s*[:=]\s*[\"']?\d{4,8}\b",
+        # Revisao rodada 09:50: passcode composto, resposta de
+        # seguranca/recuperacao entre aspas, codigo MFA/TOTP/2FA
+        # em portugues e PIN de acesso/seguranca/login idem;
+        # prosa sem valor/aspas passa.
+        r"(?i)\b(?:login|access|security)[ _-]?passcode\s*[:=]\s*"
+        r"[\"']?\d{4,8}\b",
+        r"(?i)\b(?:security|recovery)[ _-]answer\s*[:=]\s*"
+        r"[\"'][a-z]+(?:\s+[a-z]+)+[\"']",
+        r"(?i)\bc[o\u00f3]digo\s+(?:mfa|totp|2fa|otp)\s*[:=]\s*"
+        r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
+        r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,})\b",
+        r"(?i)\bpin\s+de\s+(?:acesso|seguran[c\u00e7]a|login|"
+        r"confirma[c\u00e7][a\u00e3]o)\s*[:=]\s*[\"']?\d{4,8}\b",
         # Atribuição em grafia JSON/YAML com chave entre aspas ou
         # seta é o mesmo segredo rotulado que a forma com igual.
         # Prefixo/sufixo no nome ("session_token", "token_value"),
@@ -380,6 +403,10 @@ PADROES_SENSIVEIS = [
         r"(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{16,}",
+        # Revisao rodada 09:50: codigo numerico de PIN/MFA/OTP/
+        # TOTP/passcode em query e o mesmo segredo em transito;
+        # valor curto de etapa (menos de 4 digitos) passa.
+        r"(?i)[?&](?:pin|mfa|otp|totp|passcode)=\d{4,8}(?![0-9A-Za-z])",
         # Segmento intermediário antes do opaco ("webhook/v1/...",
         # "webhook/beta/...", quantos forem) não muda o webhook com
         # segredo no caminho; sem opaco misto, configuração passa.

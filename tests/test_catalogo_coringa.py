@@ -873,6 +873,24 @@ class TestCatalogoCoringa(unittest.TestCase):
             + amostra + "5678",
             "https://example.invalid/cb?two_factor_" + "code="
             + amostra + "5678",
+            # Revisao rodada 09:50: PIN de otp/totp/authenticator/
+            # carteira/banco, resposta de seguranca/recuperacao,
+            # passcode de login, rotulos PT e query numerica.
+            {"otp_" + "pin": "1234"},
+            {"totp_" + "pin": "1234"},
+            {"authenticator_" + "pin": "1234"},
+            {"wallet_" + "pin": "1234"},
+            {"bank_" + "pin": "1234"},
+            {"security_" + "answer": "alfa beta"},
+            {"recovery_" + "answer": "alfa beta"},
+            {"login_" + "passcode": "123456"},
+            "otp " + "pin: 1234",
+            "login " + "passcode: 123456",
+            "security " + "answer: 'alfa beta'",
+            "c\u00f3digo MFA: 123456",
+            "PIN de acesso: 1234",
+            "https://example.invalid/cb?pin=" + "1234",
+            "https://example.invalid/cb?mfa=" + "123456",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -948,6 +966,12 @@ class TestCatalogoCoringa(unittest.TestCase):
                         "mnemonic_count": 1,
                         "login_pin_count": 1}},
             {"config": {"login_count": 2, "totp_enabled": True}},
+            {"config": {"otp_pin_count": 1, "wallet_pin_count": 1,
+                        "security_answer_count": 1}},
+            "security answer: documentada no cofre",
+            "codigo MFA: pendente de configuracao",
+            "PIN de acesso: obrigatorio no login",
+            "https://example.invalid/cb?pin=12",
             {
                 "config": {
                     "pin": "1.2.3",

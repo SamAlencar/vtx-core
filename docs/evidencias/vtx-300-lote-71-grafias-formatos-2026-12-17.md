@@ -532,3 +532,17 @@ andamento, 10 bloqueados intactos; só sintético.
 ## Ressincronização do revisor corretor — rodada das 09:50 de 2026-12-18 (redespacho)
 
 Branch ressincronizada em união sem reversão sobre a main atual pós-#783/#782 (arquivos e modos executáveis dos merges posteriores preservados; mestre só a nota da VTX-300; diário uma entrada `em andamento`; frequência em união, ids únicos; ROADMAP fora do diff, paridade no gate qualidade, sem edição manual). Declaração de reuso: reaproveitados `scripts/validar_catalogo.py`, `tests/test_catalogo_coringa.py`, esta evidência, `knowledge/INDEX.md`, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e `registro/frequencia-acesso/2026-12.jsonl`, todos úteis; nenhuma lacuna nova de skill/knowledge/script/template além das variantes do mesmo mecanismo sondadas nesta revisão. Parcial nomeada preservada: VTX-300 não concluída (`em andamento`), 10 bloqueados intactos (6 exclusões da matriz do lote 36, dono Samuel revogar, A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285, dono cada tarefa fechar com evidência). Sem A2 executada, custo, publicação, segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
+Sondagem limitada do revisor corretor (rodada das 09:50, só sintético)
+reproduziu escapes vizinhos do mesmo mecanismo e fechou no mesmo
+validador fail-closed: campo `otp_pin`/`totp_pin`/`authenticator_pin`/
+`wallet_pin`/`bank_pin`, `security_answer`/`recovery_answer` (e
+`resposta_seguranca`/`resposta_recuperacao`), `login_passcode`/
+`access_passcode`/`security_passcode`, rótulo PIN composto e passcode
+composto, resposta de segurança entre aspas, `código MFA` e
+`PIN de acesso` rotulados e código numérico de PIN/MFA/OTP/TOTP/
+passcode em query, sem sobrebloquear contagem, `totp_enabled`, prosa
+sem valor, versão nem query curta de etapa. Regressões sintéticas no
+mesmo teste (2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado; suíte
+completa e ruff no CI da HEAD final).
