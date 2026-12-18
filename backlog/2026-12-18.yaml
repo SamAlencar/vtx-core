@@ -273,6 +273,29 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       pós-#754 (9df34f40): entrada da VTX-292, mestre e
       frequência do #754 preservados.
+      Follow-up do produtor (rodada watchdog das 07:20 de
+      2026-12-18, PR #778) e correções dos revisores do #778
+      (rodadas das 07:20 e 08:05): variantes do mesmo mecanismo
+      reproduzidas só com sintético e fechadas no mesmo contrato
+      (quem escreveu sendo quem aprova, revisão sem efeito,
+      prazo/timeout/ausência liberando, aprovação
+      automática/tácita, trava/proteção reivindicadas operantes,
+      inglês do mecanismo, valores administrativos, homóglifos e
+      checklist pré-marcado), sem sobrebloquear prosa negada nem
+      plano futuro; evidência com declaração de reuso atualizada,
+      frequência em união ids únicos, ROADMAP fora do diff. Par
+      duplicado com o PR #777 (mesma tarefa e rodada) consolidado
+      neste pacote, com as variantes únicas do #777 incorporadas;
+      #777 fechado sem merge nem veredito duplicado. CI vermelho
+      do #778 corrigido (registro de frequência inválido) e
+      sincronização em união sem reversão sobre a main atual,
+      preservando a VTX-147. Parcial nomeada (não concluída)
+      aguardando preservada, etiqueta precisa do Samuel;
+      pendência inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227): ativar a trava só com identidade
+      distinta do revisor. Sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa;
+      só sintético.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
