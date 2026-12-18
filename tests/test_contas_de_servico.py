@@ -28,8 +28,8 @@ _CHECKLIST_MARCADO = re.compile(
     r"(?m)^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[[xX]\]|^\s*[\u2611\u2705]"
 )
 
-# Homóglifos cirílicos/gregos comuns: sem o mapa, "contа" com а
-# cirílico escapava de todos os padrões latinos.
+# Homóglifos cirílicos/gregos comuns: sem o mapa, a grafia com
+# letra cirílica escapava de todos os padrões latinos.
 _HOMOGLIFOS = str.maketrans(
     {
         "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
