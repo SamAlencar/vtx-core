@@ -1270,6 +1270,30 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                     for rotulo in rotulos
                 )
 
+        def numerico_valido(chave: str, valor: str) -> bool:
+            # Sufixo de tamanho só nas chaves de tamanho
+            # (size=1024k, logbsize=32k) e percentual só nas
+            # de fração do total; nas demais o valor é dígito
+            # puro (uid=1000k, uid=1000%, port=1k e
+            # codepage=437k passavam, e port=1k ainda quebrava
+            # o int() da faixa de porta em vez de recusar
+            # fail-closed).
+            if chave == "size":
+                padrao = r"\d+([kKmMgG]|%)?"
+            elif chave in {
+                "nr_inodes", "resize", "ratio",
+                "metadata_ratio", "unusable_cap",
+            }:
+                padrao = r"\d+%?"
+            elif chave in {
+                "logbsize", "allocsize", "pagesize",
+                "min_size", "max_inline",
+            }:
+                padrao = r"\d+[kKmMgG]?"
+            else:
+                padrao = r"\d+"
+            return re.fullmatch(padrao, valor) is not None
+
         return (
             not any(
                 "=" in parte
@@ -1345,31 +1369,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave not in chaves_valor_numerico
-                or re.fullmatch(
-                    # Sufixo de tamanho só nas chaves de tamanho
-                    # (size=1024k, logbsize=32k) e percentual só
-                    # nas de fração do total; nas demais o valor
-                    # é dígito puro (uid=1000k, uid=1000%,
-                    # port=1k e codepage=437k passavam, e
-                    # port=1k ainda quebrava o int() da faixa
-                    # de porta em vez de recusar fail-closed).
-                    r"\d+([kKmMgG]|%)?"
-                    if chave in {"size"}
-                    else r"\d+%?"
-                    if chave
-                    in {
-                        "nr_inodes", "resize", "ratio",
-                        "metadata_ratio", "unusable_cap",
-                    }
-                    else r"\d+[kKmMgG]?"
-                    if chave
-                    in {
-                        "logbsize", "allocsize", "pagesize",
-                        "min_size", "max_inline",
-                    }
-                    else r"\d+",
-                    valor,
-                )
+                or numerico_valido(chave, valor)
                 for chave, valor in valores.items()
             )
             and all(
