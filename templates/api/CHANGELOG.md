@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.7 — 2026-12-18
+
+- Follow-up do PR #748 (VTX-154, parcial nomeada): migração aditiva `20261218011000_vtx154_storage_expr_transitiva.sql` fecha variantes fora da HEAD mesclada — expressão de política direta do Storage invertida (`= false`) ou com literal concatenado passava como restrita a outro bucket, filiação transitiva a papel administrativo/`service_role` ou a papel com política direta escapava, `storage.objects`/`storage.buckets` sem RLS ou com dono cliente tornavam a política irrelevante e collation divergente mudava igualdade de status/papel/SHA-256; tudo aborta, sem sobrebloquear política de outro bucket como igualdade exata ou primeira conjunção do `AND`. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+
 ## 1.11.6 — 2026-12-18
 
 - Follow-up do PR #743 (VTX-154, parcial nomeada): migração aditiva `20261218004000_vtx154_dono_defaults_storage.sql` fecha variantes do ambiente pré-criado divergente que a conferência anterior não alcançava — tabela/função de dono cliente ou tipo/persistência divergente, coluna fora do contrato ou identity/generated, default divergente (reserva nascendo committed, uso pré-carregado, id fixo), FK com ação/referência/deferrable divergentes, papel cliente com bypassrls/superuser ou filiação administrativa e política permissiva de acesso direto em `storage.objects`/`storage.buckets` não restrita a outro bucket abortam. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).

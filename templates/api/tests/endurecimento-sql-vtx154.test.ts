@@ -32,6 +32,16 @@ const dono = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const storage = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218011000_vtx154_storage_expr_transitiva.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -155,5 +165,23 @@ describe("endurecimento SQL VTX-154", () => {
     expect(dono).not.toContain("drop table");
     expect(dono).not.toContain("delete from");
     expect(dono).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("expressão invertida, filiação transitiva e collation abortam (follow-up do PR #748)", () => {
+    for (const trecho of [
+      "collation divergente nas tabelas vtx_storage",
+      "a.attcollation <> 0",
+      "storage.objects/buckets sem rls ou com dono cliente",
+      "not c.relrowsecurity",
+      "filiação transitiva administrativa",
+      "with recursive alcanca(member, roleid)",
+      "política permissiva de acesso direto do cliente em storage.",
+      "capturado <> 'vtx-project-files'",
+      "fecha = length(expr)",
+    ]) {
+      expect(storage).toContain(trecho);
+    }
+    expect(storage).not.toContain("drop table");
+    expect(storage).not.toContain("delete from");
+    expect(storage).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });

@@ -27,6 +27,11 @@ MIGRACAO_DONO = (
     / "templates/api/supabase/migrations"
     / "20261218004000_vtx154_dono_defaults_storage.sql"
 )
+MIGRACAO_STORAGE = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218011000_vtx154_storage_expr_transitiva.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -166,6 +171,73 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         evidencia = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("dono, defaults, FK e Storage direto", evidencia)
         self.assertIn("20261218004000", DOC.read_text(encoding="utf-8"))
+
+    def test_storage_expr_transitiva_e_collation_abortam(self):
+        # Follow-up do PR #748: expressão invertida/concatenada,
+        # filiação transitiva, RLS/dono do Storage e collation.
+        fonte = MIGRACAO_STORAGE.read_text(encoding="utf-8")
+        baixo = "\n".join(
+            linha for linha in fonte.lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "collation divergente nas tabelas vtx_storage",
+            "a.attcollation <> 0",
+            "storage.objects/buckets sem rls ou com dono cliente",
+            "not c.relrowsecurity",
+            "filiação transitiva administrativa",
+            "with recursive alcanca(member, roleid)",
+            "política permissiva de acesso direto do cliente em storage.",
+            "capturado <> 'vtx-project-files'",
+            "fecha = length(expr)",
+        ):
+            self.assertIn(trecho, baixo)
+        self.assertNotIn("drop table", baixo)
+        self.assertNotIn("delete from", baixo)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", baixo)
+        )
+        # Espelho sintético dos padrões de expressão restrita.
+        def capturado(expr, coluna="bucket_id"):
+            padroes = (
+                rf"^\(?{coluna} = '([^']+)'(::text)?\)?$",
+                rf"^\(\(?{coluna} = '([^']+)'(::text)?\) AND ",
+                rf"^\(?'([^']+)'(::text)? = {coluna}\)?$",
+                rf"^\(\(?'([^']+)'(::text)? = {coluna}\) AND ",
+            )
+            for padrao in padroes:
+                achado = re.search(padrao, expr)
+                if achado:
+                    return achado.group(1)
+            return None
+
+        self.assertEqual(
+            capturado("(bucket_id = 'outro'::text)"), "outro"
+        )
+        self.assertEqual(
+            capturado(
+                "((bucket_id = 'outro'::text) AND "
+                "(auth.uid() IS NOT NULL))"
+            ),
+            "outro",
+        )
+        self.assertIsNone(
+            capturado("((bucket_id = 'outro'::text) = false)")
+        )
+        self.assertIsNone(
+            capturado(
+                "(((bucket_id = 'outro'::text) AND "
+                "(auth.uid() IS NOT NULL)) = false)"
+            )
+        )
+        self.assertIsNone(
+            capturado(
+                "(bucket_id = ('vtx-'::text || 'project-files'::text))"
+            )
+        )
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("expressão invertida", evidencia)
+        self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):
         # Espelho sintético do padrão gravado na migração: CR/LF e

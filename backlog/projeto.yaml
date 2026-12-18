@@ -1842,6 +1842,14 @@ tarefas:
     20261218004000_vtx154_dono_defaults_storage.sql (template api
     1.11.6), evidência atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel inalterada.
+    Follow-up do revisor do PR #748 em 2026-12-18 (parcial nomeada):
+    expressão de política direta do Storage invertida/concatenada,
+    filiação transitiva administrativa, storage.objects/buckets sem
+    RLS ou com dono cliente e collation divergente fora da HEAD
+    mesclada. Correção em migração aditiva
+    20261218011000_vtx154_storage_expr_transitiva.sql (template api
+    1.11.7), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

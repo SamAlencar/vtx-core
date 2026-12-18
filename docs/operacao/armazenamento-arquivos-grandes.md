@@ -211,7 +211,16 @@ deferrable divergentes, papel cliente com bypassrls/superuser ou
 filiação a papel administrativo/`service_role` e política
 permissiva de acesso direto em `storage.objects` (e
 update/delete em `storage.buckets`) não provadamente restrita a
-outro bucket abortam a migração. As migrações não foram aplicadas. Ver
+outro bucket abortam a migração. Follow-up do PR #748 (template api
+1.11.7): migração aditiva
+`20261218011000_vtx154_storage_expr_transitiva.sql` fecha a expressão
+de política direta invertida ou com literal concatenado que passava
+como restrita a outro bucket (só igualdade exata ou primeira
+conjunção do `AND` de topo passa), a filiação transitiva a papel
+administrativo/`service_role` ou com política direta,
+`storage.objects`/`storage.buckets` sem RLS ou com dono cliente e
+collation divergente nas colunas de texto. As migrações não foram
+aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).

@@ -1,0 +1,203 @@
+-- VTX-154: expressão de política do Storage invertida/concatenada,
+-- filiação transitiva, RLS/dono do Storage e collation divergente
+-- abortam (parcial nomeada, follow-up do PR #748). Migração aditiva,
+-- posterior a 20261218004000; artefato preparatório, aplicar somente
+-- após validação em ambiente dev autorizado. Não foi aplicada, não
+-- cria conta/bucket/chave e não toca dado real.
+--
+-- Variantes do mesmo mecanismo do ambiente pré-criado divergente,
+-- sondadas só com sintético sobre a HEAD mesclada do PR #748: a
+-- conferência de política direta aceitava qualquer expressão que
+-- contivesse `bucket_id = '<outro>'` sem `or`/`not`, então
+-- `(bucket_id = 'outro') = false` (vale para todo bucket diferente
+-- de 'outro', inclusive este) e
+-- `bucket_id = 'vtx-' || 'project-files'` (o literal capturado era
+-- só o primeiro pedaço) passavam como restritas a outro bucket, e
+-- conjunção legítima com `is not null` era sobrebloqueada pelo
+-- `not`. A filiação conferida era só direta: papel cliente membro
+-- de papel intermediário que é membro de `service_role` (ou de papel
+-- com política direta no Storage) escapava. As tabelas
+-- `storage.objects`/`storage.buckets` nunca eram conferidas: RLS
+-- desligado ou dono cliente nelas torna a política irrelevante. E
+-- coluna de texto com collation divergente (não determinística)
+-- muda igualdade de status/papel/SHA-256/chave sem mudar tipo.
+-- Tudo fecha abaixo abortando, sem aplicar a migração nem tocar
+-- dado real e sem sobrebloquear o ambiente do contrato: política
+-- de outro bucket como igualdade exata ou primeira conjunção do
+-- `AND` (inclusive com `is not null` depois), filiação comum,
+-- RLS ligado no Storage e collation padrão seguem aceitos.
+
+do $$
+declare
+  pol record;
+  expr text;
+  coluna text;
+  capturado text;
+  restrita boolean;
+  i integer;
+  profundidade integer;
+  em_literal boolean;
+  fecha integer;
+begin
+  -- Collation padrão nas colunas de texto do contrato: collation
+  -- não determinística iguala caixa/acento em status, papel,
+  -- SHA-256, chave e content-type por fora das constraints.
+  if exists (
+    select 1
+      from pg_catalog.pg_attribute a
+      join pg_catalog.pg_class c on c.oid = a.attrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public'
+       and c.relname in (
+         'vtx_storage_projects', 'vtx_storage_project_members',
+         'vtx_storage_upload_reservations', 'vtx_storage_objects'
+       )
+       and a.attnum > 0 and not a.attisdropped
+       and a.attcollation <> 0
+       and a.attcollation <> (
+         select oid from pg_catalog.pg_collation
+          where collname = 'default'
+            and collnamespace = 'pg_catalog'::regnamespace
+       )
+  ) then
+    raise exception 'collation divergente nas tabelas vtx_storage';
+  end if;
+
+  -- Tabelas do Storage com RLS ligado e dono fora do cliente:
+  -- sem RLS, ou com dono anon/authenticated (que ignora política
+  -- sem force), a conferência de políticas não protege nada.
+  if (
+    select count(*)
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'storage'
+       and c.relname in ('objects', 'buckets')
+  ) <> 2 or exists (
+    select 1
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_roles dono on dono.oid = c.relowner
+     where n.nspname = 'storage'
+       and c.relname in ('objects', 'buckets')
+       and (
+         not c.relrowsecurity
+         or dono.rolname in ('anon', 'authenticated', 'public')
+       )
+  ) then
+    raise exception 'storage.objects/buckets sem RLS ou com dono cliente fora do contrato';
+  end if;
+
+  -- Filiação transitiva a papel administrativo ou ao backend:
+  -- membro de papel intermediário herda os privilégios dele.
+  if exists (
+    with recursive alcanca(member, roleid) as (
+      select member, roleid from pg_catalog.pg_auth_members
+      union
+      select a.member, am.roleid
+        from alcanca a
+        join pg_catalog.pg_auth_members am on am.member = a.roleid
+    )
+    select 1
+      from alcanca a
+      join pg_catalog.pg_roles membro on membro.oid = a.member
+      join pg_catalog.pg_roles papel on papel.oid = a.roleid
+     where membro.rolname in ('anon', 'authenticated')
+       and papel.rolname in ('postgres', 'supabase_admin', 'service_role')
+  ) then
+    raise exception 'papel cliente com filiação transitiva administrativa fora do contrato';
+  end if;
+
+  -- Política permissiva direta no Storage só passa se cada
+  -- expressão for, na forma deparseada, a igualdade exata com
+  -- outro bucket ou essa igualdade como primeira conjunção do
+  -- AND de topo. Inversão (`= false`, `<> true`), concatenação
+  -- do literal e qualquer outra forma abortam; conjunção
+  -- legítima depois do AND (inclusive `is not null`) passa.
+  for pol in
+    with recursive alcanca(member, roleid) as (
+      select member, roleid from pg_catalog.pg_auth_members
+      union
+      select a.member, am.roleid
+        from alcanca a
+        join pg_catalog.pg_auth_members am on am.member = a.roleid
+    )
+    select p.schemaname, p.tablename, p.policyname, p.cmd,
+           p.qual, p.with_check
+      from pg_catalog.pg_policies p
+     where p.schemaname = 'storage'
+       and p.permissive = 'PERMISSIVE'
+       and (
+         p.tablename = 'objects'
+         or (p.tablename = 'buckets' and p.cmd in ('UPDATE', 'DELETE', 'ALL'))
+       )
+       and p.roles::text[] && (
+         array['public', 'anon', 'authenticated']
+         || coalesce(
+           (
+             select pg_catalog.array_agg(distinct papel.rolname)
+               from alcanca a
+               join pg_catalog.pg_roles membro on membro.oid = a.member
+               join pg_catalog.pg_roles papel on papel.oid = a.roleid
+              where membro.rolname in ('anon', 'authenticated')
+           ),
+           array[]::text[]
+         )
+       )
+  loop
+    coluna := case
+      when pol.tablename = 'objects' then 'bucket_id'
+      else 'id'
+    end;
+    restrita := (pol.qual is not null or pol.with_check is not null);
+    foreach expr in array array[pol.qual, pol.with_check]
+    loop
+      if expr is not null then
+        capturado := coalesce(
+          substring(expr from
+            '^\(?' || coluna || ' = ''([^'']+)''(::text)?\)?$'),
+          substring(expr from
+            '^\(\(?' || coluna || ' = ''([^'']+)''(::text)?\) AND '),
+          substring(expr from
+            '^\(?''([^'']+)''(::text)? = ' || coluna || '\)?$'),
+          substring(expr from
+            '^\(\(?''([^'']+)''(::text)? = ' || coluna || '\) AND ')
+        );
+        -- O grupo de topo precisa fechar no fim da expressão:
+        -- `((bucket_id = 'outro') AND (...)) = false` começa
+        -- igual à conjunção legítima, mas inverte o todo.
+        profundidade := 0;
+        em_literal := false;
+        fecha := null;
+        for i in 1 .. length(expr) loop
+          if em_literal then
+            if substring(expr from i for 1) = '''' then
+              if substring(expr from i + 1 for 1) = '''' then
+                i := i + 1;
+              else
+                em_literal := false;
+              end if;
+            end if;
+          elsif substring(expr from i for 1) = '''' then
+            em_literal := true;
+          elsif substring(expr from i for 1) = '(' then
+            profundidade := profundidade + 1;
+          elsif substring(expr from i for 1) = ')' then
+            profundidade := profundidade - 1;
+            if profundidade = 0 and fecha is null then
+              fecha := i;
+            end if;
+          end if;
+        end loop;
+        restrita := restrita
+          and capturado is not null
+          and capturado <> 'vtx-project-files'
+          and (fecha is null or fecha = length(expr));
+      end if;
+    end loop;
+    if not restrita then
+      raise exception 'política permissiva de acesso direto do cliente em storage.% fora do contrato: %',
+        pol.tablename, pol.policyname;
+    end if;
+  end loop;
+end;
+$$;

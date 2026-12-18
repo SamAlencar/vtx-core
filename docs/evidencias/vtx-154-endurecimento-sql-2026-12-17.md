@@ -223,6 +223,59 @@ localmente nesta sessão (declarado; CI integral na HEAD do PR e
 revisão independente são o gate). Migração não aplicada. Produtor
 não revisa nem mescla o próprio PR.
 
+## Follow-up do revisor do PR #748 (expressão invertida, filiação transitiva, RLS do Storage e collation)
+
+Rodada watchdog de 2026-12-18 00:50 (revisor corretor independente
+de Devi; PR #748 aprovado e mesclado como parcial nomeada).
+Sondagem sintética sobre a HEAD mesclada reproduziu variantes do
+mesmo mecanismo do ambiente pré-criado divergente que o PR #748 não
+alcançava:
+
+1. **Expressão de política invertida/concatenada:** a conferência
+   aceitava qualquer expressão contendo `bucket_id = '<outro>'`
+   sem `or`/`not`; `(bucket_id = 'outro') = false` vale para todo
+   bucket diferente de `outro`, inclusive este, e
+   `bucket_id = 'vtx-' || 'project-files'` capturava só o primeiro
+   pedaço do literal. Conjunção legítima com `is not null` era
+   sobrebloqueada pelo `not`.
+2. **Filiação transitiva:** só a filiação direta era conferida;
+   papel cliente membro de papel intermediário que é membro de
+   `service_role` herdava o backend, e política direta concedida ao
+   papel alcançado transitivamente escapava.
+3. **RLS/dono das tabelas do Storage:** `storage.objects` e
+   `storage.buckets` nunca eram conferidas; RLS desligado ou dono
+   cliente nelas torna a política irrelevante.
+4. **Collation divergente:** coluna de texto com collation não
+   determinística muda igualdade de status/papel/SHA-256/chave sem
+   mudar tipo nem nulidade.
+
+Correção em migração aditiva
+`20261218011000_vtx154_storage_expr_transitiva.sql` (template api
+1.11.7), sem editar as anteriores: política direta só passa com
+igualdade exata a outro bucket ou essa igualdade como primeira
+conjunção do `AND` de topo na forma deparseada, com o grupo de topo
+fechando no fim da expressão; filiação conferida por fecho
+transitivo; tabelas do Storage exigidas com RLS ligado e dono fora
+do cliente; collation padrão exigida nas colunas de texto. Sem
+sobrebloquear política de outro bucket, conjunção com
+`is not null`, filiação comum nem o ambiente do contrato
+(espelho sintético dos padrões: 8 formas conferidas localmente,
+incluindo inversão do `AND` inteiro). Regressões estruturais nos
+mesmos testes Python/Vitest, documento §10, changelog, inventário
+e INDEX atualizados, mestre/diário uma entrada `em andamento`,
+frequência do revisor. PostgreSQL real, pgTAP, RLS comportamental,
+suíte completa, ruff, typecheck e Vitest completos não rodados
+localmente nesta sessão (declarado; CI integral na HEAD do PR e
+revisão independente são o gate). Migração não aplicada. Produtor
+do follow-up não revisa nem mescla o próprio PR.
+
+Declaração de reuso deste follow-up: reaproveitados a migração e o
+contrato textual do PR #748, os mesmos testes Python/Vitest, a
+disciplina de migração aditiva e a evidência acima; nenhuma conta,
+bucket, chave ou agendamento novo. Lacuna: o deparse real do
+`pg_get_expr` e o comportamento RLS só se provam no projeto
+Supabase de desenvolvimento (pendência abaixo).
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto
