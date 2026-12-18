@@ -584,6 +584,52 @@ class TestSandboxAgente(unittest.TestCase):
                 sandbox_agente.validar_worktree(copia)
         docker.assert_not_called()
 
+    def test_revisor_recusa_montagem_nao_utf8_e_mountinfo_mascarado(self):
+        # Correção do revisor: o parser do mountinfo decodificava com
+        # errors="replace", então ponto de montagem com byte não UTF-8
+        # no nome virava U+FFFD, não casava com a raiz e bind mount do
+        # mesmo dispositivo escapava; mountinfo presente mas vazio/
+        # mascarado ou ilegível também não pode virar "sem montagem".
+        bruto_raiz = os.fsencode(self.temporary.name) + b"/c\xf3pia-sintetica"
+        os.mkdir(bruto_raiz)
+        copia = Path(os.fsdecode(bruto_raiz))
+        (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+        mountinfo = Path(self.temporary.name) / "mountinfo-sintetico"
+        mountinfo.write_bytes(
+            b"1 0 0:1 / / rw - ext4 /dev/sintetico rw\n"
+            b"2 1 0:1 / " + os.fsencode(copia.resolve()) + b" rw - ext4 /dev/sintetico rw\n"
+            b"3 1 0:1 / /tmp/com\\040espaco rw - ext4 /dev/sintetico rw\n"
+        )
+        pontos = sandbox_agente._pontos_de_montagem(mountinfo)
+        self.assertIn(copia.resolve(), pontos)
+        self.assertIn(Path("/tmp/com espaco"), pontos)
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            with patch(
+                "sandbox_agente._pontos_de_montagem", return_value=pontos
+            ):
+                with self.assertRaises(sandbox_codigo.SandboxError):
+                    sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+        docker.assert_not_called()
+        # Mountinfo mascarado/vazio, sem a montagem da raiz ou ilegível
+        # recusa; ausente (fora do Linux) segue conjunto vazio e o
+        # dispositivo da raiz contra o pai continua valendo.
+        vazio = Path(self.temporary.name) / "mountinfo-vazio"
+        vazio.write_bytes(b"")
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(vazio)
+        sem_raiz = Path(self.temporary.name) / "mountinfo-sem-raiz"
+        sem_raiz.write_bytes(b"1 0 0:1 / /tmp rw - ext4 /dev/sintetico rw\n")
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(sem_raiz)
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(Path(self.temporary.name))
+        self.assertEqual(
+            sandbox_agente._pontos_de_montagem(
+                Path(self.temporary.name) / "mountinfo-ausente"
+            ),
+            set(),
+        )
+
     def test_timeout_remove_container_e_preserva_falha(self):
         calls = []
 
