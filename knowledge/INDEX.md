@@ -437,3 +437,4 @@ Runbook operacional controlado: `docs/runbooks/rotacao-token-canal-decisoes.md`.
 A evidência delimita o ensaio offline e os bloqueios do E2E integrado
 (VTX-305/VTX-306). O validador canônico permanece
 `scripts/validar_decisoes_canal.py`; não duplicar validação.
+- [VTX-147 — separador forjado no mountinfo](../docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md): linha forjada com espaço/NBSP/tabulação crus truncando o ponto de montagem e campo omitido recusada fail-closed, nome legítimo com NBSP/U+2028/form feed aceito sem sobrebloqueio; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.
