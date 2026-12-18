@@ -188,7 +188,12 @@ _QUALIFICADORES_KEY = frozenset(
      # (vault_key, kms_key, root_key, backup_key; produtor).
      "vault", "kms", "data", "dados", "root", "raiz", "admin", "user",
      "mac", "authenticator", "totp", "otp",
-     "usuario", "backup", "recovery", "recuperacao"}
+     "usuario", "backup", "recovery", "recuperacao",
+     # TLS/SSL/certificado/formato/carteira/keystore e a mesma chave
+     # qualificada (tls_key, cert_key, pem_key, wallet_key; revisor
+     # rodada 09:50, pacote retido do produtor).
+     "tls", "ssl", "cert", "certificate", "certificado", "pem", "der",
+     "wallet", "carteira", "keystore", "truststore"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -364,14 +369,25 @@ def _chave_de_segredo(chave: str) -> bool:
     # sozinhos seguem genericos (prosa/contagem).
     if segmentos[-1] in {"phrase", "frase"} and any(
         seg in {"seed", "recovery", "recuperacao", "pass", "backup",
-                "mnemonic", "mnemonico", "wallet", "carteira"}
+                "mnemonic", "mnemonico", "wallet", "carteira",
+                # Frase privada/de assinatura/mestra/de chave e o
+                # proprio valor (private_phrase, signing_phrase,
+                # master_phrase, key_phrase; catch_phrase segue
+                # generico, revisor rodada 09:50).
+                "private", "privada", "signing", "assinatura", "master",
+                "mestra", "key", "chave", "secret", "segredo", "auth",
+                "encryption", "access", "acesso"}
         for seg in segmentos[:-1]
     ):
         return True
     if "seed" in segmentos and any(
         seg in {"private", "privada", "recovery", "recuperacao",
                 "backup", "master", "mnemonic", "mnemonico",
-                "wallet", "carteira", "auth", "key"}
+                "wallet", "carteira", "auth", "key",
+                # Seed de assinatura/segredo e o proprio valor
+                # (signing_seed; revisor rodada 09:50).
+                "signing", "assinatura", "secret", "segredo",
+                "encryption", "access", "acesso"}
         for seg in segmentos
     ):
         return True
@@ -408,6 +424,16 @@ def _chave_de_segredo(chave: str) -> bool:
         for i in range(len(segmentos) - 2)
     ):
         return True
+    # Valor de HMAC/MAC/seed/frase/material e o proprio valor
+    # (hmac_value, mac_value, seed_value, phrase_value,
+    # material_value; key_value/hash_value genericos seguem livres,
+    # revisor rodada 09:50).
+    if segmentos[-1] in {"value", "valor"} and len(segmentos) >= 2 and (
+        segmentos[-2] in {"hmac", "mac", "seed", "material"}
+        or segmentos == ["phrase", "value"]
+        or segmentos == ["frase", "valor"]
+    ):
+        return True
     # Codigo de autenticacao (auth_code, verification_code,
     # access_code, mfa_code) e credencial; code sozinho e generico.
     if segmentos[-1] in {"code", "codigo"} and any(
@@ -420,7 +446,9 @@ def _chave_de_segredo(chave: str) -> bool:
                 "autorizacao", "device", "dispositivo", "pairing",
                 "pareamento",
                 "invite", "convite", "factor", "fator", "one", "2fa",
-                "time"}
+                # pass_code e o mesmo passcode segmentado (revisor
+                # rodada 09:50).
+                "pass", "time"}
         for seg in segmentos[:-1]
     ):
         return True
@@ -430,7 +458,12 @@ def _chave_de_segredo(chave: str) -> bool:
         s in {"db", "database", "user", "usuario", "admin", "login",
               "system", "sistema", "root", "service", "servico",
               "account", "conta", "ftp", "ssh", "mail", "email",
-              "smtp", "proxy"}
+              # pass de keystore/truststore/carteira/cofre/chave/
+              # certificado/TLS e a mesma senha abreviada (revisor
+              # rodada 09:50).
+              "smtp", "proxy", "keystore", "truststore", "wallet",
+              "carteira", "vault", "cofre", "key", "chave", "cert",
+              "certificate", "certificado", "tls", "ssl"}
         for s in segmentos[:-1]
     ):
         return True
@@ -451,7 +484,13 @@ def _chave_metadado_de_segredo(chave: str) -> bool:
         _SEGMENTOS_NAO_SEGREDO
         | {"info", "meta", "metadata", "metadados", "details",
            "detail", "detalhes", "config", "settings", "options",
-           "properties", "attributes", "summary", "resumo"}
+           "properties", "attributes", "summary", "resumo",
+           # Formato apos chave qualificada nao mascara valor opaco
+           # (private_key_pem, api_key_txt; public_key_pem e
+           # verification_key_pem seguem livres porque o
+           # qualificador nao e de credencial, revisor rodada 09:50).
+           "pem", "der", "txt", "text", "texto", "json", "yaml", "yml",
+           "xml", "ini", "b64", "base64", "hex"}
     ):
         return False
     anteriores = segmentos[:-1]
@@ -531,6 +570,36 @@ def _normalizar(texto: str) -> str:
     """
     # ℀ (account of) é o mesmo @ ofuscado; o NFKD o viraria "a/c".
     texto = texto.replace("\u2100", "@")
+    # Separador simbolo fraco fora das faixas do padrao (circunflexo,
+    # crase, multiplicacao/divisao) e simbolo/numero de apresentacao
+    # que o NFKD dobra em letra/digito (circulado, sobrescrito, romano,
+    # ligadura, grau Celsius, fracao) sao o mesmo separador: por
+    # categoria/dobra, sem enumerar glifo, viram o separador fraco ja
+    # conhecido, que so conta com valor que parece credencial (prosa
+    # e enumeracao seguem livres; revisor rodada 09:50). Operadores
+    # ASCII com papel proprio ($ + < = > | ~) ficam.
+    def _separador_simbolo(caractere: str) -> str:
+        if caractere in "$+<=>|~" or ord(caractere) < 128 and (
+            caractere.isalnum() or caractere in " \t\n\r"
+        ):
+            return caractere
+        categoria = unicodedata.category(caractere)
+        dobra = unicodedata.normalize("NFKD", caractere)
+        if categoria[0] == "S" or categoria in ("No", "Nl"):
+            return "\u00a7"
+        if (
+            not caractere.isascii()
+            and dobra.isascii()
+            and dobra.isalnum()
+            and (
+                len(dobra) >= 2
+                or categoria not in ("Ll", "Lu", "Lt", "Nd")
+            )
+        ):
+            return "\u00a7"
+        return caractere
+
+    texto = "".join(_separador_simbolo(c) for c in texto)
     sem_ansi = _ANSI.sub("", texto)
     # Entidade HTML, percent-encoding, escape JSON (\uXXXX/\xXX),
     # CDATA e homóglifo cirílico/grego são o mesmo disfarce de grafia
@@ -728,15 +797,25 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # que parece credencial e a mesma atribuicao qualquer que seja o
     # nome do esquema (X-Token, Signed, Secret, futuro); esquema
     # descrito em prosa (valor sem cara de credencial) nao conta.
+    # Separador colado dos dois lados (Bearer=valor, Bearer,valor,
+    # Bearer;valor, Bearer|valor) ja e contado pela atribuicao comum
+    # como valor do Authorization; o generico so alcanca separador
+    # com espaco de um lado, sem duplicar (revisor rodada 09:50).
+    # Digest/MAC/Hawk tem padrao de parametro proprio abaixo e
+    # parametro direto (signature=/token=/mac=/hash=) ja conta pela
+    # atribuicao comum: fora do generico, sem duplicar.
     atribuicoes += [
         ("authorization", valor)
-        for valor in re.findall(
+        for esquema, valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"[A-Za-z][A-Za-z0-9._+-]*"
-            r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
+            r"([A-Za-z][A-Za-z0-9._+-]*)"
+            r"(?:\s+[:=,;|]?\s*|\s*[:=,;|]\s+)"
+            r"(?:response\s*=\s*)?(\S+)",
             texto,
         )
-        if _parece_credencial(valor)
+        if esquema.lower() not in {"digest", "mac", "hawk"}
+        and not re.match(r"(?i)(?:signature|token|mac|hash)=", valor)
+        and _parece_credencial(valor)
     ]
     # MAC/Hawk levam o valor no parametro mac=, nao logo apos o
     # esquema (o id= curto nao pode mascarar; revisor 07:20).
@@ -753,14 +832,27 @@ def contar_padroes(texto: str) -> dict[str, int]:
     ]
     # Digest com parametros antes de response= (username=..., o
     # generico acima so alcanca response= logo apos o esquema).
+    # Parametros separados por espaco sao o mesmo Digest
+    # (username=exemplo response=valor, sem virgula; revisor rodada
+    # 09:50). Parametro de assinatura/token direto ja conta pela
+    # atribuicao comum, sem duplicar aqui.
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?,\s*"
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
         if _parece_credencial(valor)
+    ]
+    # Digest opaco sem parametro (Digest valor) e a mesma atribuicao.
+    atribuicoes += [
+        ("authorization", valor)
+        for valor in re.findall(
+            r"(?i)\bauthorization\s*:\s*digest\s+(\S+)",
+            texto,
+        )
+        if "=" not in valor and _parece_credencial(valor)
     ]
     # Padrao literal apos leitura de referencia (getenv(...) or
     # "valor", process.env.CHAVE ?? "valor", Deno.env.get("CHAVE") ??
@@ -817,6 +909,40 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += re.findall(
         r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
     )
+    # Ternario com referencia generica por indice/atributo/chamada
+    # (config['api_key'] if cond else 'valor', settings.api_key if
+    # cond else 'valor') e ternario invertido (chave = cond ? 'valor'
+    # : referencia) sao a mesma atribuicao; referencia sem literal
+    # segue livre (revisor rodada 09:50).
+    for _m in re.finditer(
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        r"([A-Za-z][A-Za-z0-9_.-]*)"
+        r"|[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
+        r"\s+if\s+[^\n]*?\belse\s+"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
+    ):
+        _nome = _m.group(1) or _m.group(2) or _m.group(3)
+        if _nome.lower().endswith(("_key", "-key", ".key")):
+            _nome = "api_key"
+        if (_m.end(), _m.group(4)) in _fallback_vistos:
+            continue
+        _fallback_vistos.add((_m.end(), _m.group(4)))
+        atribuicoes.append((_nome, _m.group(4)))
+    atribuicoes += [
+        (m.group(1), m.group(2))
+        for m in re.finditer(
+            r"(?i)\b([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
+            r"[^\n;?]*\?\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)\s*:\s*"
+            r"(?:[A-Za-z_][A-Za-z0-9_.]*(?:\[[^\]]*\])?|\S+)",
+            texto,
+        )
+        if _chave_de_segredo(m.group(1))
+    ]
     # Fallback ternario e a mesma atribuicao; o Elvis generico
     # acima ja alcanca getenv(...) ?: literal, sem duplicar.
     atribuicoes += [
@@ -836,11 +962,17 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += re.findall(
         r"(?i)\b(\d+[a-z]+(?:[_-][a-z]+)+)\s*[:=]\s*(\S+)", texto
     )
-    # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05).
+    # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05);
+    # gerador/map sobre literais e a mesma concatenacao
+    # (''.join(x for x in (...)), ''.join(map(str, (...))); revisor
+    # rodada 09:50).
     atribuicoes += re.findall(
         r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
         r"(?:''|\"\"|'[^'\n]{0,3}'|\"[^\"\n]{0,3}\")\.join"
-        r"\(\s*[\[(]([^\])]*)[\])]\)",
+        r"\(\s*(?:[A-Za-z_][A-Za-z0-9_]*\s+for\s+"
+        r"[A-Za-z_][A-Za-z0-9_]*\s+in\s+"
+        r"|map\(\s*(?:[A-Za-z_][A-Za-z0-9_.]*|lambda[^,()]*),\s*)?"
+        r"[\[(]([^\])]*)[\])]\)",
         texto,
     )
     for chave, valor in atribuicoes:

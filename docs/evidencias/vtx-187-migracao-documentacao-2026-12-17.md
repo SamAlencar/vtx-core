@@ -575,3 +575,108 @@ e allowlist na sincronização, sem mudar classificação. Bloqueio
 nomeado inalterado, dono Samuel: destinos públicos; tornar privados
 ou autorizar expressamente a publicação. Parcial nomeada, não
 concluída; nenhum documento interno foi copiado.
+
+## Follow-up do produtor — rodada watchdog de 2026-12-18 06:50
+
+Sobre a main `5b9dd48a0e9ee3dec20007f214d07475d59827f4` (merge do
+PR #757), sincronizado em união sem reversão sobre a main
+`8fab22f791b80d0878bc7c99c958bf14fe83fbf3` (merge do PR #771, que
+avançou durante a produção tocando só mestre, diário e frequência
+compartilhados), sem PR aberto da VTX-187 ao conferir e com o pacote anterior
+do PR #759 já mesclado, a sondagem limitada de variantes do mesmo
+mecanismo (nota livre do manifesto em repositório público) reproduziu
+só com sintético escapes ainda abertos e os fechou no mesmo contrato
+`tests/test_vtx187_migracao.py`: ponto de outro alfabeto entre letras
+(médio, katakana, bullet e rúnico) separando domínio, e-mail ofuscado
+com `[a-t]`, credencial `client_secret`/`client secret`, `passcode`,
+`otp` e `pin` com valor, separador barra vertical ou cerquilha e
+parênteses com dígito no valor, ligação por "vale", documento com
+sublinhado e cartão com barra (só com dígito verificador/Luhn
+válidos), MAC com pontos, homóglifo eta na palavra-chave e formatos
+de token `dop_v1_`, `sbp_` e `pplx-`. Sem sobrebloquear pin de
+versão, segredo no cofre sem valor, bullet espaçado de lista, data
+com barras, nota comum, versão nem contagem (21 mutações novas
+recusadas, 4 notas legítimas novas aceitas, notas reais do manifesto
+sem bloqueio; 12/12 testes do contrato executáveis em árvore
+simulada locais, 3 testes de árvore real fora da simulação e ruff
+indisponível local declarado; CI integral decide na HEAD final).
+
+**Reuso do produtor:** manifesto, allowlist, teste contratual, esta
+evidência, mestre, diário e registro de frequência consultados e
+reaproveitados; nenhuma implementação duplicada, nenhuma
+reclassificação, cópia, remoção ou publicação. Bloqueio nomeado
+inalterado, dono Samuel: os destinos seguem públicos; a migração dos
+23 documentos internos só com destino privado ou autorização
+expressa de publicação dele. Parcial nomeada, não concluída; nenhum
+documento interno foi copiado. ROADMAP fora do diff, com paridade no
+gate qualidade, pois o status não mudou.
+
+## Revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 06:50
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada e os fechou no mesmo contrato:
+ponto de frase de outros alfabetos entre letras separando domínio
+(mianmar, etíope, armênio, khmer, mongol, siríaco, árabe, limbu, tai
+tham, vai e ponto acima), `pin`/`otp`/`passcode`/`client_secret` com
+valor ligado só por espaço ou por "vale"/"é", palavras-chave
+`mfa`/`2fa`/`cvv`/`cvc`, códigos de verificação/recuperação/backup/
+autenticação/segurança e frase semente/recuperação com valor,
+separadores til/ponto e vírgula/barra/maior/hífen com dígito no valor,
+formatos `r8_`/`sb_secret_`/`shpat_`/`SG.`/`sq0atp-`/`xapp-`/
+`ABIA`/`ACCA`/`dapi`, documento e cartão com dois pontos, ponto e
+vírgula, barra vertical ou mais (só com dígito verificador/Luhn
+válidos), MAC espaçado e grafias `passc0de`/`cIient_secret`, sem
+sobrebloquear pin de versão, otp/mfa/cvv sem valor, senha obrigatória
+com hífen, bullet/ponto espaçado, data, versão, contagem nem cartão
+sem Luhn (sondagem sintética sem escapes restantes nas variantes
+sondadas; testes do contrato de esquema/mutações/nota legítima 3/3 em
+árvore simulada, testes de árvore real fora da simulação, py_compile
+ok, ruff indisponível local declarado; CI integral decide na HEAD
+final).
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre,
+diário e registro de frequência consultados e reaproveitados; nenhuma
+implementação duplicada, reclassificação, cópia, remoção ou
+publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
+documentos internos só com destino privado ou autorização expressa
+de publicação dele. ROADMAP fora do diff, com paridade no gate
+qualidade, pois o status não mudou.
+
+## Segunda revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 07:20
+
+Sobre a HEAD `c94c32c04652a1ba1de3c771d8b3e16e28ba8335` (main
+`abd9eb0c57ac7ad99d3b48a459e2d995d46fae89`, CI 22/22 verde, sem
+comentários nem reviews), a sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes e os fechou no mesmo
+contrato: pontuação de frase de qualquer outro alfabeto (categoria Po
+a partir do armênio, mais o operador ponto) entre letras/dígitos
+separando domínio — varredura local de toda a categoria Po sem escape
+restante —, e-mail ofuscado `(a)`/`(.)`, separadores simbólicos
+novos (`»`, `*`, `@`, barra invertida e pares) com dígito no valor,
+palavras-chave compostas `api_secret`/`webhook_secret`/`signing_key`/
+`session_key`/`otp_code`/`sms_code`/`codigo_de_acesso` e
+`secret`/`chave`/`key` com valor, documento e cartão com `*`/`#`
+(só com dígito verificador/Luhn válidos) e MAC com sublinhado ou
+hífen entre grupos de quatro, sem sobrebloquear pontuação espaçada,
+contagem com vírgulas, segredo no cofre sem valor nem nota legítima
+(22 mutações novas recusadas, 6 notas legítimas novas aceitas, notas
+reais do manifesto sem bloqueio; 8/8 testes do contrato executáveis
+em árvore simulada, testes de árvore real fora da simulação,
+py_compile e YAML válidos, ruff indisponível local declarado; CI
+integral decide na HEAD final). Follow-up nomeado fora desta HEAD:
+formatos `AKID`/`LTAI`, `tan` com valor e `Digest` sem
+`Authorization`.
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre,
+diário e registro de frequência consultados e reaproveitados;
+nenhuma implementação duplicada, reclassificação, cópia, remoção ou
+publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
+documentos internos só com destino privado ou autorização expressa
+de publicação dele. ROADMAP fora do diff, com paridade no gate
+qualidade, pois o status não mudou.
+
+## Terceira revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 08:05
+
+Sobre a HEAD `e5eb14ef8cda332692c555806e2e2f428ee0e530` (CI 22/22 verde, branch atrás da main `552aa35ef89b7462810114c21637de0fc1dec657`; veredito do revisor dedicado do ChatGPT comentário 7838322149 aprovando como parcial nomeada em HEAD anterior `c94c32c0`, reconciliado sem duplicar), a sondagem limitada de variantes do mesmo mecanismo, só com sintético, reproduziu escapes — incluindo o follow-up nomeado da segunda revisão — e os fechou no mesmo contrato: formatos `AKID`/`LTAI`, `tan` com valor (dois pontos, vale, espaço), `Digest` sem `Authorization` (parâmetro com `=` ou valor após dois pontos/igual), `authenticator`/`authenticator_code`, `chave_pix`/`pix` e `service_account` com valor, `codigo`/`code` só com valor numérico e separadores `<`, `[` e `{` com dígito no valor, sem sobrebloquear `tan`/`digest`/`pix`/`service account` sem valor, `digest sha256`, `codigo: VTX-187`, tanque nem nota legítima (17 mutações novas recusadas, 9 notas legítimas novas aceitas, 27 notas reais do manifesto sem bloqueio; py_compile e YAML válidos, ruff indisponível local declarado; CI integral decide na HEAD final). Sincronização em união sem reversão sobre a main `552aa35e`.
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre, diário e registro de frequência consultados e reaproveitados; nenhuma implementação duplicada, reclassificação, cópia, remoção ou publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23 documentos internos só com destino privado ou autorização expressa de publicação dele. ROADMAP fora do diff, com paridade no gate qualidade, pois o status não mudou.

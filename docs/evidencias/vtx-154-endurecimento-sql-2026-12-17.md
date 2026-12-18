@@ -459,6 +459,66 @@ variantes recusadas, 11 legítimas aceitas) nos mesmos testes
 Python/Vitest. PostgreSQL real e ruff indisponíveis local
 declarados; CI integral é o gate na HEAD final exata.
 
+Follow-up do PR #756 em 2026-12-18 (produtor Devi, rodada
+watchdog das 08:05, parcial nomeada), só com sintético/espelho,
+sondando variantes restantes do mesmo mecanismo sobre a main
+do merge do PR #756: função `SECURITY DEFINER` executável pelo
+cliente com nome forjado `vtx_storage_*` fora das cinco do
+contrato ou em schema fora de `public` nem entrava nas
+candidatas, auxiliar chamado a partir de função do contrato ou
+de trigger também não; executor dinâmico restante
+(`plpy.execute_plan`/`prepare`/`cursor`, `pg.spi.*`,
+`execute_plan`) e executor citado como identificador entre
+aspas escapavam; barra antes da aspa em literal SQL comum e
+tag de dollar-quote com letra não ASCII escondiam o `execute`
+parametrizado da varredura, assim como comentário `#`, aspas
+triplas procedurais e f-string com expressão dinâmica;
+filiação concedida a `PUBLIC` alcançava todo papel; e trigger
+`SECURITY DEFINER` em `storage.objects`/`buckets` com função
+fora do schema `storage` disparava sob o dono. Fechado em
+migração aditiva nova
+`20261218084000_vtx154_secdef_restante.sql` (template api
+1.11.8), sem editar as anteriores: candidatas em qualquer
+schema não sistema com qualquer nome, só as cinco do contrato
+isentas e servindo de semente de alcance junto de trigger/event
+trigger, varredura lexical v2 ciente da linguagem (barra só em
+literal `E`/procedural, tag dollar não ASCII sem dígito
+inicial, identificador entre aspas preservado, `#`/aspas
+triplas procedurais), executores restantes e f-string
+dinâmica abortando fail-closed, filiação a `PUBLIC` e trigger
+`SECURITY DEFINER` do Storage fora do schema `storage`
+abortando. Sem sobrebloquear função limpa em outro schema,
+literal comum com barra, `execute` de literal estático,
+f-string sem expressão dinâmica, comentário comum nem trigger
+interno/do schema `storage`. Regressões estruturais e espelho
+sintético nos mesmos testes Python/Vitest. PostgreSQL real e
+ruff indisponíveis local declarados; CI integral é o gate na
+HEAD final exata.
+
+Revisão do PR #782 (revisor corretor independente, sondagem
+limitada de variantes do mesmo mecanismo só com sintético):
+overload com nome do contrato e assinatura diversa era isento
+só pelo nome nesta migração (assinatura exata via
+`regprocedure` agora), trigger em tabela fora das conferidas
+com EXECUTE revogado não era semente (trigger dispara sem
+EXECUTE do cliente; qualquer trigger não interno agora é
+semente), f-string com aspas duplas/triplas ou prefixo rf/fr,
+comentário `#` do PL/R, comentário `//`, template literal e
+template aninhado do PL/V8, long string/comentário longo do
+Lua e executor por indireção (`getattr(plpy, ...)` com nome
+partido/dinâmico, `__import__`, `loadstring`/`dofile`,
+`uplevel`, crase de comando do PL/Perl) escapavam do espelho
+sintético e fecham na mesma migração ainda não aplicada, sem
+sobrebloquear f-string/template sem expressão dinâmica,
+comentário comum, long string comum nem `getattr` de objeto
+comum. A correção também anota a linguagem PL/Python do caso
+`cursor.execute` do espelho, que a varredura v2 (barra só em
+procedural/E) escondia ao ser chamado como plpgsql.
+Follow-up nomeado fora desta HEAD: função referenciada só por
+policy/view/rule/default sem trigger nem EXECUTE do cliente, e
+strings/comentários das demais linguagens procedurais
+(PL/Perl `q{}`, PL/Tcl chaves, PL/R raw string).
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

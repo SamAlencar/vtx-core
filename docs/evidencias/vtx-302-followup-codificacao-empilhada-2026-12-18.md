@@ -53,3 +53,47 @@ O mesmo normalizador `_normalizar` agora repete, no máximo cinco vezes e até e
   dos quatro, credencial de leitura de alertas com 403 como lacuna nunca
   zero, escopo de logs/artefatos); só sintético, sem A2/custo/publicação/
   segredo/dado real ou pessoal/mudança administrativa.
+
+## Revisão corretora (rodada 09:50, redespacho)
+
+- HEAD despachada `3ea1f6b2` reconfirmada pela API (CI 22/22 verde,
+  0 comentários/reviews, etiqueta `precisa do Samuel`), atrás da
+  `main` pós-#773/#783/#782; sincronização em união sem reversão
+  (`.gitleaksignore` da `main` já é superconjunto dos fingerprints
+  sintéticos, mestre só a nota da VTX-302, diário uma entrada,
+  frequência em união, ROADMAP fora do diff/paridade no gate
+  qualidade, auditor 100755).
+- Sondagem limitada só sintética conferiu o pacote local retido do
+  produtor subagente e reproduziu escapes na HEAD despachada,
+  fechados no mesmo auditor sem duplicar achado: esquema
+  `Authorization` com `=`/vírgula/ponto-e-vírgula/pipe entre esquema
+  e valor (contagem única), `Digest` com parâmetros separados por
+  espaço e parâmetro de assinatura/token direto sem duplicar nome do
+  esquema nem parâmetro, chaves de frase privada/de assinatura/
+  mestra/de chave, seed de assinatura, valor de HMAC/MAC/seed/frase/
+  material, `pass_code`, `pass` de keystore/truststore/carteira/
+  cofre/chave/certificado/TLS e chave qualificada TLS/SSL/
+  certificado/PEM/DER/carteira, metadado de formato após chave
+  qualificada com valor opaco (`private_key_pem`, `api_key_txt`),
+  separador símbolo fraco fora das faixas anteriores e símbolo/
+  número de apresentação que o NFKD dobra em letra/dígito por
+  categoria/dobra sem enumerar glifo exigindo cara de credencial,
+  ternário com referência genérica por índice/atributo e ternário
+  invertido, e `join` com gerador/`map` sobre literais — sem
+  sobrebloquear referência sem literal, prosa, temperatura/
+  enumeração, `catch_phrase`, `key_value`/`hash_value` genéricos,
+  `public_key_pem`/`verification_key_pem`, caminho com dígito/hífen
+  nem referência de host.
+- Regressão nova: 52 positivos (exatamente um achado cada) e 16
+  controles negativos; suíte do arquivo 43/43 local em árvore
+  simulada, `py_compile`/YAML ok, ruff indisponível local declarado
+  (lint no CI integral da HEAD final exata).
+- Declaração de reuso do revisor: reaproveitados e úteis o auditor,
+  o contrato sintético, esta evidência, relatório, mestre/diário,
+  INDEX e esquema de frequência; nenhuma skill, knowledge, script ou
+  template novo; lacuna procurada e não achada além das variantes
+  acima. Pendências de Samuel inalteradas: B-09, intenção individual
+  dos quatro repositórios, credencial de leitura para alertas (403
+  segue lacuna, nunca zero) e escopo de logs/artefatos. Parcial
+  nomeada, `em andamento` preservado; só sintético, sem A2/custo/
+  publicação/segredo/dado real ou pessoal/mudança administrativa.

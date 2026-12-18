@@ -1265,3 +1265,102 @@ class TestDecodificacaoRecursivaFollowupVtx302(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:48],
                 )
+
+
+class TestRevisao785Rodada0950(unittest.TestCase):
+    def test_variantes_retidas_fecham_sem_duplicar(self):
+        # Pacote local retido do produtor (rodada 09:05) conferido pelo
+        # revisor: escapes na HEAD despachada fechados no mesmo
+        # auditor, cada positivo exatamente um achado.
+        valor = "synthetic" + "12345"
+        auth = "Author" + "ization"
+        esquema = "Bear" + "er"
+        positivos = [
+            f"{auth}: {esquema}={valor}",
+            f"{auth}: {esquema},{valor}",
+            f"{auth}: {esquema};{valor}",
+            f"{auth}: {esquema}|{valor}",
+            f"{auth}: Digest username=exemplo response={valor}",
+            f'{auth}: Digest username="exemplo" response="{valor}"',
+            f"{auth}: Digest signature={valor}",
+            f"{auth}: Digest token={valor}",
+            f"private_phrase = {valor}",
+            f"signing_phrase = {valor}",
+            f"master_phrase = {valor}",
+            f"key_phrase = {valor}",
+            f"signing_seed = {valor}",
+            f"hmac_value = {valor}",
+            f"mac_value = {valor}",
+            f"seed_value = {valor}",
+            f"phrase_value = {valor}",
+            f"material_value = {valor}",
+            f"pass_code = {valor}",
+            f"keystore_pass = {valor}",
+            f"truststore_pass = {valor}",
+            f"wallet_pass = {valor}",
+            f"vault_pass = {valor}",
+            f"key_pass = {valor}",
+            f"cert_pass = {valor}",
+            f"tls_pass = {valor}",
+            f"tls_key = {valor}",
+            f"ssl_key = {valor}",
+            f"cert_key = {valor}",
+            f"certificate_key = {valor}",
+            f"pem_key = {valor}",
+            f"der_key = {valor}",
+            f"wallet_key = {valor}",
+            f"private_key_pem = {valor}",
+            f"api_key_txt = {valor}",
+            f"signing_key_pem = {valor}",
+            f"api_key ^ {valor}",
+            f"api_key ` {valor}",
+            f"api_key \u00d7 {valor}",
+            f"api_key \u00f7 {valor}",
+            f"api_key \u2460 {valor}",
+            f"api_key \u24b6 {valor}",
+            f"api_key \u00b2 {valor}",
+            f"api_key \u2160 {valor}",
+            f"api_key \ufb01 {valor}",
+            f"api_key \u2103 {valor}",
+            f"api_key \u00bd {valor}",
+            f"api_key = config['api_key'] if cond else '{valor}'",
+            f"api_key = settings.api_key if cond else '{valor}'",
+            f"api_key = cond ? '{valor}' : config.api_key",
+            "api_key = ''.join(x for x in ('abc123', 'def456'))",
+            "api_key = ''.join(map(str, ('abc123', 'def456')))",
+            "api_key = '-'.join(x for x in ['abc123', 'def456'])",
+        ]
+        for texto in positivos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    contagens["atribuicao_nao_mascarada"], 1, texto[:48]
+                )
+
+    def test_variantes_retidas_nao_sobrebloqueiam(self):
+        valor = "synthetic" + "12345"
+        negativos = [
+            "api_key = config['api_key']",
+            "api_key = settings.api_key",
+            "api_key definida no cofre central",
+            "temperatura = 25 graus",
+            "item \u2460 da lista",
+            f"catch_phrase = {valor}",
+            f"key_value = {valor}",
+            f"hash_value = {valor}",
+            f"public_key_pem = {valor}",
+            f"verification_key_pem = {valor}",
+            f"public_key = {valor}",
+            "secret_file = /etc/app-2026/segredo.txt",
+            "host = config.host",
+            "api_key ^ definida no cofre",
+            "status \u00d7 ativo",
+            "api_key \u2460 definida no cofre",
+        ]
+        for texto in negativos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:48],
+                )
