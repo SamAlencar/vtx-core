@@ -304,7 +304,7 @@ _PADRAO_GRUPOS_NUMERICOS = re.compile(
 # faixa/lista de dimensoes (octeto invalido, unidade ou virgula)
 # continua legitima.
 _SEP_IP_MISTO = (
-    r"(?:[^\w\s\d]*)(x|×|[^\w\s\d]+|[^\W\d_]+(?:[-_][^\W\d_]+)*)"
+    r"(?:[^\w\s\d]*)(x|\u00d7|[^\w\s\d]+|[^\W\d_]+(?:[-_][^\W\d_]+)*)"
     r"(?:[^\w\s\d]*)"
 )
 _PADRAO_IP_MISTO_UM_NAO_X = re.compile(
@@ -610,18 +610,18 @@ def _varrer_texto(valor, caminho, erros):
             continue
         separadores = re.split(r"\d+", texto)[1:-1]
         limpos = [
-            re.sub(r"[^\w×]", "", sep, flags=re.UNICODE).lower()
+            re.sub(r"[^\w\u00d7]", "", sep, flags=re.UNICODE).lower()
             for sep in separadores
         ]
         # Dimensao com x em todos os separadores e faixa de dimensoes
         # (x, letra solta, x) nao sao documento reagrupado; a mistura
         # de IP e decidida pela regra propria abaixo.
-        if all(sep in ("x", "×") for sep in limpos):
+        if all(sep in ("x", "\u00d7") for sep in limpos):
             continue
         if (
             len(limpos) == 3
-            and limpos[0] in ("x", "×")
-            and limpos[2] in ("x", "×")
+            and limpos[0] in ("x", "\u00d7")
+            and limpos[2] in ("x", "\u00d7")
             and len(limpos[1]) == 1
             and limpos[1].isalpha()
         ):
@@ -653,10 +653,10 @@ def _varrer_texto(valor, caminho, erros):
         if re.match(r"\s*(?:mm|cm|km|m|pol|polegadas?)\b", depois, re.IGNORECASE):
             continue
         limpos = [
-            re.sub(r"[^\w×]", "", sep, flags=re.UNICODE).lower()
+            re.sub(r"[^\w\u00d7]", "", sep, flags=re.UNICODE).lower()
             for sep in separadores
         ]
-        nao_x = [sep for sep in limpos if sep not in ("x", "×")]
+        nao_x = [sep for sep in limpos if sep not in ("x", "\u00d7")]
         if nao_x:
             erros.append(f"{caminho}:identificador_pessoal_ip_misto")
             break
