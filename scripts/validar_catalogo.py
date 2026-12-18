@@ -98,6 +98,20 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "signingkeycode", "masterkeycode", "clientkeycode",
     "consumerkeycode", "sshkeycode", "pgpkeycode", "gpgkeycode",
     "jwtkeycode",
+    # Lote 74: codigo de verificacao/recuperacao/seguranca,
+    # PIN/OTP por id/numero/valor, CVV/CVC, numero de cartao e
+    # frase de recuperacao nomeiam o mesmo valor de credencial;
+    # contagem ("verification_count", "card_count") nao entra.
+    "pinid", "pinids", "pinnumber", "pinvalue", "otpid",
+    "authid", "authids", "mfacode", "mfacodes",
+    "verificationcode", "verificationcodes",
+    "recoverycode", "recoverycodes",
+    "backupcode", "backupcodes",
+    "securitycode", "securitycodes",
+    "codigoverificacao", "codigorecuperacao",
+    "codigoseguranca", "cvv", "cvc",
+    "cardnumber", "creditcard", "creditcardnumber",
+    "mnemonicphrase", "recoveryphrase", "seedphrase",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -110,7 +124,7 @@ PARTES_CREDENCIAL = {
     "credential", "credentials", "segredo", "segredos", "secreta", "secreto",
     "cookie",
     "cookies", "authorization", "pwd", "passphrase", "bearer",
-    "chave", "pass",
+    "chave", "pass", "cvv", "cvc",
 }
 CAMPOS_METADADO_CREDENCIAL = {
     "tokencount", "secretcount", "keycount", "passcount",
@@ -217,6 +231,14 @@ PADROES_SENSIVEIS = [
         r"ya29\.[A-Za-z0-9_-]{20,}",
         r"dckr_pat_[A-Za-z0-9_-]{16,}",
         r"xapp-[A-Za-z0-9-]{16,}",
+        # Lote 74: formato conhecido de outro provedor, sem
+        # atribuicao, e o mesmo segredo rotulado pelo prefixo.
+        r"sbp_[A-Za-z0-9]{20,}",
+        r"sb_secret_[A-Za-z0-9_-]{16,}",
+        r"gsk_[A-Za-z0-9]{20,}",
+        r"xai-[A-Za-z0-9_-]{20,}",
+        r"r8_[A-Za-z0-9]{20,}",
+        r"pplx-[A-Za-z0-9_-]{20,}",
         r"(?:AKIA|ASIA)[0-9A-Z]{16}",
         r"AIza[0-9A-Za-z_-]{20,}",
         r"xox[baprse]-[A-Za-z0-9-]{10,}",
@@ -228,6 +250,22 @@ PADROES_SENSIVEIS = [
         # Authorization com valor opaco, sem bearer/basic/token.
         r"(?i)\bauthorization\s*[:=]\s*[\"']?"
         r"[A-Za-z0-9._~+/=-]{12,}",
+        # Lote 74: esquema ApiKey e o mesmo Authorization opaco;
+        # codigo de verificacao/recuperacao/seguranca/MFA/PIN/OTP
+        # rotulado com valor numerico ou opaco misto longo idem
+        # (prosa sem digito ou valor curto de etapa passa), CVV/CVC
+        # rotulado e numero de cartao rotulado idem (placeholder
+        # sem digito passa).
+        r"(?i)\bauthorization\s*:\s*(?:api[_-]?key)\s+"
+        r"[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)\b(?:verification|recovery|backup|security|mfa|"
+        r"pin|otp|totp)[_-]?codes?\s*[:=]\s*[\[({\"'`]?\s*"
+        r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
+        r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,})\b",
+        r"(?i)\b(?:cvv|cvc)\s*[:=]\s*\d{3,4}\b",
+        r"(?i)\b(?:card|credit[_-]?card)[_-]?number\s*[:=]\s*"
+        r"(?:\d[ .-]?){11,18}\d\b",
         # Atribuição em grafia JSON/YAML com chave entre aspas ou
         # seta é o mesmo segredo rotulado que a forma com igual.
         # Prefixo/sufixo no nome ("session_token", "token_value"),
@@ -293,6 +331,12 @@ PADROES_SENSIVEIS = [
         # genérico com segmento opaco misto no caminho.
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
+        # Lote 74: codigo de autorizacao opaco misto longo em
+        # query e o mesmo segredo em transito; codigo curto ou
+        # promocional sem mistura longa passa.
+        r"(?i)[?&]code=(?=[A-Za-z0-9._~+/=-]*\d)"
+        r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{16,}",
         # Segmento intermediário antes do opaco ("webhook/v1/...",
         # "webhook/beta/...", quantos forem) não muda o webhook com
         # segredo no caminho; sem opaco misto, configuração passa.
@@ -300,6 +344,15 @@ PADROES_SENSIVEIS = [
         r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
+        # Lote 74: segmento opaco partido por ponto, com as duas
+        # partes mistas, e o mesmo segredo no caminho; slug de
+        # configuracao com versao ("assinatura.v2") passa.
+        r"(?i)/(?:webhooks?|hooks?)/"
+        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*"
+        r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
+        r"[A-Za-z0-9_-]{6,}\."
+        r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
+        r"[A-Za-z0-9_-]{6,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
         # parênteses ou código do país, com hífen/espaço.
         r"(?:\+55[\s.-]?)?\(\d{2}\)\s*\d{4,5}[-.\s]\d{4}\b",
@@ -319,6 +372,10 @@ PADROES_SENSIVEIS = [
         r"9[\s.-]\d{4}[-.\s]\d{4}\b",
         r"\(\d{2}\)\s*9[\s.-]\d{4}[-.\s]\d{4}\b",
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
+        # Lote 74: DDD formatado sem parenteses nem codigo do
+        # pais e o mesmo telefone brasileiro.
+        r"(?<!\d)\d{2}\s9\d{4}[-.]\d{4}\b",
+        r"(?<!\d)\d{2}\s[2-9]\d{3}[-.]\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -347,9 +404,11 @@ PADROES_SENSIVEIS = [
         r"\s*[\[({]\.[\])}]\s*)[A-Za-z]{2,}",
         # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
         r"(?i)[A-Za-z0-9._%+-]+\s*"
-        r"(?:\[at\]|\(at\)|\{at\}|<at>|\barroba\b|@)\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|<at>|\[arroba\]|\(arroba\)|"
+        r"\{arroba\}|<arroba>|\barroba\b|@)\s*"
         r"[A-Za-z0-9-]+\s*"
-        r"(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\bdot\b|\bponto\b)\s*"
+        r"(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\bdot\b|"
+        r"\[ponto\]|\(ponto\)|\{ponto\}|<ponto>|\bponto\b)\s*"
         r"[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
@@ -426,7 +485,7 @@ def _contem_documento(texto):
     # "x" entre grupos ("123x456x...") também separa o mesmo
     # identificador; dimensão/versão sem dígito verificador passa.
     separacao = re.compile(
-        r"(?:[ \t]*(?:[^\w\s]|_|[xXyY]))+[ \t]*|[ \t]+"
+        r"(?:[ \t]*(?:[^\w\s]|_|[xXyYzZ]))+[ \t]*|[ \t]+"
     )
     for indice in range(len(grupos)):
         digitos = ""

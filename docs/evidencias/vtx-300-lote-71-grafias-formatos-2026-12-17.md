@@ -285,3 +285,55 @@ revisor atualizados. ROADMAP sem diff esperado, paridade no gate de
 qualidade, não editado manualmente. Sem A2, custo, publicação, segredo,
 dado real/pessoal ou mudança administrativa. VTX-300 segue parcial/em
 andamento, 10 bloqueados intactos, A2-2026-003 não executada.
+
+## Lote 74 — follow-up do lote 73 mesclado (2026-12-18)
+
+O lote 73 foi aprovado e mesclado por revisor independente no
+PR #755 (merge `0f72302e`); nenhum PR VTX-300 aberto ao conferir
+a main `594b7e08` (merge do PR #761), sem duplicar despacho.
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+ainda escapando: campo `pin_id`/`pin_number`/`pin_value`,
+`mfa_code`, `verification_code`, `recovery_code`, `backup_codes`,
+`security_code`, `cvv`/`cvc`, `card_number`/
+`credit_card_number`, `recovery_phrase`/`seed_phrase` e
+`otp_id`/`auth_id`; atribuição equivalente com valor numérico ou
+opaco misto longo e esquema `Authorization: ApiKey`; formato de
+provedor `sbp_`/`sb_secret_`/`gsk_`/`xai-`/`r8_`/`pplx-`;
+webhook com segmento opaco partido por ponto (duas partes
+mistas); código de autorização opaco misto longo em query
+(`?code=`); telefone brasileiro com DDD formatado sem parênteses
+nem código do país; e-mail `(arroba)`/`(ponto)` e
+`[arroba]`/`[ponto]`; identificador válido com separador `z`.
+Fechadas fail-closed no mesmo validador, sem sobrebloquear
+versão com `z`, prosa de código de verificação/recuperação sem
+valor, CVV obrigatório, cartão mascarado, slug de webhook de
+configuração com versão, código promocional curto, contagem
+(`card_count`/`verification_count`), `client_id` nem chave
+pública; regressões sintéticas no mesmo teste, valores montados
+em tempo de execução. Local: 2/2 testes de grafias/formatos em
+árvore simulada e `py_compile` ok; ruff indisponível local
+(declarado), suíte completa e ruff no CI da HEAD deste PR.
+Follow-up nomeado fora desta HEAD: identificador com outra letra
+solta entre grupos (ex.: `a`) não foi generalizado, pelo risco de
+sobrebloquear fragmentos hexadecimais/SHA por acúmulo de grupos;
+telefone contínuo só com DDD, sem formatação nem país, idem pelo
+risco de número comum de 11 dígitos. Reaproveitados o mesmo
+validador, teste coringa, evidência, INDEX e registro de
+frequência; nenhum validador paralelo, nenhuma skill/template
+novo procurado e não encontrado além dos já declarados nos lotes
+71/72/73. ROADMAP sem diff esperado (status, título e entregável
+inalterados), paridade no gate de qualidade, não editado
+manualmente. VTX-300 segue parcial/em andamento: 10 bloqueados
+intactos (6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285, dono
+cada tarefa fechar com evidência). Sem A2 executada, custo,
+publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético. Produtor deste lote não revisa nem
+mescla o próprio PR.
+
+Sincronização do produtor antes da abertura: a main avançou
+com o merge do PR #757 (VTX-097) durante a produção; pacote
+reaplicado em união sem reversão sobre a main `5b9dd48a`
+(mestre só o acréscimo do lote 74, diário uma entrada
+`em andamento`, INDEX só o acréscimo, frequência em união
+347 registros ids únicos preservando linhas originais).

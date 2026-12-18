@@ -747,6 +747,55 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Lote 74 (18/12/2026; follow-up do lote 73 mesclado no
+        # PR #755): variantes do mesmo mecanismo ainda escapavam
+        # -- campo de codigo de verificacao/recuperacao/seguranca,
+        # PIN/OTP por id/numero/valor, CVV/CVC, numero de cartao e
+        # frase de recuperacao; atribuicao equivalente e esquema
+        # ApiKey; formato de outro provedor; webhook com segmento
+        # opaco partido por ponto; codigo de autorizacao em query;
+        # telefone com DDD formatado sem parenteses/pais; e-mail
+        # (arroba)/(ponto); identificador com separador "z".
+        for valor in (
+            "z".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            {"config": {"pin_" + "number": opaco}},
+            {"config": {"pin_" + "id": opaco}},
+            {"config": {"mfa_" + "code": opaco}},
+            {"config": {"verification_" + "code": opaco}},
+            {"config": {"recovery_" + "code": opaco}},
+            {"config": {"backup_" + "codes": opaco}},
+            {"config": {"security_" + "code": opaco}},
+            {"config": {"cv" + "v": opaco}},
+            {"config": {"card_" + "number": opaco}},
+            {"config": {"recovery_" + "phrase": opaco}},
+            {"config": {"seed_" + "phrase": opaco}},
+            {"config": {"otp_" + "id": opaco}},
+            "verification_" + "code = 482910",
+            "recovery_" + "code: " + amostra,
+            "mfa_" + "code=482910",
+            "pin_" + "code = 4829",
+            "otp_" + "code = 482910",
+            "cv" + "v: 123",
+            "security_" + "code = 1234",
+            "card_" + "number = 4111 1111 1117 1111",
+            "Authori" + "zation: ApiKey " + amostra,
+            "sb" + "p_" + amostra + amostra,
+            "sb_" + "secret_" + amostra + amostra,
+            "gs" + "k_" + amostra + amostra,
+            "xa" + "i-" + amostra + amostra,
+            "r" + "8_" + amostra + amostra,
+            "pp" + "lx-" + amostra + amostra,
+            "https://example.invalid/web" + "hook/"
+            + "abc12345.def67890",
+            "https://example.invalid/callback?co" + "de="
+            + amostra + "5678",
+            "11 98765-" + "4321",
+            "11 3456-" + "7890",
+            "contato (arroba) exemplo (ponto) com",
+            "contato[arroba]exemplo[ponto]com",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -786,6 +835,18 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/"
             + "/".join("seg" + str(i) for i in range(12))
             + "/configuracao",
+            "versao 1z2z3 do documento",
+            "verification_" + "code: etapa2 do fluxo",
+            "recovery_" + "code: documentado no cofre",
+            "cv" + "v: obrigatorio no checkout",
+            "card_" + "number: exemplo mascarado",
+            "https://example.invalid/webhook/assinatura.v2",
+            "https://example.invalid/webhook/config-v2.final",
+            "https://example.invalid/callback?code=promocao2026",
+            "recovery: procedimento documentado",
+            {"config": {"client_id": "exemplo",
+                        "card_count": 3,
+                        "verification_count": 2}},
             {
                 "config": {
                     "pin": "1.2.3",

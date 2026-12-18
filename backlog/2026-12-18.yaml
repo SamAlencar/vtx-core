@@ -995,3 +995,38 @@ tarefas:
       HEAD final, veredito citando a HEAD e merge com
       merged=true. Pendência VTX-094 segue com Samuel;
       parcial preservada.
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Lote 74 parcial nomeada (não concluída), 2026-12-18,
+      rodada watchdog das 06:05; lote 73 mesclado no PR #755,
+      main 594b7e08 sem PR VTX-300 aberto ao conferir, produtor
+      anterior interrompido sem efeito externo. Variantes
+      sintéticas do mesmo mecanismo fechadas fail-closed no
+      mesmo validador: campo pin_id/mfa_code/
+      verification_code/recovery_code/backup_codes/
+      security_code/cvv/card_number/recovery_phrase/
+      seed_phrase/otp_id, atribuição equivalente e
+      Authorization ApiKey, formato sbp_/sb_secret_/gsk_/
+      xai-/r8_/pplx-, webhook com segmento opaco partido por
+      ponto, código de autorização em query, telefone com DDD
+      formatado sem parênteses/país, e-mail (arroba)/(ponto) e
+      identificador com separador z, sem sobrebloquear versão,
+      prosa sem valor, slug de configuração, código
+      promocional, contagem nem client_id. Regressão sintética
+      no teste coringa (2/2 locais, py_compile ok, ruff
+      indisponível local declarado; CI é o gate), evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-300-lote-71-grafias-formatos-2026-12-17.md,
+      INDEX e frequência do produtor no mesmo pacote. ROADMAP
+      sem diff esperado, paridade no gate de qualidade, sem
+      edição manual. Pendência nomeada inalterada: 10
+      bloqueados intactos (6 exclusões do lote 36, dono Samuel
+      revogar, A2-2026-003 não executada; VTX-251/VTX-147/
+      VTX-292/VTX-285, dono cada tarefa fechar com evidência).
+      Sem A2 executada, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa; só sintético.
+      Produtor não revisa nem mescla o próprio PR.
