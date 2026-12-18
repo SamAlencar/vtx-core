@@ -3359,3 +3359,54 @@ tarefas:
       publicação/segredo/dado real ou pessoal/mudança
       administrativa; só sintético. VTX-300 segue parcial/
       em andamento, não concluída.
+  - id: VTX-252
+    titulo: "Varredura de segredos no histórico completo"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 19:20
+      de 2026-12-18 sobre a main
+      dda13fd300ab, fila com 3 PRs
+      abertos (#804 VTX-187, #803 VTX-172, #763 VTX-227), abaixo
+      do teto WIP de 4; tarefa disjunta escolhida por ter passo
+      nomeado executável sem A2: o redisparo pós-merge nomeado na
+      evidência de supressão de 2026-12-17. Workflow
+      somente-leitura disparado pela API guardado pela HEAD exata
+      da main, run 50402821878: plataforma-projetos (7fa44ca0,
+      61 commits), 4medco-med-hub (30b98e3a, 20) e painel-central
+      (aeae7ccb, 114) revalidados com zero achados sem supressão
+      controlada pelo alvo; job do vtx-acompanhamento
+      (155509381401) falhou com código 1 sem nenhuma linha
+      sanitizada, porque o shell do passo roda com bash -e e a
+      captura solta do código do scanner abortava antes do
+      sanitizador e da limpeza do relatório/log brutos, mesmo
+      padrão na captura do sanitizador. Correção no mesmo
+      workflow: captura com || nas duas saídas, regressão
+      executável sob bash -e para códigos 0, 1 e 2, 22/22 testes
+      dos dois arquivos da VTX-252 locais em árvore simulada,
+      YAML válido, py_compile ok, ruff indisponível local
+      declarado, evidência com declaração de reuso em
+      docs/evidencias/vtx-252-redisparo-2026-12-18.md, frequência
+      do produtor registrada, ROADMAP fora do diff (status
+      inalterado, paridade no gate qualidade). Nenhum valor de
+      segredo lido, impresso ou registrado; resultado do
+      vtx-acompanhamento desconhecido, sem reivindicar zero nem
+      achado real. Pendências nomeadas: novo redisparo pós-merge
+      do conserto (coordenação), escopo de repositórios de
+      clientes e rotação de eventual achado (Samuel, A2). Sem A2
+      executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa/de visibilidade. Produtor
+      não mescla nem revisa o próprio PR; branch congelada após
+      abrir. Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI integral
+      na HEAD final exata e dá veredito.
+      Revisão independente do PR #807: sondagem sintética de
+      variantes do mesmo mecanismo corrigiu no mesmo PR o
+      mkdir do Gitleaks sem guarda (agora || exit 2) e a
+      limpeza rm -f sem guarda, que mascararia o código do
+      sanitizador sob bash -e (falha vira erro sanitizado
+      nomeado, 0 vira 2 e 1/2 preservados), com regressão
+      estendida e evidência atualizada; etiqueta precisa do
+      Samuel aplicada. Parcial nomeada preservada, pendências
+      inalteradas.
