@@ -1197,6 +1197,14 @@ class TestSandboxAgente(unittest.TestCase):
             # afid/cruid/creator numéricos e forma de flag de
             # chave de nome/caminho/endereço), nos dois campos.
             b"2 1 0:1 / /tmp/copia rw,mountvers=x\n",
+            # Endereços NFS malformados que a regex permissiva
+            # aceitava: octeto IPv4 fora da faixa, IPv6 inválido
+            # e grafia numérica Unicode.
+            b"2 1 0:1 / /tmp/copia rw,addr=192.0.2.999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,clientaddr=2001:db8::zz\n",
+            b"2 1 0:1 / /tmp/copia rw,mountaddr=999.1.1.1\n",
+            "2 1 0:1 / /tmp/copia rw,addr=１２７.0.0.1\n".encode(),
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,addr=x\n",
             b"2 1 0:1 / /tmp/copia rw,clientaddr=x\n",
@@ -1466,6 +1474,10 @@ class TestSandboxAgente(unittest.TestCase):
             b" - overlay overlay"
             b" rw,lowerdir=/a:/b,subvol=/a,name=sintetico,"
             b"device=/dev/sintetico\n"
+            + b"77 1 0:5 / /tmp/nfs-dns rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,addr=storage.example.test,"
+            b"clientaddr=2001:db8::1,mountaddr=192.0.2.1\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
