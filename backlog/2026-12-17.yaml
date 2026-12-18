@@ -567,6 +567,12 @@ tarefas:
       fechado no mesmo contrato com regressões sintéticas, sem
       sobrebloquear details nem entidade comum. Restante
       inalterado acima.
+      Revisão do PR #733 já mesclado em 2026-12-18: sondagem
+      sintética reproduziu destino escondido em script inline,
+      manipulador de evento, destinos de plugin/applet/SMIL e
+      image() em CSS — fechados em follow-up nomeado no mesmo
+      contrato, sem sobrebloquear details, gradiente nem
+      atributo data-. Restante inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
