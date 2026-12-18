@@ -1,0 +1,135 @@
+"""VTX-154: contrato do endurecimento SQL (parcial nomeada).
+
+A migração não foi aplicada: persistência real depende do projeto
+Supabase Free de desenvolvimento ainda não identificado por Samuel.
+Este contrato trava o SQL fail-closed, a documentação e a
+reconciliação sem alegar execução PostgreSQL/RLS real.
+"""
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRACAO = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261217230000_vtx154_endurecimento_sql.sql"
+)
+TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
+DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
+EVIDENCIA = (
+    ROOT / "docs/evidencias/vtx-154-endurecimento-sql-2026-12-17.md"
+)
+
+
+class TestEndurecimentoSqlVTX154(unittest.TestCase):
+    def test_migracao_fail_closed(self):
+        fonte = MIGRACAO.read_text(encoding="utf-8")
+        baixo = "\n".join(
+            linha for linha in fonte.lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "p_size_bytes > 50000000",
+            "p_verified_size_bytes > 50000000",
+            "size_bytes between 1 and 50000000",
+            "expires_at <= created_at + interval '2 hours 15 minutes'",
+            "'^[0-9]{1,8}$'",
+            "[[:cntrl:]]",
+            "for share;",
+            "vtx_storage_objects_object_key_padrao",
+            "vtx_storage_objects_content_type_mime",
+            # Correção do revisor: constraint homônima fraca não vale
+            # pelo nome; chave presa ao próprio projeto; RLS, grants
+            # e políticas reafirmados; bucket com limite positivo.
+            "drop constraint if exists vtx_storage_reservations_size_teto",
+            "drop constraint if exists vtx_storage_objects_object_key_padrao",
+            "object_key ~ ('^' || project_id::text || '/",
+            "file_size_limit between 1 and 50000000",
+            "force row level security",
+            "revoke all on table public.vtx_storage_objects",
+            "drop policy if exists vtx_storage_objects_member_select",
+            "política inesperada nas tabelas vtx_storage",
+        ):
+            self.assertIn(trecho, baixo)
+        # Cinco funções SECURITY DEFINER, todas com search_path fechado.
+        self.assertEqual(baixo.count("security definer"), 5)
+        self.assertEqual(baixo.count("set search_path = pg_catalog"), 5)
+        self.assertNotIn("set search_path = pg_catalog, public", baixo)
+        # Sem confiar em constraint homônima nem abrir escrita cliente.
+        self.assertNotIn("pg_catalog.pg_constraint", baixo)
+        self.assertEqual(baixo.count("drop constraint if exists"), 6)
+        self.assertEqual(baixo.count("force row level security"), 4)
+        self.assertEqual(baixo.count("drop policy if exists"), 4)
+        self.assertIsNone(
+            re.search(r"grant (insert|update|delete|all)[^;]*to authenticated", baixo)
+        )
+        # Sem destruição nem abertura para papel cliente.
+        self.assertNotIn("drop table", baixo)
+        self.assertNotIn("delete from", baixo)
+        self.assertIsNone(
+            re.search(r"grant execute[^;]*to (public|anon);", baixo)
+        )
+
+    def test_content_type_mime_recusa_controle(self):
+        # Espelho sintético do padrão gravado na migração: CR/LF e
+        # espaço livre não são MIME válido; parâmetro simples é.
+        padrao = re.compile(
+            r"^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+"
+            r"(; ?[A-Za-z0-9!#$&^_.+-]+="
+            r"(?:[A-Za-z0-9!#$&^_.+-]+|\"[^\"\\]{1,64}\"))*$"
+        )
+        for valido in (
+            "application/pdf",
+            "text/plain; charset=utf-8",
+            'text/plain; nome="relatorio final"',
+        ):
+            self.assertIsNotNone(padrao.match(valido), valido)
+        for invalido in (
+            "text/plain\r\nx-injetado: 1",
+            "text/plain; charset=utf-8\r\nx: y",
+            "text plain",
+            "/pdf",
+            "application/",
+            "application/pdf;",
+        ):
+            self.assertIsNone(padrao.match(invalido), invalido)
+
+    def test_testes_sinteticos_cobrem_a_migracao(self):
+        fonte = TESTE_TS.read_text(encoding="utf-8")
+        for trecho in (
+            "endurecimento SQL VTX-154",
+            "search_path só pg_catalog",
+            "teto do bucket",
+            "dígitos limitados",
+            "for share",
+        ):
+            self.assertIn(trecho, fonte)
+
+    def test_documentacao_e_evidencia_nomeiam_o_restante(self):
+        doc = DOC.read_text(encoding="utf-8")
+        self.assertIn("endurecimento-sql", doc)
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", evidencia)
+        self.assertIn("Samuel", evidencia)
+        self.assertIn("Declaração de reuso", evidencia)
+        self.assertIn("não foi aplicada", evidencia)
+
+    def test_backlog_mantem_parcial_sem_fechamento(self):
+        mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")
+        inicio = mestre.index("- id: VTX-154")
+        fim = mestre.index("- id: VTX-155", inicio)
+        bloco = mestre[inicio:fim]
+        self.assertIn("status: em andamento", bloco)
+        self.assertIn("endurecimento_sql", bloco)
+        diario = (ROOT / "backlog/2026-12-17.yaml").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(diario.count("- id: VTX-154"), 1)
+        self.assertIn('status: "em andamento"', diario)
+
+
+if __name__ == "__main__":
+    unittest.main()
