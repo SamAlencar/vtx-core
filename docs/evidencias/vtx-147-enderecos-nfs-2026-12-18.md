@@ -257,7 +257,7 @@ teste do mountinfo verde local em árvore simulada e `py_compile` ok;
 cargo do CI integral na HEAD final exata. Sincronização em união sem
 reversão sobre a `main` pós-#799 (arquivos do merge preservados,
 mestre só a nota da VTX-147, diário uma entrada `em andamento`,
-frequência em união com 433 registros e IDs únicos, ROADMAP fora do
+frequência em união com 436 registros e IDs únicos, ROADMAP fora do
 diff/paridade no gate qualidade). Declaração de reuso do revisor:
 skill `github_official_change` e conector `custom.github-vtx`
 consultados e úteis; `scripts/sandbox_agente.py`,
@@ -269,4 +269,4 @@ catálogo canônico de opções de montagem por sistema de arquivos na
 knowledge e `ruff` local. Parcial nomeada inalterada, dono Samuel:
 imagem aprovada, agente real e runtime VTX-279. Sem
 A2/custo/publicação/segredo/dado real ou pessoal/mudança
-administrativa; só sintético.
+administrativa; só sintético. Ressincronização em união sem reversão também sobre a `main` pós-#802 (`26c864ac`), que avançou durante o CI da HEAD anterior (23/23 verde), preservando os arquivos e registros do merge.
