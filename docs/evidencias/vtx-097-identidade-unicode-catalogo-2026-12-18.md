@@ -173,8 +173,8 @@ duplicando o comum — sem sobrebloquear vírgula espaçada
 (`Aurora, Sul`), apelido com versão nem `Projeto Arroba`.
 
 Este PR sincronizado em união sem reversão sobre a main
-`5f3edd313dcf6c7cf03308efa6d045ca17d009c9` (merges dos PRs #765,
-#758, #759, #760 e #753): mestre, diário, INDEX e frequência em união
+`5f3edd313dcf6c7cf03308efa6d045ca17d009c9` (merges dos
+PRs #765, #758, #759, #760 e #753): mestre, diário, INDEX e frequência em união
 (297 registros, ids únicos), sem reverter VTX-162,
 VTX-187 nem VTX-302; ROADMAP fora do diff (status e dependência
 não mudam, paridade no gate qualidade). Reuso: mesmo gerador do
