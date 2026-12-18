@@ -538,9 +538,13 @@ def _normalizar(texto: str) -> str:
     # Codificacoes empilhadas (percent/HTML/escape JSON) sao comuns em
     # logs e URLs repassados por mais de uma camada. Uma passada deixava
     # %25253D, &amp;amp;#x3D; e \\u005cu003d ainda codificados; decodificar
-    # em rodadas limitadas fecha a mesma evasao sem loop ilimitado.
-    for _ in range(5):
+    # em rodadas limitadas fecha a mesma evasao sem loop ilimitado. O
+    # NFKD dentro do laco (revisor) dobra antes da decodificacao o
+    # sinal de percentual/e-comercial/digito em largura cheia, que so
+    # no fim viraria ASCII tarde demais para decodificar.
+    for _ in range(8):
         anterior = sem_ansi
+        sem_ansi = unicodedata.normalize("NFKD", sem_ansi)
         sem_ansi = re.sub(
             r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.DOTALL
         )

@@ -26,3 +26,26 @@ O mesmo normalizador `_normalizar` agora repete, no máximo cinco vezes e até e
 - Reuso declarado: reaproveitados e úteis o normalizador existente, o arquivo de testes sintéticos, o relatório, a evidência anterior, mestre/diário, INDEX e esquema do registro de frequência. Nenhuma skill, knowledge, script ou template novo foi criado; não foi identificada lacuna que exigisse artefato novo além da generalização limitada do normalizador.
 - Registro de frequência do produtor acrescentado em união, com identificador próprio; ROADMAP apenas consultado.
 - Sem A2, custo, publicação, alteração de visibilidade/permissão/configuração administrativa, segredo, dado real/pessoal ou execução contra repositório externo. Produtor não revisa nem mescla o próprio PR.
+
+## Revisão corretora (rodada 09:05)
+
+- Sondagem limitada só sintética sobre a HEAD do produtor reproduziu
+  escapes do mesmo mecanismo: percent-encoding além de cinco camadas e
+  sinal de percentual/e-comercial/dígitos em largura cheia antes da
+  decodificação (o NFKD final chegava tarde). Correção no mesmo
+  normalizador: teto de oito passadas e NFKD dentro do laço.
+- Contrato ampliado para 10 positivos (exatamente um achado cada) e 8
+  controles negativos (zero achados), com chave/valor montados em tempo
+  de execução; sem sobrebloquear placeholder inclusive em largura
+  cheia/profundo, prosa, referência sem valor nem percentual comum.
+- CI vermelho da HEAD do produtor corrigido no mesmo PR: `lint-markdown`
+  MD012 (linhas em branco consecutivas no relatório) e `qualidade`
+  conferido na HEAD final exata. Etiqueta `precisa do Samuel` aplicada
+  pelo revisor. Declaração de reuso do revisor: reaproveitados e úteis
+  o normalizador, o contrato sintético, esta evidência, relatório,
+  mestre/diário, INDEX e esquema de frequência; nenhuma skill, knowledge,
+  script ou template novo; lacuna procurada e não achada além da
+  generalização acima. Pendências de Samuel inalteradas (B-09, intenção
+  dos quatro, credencial de leitura de alertas com 403 como lacuna nunca
+  zero, escopo de logs/artefatos); só sintético, sem A2/custo/publicação/
+  segredo/dado real ou pessoal/mudança administrativa.

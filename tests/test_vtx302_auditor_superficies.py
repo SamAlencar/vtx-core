@@ -1219,34 +1219,49 @@ class TestRevisao781Rodada0805(unittest.TestCase):
 
 class TestDecodificacaoRecursivaFollowupVtx302(unittest.TestCase):
     def test_camadas_empilhadas_de_codificacao_falham_fechado(self):
-        # Todos os valores sao marcadores ficticios, montados no teste.
+        # Chave e valor ficticios montados em tempo de execucao.
+        chave = "api_" + "key"
+        valor = "synthetic" + "12345"
+        fundo = "%3D"
+        for _ in range(6):
+            fundo = fundo.replace("%", "%25")
         positivos = (
-            "api_key%253Dsynthetic12345",
-            "api_key%25253Dsynthetic12345",
-            "api_key&amp;#x3D;synthetic12345",
-            "api_key&amp;amp;#x3D;synthetic12345",
-            r"api_key\u005cu003dsynthetic12345",
-            "api_key%2526%2523x3D%253Bsynthetic12345",
+            chave + "%253D" + valor,
+            chave + "%25253D" + valor,
+            chave + "&amp;#x3D;" + valor,
+            chave + "&amp;amp;#x3D;" + valor,
+            chave + "\\u005cu003d" + valor,
+            chave + "%2526%2523x3D%253B" + valor,
+            # Revisor: alem do teto inicial de cinco passadas e com o
+            # sinal/digitos em largura cheia antes da decodificacao.
+            chave + fundo + valor,
+            chave + "\uff05253D" + valor,
+            chave + "\uff06amp;#x3D;" + valor,
+            chave + "\uff05\uff12\uff15\uff13\uff24" + valor,
         )
         for texto in positivos:
-            with self.subTest(texto=texto):
+            with self.subTest(texto=texto[:48]):
                 contagens = auditor.contar_padroes(texto)
                 self.assertEqual(
-                    contagens["atribuicao_nao_mascarada"], 1, texto
+                    contagens["atribuicao_nao_mascarada"], 1, texto[:48]
                 )
 
     def test_camadas_empilhadas_nao_sobrebloqueiam_prosa_e_referencias(self):
+        chave = "api_" + "key"
         negativos = (
             "host%253Dlocalhost123",
-            "api_key%253Dyour-api-key-here",
+            chave + "%253Dyour-api-key-here",
             "description&amp;amp;#x3D;ordinary text",
-            "api_key%253Dprocess.env.API_KEY",
-            "api_key%253D",
+            chave + "%253Dprocess.env.API_KEY",
+            chave + "%253D",
+            chave + "\uff05253Dyour-api-key-here",
+            chave + "%2525253Dyour-api-key-here",
+            "progresso%253D50porcento",
         )
         for texto in negativos:
-            with self.subTest(texto=texto):
+            with self.subTest(texto=texto[:48]):
                 contagens = auditor.contar_padroes(texto)
                 self.assertFalse(
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
-                    texto,
+                    texto[:48],
                 )
