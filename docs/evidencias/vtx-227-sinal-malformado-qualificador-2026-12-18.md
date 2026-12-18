@@ -335,6 +335,35 @@ indisponível local declarado; os dois testes do mecanismo
 rodaram locais em árvore simulada, lint e CI integral na HEAD
 final exata.
 
+## Revisão independente — rodada 07:20 (PR #763)
+
+HEAD despachada `f67a433e3cfbcb7c666f79c4f2667c08fde0e754` sobre a
+main `abd9eb0c57ac7ad99d3b48a459e2d995d46fae89` (behind 0, CI 22/22
+verde reconferido, 3 comentários e 0 reviews — achado de lint
+7833522830 já reconciliado, favorável em HEAD antiga 7835457620 e
+triagem aguardando CI 7836385949 reconciliados sem duplicar
+veredito; revisor anterior interrompido após o push, sem
+veredito/merge). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético: bloqueio com separador emoji/símbolo genérico,
+NBSP, invisível e valor sem acento/caixa alta já falhava fechado
+(12/12 recusados, prosa legítima aceita), mas etiqueta com
+homóglifo copta em qualquer letra da frase, schwa no lugar do e,
+sigma lunate no lugar do s, cherokee no lugar do a e lisu nas
+letras correspondentes dispensava o aval (21/21 liberavam atrás
+de aprovação simples). Correção no
+mesmo mapa de homóglifos da etiqueta no portão fail-closed, sem
+sobrebloquear etiqueta distinta negada (inclusive negação com
+homóglifo copta) nem etiqueta de outra pessoa. Regressões
+sintéticas no mesmo teste (escapes Unicode, sem RUF001/RUF003);
+suíte do arquivo 63/63 local em árvore simulada antes da correção e
+testes do mecanismo após a correção; ruff indisponível local
+declarado, lint e CI integral na HEAD final exata. Declaração de
+reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso. Sem sincronização necessária (behind 0); ROADMAP fora do
+diff/paridade no gate qualidade; modo 100755 preservado no lote.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
