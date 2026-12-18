@@ -1021,6 +1021,133 @@ class TestSandboxAgente(unittest.TestCase):
             b" - fuse.sintetico sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
             b" rw,SUBTYPE=sintetico\n",
+            # Follow-up rodada das 07:20: sinônimo de valor de
+            # eixo em chave não enumerada (cache= do CIFS com
+            # directio/forcedirectio/strictcache,
+            # allow_other com allow_root, rescue=nologreplay
+            # com a flag nologreplay) e domínio de valor
+            # fechado (fsync=x, case=x, cache=x, rescue=x e
+            # caixa alta no valor), em opções e super-opções.
+            b"2 1 0:1 / /tmp/copia rw,cache=strict,directio"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,cache=none,directio\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=loose,strictcache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,cache=strict,forcedirectio\n",
+            b"2 1 0:1 / /tmp/copia rw,directio,strictcache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,forcedirectio,strictcache\n",
+            b"2 1 0:1 / /tmp/copia rw,allow_other,allow_root"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
+            b" rw,allow_root,allow_other\n",
+            b"2 1 0:1 / /tmp/copia rw,rescue=nologreplay,nologreplay"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,nologreplay,rescue=nologreplay\n",
+            b"2 1 0:1 / /tmp/copia rw,fsync=x"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,fsync=x\n",
+            b"2 1 0:1 / /tmp/copia rw,case=x"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,case=x\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=x"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=x\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=NONE"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,fsync=VOLATILE\n",
+            b"2 1 0:1 / /tmp/copia rw,case=LOWER"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=NOLOGREPLAY\n",
+            # Revisão independente rodada das 07:20: domínio
+            # de valor das demais chaves enumeradas (data=x,
+            # errors=x, compress=x, caixa alta no valor),
+            # sinônimo valor/flag (cache= com loose/fscache/fsc,
+            # rescue= com a flag de mesmo nome) e chave só com
+            # valor em forma de flag, em opções e super-opções.
+            b"2 1 0:1 / /tmp/copia rw,data=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,errors=x\n",
+            b"2 1 0:1 / /tmp/copia rw,compress=x"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,compress-force=ZSTD\n",
+            b"2 1 0:1 / /tmp/copia rw,proto=TCP"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,sec=x\n",
+            b"2 1 0:1 / /tmp/copia rw,dax=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,space_cache=V2\n",
+            b"2 1 0:1 / /tmp/copia rw,uuid=ON"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,barrier=2\n",
+            b"2 1 0:1 / /tmp/copia rw,trans=x"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,redirect_dir=x\n",
+            b"2 1 0:1 / /tmp/copia rw,vers=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - 9p hostshare"
+            b" rw,cache=loose,loose\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=fscache,fscache"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=usebackuproot,usebackuproot\n",
+            b"2 1 0:1 / /tmp/copia rw,cache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,data\n",
+            b"2 1 0:1 / /tmp/copia rw,proto"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue\n",
+            # Revisão rodada das 08:05: domínio das chaves
+            # enumeradas restantes, valor numérico/octal
+            # forjado, sinônimo trans=/flag e chave só com
+            # valor em forma de flag, nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,xprtsec=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,minorversion=9\n",
+            b"2 1 0:1 / /tmp/copia rw,recover_session=x"
+            b" - ceph servidor:/ rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ceph servidor:/"
+            b" rw,write_from_replica=x\n",
+            b"2 1 0:1 / /tmp/copia rw,uid=x"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,gid=x\n",
+            b"2 1 0:1 / /tmp/copia rw,mode=999"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,umask=888\n",
+            b"2 1 0:1 / /tmp/copia rw,port=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,rsize=x\n",
+            b"2 1 0:1 / /tmp/copia rw,commit=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - 9p hostshare"
+            b" rw,trans=tcp,tcp\n",
+            b"2 1 0:1 / /tmp/copia rw,xprtsec"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,mode\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1182,6 +1309,68 @@ class TestSandboxAgente(unittest.TestCase):
             + b"50 1 0:5 / /tmp/fuse-nome rw,relatime"
             b" - fuse.sintetico sintetico"
             b" rw,fsname=sintetico,subtype=sintetico\n"
+            # Follow-up rodada das 07:20 sem sobrebloqueio: um
+            # lado só de cada eixo de sinônimo de valor e valor
+            # legítimo de cada domínio fechado seguem aceitos,
+            # inclusive rescue=usebackuproot com a flag
+            # nologreplay e directio com forcedirectio.
+            + b"51 1 0:5 / /tmp/cifs-cache rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,cache=none\n"
+            + b"52 1 0:5 / /tmp/cifs-directio rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,directio,forcedirectio\n"
+            + b"53 1 0:5 / /tmp/cifs-strictcache rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,strictcache\n"
+            + b"54 1 0:5 / /tmp/btrfs-rescue rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,rescue=usebackuproot,nologreplay,subvol=/a\n"
+            + b"55 1 0:5 / /tmp/btrfs-rescue2 rw,relatime"
+            b" - btrfs /dev/sintetico rw,rescue=nologreplay\n"
+            + b"56 1 0:5 / /tmp/vfat-case rw,relatime"
+            b" - vfat /dev/sintetico rw,case=lower,utf8\n"
+            + b"57 1 0:5 / /tmp/overlay-fsync rw,relatime"
+            b" - overlay overlay"
+            b" rw,lowerdir=/a,upperdir=/c,workdir=/d,fsync=volatile\n"
+            + b"58 1 0:5 / /tmp/9p-cache rw,relatime - 9p hostshare"
+            b" rw,trans=virtio,cache=mmap\n"
+            # Revisão rodada das 07:20 sem sobrebloqueio: valor
+            # legítimo dos domínios novos (inclusive
+            # compress-force=zstd:3 e errors=continue do
+            # mountinfo real) e flag legítima de chave de valor
+            # (fsync, compress, discard) seguem aceitos.
+            + b"59 1 0:5 / /tmp/ext4-dominio rw,relatime - ext4"
+            b" /dev/sintetico rw,data=journal,errors=panic,barrier=0\n"
+            + b"60 1 0:5 / /tmp/btrfs-dominio rw,relatime - btrfs"
+            b" /dev/sintetico rw,compress-force=zstd:3,space_cache=v1\n"
+            + b"61 1 0:5 / /tmp/nfs-dominio rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,proto=udp,sec=krb5p,"
+            b"lookupcache=pos,local_lock=flock\n"
+            + b"62 1 0:5 / /tmp/overlay-dominio rw,relatime"
+            b" - overlay overlay rw,uuid=off,metacopy=off,"
+            b"redirect_dir=nofollow,xino=off,nfs_export=off\n"
+            + b"63 1 0:5 / /tmp/f2fs-dominio rw,relatime - f2fs"
+            b" /dev/sintetico rw,background_gc=sync,alloc_mode=reuse,"
+            b"fsync_mode=nobarrier,checkpoint=disable,"
+            b"compress_algorithm=zstd,memory=low,"
+            b"discard_unit=segment\n"
+            + b"64 1 0:5 / /tmp/flag-valor rw,relatime - xfs"
+            b" /dev/sintetico rw,fsync,compress,discard,dax\n"
+            # Revisão rodada das 08:05 sem sobrebloqueio:
+            # valor legítimo dos domínios novos, numérico com
+            # sufixo/percentual e octal seguem aceitos.
+            + b"65 1 0:5 / /tmp/nfs-dominio2 rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,vers=4.2,minorversion=2,xprtsec=tls,port=2049\n"
+            + b"66 1 0:5 / /tmp/ceph-dominio rw,relatime"
+            b" - ceph servidor:/"
+            b" rw,recover_session=clean,write_from_replica=balance\n"
+            + b"67 1 0:5 / /tmp/tmpfs-dominio rw,relatime"
+            b" - tmpfs tmpfs"
+            b" rw,size=50%,nr_inodes=50%,mode=1777,uid=1000,gid=1000\n"
+            + b"68 1 0:5 / /tmp/vfat-dominio rw,relatime"
+            b" - vfat /dev/sintetico rw,umask=022,codepage=437\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -1214,6 +1403,11 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/cifs-symlink"), pontos)
         self.assertIn(Path("/tmp/f2fs-flush"), pontos)
         self.assertIn(Path("/tmp/fuse-nome"), pontos)
+        self.assertIn(Path("/tmp/cifs-cache"), pontos)
+        self.assertIn(Path("/tmp/cifs-directio"), pontos)
+        self.assertIn(Path("/tmp/btrfs-rescue"), pontos)
+        self.assertIn(Path("/tmp/vfat-case"), pontos)
+        self.assertIn(Path("/tmp/overlay-fsync"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"
