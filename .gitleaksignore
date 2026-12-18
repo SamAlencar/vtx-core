@@ -159,3 +159,10 @@ a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:gen
 6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
 6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
 6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
+# Falso positivo da sincronizacao do PR #763 (VTX-227) sobre a main
+# pos-802: a arvore readicionou tests/test_vtx187_migracao.py da main
+# (valores sinteticos de teste ja mesclados), regra generic-api-key,
+# commit de sincronizacao do revisor. Fingerprint exato, sem afrouxar
+# regra alguma.
+a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:564
+a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:591
