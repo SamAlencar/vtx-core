@@ -174,6 +174,25 @@ CI integral da HEAD final exata). Regra espelhada em
 histórico e registro de frequência do revisor. Pendência
 nomeada inalterada abaixo.
 
+### Correção do revisor deste follow-up (PR #733)
+
+Sondagem sintética do revisor independente ainda reproduziu
+grafias do mesmo mecanismo aceitas: atributo `style` sem
+aspas com destino CSS, entidade HTML decodificada pelo
+navegador antes do CSS e escape CSS no identificador
+escondiam o destino da conferência. Correção no mesmo
+contrato, sem ampliar escopo: a conferência procura o destino
+também na forma decodificada (entidade HTML e escape CSS) e
+aceita a grafia sem aspas do atributo, sem sobrebloquear
+`details` com `style` sem destino (com ou sem aspas) nem
+entidade comum em atributo (sondagem local do revisor: 8
+recusas e 6 aceites legítimos sintéticos, além dos textos
+vigentes das receitas; ruff indisponível local, suíte
+completa e lint na CI integral da HEAD final exata). Regra
+espelhada em `skills/README.md`; mestre/diário reconciliados
+sem apagar histórico e registro de frequência do revisor.
+Pendência nomeada inalterada abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078

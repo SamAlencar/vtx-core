@@ -562,6 +562,11 @@ tarefas:
       no mesmo contrato, sem sobrebloquear details, nota de
       rodapé, checklist nem lista/citação comuns. Restante
       inalterado acima.
+      Revisor do PR #733 em 2026-12-17: destino CSS sem aspas,
+      com entidade HTML ou escape CSS também escondia o alvo;
+      fechado no mesmo contrato com regressões sintéticas, sem
+      sobrebloquear details nem entidade comum. Restante
+      inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"

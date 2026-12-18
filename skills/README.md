@@ -48,8 +48,9 @@ quem produz não aprova o próprio trabalho.
   `imagesrcset`, `attributionsrc` e destinos do MathML —,
   após atributo entre aspas com `>`, meta refresh, elemento `style` com
   `@import`/`url()` e atributo `style` com
-  `url()`/`image-set()`) também falham; texto com colchete
-  escapado ou aninhado não esconde o alvo da conferência.
+  `url()`/`image-set()`, inclusive sem aspas, com entidade HTML
+  ou escape CSS) também falham; texto com colchete escapado ou
+  aninhado não esconde o alvo da conferência.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
 - Receita não substitui CI nem revisão independente na HEAD exata.

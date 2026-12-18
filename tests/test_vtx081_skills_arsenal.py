@@ -46,6 +46,7 @@ menos comuns (``imagesrcset``, ``attributionsrc``,
 """
 from __future__ import annotations
 
+import html
 import re
 import tempfile
 import unicodedata
@@ -216,7 +217,8 @@ _LINK_HTML = re.compile(
     r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set)\s*\([^']*')"
+    r"|'[^']*(?:url|image-set)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set)\s*\([^\s>]*)"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-set)\s*\())",
     re.IGNORECASE,
@@ -392,6 +394,33 @@ def _validar_texto(texto: str, rotulo: str) -> None:
             raise ValueError(f"padrão sensível ou externo em {rotulo}")
 
 
+def _decodificado(texto: str) -> str:
+    """Entidade HTML e escape CSS não escondem o destino.
+
+    O navegador decodifica entidade no atributo antes do CSS
+    (``url&#40;`` vira ``url(``) e o CSS decodifica escape no
+    identificador (``u\\72l(`` e ``@\\69mport``); a conferência
+    procura o destino também na forma decodificada.
+    """
+    texto = html.unescape(texto)
+
+    def _escape(casamento: re.Match[str]) -> str:
+        hexadecimal = casamento.group(1)
+        if hexadecimal:
+            codigo = int(hexadecimal, 16)
+            if 0 < codigo <= 0x10FFFF:
+                return chr(codigo)
+            return "\ufffd"
+        return casamento.group(2)
+
+    return re.sub(
+        r"\\(?:([0-9a-fA-F]{1,6})[ \t\r\n\f]?|(.))",
+        _escape,
+        texto,
+        flags=re.DOTALL,
+    )
+
+
 def _validar_links(texto: str, base: Path, raiz: Path) -> None:
     """Link só relativo, dentro do repositório e para arquivo real.
 
@@ -400,9 +429,17 @@ def _validar_links(texto: str, base: Path, raiz: Path) -> None:
     aponta para dentro do repositório) e a checagem de componentes
     sobre o caminho já resolvido nunca o vê.
     """
-    if _LINK_HTML.search(texto) or _AUTOLINK.search(texto):
+    decodificado = _decodificado(texto)
+    if (
+        _LINK_HTML.search(texto)
+        or _LINK_HTML.search(decodificado)
+        or _AUTOLINK.search(texto)
+        or _AUTOLINK.search(decodificado)
+    ):
         raise ValueError("link HTML ou autolink fora do contrato")
-    if _LINK_REFERENCIA.search(texto):
+    if _LINK_REFERENCIA.search(texto) or _LINK_REFERENCIA.search(
+        decodificado
+    ):
         raise ValueError("link por referência fora do contrato")
     alvos: list[str] = []
     for conteudo in _LINK.findall(texto):
@@ -692,6 +729,12 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<div style="background:url(../fora.png)">x</div>\n',
             "<div style='background-image:"
             'image-set("../fora.png" 1x)\'>x</div>\n',
+            "<div style=background:url(../fora.png)>x</div>\n",
+            '<div style="background:url&#40;../fora.png)">x</div>\n',
+            '<div style="background:&#117;rl(../fora.png)">x</div>\n',
+            '<style>@\\69mport "../fora.css";</style>\n',
+            "<style>.a{background:u\\72l(../fora.png)}</style>\n",
+            '<div style="background:u\\72l(../fora.png)">x</div>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -705,6 +748,8 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             "- item\n  - subitem\n",
             "> citação comum\n",
             "- [x] tarefa feita\n",
+            "<details style=color:red>texto</details>\n",
+            '<details title="a &amp; b">texto</details>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
