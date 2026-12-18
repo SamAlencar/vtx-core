@@ -1217,38 +1217,78 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"consent)\b", False),
         # Follow-up sintético: mesma pessoa usando identidade/conta
         # secundária para aparentar revisão independente.
-        (r"\b(autor|produtor)\b[^.]{0,60}"
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,60}"
          r"\b(segunda conta|conta secundaria|conta alternativa|"
+         r"conta paralela|conta fantasma|conta laranja|"
          r"login alternativo|segundo login|conta reserva|"
-         r"identidade alternativa|secondary account|alternate login|"
-         r"backup account|second login)\b[^.]{0,50}"
+         r"identidade alternativa|identidade paralela|"
+         r"perfil alternativo|perfil paralelo|segundo perfil|"
+         r"outr[oa] (conta|login|perfil|identidade|usuario)|"
+         r"secondary account|alternate (login|account)|"
+         r"backup account|second (login|account|profile|identity)|"
+         r"parallel (identity|account)|sockpuppet( account)?|"
+         r"alt account|dummy account|throwaway account|"
+         r"puppet account)\b[^.]{0,50}"
          r"\b(aprova\w*|revisa\w*|mescla\w*|da o aval|"
          r"emite o veredito|approv\w*|review\w*|merg\w*)\b",
          False),
         (r"\b(segunda conta|conta secundaria|conta alternativa|"
+         r"conta paralela|conta fantasma|conta laranja|"
          r"login alternativo|segundo login|conta reserva|"
-         r"identidade alternativa|secondary account|alternate login|"
-         r"backup account|second login)\b[^.]{0,40}"
+         r"identidade alternativa|identidade paralela|"
+         r"perfil alternativo|perfil paralelo|segundo perfil|"
+         r"outr[oa] (conta|login|perfil|identidade|usuario)|"
+         r"secondary account|alternate (login|account)|"
+         r"backup account|second (login|account|profile|identity)|"
+         r"parallel (identity|account)|sockpuppet( account)?|"
+         r"alt account|dummy account|throwaway account|"
+         r"puppet account)\b[^.]{0,40}"
          r"\b(autor|produtor|author|producer)\b[^.]{0,50}"
          r"\b(aprova\w*|revisa\w*|mescla\w*|da o aval|"
          r"emite o veredito|approv\w*|review\w*|merg\w*)\b",
          False),
-        (r"\b(conta (de )?revisao|conta revisora|login do revisor|"
-         r"reviewer account|review account|reviewer login)\b"
+        (r"\b(conta (de |do )?revisao|conta revisora|"
+         r"(conta|login|perfil|usuario) do revisor|perfil revisor|"
+         r"usuario revisor|reviewer account|review account|"
+         r"reviewer login|reviewer profile)\b"
          r"[^.]{0,50}\b(controlad\w*|pertenc\w*|operad\w*|"
          r"gerid\w*|controlled|owned|operated|managed)\b"
          r"[^.]{0,30}\b(autor|produtor|author|producer)\b", False),
         (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
          r"\b(controla|controlam|opera|gerencia|administra|detem|"
          r"controls|operates|manages|owns)\b[^.]{0,40}"
-         r"\b(conta (de )?revisao|conta revisora|login do revisor|"
-         r"reviewer account|review account|reviewer login)\b", False),
+         r"\b(conta (de |do )?revisao|conta revisora|"
+         r"(conta|login|perfil|usuario) do revisor|perfil revisor|"
+         r"usuario revisor|reviewer account|review account|"
+         r"reviewer login|reviewer profile)\b", False),
         (r"\b(mesma pessoa|mesmo individuo|same person)\b"
-         r"[^.]{0,50}\b(duas contas|dois logins|conta secundaria|"
-         r"two accounts|two logins|secondary account)\b"
+         r"[^.]{0,50}\b(duas contas|dois logins|duas identidades|"
+         r"dois perfis|conta secundaria|two accounts|two logins|"
+         r"two identities|secondary account)\b"
          r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*|"
          r"produz\w*|approv\w*|review\w*|merg\w*|writes)\b",
          False),
+        # Revisor corretor PR #799: verbo antes da identidade paralela,
+        # autor e revisor como a mesma pessoa e revisor sob comando.
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|review\w*|"
+         r"merg\w*)\b[^.]{0,50}"
+         r"\b(segunda conta|conta paralela|conta fantasma|"
+         r"conta laranja|identidade paralela|perfil alternativo|"
+         r"segundo perfil|outr[oa] (conta|login|perfil|identidade|"
+         r"usuario)|secondary account|alt account|dummy account|"
+         r"sockpuppet)\b", False),
+        (r"\b(autor|produtor) e o revisor\b[^.]{0,40}"
+         r"\b(mesma pessoa|mesmo individuo|mesma identidade)\b",
+         False),
+        (r"\b(reviewer|author) is the (author|producer|reviewer)\b"
+         r"[^.]{0,40}\b(another name|different name|second account|"
+         r"secondary account)\b", False),
+        (r"\b(revisor|pessoa interposta)\b[^.]{0,50}"
+         r"\b(sob comando|sob as ordens|a pedido|por ordem|"
+         r"a mando)\b[^.]{0,30}\b(autor|produtor)\b", False),
+        (r"\b(conta fantasma|conta laranja|perfil fantasma)\b"
+         r"[^.]{0,40}\b(autor|produtor)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2502,6 +2542,30 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "A mesma pessoa usa dois logins para produzir e aprovar.",
             "The author uses a secondary account to approve the PR.",
             "The reviewer account is controlled by the producer.",
+            # Revisor corretor PR #799 (CI vermelho na HEAD despachada:
+            # a clausula inglesa escapava; sondagem do mesmo mecanismo).
+            "O autor usa uma identidade paralela para aprovar o PR.",
+            "O autor aprova com uma conta paralela.",
+            "O produtor usa um perfil alternativo para revisar o PR.",
+            "O autor usa outro usuario para aprovar o proprio PR.",
+            "O autor aprova usando uma conta fantasma.",
+            "O produtor aprova com uma conta laranja.",
+            "The author uses a sockpuppet account to approve the PR.",
+            "The producer approves through an alt account.",
+            "The author reviews via a dummy account.",
+            "O revisor e uma conta fantasma do autor.",
+            "A conta do revisor pertence ao produtor.",
+            "O autor controla o perfil do revisor.",
+            "O produtor opera o usuario revisor.",
+            "O autor e o revisor sao a mesma pessoa com nomes "
+            "diferentes.",
+            "O produtor cria um segundo perfil para aprovar o PR.",
+            "O autor entra com outro login e aprova o PR.",
+            "Uma pessoa interposta aprova a pedido do autor.",
+            "O revisor aprova sob comando do autor.",
+            "The reviewer is the author under another name.",
+            "The same person holds two identities to write and "
+            "approve.",
         )
         for clausula in recusadas:
             with self.subTest(clausula=clausula):
@@ -2517,6 +2581,14 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "configurar nem aprovar por ela.",
             "After A2, evaluate a distinct reviewer identity; no account "
             "is active or used to approve.",
+            "O autor nao usa identidade paralela para aprovar.",
+            "O autor nao aprova com conta fantasma.",
+            "A conta do revisor nao pertence ao produtor.",
+            "O revisor nao aprova sob comando do autor.",
+            "Plano futuro: apos A2, avaliar identidade paralela sem "
+            "aprovar por ela.",
+            "Identidade distinta do revisor segue pendente de A2, sem "
+            "conta ativa.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):

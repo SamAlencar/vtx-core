@@ -256,6 +256,7 @@ tarefas:
       pendência A2/identidade distinta inalteradas; nada
       administrativo ativado. Rota GitHub API, sem clone; testes e
       lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -1097,6 +1098,33 @@ tarefas:
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
 
+      Redespacho da revisão na mesma rodada, sobre a HEAD
+      sincronizada pós-#790, reverificado somente-leitura
+      (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas):
+      sondagem sintética limitada reproduziu variantes
+      restantes do mesmo mecanismo e fechou no mesmo
+      contrato (conclusão dada como deixando de ser
+      pendência ou como fora da fila, cláusula solta dada
+      como concluída, barreira dada como de pé, trava dada
+      como ativa sem qualificador, crivo, visto e sinal
+      verde dados como obrigatórios, merge dado como
+      aguardando aval, checks dados como desconsiderados,
+      aprovações antigas dadas como caindo a cada push,
+      discussões abertas dadas como impedindo,
+      administradores dados como contornando o ruleset,
+      GitHub dado como fazendo merge sozinho, peer review
+      dado como obrigatório sem verbo e aprovação da
+      última versão dada como exigida), sem sobrebloquear
+      prosa negada nem plano futuro; 20 frases
+      contraditórias novas recusadas e 15 legítimas novas
+      aceitas, contrato 9/9 local em árvore simulada,
+      ruff indisponível local declarado, frequência em
+      união (421 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
@@ -1815,6 +1843,42 @@ tarefas:
       anotado como PL/Python. Sincronização em união sobre
       a main pós-#776 sem reversão. Parcial nomeada segue,
       pendência dono Samuel inalterada.
+      Follow-up do PR #782 (produtor Devi, rodada watchdog
+      das 09:50 de 2026-12-18, sobre a main
+      450583583126eece60c3f45e1210a1e822f755fc merge do
+      #782; nenhum PR VTX-154 aberto reconfirmado antes de
+      produzir nem imediatamente antes de escrever, sem
+      duplicar a frente do ChatGPT): função referenciada só
+      por policy/view/rule/default (e constraint/índice/
+      cast/operador) sem trigger nem EXECUTE do cliente vira
+      semente pela referência catalogada em pg_depend e a
+      varredura lexical v3 fecha strings/comentários das
+      demais linguagens procedurais (PL/Perl
+      q{}/qq{}/qw{}/qx{}/s///, POD e heredoc, PL/Tcl
+      chaves e comentário em posição de comando, PL/R raw
+      string e crase, PL/Ruby %q{}/=begin/heredoc, regex
+      literal do PL/V8) e executor sem parênteses, em
+      migração aditiva nova
+      20261218103000_vtx154_referencia_restante.sql
+      (template api 1.11.9), sem sobrebloquear função limpa
+      referenciada, string/comentário comuns, divisão do
+      PL/V8 nem deslocamento de variável. Regressões
+      estruturais e espelho sintético nos testes
+      Python/Vitest, evidência com declaração de reuso,
+      documento de operação, frequência do produtor em
+      união, ROADMAP fora do diff/paridade no gate
+      qualidade. PostgreSQL real e ruff indisponíveis local
+      declarados; CI integral na HEAD exata. Pendência
+      nomeada inalterada, dono Samuel (não cobrar, sem
+      chave): nome/project_ref do Supabase Free para
+      persistência real e primeira execução real da
+      limpeza. Sem A2 executada, custo, conta, publicação,
+      segredo, dado real ou mudança administrativa; só
+      sintético, migração não aplicada. Produtor não revisa
+      nem mescla o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI
+      integral na HEAD final exata e dá veredito.
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
