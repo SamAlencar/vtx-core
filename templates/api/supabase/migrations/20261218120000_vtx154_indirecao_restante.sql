@@ -905,6 +905,10 @@ begin
                      || '|class_eval|module_eval|popen|fork)'
                      || '[''"]')
              or f.corpo_bruto ~ '\yopen\s*\(?\s*[''"]\s*\|'
+             or f.corpo_bruto
+                  ~ ('\y(io|file)\s*\.\s*'
+                     || '(read|open|foreach|readlines|binread)'
+                     || '\s*\(?\s*[''"]\s*\|')
            )
          )
          or (
@@ -952,6 +956,10 @@ begin
                   ~ ('\y(os|subprocess|pty|__builtins__'
                      || '|builtins)\s*\.\s*(__dict__\s*\['
                      || '|__getattribute__\s*\()')
+             or f.codigo
+                  ~ ('\y(pty\s*\.\s*fork|runpy'
+                     || '|code\s*\.\s*'
+                     || '(interact|compile_command))\y')
            )
          )
          or (
@@ -976,6 +984,9 @@ begin
              or f.codigo
                   ~ ('\ywebassembly\s*\.\s*'
                      || '(compile|instantiate)\s*\(')
+             or f.codigo
+                  ~ ('\(\s*([a-z0-9_.$]+\s*,\s*)?'
+                     || '(eval|function)\s*\)\s*\(')
            )
          )
          or (
@@ -994,6 +1005,9 @@ begin
              or f.codigo
                   ~ ('(^|[;\[' || chr(10)
                      || '{])\s*(::)?package\s+require\y')
+             or f.codigo
+                  ~ ('\y(after|coroutine)\y[^;' || chr(10)
+                     || ']*\yeval\y')
            )
          )
          or (
@@ -1002,7 +1016,9 @@ begin
              f.codigo
                ~ ('\y(source|pipe|library|require'
                   || '|dyn\.load|sys\.source)\s*\(')
-             or f.codigo ~ '\.\s*(call|external)\s*\('
+             or f.codigo
+                  ~ ('\.\s*(call|external)'
+                     || '(\w*|\s*\.\s*\w+)?\s*\(')
              or f.codigo ~ '\ymatch\.fun\s*\('
              or f.codigo
                   ~ ('\y(loadnamespace|getfromnamespace'
@@ -1020,8 +1036,8 @@ begin
                   ~ ('\y(require|dofile|loadfile|loadstring'
                      || '|load)\s*' || chr(1))
              or f.codigo
-                  ~ '\y(load|loadstring|dofile|loadfile)'
-                    || '\s*[,)]'
+                  ~ '\y(require|load|loadstring|dofile'
+                    || '|loadfile)\s*[,)]'
              or f.codigo ~ '\y(getfenv|setfenv)\s*\('
              or f.codigo
                   ~ ('\ydebug\s*\.\s*(getregistry'

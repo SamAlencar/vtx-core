@@ -18,6 +18,7 @@ o resultado é o exit code e os arquivos alterados na cópia descartável.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import os
 import re
 import stat
@@ -784,6 +785,15 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "orphan_file", "noorphan_file", "localio",
             "nolocalio", "norwpidforward", "data_flush",
             "nodata_flush",
+            # Revisão rodada das 12:05: flags restantes do
+            # mesmo mecanismo (noforceuid/noforcegid e
+            # strictsync do CIFS, auto_unmount do FUSE,
+            # bsddf/minixdf e noalign do ext4/XFS,
+            # undelete/nostrict do UDF e dotsOK do vfat na
+            # grafia mista canônica) só sem valor.
+            "noforceuid", "noforcegid", "strictsync",
+            "auto_unmount", "bsddf", "minixdf", "noalign",
+            "undelete", "nostrict", "dotsOK",
         }
         # Pares que o kernel nunca emite juntos no mesmo campo:
         # genéricos, de sistema de arquivos específico e o lado
@@ -849,6 +859,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"datasum", "nodatasum"},
             {"compress", "nocompress"},
             {"compress-force", "nocompress"},
+            # compress= e compress-force= são o mesmo eixo
+            # do btrfs: o kernel emite no máximo um dos dois.
+            {"compress", "compress-force"},
             {"flushoncommit", "noflushoncommit"},
             {"treelog", "notreelog"},
             {"check_int", "nocheck_int"},
@@ -959,6 +972,14 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"cache", "loose"},
             {"cache", "fscache"},
             {"cache", "fsc"},
+            # Revisão rodada das 12:05: mesmo eixo em duas
+            # grafias (strictsync/nostrictsync e
+            # forceuid/noforceuid, forcegid/noforcegid do
+            # CIFS; bsddf/minixdf do ext4).
+            {"strictsync", "nostrictsync"},
+            {"forceuid", "noforceuid"},
+            {"forcegid", "noforcegid"},
+            {"bsddf", "minixdf"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -1022,6 +1043,21 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # Revisão rodada das 06:50: chaves com valor do FUSE
             # em caixa alta (FSNAME=, SUBTYPE=) também forjadas.
             "fsname", "subtype", "rootmode",
+            # Revisão rodada das 12:05: chaves com valor
+            # restantes em caixa alta também forjadas
+            # (pipe_ino do autofs, nr_blocks do tmpfs,
+            # snapshot/map do CIFS/iso9660, fatal_errors do
+            # btrfs, limites do FUSE, reserva do F2FS,
+            # journal do ext4, allow_utime do exfat e
+            # sessão/bloco do UDF).
+            "pipe_ino", "nr_blocks", "map",
+            "fatal_errors", "max_background",
+            "congestion_threshold", "time_gran",
+            "reserve_root", "resuid", "resgid",
+            "journal_dev", "max_dir_size_kb",
+            "inodel_readahead_blks", "allow_utime",
+            "session", "lastblock", "fileset", "rootdir",
+            "anchor",
         }
         chaves_conhecidas = (
             flags_sem_valor
@@ -1121,6 +1157,28 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 "writethrough", "writeback", "write-through",
                 "write-back", "direct", "buffered",
             },
+            # Follow-up rodada das 09:50: versão de protocolo
+            # também é domínio fechado (vers=999, nfsvers=9,
+            # mountvers=9, minproto=9 passavam só por serem
+            # numéricos); NFS 2/3/4.x, CIFS 1.0-3.1.1/default,
+            # mount protocol 1-3, autofs 2-5 e journal_ioprio
+            # 0-7 seguem aceitos.
+            "vers": {
+                "1.0", "2", "2.0", "2.1", "3", "3.0", "3.02",
+                "3.1.1", "4", "4.0", "4.1", "4.2", "default",
+            },
+            "nfsvers": {"2", "3", "4", "4.0", "4.1", "4.2"},
+            "mountvers": {"1", "2", "3"},
+            "minproto": {"2", "3", "4", "5"},
+            "maxproto": {"2", "3", "4", "5"},
+            "journal_ioprio": {
+                "0", "1", "2", "3", "4", "5", "6", "7",
+            },
+            # Revisão rodada das 12:05: domínio fechado
+            # restante (map= do iso9660, fatal_errors= do
+            # btrfs).
+            "map": {"normal", "off", "acorn"},
+            "fatal_errors": {"bug", "panic"},
             "hash": {
                 "md5", "sha1", "sha224", "sha256", "sha384",
                 "sha512", "sha3-256", "crc32", "crc32c",
@@ -1145,7 +1203,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "compress_log_size", "msize", "dfltuid", "dfltgid",
             "backupuid", "backupgid", "echo_interval", "rasize",
             "bsize", "osd_idle_ttl", "fd", "pgrp", "timeout",
-            "minproto", "maxproto", "codepage", "time_offset",
+            "minproto", "maxproto", "codepage",
             "max_read", "blksize", "user_id", "group_id", "uid",
             "gid", "init_itable", "max_batch_time",
             "min_batch_time", "logbufs", "allocsize", "rtextsize",
@@ -1156,10 +1214,23 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # Revisão rodada das 08:05: afid/cruid/creator
             # também só levam número (uid/fid).
             "afid", "cruid", "creator",
+            # Revisão rodada das 12:05: chave numérica
+            # restante (pipe_ino=x, nr_blocks=x,
+            # snapshot=x, max_background=x,
+            # reserve_root=x, journal_dev=x, session=x e
+            # afins passavam com valor livre).
+            "pipe_ino", "nr_blocks", "snapshot",
+            "max_background", "congestion_threshold",
+            "time_gran", "reserve_root", "resuid",
+            "resgid", "journal_dev", "max_dir_size_kb",
+            "inodel_readahead_blks", "session",
+            "lastblock", "fileset", "rootdir", "anchor",
         }
         chaves_valor_octal = {
             "mode", "umask", "fmask", "dmask", "file_mode",
             "dir_mode", "ptmxmode", "rootmode",
+            # allow_utime= do exfat é máscara octal.
+            "allow_utime",
         }
         # Chave que o kernel só emite com valor: a forma de
         # flag sem valor (cache, rescue, data, errors, proto,
@@ -1185,6 +1256,27 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "mountvers", "addr", "clientaddr", "mountaddr",
             "lowerdir", "upperdir", "workdir", "subvol",
             "logdev", "rtdev",
+            # Follow-up rodada das 09:50: chave enumerada ou
+            # de nome restante que o kernel só emite com valor
+            # (checkpoint do F2FS, mpol/huge do tmpfs,
+            # fsname/subtype do FUSE, aname/uname do 9p,
+            # domain/username do CIFS, snapdirname/
+            # mds_namespace/crush_location do Ceph,
+            # usrjquota/grpjquota do ext4 e
+            # compress_extension/nocompress_extension do
+            # F2FS); forma de flag ambígua (name/device/
+            # context) segue fora, como na revisão anterior, e
+            # memory sem valor também: é a flag do controlador
+            # memory do cgroup v1 no mountinfo real (o domínio
+            # memory=normal/low do F2FS segue conferido).
+            "checkpoint", "mpol", "huge", "fsname",
+            "subtype", "aname", "uname", "domain", "username",
+            "snapdirname", "mds_namespace", "crush_location",
+            "usrjquota", "grpjquota", "compress_extension",
+            "nocompress_extension", "time_offset",
+            # Revisão rodada das 12:05: map=/fatal_errors=
+            # só com valor, como as demais enumeradas.
+            "map", "fatal_errors",
         } | chaves_valor_numerico | chaves_valor_octal
         conjunto = set(chaves)
         valores = {
@@ -1192,6 +1284,69 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             for parte in partes
             if "=" in parte
         }
+
+        def endereco_valido(valor: str) -> bool:
+            # NFS aceita IP (v4/v6) ou nome DNS pontuado. A regex
+            # anterior aceitava octetos IPv4 >255 e pseudo-IPv6;
+            # valida IP pela biblioteca padrão e mantém DNS com
+            # rótulos ASCII válidos, sem aceitar IP numérico inválido
+            # como se fosse nome de host.
+            if "%" in valor:
+                return False
+            try:
+                ipaddress.ip_address(valor)
+                return True
+            except ValueError:
+                rotulos = valor.split(".")
+                if (
+                    len(valor) > 253
+                    or len(rotulos) < 2
+                    or all(
+                        rotulo.isascii() and rotulo.isdigit()
+                        for rotulo in rotulos
+                    )
+                    or not (
+                        re.fullmatch(r"[a-z]{2,}", rotulos[-1])
+                        or re.fullmatch(
+                            r"xn--[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                            rotulos[-1],
+                        )
+                    )
+                ):
+                    return False
+                return all(
+                    1 <= len(rotulo) <= 63
+                    and re.fullmatch(
+                        r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                        rotulo,
+                    )
+                    for rotulo in rotulos
+                )
+
+        def numerico_valido(chave: str, valor: str) -> bool:
+            # Sufixo de tamanho só nas chaves de tamanho
+            # (size=1024k, logbsize=32k) e percentual só nas
+            # de fração do total; nas demais o valor é dígito
+            # puro (uid=1000k, uid=1000%, port=1k e
+            # codepage=437k passavam, e port=1k ainda quebrava
+            # o int() da faixa de porta em vez de recusar
+            # fail-closed).
+            if chave == "size":
+                padrao = r"\d+([kKmMgG]|%)?"
+            elif chave in {
+                "nr_inodes", "nr_blocks", "resize", "ratio",
+                "metadata_ratio", "unusable_cap",
+            }:
+                padrao = r"\d+%?"
+            elif chave in {
+                "logbsize", "allocsize", "pagesize",
+                "min_size", "max_inline",
+            }:
+                padrao = r"\d+[kKmMgG]?"
+            else:
+                padrao = r"\d+"
+            return re.fullmatch(padrao, valor) is not None
+
         return (
             not any(
                 "=" in parte
@@ -1199,8 +1354,13 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for parte in partes
             )
             and not any(
-                chave.lower() in chaves_conhecidas
-                and chave not in chaves_conhecidas
+                (
+                    chave.lower() in chaves_conhecidas
+                    and chave not in chaves_conhecidas
+                )
+                # dotsOK é a única grafia mista canônica;
+                # DOTSOK/dotsok é forjada.
+                or (chave.lower() == "dotsok" and chave != "dotsOK")
                 for chave in chaves
             )
             and not any(par <= conjunto for par in pares_contraditorios)
@@ -1251,14 +1411,14 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave not in {"compress", "compress-force"}
                 or re.fullmatch(
-                    r"(zlib|lzo|zstd|no)(:-?\d+)?", valor,
+                    # Nível por algoritmo: zlib 1-9, zstd
+                    # -15..15, lzo/no sem nível
+                    # (compress=zstd:999, zlib:0, lzo:3 e
+                    # no:3 passavam).
+                    r"zlib(:[1-9])?|lzo|no"
+                    r"|zstd(:(-1[0-5]|-[1-9]|0|[1-9]|1[0-5]))?",
+                    valor,
                 )
-                for chave, valor in valores.items()
-            )
-            and all(
-                chave not in {"vers", "nfsvers", "mountvers"}
-                or valor == "default"
-                or re.fullmatch(r"\d+(\.\d+)*", valor)
                 for chave, valor in valores.items()
             )
             and not (
@@ -1267,7 +1427,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave not in chaves_valor_numerico
-                or re.fullmatch(r"\d+([kKmMgG]|%)?", valor)
+                or numerico_valido(chave, valor)
                 for chave, valor in valores.items()
             )
             and all(
@@ -1275,7 +1435,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 or re.fullmatch(r"[0-7]{1,4}", valor)
                 for chave, valor in valores.items()
             )
-            # threads= leva contagem ou o percpu do mountinfo
+            # threads= leva contagem, o percpu do mountinfo
+            # real ou o single do squashfs (linha real de
+            # runner no ensaio-docker-real desta rodada)
             # real; type= leva nome de tipo em caixa baixa
             # (ext4, 9p, autofs), nunca uma letra só nem caixa
             # alta; tz= do vfat leva UTC ou deslocamento em
@@ -1283,8 +1445,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # charset (utf8, iso8859-1), nunca uma letra só.
             and all(
                 chave != "threads"
-                or valor == "percpu"
-                or re.fullmatch(r"\d+", valor)
+                or valor in {"percpu", "single"}
+                or (
+                    re.fullmatch(r"\d+", valor)
+                    and len(valor) <= 9 and int(valor) >= 1
+                )
                 for chave, valor in valores.items()
             )
             and all(
@@ -1300,31 +1465,416 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave != "tz"
                 or valor == "UTC"
-                or re.fullmatch(r"-?\d+", valor)
+                or (
+                    re.fullmatch(r"-?\d+", valor)
+                    and len(valor) <= 4
+                    and -720 <= int(valor) <= 840
+                )
                 for chave, valor in valores.items()
             )
             and all(
                 chave != "iocharset"
-                or re.fullmatch(r"[a-z][a-z0-9_-]{2,}", valor)
+                or (
+                    re.fullmatch(r"[a-z][a-z0-9_-]*[a-z0-9]", valor)
+                    and len(valor) >= 3
+                )
                 for chave, valor in valores.items()
             )
             # addr=/clientaddr=/mountaddr= do NFS levam
-            # endereço IP (v4 pontuado ou v6 com dois-pontos)
-            # ou nome pontuado, nunca nome solto (addr=x).
+            # endereço IP válido ou nome pontuado, nunca nome
+            # solto nem IP forjado (addr=x, addr=999.999.999.999,
+            # addr=:::, addr=-exemplo.com passavam).
             and all(
                 chave not in {"addr", "clientaddr", "mountaddr"}
-                or re.fullmatch(
-                    r"(\d{1,3}\.){3}\d{1,3}"
-                    r"|[0-9a-fA-F:]*:[0-9a-fA-F:]+"
-                    r"|[a-z0-9-]+(\.[a-z0-9-]+)+",
-                    valor,
+                or endereco_valido(valor)
+                for chave, valor in valores.items()
+            )
+            # Percentual de size/nr_inodes/resize/ratio/
+            # metadata_ratio/unusable_cap é fração do total:
+            # acima de 100% (size=999%) o kernel não emite.
+            and all(
+                chave not in {
+                    "size", "nr_inodes", "nr_blocks", "resize",
+                    "ratio", "metadata_ratio", "unusable_cap",
+                }
+                or not valor.endswith("%")
+                or (len(valor) <= 4 and int(valor[:-1]) <= 100)
+                for chave, valor in valores.items()
+            )
+            # Porta do NFS/CIFS cabe em 16 bits e não é
+            # zero (port=99999 e port=0 passavam só por
+            # serem numéricos; o kernel emite a porta real).
+            and all(
+                chave not in {"port", "mountport"}
+                or (
+                    len(valor) <= 5
+                    and 1 <= int(valor) <= 65535
                 )
                 for chave, valor in valores.items()
+            )
+            # time_offset= do vfat é deslocamento em minutos
+            # com sinal (-720..840); a forma negativa legítima
+            # era recusada e 9999 passava.
+            and all(
+                chave != "time_offset"
+                or (
+                    re.fullmatch(r"-?\d+", valor)
+                    and len(valor) <= 4 and -720 <= int(valor) <= 840
+                )
+                for chave, valor in valores.items()
+            )
+            # Mesmo estado em duas chaves: extensão ao mesmo
+            # tempo comprimida e não comprimida, local_lock=
+            # ao lado da flag lock/nolock (iocharset=utf8 ao
+            # lado da flag utf8 coexiste legitimamente no
+            # vfat e segue aceito).
+            and not (
+                valores.get("compress_extension") is not None
+                and valores.get("compress_extension")
+                == valores.get("nocompress_extension")
+            )
+            and not (
+                "local_lock" in valores
+                and conjunto & {"lock", "nolock"}
             )
             and not (
                 "actimeo" in valores
                 and conjunto
                 & {"acregmin", "acregmax", "acdirmin", "acdirmax"}
+            )
+            # Faixas restantes do mesmo mecanismo: uid/gid
+            # cabem em 32 bits, nconnect do NFS é 1-16,
+            # logbufs do XFS é 2-8, tamanho/bloco/subvolid
+            # zero o kernel não emite e ratio/metadata_ratio/
+            # unusable_cap sem % também são fração até 100.
+            and all(
+                chave
+                not in {
+                    "uid", "gid", "dfltuid", "dfltgid",
+                    "backupuid", "backupgid", "resuid", "resgid",
+                    "user_id",
+                    "group_id", "cruid", "creator",
+                }
+                or (len(valor) <= 10 and int(valor) <= 4294967295)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "nconnect"
+                or (len(valor) <= 2 and 1 <= int(valor) <= 16)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "logbufs"
+                or (len(valor) <= 1 and 2 <= int(valor) <= 8)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "rsize", "wsize", "msize", "bsize",
+                    "rasize", "max_read", "blksize",
+                    "subvolid", "thread_pool", "echo_interval",
+                    "codepage",
+                    "timeo", "active_logs", "fragment",
+                    "sbsector", "block_unit", "max_connect",
+                }
+                or (len(valor) <= 19 and int(valor) >= 1)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {"ratio", "metadata_ratio", "unusable_cap"}
+                or valor.endswith("%")
+                or (len(valor) <= 3 and int(valor) <= 100)
+                for chave, valor in valores.items()
+            )
+            # Mínimo acima do máximo do mesmo eixo e chave de
+            # valor da flag desligada no mesmo campo são o
+            # mesmo estado contraditório dos pares acima.
+            and not any(
+                minimo in valores
+                and maximo in valores
+                and len(valores[minimo]) <= 9
+                and len(valores[maximo]) <= 9
+                and int(valores[minimo]) > int(valores[maximo])
+                for minimo, maximo in (
+                    ("minproto", "maxproto"),
+                    ("acregmin", "acregmax"),
+                    ("acdirmin", "acdirmax"),
+                    ("min_batch_time", "max_batch_time"),
+                )
+            )
+            and not (
+                "nodiscard" in conjunto
+                and "discard_unit" in valores
+            )
+            and not (
+                "nocheck_int" in conjunto
+                and "check_int_print_mask" in valores
+            )
+            # Caminho de subvol/device/logdev/rtdev é absoluto
+            # sem componente .., arquivo de quota é nome sem
+            # barra e extensão de compressão é nome simples
+            # sem ponto nem barra (subvol=relativo,
+            # device=x, usrjquota=/etc/x e
+            # compress_extension=../x passavam).
+            and all(
+                chave not in {"subvol", "device", "logdev", "rtdev"}
+                or (
+                    valor.startswith("/")
+                    and "/../" not in valor
+                    and not valor.endswith("/..")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"usrjquota", "grpjquota"}
+                or re.fullmatch(
+                    r"[A-Za-z0-9_][A-Za-z0-9_.-]*", valor,
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "compress_extension",
+                    "nocompress_extension",
+                }
+                or re.fullmatch(r"[a-z0-9][a-z0-9_-]*", valor)
+                for chave, valor in valores.items()
+            )
+            # Revisão rodada das 12:35: mesmo mecanismo
+            # restante só com sintético. Valor numérico
+            # acima de int64, namlen fora de 1-255 e
+            # rsize/wsize acima de 16 MiB o kernel não
+            # emite; componente ".." em caminho/nome de
+            # overlay, Ceph, CIFS, 9p, FUSE e cgroup é
+            # nome forjado (lowerdir=/a:/b, fsname=portal,
+            # name=systemd e context=system_u:...:s0
+            # seguem aceitos); minorversion só existe no
+            # NFSv4 e NFSv4 não usa protocolo de montagem
+            # (vers=3,minorversion=1 e
+            # vers=4,mountproto=tcp passavam;
+            # vers=4.2,minorversion=2, vers=4.2,proto=udp
+            # e vers=3,proto=udp seguem aceitos).
+            and all(
+                chave not in chaves_valor_numerico
+                or len(valor.rstrip("%kKmMgG")) <= 19
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "namlen"
+                or (len(valor) <= 3 and 1 <= int(valor) <= 255)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"rsize", "wsize"}
+                or (
+                    len(valor) <= 8
+                    and int(valor) <= 16777216
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "lowerdir", "upperdir", "workdir",
+                    "snapdirname", "mds_namespace",
+                    "crush_location", "domain", "username",
+                    "aname", "uname", "fsname", "subtype",
+                    "name", "context", "fscontext",
+                    "defcontext", "rootcontext",
+                }
+                or ".." not in re.split(r"[/:]", valor)
+                for chave, valor in valores.items()
+            )
+            and not (
+                "minorversion" in valores
+                and (
+                    valores.get("vers")
+                    in {"1.0", "2", "2.0", "2.1", "3", "3.0",
+                        "3.02", "3.1.1", "default"}
+                    or valores.get("nfsvers") in {"2", "3"}
+                )
+            )
+            and not (
+                (
+                    valores.get("vers") in {"4", "4.0", "4.1", "4.2"}
+                    or valores.get("nfsvers")
+                    in {"4", "4.0", "4.1", "4.2"}
+                )
+                and (
+                    "mountproto" in valores
+                    or "mountport" in valores
+                )
+            )
+            # Revisão rodada das 14:20 (redespacho): mesmo
+            # mecanismo restante só com sintético. Número
+            # decimal do kernel não leva zero à esquerda
+            # (uid=01000, port=02049, size=050%, threads=04
+            # passavam; octal mode=0755/umask=0022 segue
+            # aceito), máscara octal não passa de 0777
+            # (umask=1777, fmask=7777 passavam; mode=1777
+            # segue aceito), active_logs do F2FS é
+            # 2/4/6/8/16, fragment é percentual até 100 e
+            # codepage cabe em 16 bits.
+            and all(
+                chave not in chaves_valor_numerico
+                or not (
+                    len(digitos := valor.rstrip("%kKmMgG")) > 1
+                    and digitos.startswith("0")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"threads", "tz", "time_offset"}
+                or not (
+                    len(digitos := valor.lstrip("-")) > 1
+                    and digitos.isdigit()
+                    and digitos.startswith("0")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "umask", "fmask", "dmask", "file_mode",
+                    "dir_mode", "ptmxmode",
+                }
+                or int(valor, 8) <= 0o777
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "active_logs"
+                or valor in {"2", "4", "6", "8", "16"}
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "fragment"
+                or (len(valor) <= 3 and int(valor) <= 100)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "codepage"
+                or (len(valor) <= 5 and int(valor) <= 65535)
+                for chave, valor in valores.items()
+            )
+            # Mesmo estado em duas chaves/valores restantes:
+            # upperdir sem workdir (e vice-versa), upper ou
+            # work igual a um lower ou entre si, lower
+            # repetido, mesmo arquivo de quota de usuário e
+            # grupo, mesmo dispositivo em device/logdev/
+            # rtdev, swidth que não é múltiplo de sunit,
+            # congestion_threshold acima de max_background,
+            # flag desligada com a chave do mesmo estado
+            # (nocheck_int com check_int_data,
+            # nocheck_int_data com a máscara) e assinatura
+            # CIFS divergente do sec= (sign com sec=none,
+            # nosign com sec=krb5p/lkeyp/spkmp).
+            and ("upperdir" in valores) == ("workdir" in valores)
+            and not (
+                valores.get("upperdir") is not None
+                and valores.get("upperdir") == valores.get("workdir")
+            )
+            and not (
+                "lowerdir" in valores
+                and (
+                    len(
+                        componentes := valores["lowerdir"].split(":")
+                    )
+                    != len(set(componentes))
+                    or valores.get("upperdir") in componentes
+                    or valores.get("workdir") in componentes
+                )
+            )
+            and not (
+                valores.get("usrjquota") is not None
+                and valores.get("usrjquota")
+                == valores.get("grpjquota")
+            )
+            and len(
+                {
+                    valores[chave]
+                    for chave in ("device", "logdev", "rtdev")
+                    if chave in valores
+                }
+            )
+            == sum(
+                chave in valores
+                for chave in ("device", "logdev", "rtdev")
+            )
+            and not (
+                "sunit" in valores
+                and "swidth" in valores
+                and len(valores["sunit"]) <= 9
+                and len(valores["swidth"]) <= 9
+                and int(valores["sunit"]) >= 1
+                and int(valores["swidth"]) % int(valores["sunit"])
+            )
+            and not (
+                "max_background" in valores
+                and "congestion_threshold" in valores
+                and len(valores["max_background"]) <= 9
+                and len(valores["congestion_threshold"]) <= 9
+                and int(valores["congestion_threshold"])
+                > int(valores["max_background"])
+            )
+            and not (
+                "nocheck_int" in conjunto
+                and "check_int_data" in conjunto
+            )
+            and not (
+                "nocheck_int_data" in conjunto
+                and "check_int_print_mask" in valores
+            )
+            and not (
+                "sign" in conjunto
+                and valores.get("sec") == "none"
+            )
+            and not (
+                "nosign" in conjunto
+                and valores.get("sec") in {"krb5p", "lkeyp", "spkmp"}
+            )
+            # Componente vazio ou "." em caminho/nome é a
+            # mesma forma não canônica do ".." acima
+            # (subvol=/a//b, subvol=/a/./b, subvol=/a/,
+            # lowerdir=/a//b, fsname=./x, name=. passavam;
+            # subvol=/, lowerdir=/a:/b, name=systemd e
+            # fsname=portal seguem aceitos).
+            and all(
+                chave
+                not in {
+                    "subvol", "device", "logdev", "rtdev",
+                    "lowerdir", "upperdir", "workdir",
+                }
+                or valor == "/"
+                or (
+                    all(
+                    componente not in ("", ".", "..")
+                    for caminho in valor.split(":")
+                    for componente in caminho.split("/")[1:]
+                    if caminho.startswith("/")
+                )
+                and all(
+                    componente not in ("", ".", "..")
+                    for caminho in valor.split(":")
+                    if not caminho.startswith("/")
+                    for componente in caminho.split("/")
+                    )
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "snapdirname", "mds_namespace",
+                    "crush_location", "domain", "username",
+                    "aname", "uname", "fsname", "subtype",
+                    "name", "context", "fscontext",
+                    "defcontext", "rootcontext",
+                }
+                or "." not in re.split(r"[/:]", valor)
+                for chave, valor in valores.items()
             )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
@@ -1380,7 +1930,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     texto = bruto_bytes.decode("utf-8", errors="surrogateescape")
     linhas = texto.split("\n")
     linhas.pop()
-    for linha in linhas:
+    for numero_linha, linha in enumerate(linhas, start=1):
         campos = linha.split(" ")
         # Linha malformada não é pulada em silêncio: mountinfo
         # mascarado/forjado com a montagem da cópia numa linha curta,
@@ -1427,14 +1977,48 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             or not opcionais_validos(campos[6:-4])
             or campos[0] in ids
         ):
-            raise SandboxError(erro_montagem)
+            # Diagnóstico sem ecoar caminho nem valor: só
+            # número da linha, tipo e nomes de chave
+            # saneados, para isolar variante legítima de
+            # runner sem afrouxar a regra nem vazar o
+            # mountinfo no log.
+            def saneado(texto_campo: str) -> str:
+                return (
+                    texto_campo
+                    if re.fullmatch(
+                        r"[A-Za-z0-9_.-]{1,40}", texto_campo,
+                    )
+                    else "?"
+                )
+
+            tipo = (
+                saneado(campos[-3]) if len(campos) >= 10 else "?"
+            )
+            chaves_linha = []
+            if len(campos) >= 10:
+                for campo_opcoes in (campos[5], campos[-1]):
+                    chaves_linha.extend(
+                        saneado(parte.split("=", 1)[0])
+                        for parte in campo_opcoes.split(",")
+                    )
+            raise SandboxError(
+                f"{erro_montagem} (mountinfo linha "
+                f"{numero_linha}, tipo {tipo}, chaves "
+                f"{','.join(chaves_linha[:40])})"
+            )
         ids.add(campos[0])
         # A raiz dentro do sistema de arquivos (campo 4) também é
         # caminho absoluto canônico do kernel, inclusive na forma de
         # arquivo apagado ("/.#nome//deleted" em máscaras de /proc);
         # forma relativa ou não canônica é mountinfo forjado.
-        caminho_canonico(campos[3])
-        pontos.add(caminho_canonico(campos[4]))
+        try:
+            caminho_canonico(campos[3])
+            pontos.add(caminho_canonico(campos[4]))
+        except SandboxError:
+            raise SandboxError(
+                f"{erro_montagem} (mountinfo linha "
+                f"{numero_linha}, caminho nao canonico)"
+            ) from None
     if Path("/") not in pontos:
         # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
         # raiz) não prova ausência de montagem: recusa fail-closed.

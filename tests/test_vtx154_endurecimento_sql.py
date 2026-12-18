@@ -411,6 +411,10 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "(getfunction|library\\.dynam)",
             "(getfenv|setfenv)",
             "ctypes",
+            "(io|file)",
+            r"pty\s*\.\s*fork|runpy",
+            "(after|coroutine)",
+            "(call|external)",
             "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
             "select t.tgfoid",
             "am.member = 0",
@@ -1194,6 +1198,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\bopen\s*\(?\s*['\"]\s*\|",
                             corpo.lower(),
                         )
+                        or re.search(
+                            r"\b(io|file)\s*\.\s*"
+                            r"(read|open|foreach|readlines"
+                            r"|binread)\s*\(?\s*['\"]\s*\|",
+                            corpo.lower(),
+                        )
                     )
                 )
                 or (
@@ -1281,6 +1291,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"|__getattribute__\s*\()",
                             cod,
                         )
+                        or re.search(
+                            r"\b(pty\s*\.\s*fork|runpy"
+                            r"|code\s*\.\s*"
+                            r"(interact|compile_command))\b",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1318,6 +1334,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"(compile|instantiate)\s*\(",
                             cod,
                         )
+                        or re.search(
+                            r"\(\s*([a-z0-9_.$]+\s*,\s*)?"
+                            r"(eval|function)\s*\)\s*\(",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1349,6 +1370,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"package\s+require\b",
                             cod,
                         )
+                        or re.search(
+                            r"\b(after|coroutine)\b"
+                            r"[^;\n]*\beval\b",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1360,7 +1386,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             cod,
                         )
                         or re.search(
-                            r"\.\s*(call|external)\s*\(",
+                            r"\.\s*(call|external)"
+                            r"(\w*|\s*\.\s*\w+)?\s*\(",
                             cod,
                         )
                         or re.search(
@@ -1394,8 +1421,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             cod,
                         )
                         or re.search(
-                            r"\b(load|loadstring|dofile"
-                            r"|loadfile)\s*[,)]",
+                            r"\b(require|load|loadstring"
+                            r"|dofile|loadfile)\s*[,)]",
                             cod,
                         )
                         or re.search(
@@ -2167,6 +2194,43 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
              "pltcl"),
             ("x <- get(nome)", "plr"),
             ("return debug.traceback()", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Quarta revisao do PR #800 (rodada das 16:05,
+        # drenagem sob teto WIP, unittest vermelho so de
+        # sandbox/mountinfo fora do escopo): variantes
+        # restantes do mesmo mecanismo (12 recusadas, 9
+        # legitimas).
+        for corpo, ling in (
+            ("IO.read('|cmd')", "plruby"),
+            ("File.read('|cmd')", "plruby"),
+            ("import pty; pty.fork()", "plpython3u"),
+            ("import runpy; runpy.run_path(p_sql)",
+             "plpython3u"),
+            ("import code; code.interact()", "plpython3u"),
+            ("(0, eval)(p_sql)", "plv8"),
+            ("(eval)(p_sql)", "plv8"),
+            ("after 0 eval $p", "pltcl"),
+            ("coroutine co eval $p", "pltcl"),
+            (".External2(p_sql)", "plr"),
+            (".Call.graphics(p_sql)", "plr"),
+            ("pcall(require, 'modulo')", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("Kernel.puts(nome)", "plruby"),
+            ("Process.pid", "plruby"),
+            ("IO.read('arquivo.txt')", "plruby"),
+            ("x = obj.run_path", "plpython3u"),
+            ("(nome)(1)", "plv8"),
+            ("after 0 puts nome", "pltcl"),
+            ("x <- list(a=1)", "plr"),
+            ("pcall(nome)", "pllua"),
+            ("return 'Kernel.system(p_sql)'", "plruby"),
         ):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo

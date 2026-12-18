@@ -348,6 +348,10 @@ describe("endurecimento SQL VTX-154", () => {
       "require_relative",
       "webassembly",
       "(getfenv|setfenv)",
+      "(io|file)",
+      "pty\\s*\\.\\s*fork|runpy",
+      "(after|coroutine)",
+      "(call|external)",
       "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
       "am.member = 0",
     ]) {

@@ -355,6 +355,17 @@ PL/Python, `WebAssembly.compile`/`instantiate` do PL/V8,
 sobrebloquear `use strict`/`warnings`/`feature`,
 `__dict__` de objeto comum, `WebAssembly.validate`, `get`
 comum nem `debug.traceback`.
+A quarta revisão do PR #800 (rodada das 16:05, drenagem
+sob teto WIP, sincronizada em união sobre a main atual;
+vermelho despachado só de sandbox/mountinfo fora do
+escopo) fechou na mesma migração `IO.read`/`File.read`
+com pipe do PL/Ruby, `pty.fork`/`runpy`/`code.interact`
+do PL/Python, `(eval)(...)`/`(0, eval)(...)` do PL/V8,
+`after ... eval`/`coroutine ... eval` do PL/Tcl,
+`.External2`/`.Call.graphics` do PL/R e `require` como
+valor do Lua, sem sobrebloquear leitura de arquivo
+comum, `obj.run_path`, `after 0 puts`, `pcall` comum nem
+literal comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

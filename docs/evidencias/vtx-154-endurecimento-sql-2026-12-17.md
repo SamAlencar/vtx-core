@@ -722,6 +722,34 @@ disciplina de migração aditiva; nenhuma conta, bucket,
 chave ou agendamento novo. Parcial nomeada preservada,
 pendência dono Samuel inalterada.
 
+Quarta revisão corretora do PR #800 (rodada watchdog das
+16:05 de 2026-12-18, drenagem sob teto WIP de Samuel,
+sincronizada em união sem reversão sobre a main atual
+pós-#805/#793/#787/#801, com o `.gitleaksignore` da main como
+está e frequência em união de ids únicos; HEAD despachada
+0 comentários/reviews, CI vermelho só em
+`unittest`/`ci-required` pelas suítes de
+sandbox/mountinfo do runner, fora do escopo VTX-154, 20
+verdes): sondagem limitada de variantes do mesmo
+mecanismo só com sintético reproduziu escapes da HEAD
+despachada e fechou na mesma migração fail-closed —
+`IO.read`/`File.read` com pipe do PL/Ruby;
+`pty.fork`, `runpy` e `code.interact`/`compile_command`
+do PL/Python; `(eval)(...)` e `(0, eval)(...)` do PL/V8;
+`after ... eval` e `coroutine ... eval` do PL/Tcl;
+`.External2` e `.Call.graphics` do PL/R; `require` como
+valor (`pcall(require, ...)`) do Lua — sem sobrebloquear
+`Kernel.puts`, `Process.pid`, `IO.read` de arquivo comum,
+`obj.run_path`, chamada comum entre parênteses,
+`after 0 puts`, lista comum do PL/R, `pcall` comum nem
+literal comum (12 variantes novas recusadas, 9 legítimas
+novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto
