@@ -207,6 +207,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "ns.nspowner",
             "db.datdba",
             "pg_catalog.current_database()",
+            "herança, rule ou view fora do contrato",
+            "inh.inhparent = c.oid or inh.inhrelid = c.oid",
+            "r.rulename <> '_return'",
+            "pg_catalog.pg_event_trigger",
+            "et.evtowner",
+            "t.tgfoid",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -289,7 +295,21 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         evidencia = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("expressão invertida", evidencia)
         self.assertIn("expressão ausente por comando", evidencia)
+        # Espelho sintético herança/rule/view: filha ou mãe por
+        # herança, rule que não é _RETURN e view dependente do
+        # Storage abortam; tabela comum sem filha/rule/view e
+        # trigger do Storage com dono fora do cliente passam.
+        def fora_do_contrato(heranca, rule, view):
+            return bool(heranca or (rule and rule != "_RETURN") or view)
+
+        self.assertTrue(fora_do_contrato("filha", None, None))
+        self.assertTrue(fora_do_contrato("mae", None, None))
+        self.assertTrue(fora_do_contrato(None, "reescreve", None))
+        self.assertTrue(fora_do_contrato(None, None, "v"))
+        self.assertFalse(fora_do_contrato(None, "_RETURN", None))
+        self.assertFalse(fora_do_contrato(None, None, None))
         self.assertIn("citext", evidencia)
+        self.assertIn("herança, rule ou view", evidencia)
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

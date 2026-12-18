@@ -224,7 +224,11 @@ fechou ainda expressão ausente por comando (UPDATE/ALL sem `qual`),
 collation não determinística default/do Storage e papel alcançável
 administrativo ou dono; segunda revisão fechou ainda tipo
 `citext`/`bpchar` em `bucket_id`/`id`, Storage particionado ou
-com filha por herança e papel alcançável dono de schema/banco.
+com filha por herança e papel alcançável dono de schema/banco;
+terceira revisão fechou ainda herança nas tabelas `vtx_storage`
+e Storage como filha, rule de escrita, view dependente do
+Storage e papel alcançável dono de função de trigger do Storage
+ou de event trigger.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

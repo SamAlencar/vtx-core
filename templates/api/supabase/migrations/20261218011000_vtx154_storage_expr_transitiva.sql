@@ -50,6 +50,17 @@
 -- Tudo aborta abaixo, sem sobrebloquear o Storage do contrato
 -- (tabela comum persistente, bucket_id/id text, dono de schema
 -- e banco fora do cliente).
+-- Terceira revisão independente deste PR (2026-12-18) reproduziu
+-- ainda: tabela vtx_storage com filha por herança (ou ela própria
+-- filha) e storage.objects/buckets como filha escapavam, pois a
+-- política/RLS conferidas são as da tabela nomeada e a filha tem
+-- as próprias; rule de escrita (DO INSTEAD) nas tabelas vtx_storage
+-- ou do Storage reescrevia a escrita fora da política conferida;
+-- view/materialized view dependente do Storage lia com o dono da
+-- view, fora do RLS; e papel alcançável dono da função de trigger
+-- do Storage ou de event trigger podia alterar linha/objeto fora
+-- do contrato (trigger interno do Storage com dono fora do
+-- cliente, como o de proteção, segue aceito). Tudo aborta abaixo.
 
 do $$
 declare
@@ -117,7 +128,7 @@ begin
          or dono.rolname in ('anon', 'authenticated', 'public')
          or exists (
            select 1 from pg_catalog.pg_inherits inh
-            where inh.inhparent = c.oid
+            where inh.inhparent = c.oid or inh.inhrelid = c.oid
          )
        )
   ) or exists (
@@ -149,6 +160,53 @@ begin
        and not col.collisdeterministic
   ) then
     raise exception 'collation não determinística nas tabelas do Storage fora do contrato';
+  end if;
+
+
+  -- Herança, rule e view fora do contrato: filha por herança tem
+  -- política/RLS próprios não conferidos e a linha dela aparece
+  -- pela tabela mãe; rule DO INSTEAD reescreve escrita fora da
+  -- política; view dependente do Storage lê com o dono da view.
+  if exists (
+    select 1
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_inherits inh
+        on inh.inhparent = c.oid or inh.inhrelid = c.oid
+     where n.nspname = 'public'
+       and c.relname in (
+         'vtx_storage_projects', 'vtx_storage_project_members',
+         'vtx_storage_upload_reservations', 'vtx_storage_objects'
+       )
+  ) or exists (
+    select 1
+      from pg_catalog.pg_rewrite r
+      join pg_catalog.pg_class c on c.oid = r.ev_class
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where r.rulename <> '_RETURN'
+       and (
+         (n.nspname = 'public' and c.relname in (
+           'vtx_storage_projects', 'vtx_storage_project_members',
+           'vtx_storage_upload_reservations', 'vtx_storage_objects'
+         ))
+         or (n.nspname = 'storage'
+             and c.relname in ('objects', 'buckets'))
+       )
+  ) or exists (
+    select 1
+      from pg_catalog.pg_depend d
+      join pg_catalog.pg_rewrite r on r.oid = d.objid
+      join pg_catalog.pg_class v on v.oid = r.ev_class
+      join pg_catalog.pg_namespace vn on vn.oid = v.relnamespace
+      join pg_catalog.pg_class c on c.oid = d.refobjid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'storage'
+       and c.relname in ('objects', 'buckets')
+       and v.relkind in ('v', 'm')
+       and vn.nspname not in ('pg_catalog', 'information_schema')
+  ) then
+    raise exception 'herança, rule ou view fora do contrato '
+      || 'nas tabelas do Storage/vtx_storage';
   end if;
 
   -- Papel alcançável transitivamente com atributo administrativo
@@ -207,6 +265,19 @@ begin
              join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
             where n.nspname = 'public'
               and pr.proname like 'vtx\_storage\_%'
+         )
+         or papel.oid in (
+           select pr.proowner
+             from pg_catalog.pg_trigger t
+             join pg_catalog.pg_class c on c.oid = t.tgrelid
+             join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+             join pg_catalog.pg_proc pr on pr.oid = t.tgfoid
+            where n.nspname = 'storage'
+              and c.relname in ('objects', 'buckets')
+              and not t.tgisinternal
+         )
+         or papel.oid in (
+           select et.evtowner from pg_catalog.pg_event_trigger et
          )
        )
   ) then

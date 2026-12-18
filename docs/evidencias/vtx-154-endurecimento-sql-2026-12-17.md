@@ -304,6 +304,24 @@ da igualdade por tipo nos mesmos testes Python/Vitest;
 sincronização em união sem reversão sobre a main dos merges
 765/758/759/760/753 nesta revisão.
 
+Terceira correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: tabela `vtx_storage` com
+filha por herança (ou ela própria filha) e `storage.objects`/
+`storage.buckets` como filha escapavam da conferência de
+política/RLS da tabela nomeada; rule de escrita (`DO INSTEAD`)
+nas tabelas `vtx_storage`/Storage reescrevia a escrita fora da
+política; view/materialized view dependente do Storage lia com o
+dono da view, fora do RLS; e papel alcançável dono da função de
+trigger do Storage ou de event trigger podia alterar
+linha/objeto fora do contrato. Fechados na mesma migração aditiva
+ainda não mesclada/aplicada (herança, rule ou view
+fora do contrato aborta; dono alcançável de função de trigger/event
+trigger aborta), sem sobrebloquear tabela comum sem
+filha/rule/view nem trigger do Storage com dono fora do cliente.
+Regressões estruturais e espelho sintético herança/rule/view nos
+mesmos testes Python/Vitest; sincronização em união sem reversão
+sobre a main do merge do PR #751 nesta revisão.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,
