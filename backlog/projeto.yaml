@@ -3923,8 +3923,8 @@ tarefas:
     reconciliados sem duplicar; CI vermelho só no Gitleaks (2
     achados, gate global que varre todas as refs; falso positivo
     da evidência do PR #804, SHA público da main na mesma linha
-    da palavra sourcegraph), união exata dos fingerprints do
-    revisor do #804 no .gitleaksignore sem afrouxar regra. Sondagem limitada só
+    da palavra sourcegraph), fingerprints exatos dessa nota e união
+    dos do revisor do #804 no .gitleaksignore sem afrouxar regra. Sondagem limitada só
     sintética fechou no mesmo auditor sem duplicar: rotação
     cor/ordinal/canary/shadow/direção e ano com letra, plural
     totps/otps, Digest com separador _/-/= e colchete/parêntese,

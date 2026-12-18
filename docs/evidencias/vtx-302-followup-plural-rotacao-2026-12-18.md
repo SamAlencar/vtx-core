@@ -156,8 +156,8 @@ reconciliados sem duplicar veredito/merge; CI 20 verdes e
 gate global: varre todas as refs e derrubava também os PRs
 800/801/803/804): falso positivo da evidência do PR #804,
 SHA público da `main` na mesma linha da palavra
-`sourcegraph`; união exata dos fingerprints já registrados
-pelo revisor do #804 no `.gitleaksignore`, sem afrouxar regra
+`sourcegraph`; fingerprints exatos dessa nota e união
+dos já registrados pelo revisor do #804 no `.gitleaksignore`, sem afrouxar regra
 alguma e sem fingerprint sem achado correspondente. Sondagem limitada só sintética (40
 casos no contrato) reproduziu escapes restantes do mesmo
 mecanismo e fechou no mesmo auditor sem duplicar achado:
