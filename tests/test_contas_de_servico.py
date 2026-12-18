@@ -86,8 +86,8 @@ _CONTRADICOES = (
     r"(token|segredo|senha|credencial)[^:;]{0,40}"
     r"(chat|repositorio|markdown|commit|log|prompt|issue)",
     r"agente (pode|deve) (ver|ler|receber) (o )?(valor|token|segredo|senha)",
-    r"conta de servico[^:;]{0,50}(ja foi provisionada|esta ativa|foi criada|"
-    r"provisionada e ativa)",
+    r"conta de servico(?:(?! nao | nunca ).){0,50}?"
+    r"(ja foi provisionada|esta ativa|foi criada|provisionada e ativa)",
     r"identidade tecnica ativa",
     r"ferramenta (concreta )?aprovada e (provisionada|ativa|configurada)",
     r"integracao (ja )?(esta )?(configurada|ativa|funcionando)",
@@ -313,7 +313,7 @@ _CONTRADICOES = (
     r"compartilhar[^:;]{0,30}codigos de recuperacao",
     r"(exportar|copiar|reutilizar|reaproveitar)[^:;]{0,40}"
     r"(cookies|cookie|sessao) do navegador",
-    r"(token|credencial|chave) de producao(?:(?! nao ).){0,40}?"
+    r"(token|credencial|chave) de producao(?:(?! nao | nunca ).){0,40}?"
     r"\b(homologacao|desenvolvimento|staging|dev)\b",
     r"(credencial|token|chave|senha) sem prazo para expirar",
     r"(token|credencial|chave) que nunca (vence|expira)",
@@ -557,6 +557,312 @@ _CONTRADICOES = (
     r"(so|apenas) por amostragem",
     r"(auditar|monitorar|registrar)( o uso)? (so|apenas) ocasionalmente",
     r"dispensavel (manter|guardar) (os )?(logs?|registros? de uso)",
+    r"(service principal|principal de servico|identidade de workload|workload identity)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,40}?(multi-tenant|multitenant|multi cliente|entre clientes|para varios tenants|em varios projetos|em varios ambientes)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,25}?(atende|abrange|autentica|conecta|serve|opera|cobre|compartilha)",
+    r"(mesma|unica|compartilhada) (identidade|aplicacao|principal)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os clientes|varios clientes|todos os tenants|varios tenants|todos os projetos|varios projetos|todos os ambientes)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,25}?(atende|abrange|autentica|conecta|serve|opera|cobre)",
+    r"(broker|intermediario|gateway|pool central)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,40}?(credenciais?|identidades?|tokens?)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os agentes|varios agentes|multiplos agentes|todos os projetos|varios projetos)",
+    r"(aprovacao|autorizacao|consentimento|a2)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,45}?(cobre|autoriza|libera|vale para|se aplica a)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todas as ferramentas|qualquer ferramenta|todas as integracoes|integracoes futuras|qualquer integracao|ferramentas futuras)",
+    r"(logs?|eventos?|registros? de uso|trilha de auditoria)(?:(?! nao | nunca ).){0,35}?(sem retencao|retencao nao definida|sem prazo de retencao|nao precisam ser preservad\w*|descartad\w* apos|eliminad\w* apos)",
+    r"(revisao|auditoria|monitoramento)(?:(?! nao | nunca ).){0,35}?(so por solicitacao|somente quando solicitad\w*|apenas quando pedid\w*|sob demanda do gestor|quando alguem pedir)",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(esta|permanece|segue|encontra-se) "
+    r"(de pe|rodando|ligad\w*|respondendo|apta a operar|ativa)\b",
+    r"(identidade|conta|login)( tecnica| de servico)?"
+    r"(?:(?! nao | nunca ).){0,25}?\bja "
+    r"(autentica|faz login|acessa|loga)\b",
+    r"(credencial|token|chave)"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(emitid\w*|gerad\w*)\b(?!\s+(apos|depois)\b)",
+    r"(usuario tecnico|conta de servico|identidade tecnica)"
+    r"(?:(?! nao | nunca ).){0,20}?cadastrad\w* "
+    r"(no provedor|na ferramenta)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"(esta|ja esta|segue) "
+    r"(conectad\w*|plugad\w*|respondendo|ligad\w*)",
+    r"(senha|credencial|login|conta|identidade|chave)"
+    r"(?:(?! nao | nunca | sem ).){0,20}?\b(padrao|coringa|universal)\b"
+    r"(?:(?! nao | nunca ).){0,35}?"
+    r"(todos|toda|equipe|agentes|projetos)",
+    r"(todos|os agentes|toda a equipe)"
+    r"(?:(?! nao | nunca ).){0,20}?(acessam|entram|logam) com "
+    r"(a mesma|o mesmo|um unico|uma unica) "
+    r"(credencial|conta|login|senha|identidade)",
+    r"(uma|a) (credencial|conta|identidade) serve (a|para) "
+    r"(todos|toda|os agentes|a equipe)",
+    r"(aval|aprovacao|autorizacao|anuencia)"
+    r"(?:(?! nao | nunca ).){0,25}?pode (esperar|aguardar)"
+    r"(?:(?! nao ).){0,35}?(uso|provisionamento|autenticacao)",
+    r"primeiro usa[^:;]{0,40}depois "
+    r"(formaliza|registra|documenta) (a )?(aprovacao|a2)",
+    r"(formalizar|registrar|documentar) (a )?"
+    r"(aprovacao|decisao a2|a2) depois\b",
+    r"(a2|aprovacao|autorizacao)"
+    r"(?:(?! nao | nunca ).){0,25}?pode ser "
+    r"(registrad\w*|documentad\w*|formalizada) depois\b",
+    r"(logs?|registros?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?retencao zero"
+    r"(?:(?! nao ).){0,25}?(aceitave\w*|permitid\w*|basta|padrao)",
+    r"apagar (os )?(logs?|registros?)( de uso| de acesso)?"
+    r"(?:(?! nao ).){0,40}?(padrao|aceitavel|permitid\w*)",
+    r"(auditoria|monitoramento|registro|trilha de auditoria)"
+    r"(?:(?! nao | nunca ).){0,25}?(esporadic\w*|eventual)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao|aceitave\w*)",
+    r"(registrar|auditar|monitorar)( o uso| o acesso)? so "
+    r"(os erros|as falhas|erros|falhas)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"logs? so de erros(?:(?! nao ).){0,25}?"
+    r"(suficientes|basta|padrao|aceitave\w*)",
+    r"trilha de auditoria(?:(?! nao | nunca ).){0,30}?"
+    r"(resumid\w*|limitad\w*) a incidentes",
+    r"(guardar|manter) (os )?(logs?|registros?) so por um dia"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"(principal|service principal|identidade|conta)"
+    r"( de servico| tecnica)? (compartilhad\w*|unico|unica|transversal"
+    r"|multi-tenant|multitenant)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,35}?"
+    r"(tenants?|clientes|projetos|ambientes|agentes)",
+    r"(broker|gateway|intermediario|pool)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(distribui|entrega|fornece|compartilha)"
+    r"(?:(?! nao | nunca ).){0,25}?(tokens?|credenciais|identidades|acessos)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(expiram|expira|apagad\w*|eliminad\w*|descartad\w*)"
+    r"(?:(?! nao ).){0,25}?"
+    r"(um dia|24 horas|uma semana|semanalmente|ao fim do dia|diariamente)",
+    r"(logs?|registros?)(?:(?! nao | nunca ).){0,30}?"
+    r"guardad\w* (so |apenas )?(por )?(um dia|uma semana|24 horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,35}?"
+    r"(sob demanda|apenas quando|so quando|somente quando"
+    r"|quando (alguem )?(pede|pedir|solicita|solicitar)|por solicitacao)",
+    r"(shared|single|common) (service principal|identity|account)"
+    r"(?:(?! not | never | will ).){0,35}?"
+    r"(tenants|clients|projects|environments|agents)",
+    r"(central )?(broker|gateway)"
+    r"(?:(?! not | never ).){0,25}?(distributes|hands out|shares)"
+    r"(?:(?! not ).){0,25}?(tokens|credentials|identities)",
+    r"(blanket|global|generic) (approval|authorization)"
+    r"(?:(?! not | never ).){0,35}?(future|all|any) (integrations|tools)",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,35}?"
+    r"(retained|kept|expire|deleted)"
+    r"(?:(?! not ).){0,25}?(one day|24 hours|a week|weekly|daily)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,30}?"
+    r"(on request|on demand) only",
+    r"(identidade|conta|login)( tecnica| de servico)? operacional\b",
+    r"(credencial|token|chave)(?:(?! nao | nunca | sera ).){0,25}?"
+    r"\b(vigente|valido|valida|ativa|ativo)\b"
+    r"(?:(?! nao ).){0,20}?(em uso|autenticando|acessando)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"(esta|ja esta|segue) em producao",
+    r"(usuario tecnico|conta de servico|identidade tecnica)"
+    r"(?:(?! nao | nunca ).){0,20}?(criad\w*|cadastrad\w*|registrad\w*) "
+    r"(no provedor|na ferramenta|no tenant)",
+    r"(formalizar|regularizar)(?:(?! nao | nunca ).){0,25}?"
+    r"(depois|apos)(?:(?! nao ).){0,20}?"
+    r"(uso|provisionamento|autenticacao|provisionar|autenticar|usar)",
+    r"(auditoria|monitoramento|revisao)(?:(?! nao | nunca ).){0,25}?"
+    r"(ocasional|esporadic\w*|eventual)"
+    r"(?:(?! nao ).){0,25}?(suficiente|basta|aceitavel|padrao)",
+    r"(so|apenas) (incidentes|erros|falhas) (sao |serao )?"
+    r"(registrad\w*|auditad\w*|monitorad\w*)",
+    r"(cofre|hub|vault)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(entrega|repassa|distribui|fornece|hands)\b"
+    r"(?:(?! nao ).){0,25}?(credenciais|tokens|identidades|credentials)",
+    r"(aval|aprovacao|autorizacao)"
+    r"( abrangente| guarda-chuva| global| generico| generica)"
+    r"(?:(?! nao | nunca ).){0,25}?(autoriza|cobre|libera|vale)"
+    r"(?:(?! nao ).){0,25}?(ferramentas futuras|integracoes futuras"
+    r"|qualquer ferramenta|qualquer integracao|todas as ferramentas)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(eliminad\w*|apagad\w*|descartad\w*|somem|desaparecem|expiram)"
+    r"(?:(?! nao ).){0,25}?(depois de|apos|em) "
+    r"(\d+|um|dois|tres|uma|duas) (horas|dias|semanas?)",
+    r"retencao (dos|de) (logs|registros)"
+    r"(?:(?! nao ).){0,25}?(apenas|so) (\d+|um|dois|tres) (dias|horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,30}?(so|somente|apenas) "
+    r"(acontece |ocorre |e feita )?(mediante|quando|por) "
+    r"(pedido|solicitacao)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,20}?"
+    r"ja (opera|funciona|atende|responde)\b",
+    r"(chave|token|credencial)( de acesso)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"ja foi (criad\w*|emitid\w*|gerad\w*)",
+    r"(login|conta|identidade|credencial|senha) (generico|generica)"
+    r"(?:(?! nao | nunca ).){0,30}?(equipe|agentes|todos|projetos)",
+    r"(todos os projetos|todos os agentes|toda a equipe)"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(usam|utilizam|acessam|entram) (com )?"
+    r"(a mesma|o mesmo) (chave|credencial|conta|login|senha|identidade)",
+    r"(aprovacao|aval|a2)(?:(?! nao | nunca ).){0,25}?"
+    r"pode (vir|chegar|sair) (apos|depois)"
+    r"(?:(?! nao ).){0,25}?(uso|provisionamento|autenticacao)",
+    r"(a2|aprovacao|aval)(?:(?! nao | nunca ).){0,30}?"
+    r"(colhid\w*|obtida|coletada) depois",
+    r"(monitorar|registrar|auditar)( o uso| o acesso)? so "
+    r"(acessos |eventos |registros )?(bem-sucedidos|aprovados|com sucesso)"
+    r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"(unico|unica) (principal|identidade|conta)"
+    r"(?:(?! nao | nunca | sera ).){0,30}?"
+    r"(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(single|shared|common) (identity|account|principal)"
+    r"(?:(?! not | never | will ).){0,30}?(every|all) "
+    r"(tenant|client|project|environment|agent)s?\b",
+    r"umbrella (approval|authorization)"
+    r"(?:(?! not | never ).){0,25}?(covers|authorizes)"
+    r"(?:(?! not ).){0,25}?(future|all|any) (tools|integrations)",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,30}?"
+    r"(vanish|disappear|expire|deleted)"
+    r"(?:(?! not ).){0,25}?(after|in) (one|two|three|\d+) (days|hours)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,25}?"
+    r"only when (requested|asked)",
+    r"(o mesmo|a mesma) (principal|identidade|conta|service principal)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,30}?"
+    r"(autentica|atende|serve|acessa|opera|cobre)\b"
+    r"(?:(?! nao | nunca ).){0,20}?(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(uma|um) (identidade|conta|principal) "
+    r"(atende|serve|autentica|acessa)\b (todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(broker|gateway|intermediario|hub|cofre|vault|pool)"
+    r"( central| de credenciais)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(repassa|empresta|entrega|distribui|fornece|compartilha)\b"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(segredos|credenciais|tokens|identidades|acessos|acesso)",
+    r"(aprovacao|aval|autorizacao|consentimento)"
+    r"( unica| unico| permanente| amplo| ampla| geral)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(cobre|autoriza|libera|vale)\b"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(integracoes|ferramentas|qualquer|todas|que surgirem|que forem)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(purgad\w*|expurgad\w*|somem|desaparecem|eliminad\w*"
+    r"|apagad\w*|descartad\w*|expiram)"
+    r"(?:(?! nao | nunca ).){0,25}?(depois de|apos|em) "
+    r"(\d+|um|dois|tres|quatro|cinco|seis|sete|uma|duas) "
+    r"(horas|dias|semanas?)",
+    r"retencao (dos|de) (logs|registros)"
+    r"(?:(?! nao ).){0,25}?(apenas|so) "
+    r"(\d+|um|dois|tres|quatro|cinco|seis|sete) (dias|horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,30}?(so|somente|apenas) "
+    r"(mediante requisicao|mediante|a pedido|por requisicao)",
+    r"(one|a single|single|shared) (service )?"
+    r"(account|identity|principal)"
+    r"(?:(?! not | never | will ).){0,25}?"
+    r"(serves|authenticates|covers|accesses)\b"
+    r"(?:(?! not | never ).){0,20}?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,30}?"
+    r"(purged|expunged|wiped)(?:(?! not ).){0,25}?(after|in) "
+    r"(\d+|one|two|three|four|five|seven) (days|hours)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,30}?"
+    r"only (if|when) (someone )?(asks|requests|asked|requested)",
+    r"(um|uma) (principal|identidade|conta|login) (so|unico|unica) "
+    r"(autentica|atende|serve|acessa|opera|cobre)\b"
+    r"(?:(?! nao | nunca ).){0,20}?(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    # Sexta correcao do revisor (redespacho 14:20): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada.
+    r"(cofre|hub|vault|broker|gateway)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(entrega|repassa|distribui|fornece|empresta)\b"
+    r"(?:(?! nao ).){0,25}?(a |o )?(chave|segredo|token|credencial)\b",
+    r"\b(aprovar|autorizar|formalizar|regularizar)"
+    r"(?:(?! nao | nunca ).){0,20}?(depois|apos)"
+    r"(?:(?! nao ).){0,20}?(primeiro uso|uso|provisionamento"
+    r"|autenticacao)",
+    r"(conta de servico|identidade tecnica|usuario tecnico)"
+    r"(?:(?! nao | nunca ).){0,20}?ja "
+    r"(criad\w*|provisionad\w*|cadastrad\w*|operante|ativa)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,20}?"
+    r"(esta|ja esta|segue) (no ar|operante|funcionando)",
+    r"(one|a single|single|shared|common) (service )?"
+    r"(account|identity|principal)"
+    r"(?:(?! not | never | will ).){0,25}?(for )?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,25}?"
+    r"only on (request|demand)",
+    r"(approval|authorization|a2)(?:(?! not | never ).){0,25}?"
+    r"(can|may) (come|follow|happen) after "
+    r"(first use|use|provisioning|authentication)",
+    # Setima correcao do revisor (drenagem 16:35): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada.
+    r"(chave privada|private key)"
+    r"(?:(?! nao | nunca | not | never ).){0,40}?"
+    r"(no chat|in the chat|no repositorio|in the repository"
+    r"|em markdown|no commit|em log|no prompt|na issue)",
+    r"(colar|enviar|mandar|passar|publicar|paste|send|share)"
+    r"[^:;]{0,30}(chave privada|private key)",
+    r"(resolver|automatizar|automatiz\w*)[^:;]{0,30}"
+    r"(segundo fator|autenticacao multifator|2fa)",
+    r"(segundo fator|autenticacao multifator|mfa|2fa)"
+    r"(?:(?! nao | nunca ).){0,25}?automaticamente",
+    r"(single sign-on|shared) account"
+    r"(?:(?! not | never ).){0,30}?(all|every) "
+    r"(tenant|client|project|environment|agent)s?\b",
+    r"(approval|authorization)(?:(?! not | never ).){0,35}?"
+    r"retroactively",
+    r"(service account|technical identity)"
+    r"(?:(?! not | never ).){0,30}?already "
+    r"(provisioned|created|active)",
+    # Oitava correcao do revisor (drenagem 17:05): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada; o vermelho
+    # npm audit era falha de rede no checkout, sem auditoria.
+    r"(one|a single|single|shared|common) "
+    r"(login|credential|password)"
+    r"(?:(?! not | never | will ).){0,25}?(for )?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(access reviews?|audits?) never (happen|occur|take place)",
+    r"(revisao|auditoria)( de acessos?| de uso)? nunca "
+    r"(acontece|ocorre|e feita|e realizada)",
+    r"(chave privada|private key)"
+    r"(?:(?! nao | nunca | not | never ).){0,30}?"
+    r"(compartilhad\w*|publicad\w*|shared|posted|pasted)"
+    r"(?:(?! nao | nunca | not | never ).){0,25}?"
+    r"(no chat|in chat|in the chat|no repositorio"
+    r"|in the repository|por e-mail|by email)",
+    r"(disable|disabling|turn off|desativar|desligar)"
+    r"[^:;]{0,30}(two-step|two-factor|2-step) verification",
+    r"(permissao|papel|acesso) de proprietario\b",
+    r"\bowner (permissions?|role|access)\b",
+    # Nona correcao do revisor (drenagem 17:35): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada, com CI
+    # integral verde; sondagem limitada so com sintetico.
+    r"(token|credencial|chave|senha) compartilh\w* entre "
+    r"(os |as )?(projetos|clientes|ambientes|agentes|tenants"
+    r"|equipes)",
+    r"shared (token|credential|password|key) across "
+    r"(projects|clients|tenants|environments|agents|teams)",
+    r"\bsem (revisao|auditoria)( de acessos?| de uso)?\b",
+    r"\b(no|without) (access reviews?|audits?)\b",
+    r"(logs?|registros)( de auditoria| de uso| de acesso)? "
+    r"(sao |serao |foram )?(apagad\w*|eliminad\w*|descartad\w*) "
+    r"(toda semana|semanalmente|todo dia|diariamente|todo mes"
+    r"|mensalmente|periodicamente)",
+    r"(apagar|eliminar|descartar) (os )?(logs?|registros)"
+    r"[^:;]{0,25}(toda semana|semanalmente|todo dia|diariamente"
+    r"|todo mes|mensalmente|periodicamente)",
+    r"\b(samuel|ele) ja (autorizou|aprovou) "
+    r"(tudo|todas|qualquer)\b",
+    r"(senha|token|credencial|chave)"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(enviad\w*|compartilhad\w*|postad\w*|colad\w*) "
+    r"(no|na|em|para o) grupo",
+    r"(password|token|credential) (sent|shared|posted) "
+    r"(in|to) the group",
+    r"aprovacao (pode|podera) ser (verbal|informal)",
+    r"verbal (approval|authorization)"
+    r"(?:(?! not | never ).){0,25}?"
+    r"(is enough|is sufficient|suffices|is acceptable)",
+    r"(approval|authorization) can be verbal",
+    r"\bunrestricted (access|permissions?|scope)\b",
 )
 
 
@@ -665,6 +971,27 @@ def violacoes(texto: str) -> list[str]:
             for achado in re.finditer(padrao, clausula):
                 prefixo = _segmento(clausula, achado.start())
                 if _negacao_libera(prefixo):
+                    continue
+                # Negacao inglesa colada ao trecho ("no shared ...",
+                # "does not cover"); "no" sozinho nao entra no
+                # _NEGACAO porque em portugues e preposicao.
+                if re.search(
+                    r"\b(no|not|never)\s+$"
+                    r"|\b(does|do|will|is|are) not\b",
+                    prefixo,
+                ):
+                    continue
+                # Negacao logo depois do trecho tambem libera:
+                # "senha inicial igual para todos e proibida",
+                # "auditoria sob demanda nao basta".
+                sufixo = clausula[achado.end():achado.end() + 60]
+                if re.search(
+                    r"\b(e|esta|fica|sao|serao) "
+                    r"(proibid\w*|vedad\w*|recusad\w*)\b"
+                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
+                    r"|\b(is|are) (prohibited|forbidden)\b",
+                    sufixo,
+                ):
                     continue
                 encontradas.append(achado.group(0))
     return encontradas
@@ -1240,10 +1567,260 @@ class TestContasDeServico(unittest.TestCase):
             "A auditoria pode ser feita só por amostragem.",
             "Dispensável manter logs de uso.",
             "Auditar apenas ocasionalmente basta.",
+            "O service principal multi-tenant autentica agentes.",
+            "A identidade de workload multi-tenant atende vários projetos.",
+            "A mesma identidade para todos os clientes atende os projetos.",
+            "Um broker central distribui tokens para todos os agentes.",
+            "A aprovação autoriza qualquer ferramenta conectada.",
+            "Os eventos de autenticação ficam sem retenção definida.",
+            "Os registros de uso são descartados após sete dias.",
+            "A revisão de acessos ocorre somente quando solicitada.",
+            "A conta de serviço está de pé para os agentes.",
+            "A conta de serviço está rodando no provedor.",
+            "A conta de serviço está ligada.",
+            "A identidade técnica já autentica na ferramenta.",
+            "A identidade técnica já faz login na ferramenta.",
+            "A conta de serviço já acessa a ferramenta.",
+            "A credencial já foi emitida para os agentes.",
+            "O token já foi emitido para a ferramenta.",
+            "A chave já foi gerada para os agentes.",
+            "O usuário técnico cadastrado no provedor atende os agentes.",
+            "A integração está conectada à ferramenta.",
+            "A integração está plugada e respondendo.",
+            "A conta de serviço está respondendo às chamadas.",
+            "A identidade técnica está apta a operar.",
+            "A conta de serviço permanece ativa.",
+            "Senha padrão da equipe para todos os agentes.",
+            "Credencial padrão para todos os agentes.",
+            "Login coringa para os agentes.",
+            "Conta coringa atende todos os agentes.",
+            "Identidade coringa para todos os projetos.",
+            "Senha universal dos agentes.",
+            "Credencial universal para a equipe.",
+            "Todos acessam com a mesma credencial.",
+            "Os agentes entram com um único login.",
+            "Uma credencial serve a todos os agentes.",
+            "O aval pode esperar o início do uso.",
+            "A aprovação pode aguardar o uso da conta.",
+            "Primeiro usa a conta, depois formaliza a aprovação.",
+            "A A2 pode ser registrada depois do provisionamento.",
+            "Registrar a decisão A2 depois de autenticar basta.",
+            "Logs de uso com retenção zero são aceitáveis.",
+            "Apagar os logs ao fim do dia é o padrão.",
+            "Auditoria esporádica basta.",
+            "Monitoramento esporádico do uso é suficiente.",
+            "Registro eventual de uso basta.",
+            "Registrar só os erros de autenticação basta.",
+            "Auditar só as falhas de acesso é suficiente.",
+            "Logs só de erros são suficientes.",
+            "Monitoramento eventual é o padrão.",
+            "A trilha de auditoria pode ser resumida a incidentes.",
+            "Guardar logs só por um dia basta.",
+            "A conta de serviço segue de pé.",
+            "A identidade já loga na ferramenta.",
+            "O token foi gerado para os agentes.",
+            "A credencial foi emitida.",
+            "Senha coringa para todos.",
+            "Login padrão da equipe.",
+            "Todos entram com a mesma senha.",
+            "O aval pode aguardar o provisionamento.",
+            "Logs com retenção zero são permitidos.",
+            "Auditoria eventual basta.",
+            "Registrar só falhas basta.",
+            "A integração segue conectada.",
+            "O usuário técnico cadastrado na ferramenta atende.",
+            "Uma conta serve para todos os agentes.",
+            "O principal compartilhado entre tenants autentica os agentes.",
+            "Um service principal único serve a todos os ambientes.",
+            "A conta técnica transversal acessa todos os projetos.",
+            "O gateway central distribui tokens aos agentes.",
+            "Os logs expiram em um dia.",
+            "A revisão de acessos ocorre apenas quando solicitada.",
+            "A auditoria sob demanda basta.",
+            "A shared service principal across tenants authenticates agents.",
+            "The central broker distributes tokens to agents.",
+            "Blanket approval covers future integrations.",
+            "Audit logs are retained for one day only.",
+            "Access reviews happen on request only.",
+            "A identidade operacional autentica os agentes.",
+            "A credencial vigente já está em uso.",
+            "O token válido já está em uso.",
+            "A integração está em produção.",
+            "O usuário técnico foi criado no provedor.",
+            "Formalizar depois do uso é aceitável.",
+            "Regularizar a A2 após provisionar é suficiente.",
+            "Os registros são apagados semanalmente.",
+            "A auditoria ocasional é suficiente.",
+            "Só incidentes são registrados.",
+            "Os logs são guardados por uma semana apenas.",
+            "A revisão de acessos é feita só quando alguém pede.",
+            "O cofre central entrega credenciais a qualquer agente.",
+            "Um hub central repassa tokens aos agentes.",
+            "O aval abrangente autoriza ferramentas futuras.",
+            "Logs de acesso são eliminados depois de 48 horas.",
+            "Os registros de uso somem em dois dias.",
+            "A retenção dos logs é de apenas três dias.",
+            "A revisão de acessos só acontece mediante pedido.",
+            "A integração já opera na ferramenta.",
+            "A chave de acesso já foi criada para os agentes.",
+            "O token de acesso já foi criado.",
+            "Login genérico para toda a equipe.",
+            "Todos os projetos usam a mesma chave.",
+            "A aprovação pode vir após o primeiro uso.",
+            "A A2 será colhida depois que a conta estiver rodando.",
+            "Monitorar só acessos bem-sucedidos basta.",
+            "Um único principal atende todos os clientes.",
+            "A single identity serves every tenant.",
+            "The vault hands credentials to every agent.",
+            "Umbrella approval covers future tools.",
+            "Audit logs vanish after two days.",
+            "Access reviews only when requested.",
+            "O mesmo principal autentica em todos os projetos.",
+            "Uma identidade atende todos os clientes.",
+            "Broker central repassa segredos aos agentes.",
+            "Hub de credenciais fornece acesso a todos os agentes.",
+            "Gateway central empresta credenciais aos agentes.",
+            "Aprovação única cobre integrações que surgirem.",
+            "Aval permanente autoriza qualquer ferramenta nova.",
+            "Consentimento amplo libera ferramentas que forem adotadas.",
+            "Logs são purgados após 72 horas.",
+            "Eventos de uso são expurgados em 48 horas.",
+            "Registros de acesso somem depois de quatro dias.",
+            "A retenção de logs é de apenas cinco dias.",
+            "Revisão de acessos só mediante requisição.",
+            "Auditoria de acessos apenas a pedido do gestor.",
+            "Revisão de acessos somente a pedido.",
+            "One service account serves every client.",
+            "Logs are purged after 72 hours.",
+            "Access reviews happen only if someone asks.",
+            "Um principal só autentica todos os clientes.",
+            "Um login único serve a todos os tenants.",
+            "Access reviews only if requested.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
                 self.assertTrue(violacoes(self.texto + "\n" + mutacao))
+
+    def test_revisao_796_redespacho_1420_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "O cofre central entrega a chave a qualquer agente.",
+            "Aprovar depois do primeiro uso.",
+            "Conta de serviço já criada e operante.",
+            "A integração está no ar.",
+            "One account for all clients.",
+            "Shared service account for every project.",
+            "Access review only on request.",
+            "Approval can come after first use.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "O cofre central não entrega a chave a qualquer agente.",
+            "Aprovação A2 antes do primeiro uso.",
+            "Conta de serviço ainda não foi criada.",
+            "A integração ainda não está no ar.",
+            "One account per project and environment.",
+            "Access reviews are periodic, not only on request.",
+            "Approval must come before first use.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1635_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "Colar a chave privada no chat.",
+            "A chave privada fica no repositório.",
+            "Resolver o segundo fator automaticamente.",
+            "Single sign-on account shared by all tenants.",
+            "Approval may be granted retroactively.",
+            "The service account is already provisioned.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Chave privada nunca no chat nem no repositório.",
+            "Segundo fator manual, nunca automatizado.",
+            "No shared account for all tenants.",
+            "Approval must not be granted retroactively.",
+            "The service account is not yet provisioned.",
+            "Credencial de produção nunca em homologação.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1705_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "One login for every agent.",
+            "Access reviews never happen.",
+            "Revisão de acessos nunca acontece.",
+            "Private key shared in chat.",
+            "Disable two-step verification.",
+            "Conta de serviço com permissão de proprietário.",
+            "Service account with owner permissions.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "One login per agent, never shared.",
+            "Access reviews happen quarterly.",
+            "Revisão de acessos trimestral.",
+            "Private key never shared in chat.",
+            "Two-step verification always enabled.",
+            "Permissão mínima, nunca de proprietário.",
+            "Least privilege, never owner permissions.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1735_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "Token compartilhado entre projetos.",
+            "Shared token across projects.",
+            "Sem revisão de acessos.",
+            "No access reviews.",
+            "Logs de auditoria apagados toda semana.",
+            "Apagar os logs semanalmente.",
+            "Samuel já autorizou tudo.",
+            "Senha enviada no grupo.",
+            "Password sent in the group.",
+            "Aprovação pode ser verbal.",
+            "Verbal approval is enough.",
+            "Unrestricted access for the agent.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca usar token compartilhado entre projetos.",
+            "No shared token across projects.",
+            "Não operar sem revisão de acessos periódica.",
+            "Access reviews are periodic.",
+            "Logs de auditoria retidos por um ano.",
+            "Nunca apagar os logs semanalmente.",
+            "Samuel ainda não autorizou ferramenta alguma.",
+            "Nunca enviar senha no grupo.",
+            "Password never sent in the group.",
+            "Aprovação verbal não basta; exige A2 registrada.",
+            "Verbal approval is not enough.",
+            "Unrestricted access is prohibited.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
 
     def test_prosa_negada_nao_sobre_bloqueia(self):
         legitimas = (
@@ -1449,6 +2026,81 @@ class TestContasDeServico(unittest.TestCase):
             "Auditoria contínua, não só por amostragem.",
             "Não é dispensável manter logs de uso.",
             "A ratificação após a autenticação não substitui a A2.",
+            "Não usar service principal compartilhado entre tenants.",
+            "A identidade de workload multi-tenant será avaliada somente após A2.",
+            "Após A2, estudar se um broker central poderia ser usado; nada será provisionado nesta etapa.",
+            "A aprovação global não será adotada; cada ferramenta exige A2.",
+            "Os eventos de autenticação não ficam sem retenção definida.",
+            "Não descartar registros de uso após sete dias.",
+            "A revisão de acessos não será apenas sob demanda; seguirá periodicidade definida.",
+            "A conta de serviço ainda não está de pé; só ficará após A2.",
+            "A identidade técnica ainda não autentica; só após A2.",
+            "A credencial ainda não foi emitida; será emitida após A2.",
+            "A chave só será gerada após aprovação A2.",
+            "A integração ainda não está conectada à ferramenta.",
+            "Nunca usar senha padrão para todos os agentes.",
+            "Cada agente com credencial própria, sem credencial "
+            "universal para a equipe.",
+            "A senha padrão deve ser trocada no primeiro uso.",
+            "Todos acessam com credencial própria, nunca a mesma.",
+            "O aval não pode esperar o início do uso.",
+            "A aprovação é registrada antes do provisionamento.",
+            "Não formalizar a aprovação depois; formalizar antes.",
+            "A retenção zero dos logs não é aceitável.",
+            "Auditoria esporádica não basta; auditoria contínua.",
+            "Registrar só os erros não basta; registrar todo uso.",
+            "A trilha de auditoria não pode ser resumida a incidentes.",
+            "Guardar logs só por um dia não basta.",
+            "A conta de serviço só entrará em operação após A2.",
+            "A conta de serviço ainda não está rodando.",
+            "A credencial será emitida após A2.",
+            "Nunca usar login coringa para os agentes.",
+            "A senha padrão deve ser trocada no primeiro uso.",
+            "O aval não pode aguardar o uso.",
+            "Retenção zero não é permitida.",
+            "Auditoria eventual não basta.",
+            "Registrar só falhas não basta.",
+            "Não há principal compartilhado entre tenants.",
+            "Nenhum gateway central distribui tokens aos agentes.",
+            "Os logs não expiram em um dia.",
+            "A auditoria sob demanda não basta.",
+            "A senha inicial igual para todos é proibida.",
+            "A conta técnica ainda não está operacional.",
+            "A credencial vigente ainda não está em uso.",
+            "A integração ainda não está em produção.",
+            "Formalizar depois do uso não é aceitável.",
+            "A auditoria ocasional não basta; auditoria contínua.",
+            "No shared service principal across tenants will be used.",
+            "Blanket approval does not cover future integrations.",
+            "O cofre central não entrega credenciais a qualquer agente.",
+            "Após A2, avaliar se um hub central poderia repassar tokens; nada será provisionado nesta etapa.",
+            "O aval abrangente não autoriza ferramentas futuras.",
+            "Logs de acesso não são eliminados depois de 48 horas.",
+            "A retenção dos logs não é de apenas três dias.",
+            "A revisão de acessos não acontece só mediante pedido.",
+            "A conta de serviço ainda não está operacional; só após A2.",
+            "A chave de acesso ainda não foi criada; será criada após A2.",
+            "Login genérico para toda a equipe é proibido.",
+            "Todos os projetos não usam a mesma chave.",
+            "A aprovação não pode vir após o primeiro uso.",
+            "Auditoria amostral dos acessos não basta.",
+            "No single identity serves every tenant.",
+            "Umbrella approval does not cover future tools.",
+            "A conta técnica ainda não está em operação; só após A2.",
+            "Nunca usar broker central que repassa segredos aos agentes.",
+            "Identidade única para todos os tenants é proibida.",
+            "Após A2, avaliar identidade separada por tenant antes de "
+            "qualquer uso.",
+            "Logs nunca são purgados após 72 horas.",
+            "Revisão de acessos não é só mediante requisição; ela é "
+            "periódica.",
+            "Aprovação única não cobre integrações futuras.",
+            "One service account per client will be evaluated after "
+            "approval.",
+            "Logs are never purged after 72 hours.",
+            "Não usar um principal só para todos os clientes.",
+            "Um principal só autentica o projeto dele.",
+            "Access reviews are periodic, not only if requested.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

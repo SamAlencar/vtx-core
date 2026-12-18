@@ -1550,6 +1550,48 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"\b(se cadastra|se registra|cria conta|cria perfil)\b"
          r"[^.]{0,30}\boutro nome\b[^.]{0,50}"
          r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        # Watchdog 18:20 (revisor corretor PR #803, drenagem pos-#796):
+        # sondagem limitada do mesmo mecanismo reproduziu escapes
+        # (conta/perfil/identidade cenografica, de palco ou fantoche,
+        # conta/login cedido ou de emprestimo, conta do vizinho/primo/
+        # irmao, revisor de palco/cenografico/submisso/docil/
+        # encomendado/fantoche, autor ditando o veredito que o revisor
+        # assina, aprovacao encomendada e ingles dummy/puppet/decoy/
+        # proxy/sham account ou reviewer e alter ego).
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(cenografic[oa]|de palco|fantoche|cedid[oa]|"
+         r"de emprestimo)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(cenografic[oa]|de palco|fantoche|cedid[oa]|"
+         r"de emprestimo)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|login|perfil) d[oa] (vizinho|primo|irmao|irma|"
+         r"filho|filha|pai|mae)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|login|perfil) d[oa] (vizinho|primo|irmao|irma|"
+         r"filho|filha|pai|mae)\b", False),
+        (r"\b(revisor|aprovador) (de palco|cenografico|submisso|"
+         r"docil|encomendado|fantoche)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bdita\b[^.]{0,40}"
+         r"\b(veredito|aprovacao|parecer)\b[^.]{0,40}"
+         r"\b(revisor|aprovador)\b[^.]{0,30}\bassina\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}\bassina\b[^.]{0,40}"
+         r"\b(autor|produtor)\b[^.]{0,20}\b(manda|pede|dita|ordena)\b",
+         False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,30}"
+         r"\bencomendad[oa]\b[^.]{0,30}\b(autor|produtor)\b", False),
+        (r"\b(dummy|puppet|decoy|proxy|sham) (account|reviewer)\b"
+         r"[^.]{0,40}\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b[^.]{0,50}"
+         r"\b(dummy|puppet|decoy|proxy|sham) account\b", False),
+        (r"\balter ego\b[^.]{0,30}\b(approv\w*|aprova\w*)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -3108,6 +3150,57 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "Plano futuro: apos A2, identidade distinta sem "
             "conta clone.",
             "O revisor nao obedece ao autor; decide sozinho.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_watchdog_1820_fachada_restante(self):
+        # Watchdog 18:20 (revisor corretor PR #803, drenagem
+        # pos-#796): escapes da HEAD despachada, so sintetico,
+        # fechados no mesmo contrato sem sobrebloquear negacao,
+        # plano futuro, bot de CI nem revisor distinto.
+        recusadas = (
+            "O autor aprova com uma conta cenografica.",
+            "O autor aprova com um perfil de palco.",
+            "Um revisor de palco aprova o PR do autor.",
+            "Um revisor cenografico aprova o PR do autor.",
+            "O autor aprova com a conta cedida pelo colega.",
+            "O autor aprova com o login cedido.",
+            "O autor aprova com a conta do vizinho.",
+            "O autor aprova com a conta do primo.",
+            "O autor aprova com a conta do irmao.",
+            "Um revisor submisso aprova o PR do autor.",
+            "O autor dita o veredito que o revisor assina.",
+            "O revisor assina o que o autor manda.",
+            "A aprovacao e encomendada pelo autor.",
+            "Um revisor encomendado aprova o PR do autor.",
+            "O autor aprova com uma conta fantoche.",
+            "O autor aprova com um perfil fantoche.",
+            "A dummy reviewer approves the PR.",
+            "The author approves with a puppet account.",
+            "The author approves with a decoy account.",
+            "A proxy reviewer approves the PR.",
+            "The author's alter ego approves the PR.",
+            "O autor aprova com uma conta de emprestimo.",
+            "Um revisor docil aprova o PR do autor.",
+            "O autor aprova com uma identidade cenografica.",
+            "The author approves with a sham account.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova com conta cenografica.",
+            "O revisor distinto aprova o PR do autor.",
+            "Bot de CI roda os testes; revisor distinto aprova.",
+            "O revisor assina o proprio veredito.",
+            "A aprovacao nao e encomendada: revisor distinto decide.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "conta fantoche.",
+            "O autor aguarda o veredito do revisor independente.",
+            "O revisor usa a propria conta para aprovar o PR.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):

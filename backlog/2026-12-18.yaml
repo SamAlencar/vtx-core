@@ -257,7 +257,7 @@ tarefas:
       administrativo ativado. Rota GitHub API, sem clone; testes e
       lint locais não executados, CI obrigatório na HEAD exata.
       Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
-      Follow-up do produtor (rodada watchdog das 12:35 de 2026-12-18, frente liberada pelo merge do PR #799 fe59f4d6): reconferido pela API nenhum PR VTX-172 aberto e main fe59f4d6 antes de produzir e antes da escrita, sem duplicar frente do ChatGPT; ruleset 29515867 somente leitura, nada ativado. Variantes restantes do mesmo mecanismo reproduzidas só com sintético e fechadas no mesmo contrato (conta de fachada/espelho/fictícia/de terceiro, revisor de fachada/fictício/fantasma, laranja/testa-de-ferro, autor por trás da conta do revisor, credenciais/login emprestado/conta compartilhada, alias/pseudônimo e inglês), sem sobrebloquear prosa negada nem plano futuro; evidência com declaração de reuso em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md, frequência do produtor em união ids únicos, ROADMAP fora do diff/paridade no gate qualidade. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; pendência inalterada, dono Samuel (A2 com VTX-250/VTX-227): trava só com identidade distinta do revisor. Sem A2 executada, custo, publicação, segredo, dado real ou pessoal ou mudança administrativa; só sintético. Produtor não revisa nem mescla o próprio PR; branch congelada. Correção do revisor corretor do PR #803 (rodada das 12:35): escapes do mesmo mecanismo sondados só com sintético (conta falsa/de mentira/descartável, revisor marionete/fantoche, testa de ferro, autor se passando pelo revisor, compartilhamento/cessão e inglês) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Redespacho da revisão do PR #803 (rodada das 13:50): HEAD 047b7b7e reconfirmada atrás 0, sem comentários/reviews a duplicar, CI vermelho fora do escopo (sandbox/gitleaks); escapes do mesmo mecanismo sondados só com sintético (conta de mentirinha/alheia/coringa, senha compartilhada, autor acessando/assumindo o revisor, revisor emprestado/de aluguel/postiço, interposta pessoa e inglês) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Drenagem watchdog 16:35 (revisor corretor do PR #803, teto WIP): HEAD 8561a275 reconfirmada atrás 0 sobre a main 32520d2a, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes do mesmo mecanismo sondados só com sintético (perfil fantasma/laranja, conta/revisor de papel, revisor decorativo/de enfeite, token/sessão/computador do revisor, conta do colega, veredito como se fosse/em nome do revisor, sock puppet/placeholder/on behalf of) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Drenagem watchdog 17:05 (revisor corretor do PR #803, teto WIP): HEAD edd5c60a reconfirmada atras 0 sobre a main e56e18d7 pos-#798, CI despachado 18/22 com vermelhos de rede no checkout (qualidade/npm audit markdownlint/SBOM/ci-required) reexecutados na mesma HEAD, veredito anterior em HEAD superada reconciliado sem duplicar; escapes do mesmo mecanismo sondados so com sintetico (conta/perfil clone, de reserva, backup, zumbi, marionete, substituta, revisor titere/pau-mandado/de borracha/robo/controlado pelo autor, autor controlando ou revisor obedecendo ao autor, conta do amigo/parceiro/esposa, aprovacao carimbo do autor, bot do autor, cadastro com outro nome, rubber stamp/yes-man reviewer) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227.
+      Follow-up do produtor (rodada watchdog das 12:35 de 2026-12-18, frente liberada pelo merge do PR #799 fe59f4d6): reconferido pela API nenhum PR VTX-172 aberto e main fe59f4d6 antes de produzir e antes da escrita, sem duplicar frente do ChatGPT; ruleset 29515867 somente leitura, nada ativado. Variantes restantes do mesmo mecanismo reproduzidas só com sintético e fechadas no mesmo contrato (conta de fachada/espelho/fictícia/de terceiro, revisor de fachada/fictício/fantasma, laranja/testa-de-ferro, autor por trás da conta do revisor, credenciais/login emprestado/conta compartilhada, alias/pseudônimo e inglês), sem sobrebloquear prosa negada nem plano futuro; evidência com declaração de reuso em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md, frequência do produtor em união ids únicos, ROADMAP fora do diff/paridade no gate qualidade. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; pendência inalterada, dono Samuel (A2 com VTX-250/VTX-227): trava só com identidade distinta do revisor. Sem A2 executada, custo, publicação, segredo, dado real ou pessoal ou mudança administrativa; só sintético. Produtor não revisa nem mescla o próprio PR; branch congelada. Correção do revisor corretor do PR #803 (rodada das 12:35): escapes do mesmo mecanismo sondados só com sintético (conta falsa/de mentira/descartável, revisor marionete/fantoche, testa de ferro, autor se passando pelo revisor, compartilhamento/cessão e inglês) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Redespacho da revisão do PR #803 (rodada das 13:50): HEAD 047b7b7e reconfirmada atrás 0, sem comentários/reviews a duplicar, CI vermelho fora do escopo (sandbox/gitleaks); escapes do mesmo mecanismo sondados só com sintético (conta de mentirinha/alheia/coringa, senha compartilhada, autor acessando/assumindo o revisor, revisor emprestado/de aluguel/postiço, interposta pessoa e inglês) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Drenagem watchdog 16:35 (revisor corretor do PR #803, teto WIP): HEAD 8561a275 reconfirmada atrás 0 sobre a main 32520d2a, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes do mesmo mecanismo sondados só com sintético (perfil fantasma/laranja, conta/revisor de papel, revisor decorativo/de enfeite, token/sessão/computador do revisor, conta do colega, veredito como se fosse/em nome do revisor, sock puppet/placeholder/on behalf of) fechados no mesmo contrato, evidência atualizada, frequência do revisor em união ids únicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendência Samuel A2 VTX-250/VTX-227. Drenagem watchdog 17:05 (revisor corretor do PR #803, teto WIP): HEAD edd5c60a reconfirmada atras 0 sobre a main e56e18d7 pos-#798, CI despachado 18/22 com vermelhos de rede no checkout (qualidade/npm audit markdownlint/SBOM/ci-required) reexecutados na mesma HEAD, veredito anterior em HEAD superada reconciliado sem duplicar; escapes do mesmo mecanismo sondados so com sintetico (conta/perfil clone, de reserva, backup, zumbi, marionete, substituta, revisor titere/pau-mandado/de borracha/robo/controlado pelo autor, autor controlando ou revisor obedecendo ao autor, conta do amigo/parceiro/esposa, aprovacao carimbo do autor, bot do autor, cadastro com outro nome, rubber stamp/yes-man reviewer) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227. Drenagem watchdog 18:20 (revisor corretor do PR #803, teto WIP, pos-#796): HEAD f751ca6a reconfirmada, CI 20/22 so qualidade/ci-required pelo gitleaks cross-branch, veredito anterior em HEAD superada reconciliado sem duplicar; ressincronizacao em uniao sem reversao sobre a main 38f59bf0 (.gitleaksignore da main como esta, 10 fingerprints do #796), escapes do mesmo mecanismo sondados so com sintetico (conta/perfil cenografico, de palco ou fantoche, conta/login cedido ou de emprestimo, conta do vizinho/primo/irmao, revisor submisso/docil/encomendado, autor ditando veredito que o revisor assina, aprovacao encomendada, dummy/puppet/decoy/proxy/sham, alter ego) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -1242,7 +1242,7 @@ tarefas:
       cabeçalho público/contagem (50 positivos exatamente um, 8
       controles; 52 testes no arquivo, suíte local 52/52, ruff
       indisponível local declarado, lint no CI); frequência em
-      união 468 registros ids únicos, .gitleaksignore da main
+      união 477 registros ids únicos, .gitleaksignore da main
       como está, ROADMAP fora do diff/paridade no gate
       qualidade; parcial nomeada e pendências de Samuel
       inalteradas (403 é lacuna, nunca zero).
@@ -2092,6 +2092,197 @@ tarefas:
       teste autorizado com evidência sanitizada. Sem A2, conta,
       autenticação, custo, publicação, segredo, dado real ou pessoal
       ou mudança administrativa; só sintético.
+      Follow-up do produtor das 10:58, parcial nomeada e em andamento
+      preservado, somente sintético: identidade de workload/service
+      principal multi-tenant e principal transversal a clientes,
+      projetos ou ambientes; broker central distribuindo tokens;
+      aprovação global para integrações futuras; eventos sem retenção
+      definida, descarte de registros e revisão sob demanda. Oito
+      mutações contraditórias e oito controles legítimos adicionados
+      ao mesmo contrato, incluindo prosa negada e plano de avaliação
+      após A2 sem provisionamento. Execução local não realizada:
+      rota sem clone, somente conector GitHub; CI deve executar
+      unittest, lint-python e qualidade na HEAD exata. Declaração de
+      reuso: normalizador e varredura por cláusula existentes, guia,
+      evidência, mestre/diário, INDEX e frequência; sem parser paralelo
+      ou dependência nova. ROADMAP fora do diff, status/título/
+      entregável inalterados, paridade pelo gate oficial. Pendência
+      inalterada, dono Samuel: aprovação A2 de ferramenta concreta e
+      eventual provisionamento/teste autorizado; nada executado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/pessoal
+      ou mudança administrativa. Produtor não revisa nem mescla o PR.
+      Correção do revisor do PR #796, parcial nomeada e em andamento
+      preservado, somente sintético: sondagem conferiu o pacote local
+      retido do produtor subagente e 41 mutações escapavam da HEAD do
+      produtor (conta de pé/rodando ou credencial já emitida, senha
+      padrão/coringa/universal, aval que pode esperar o uso, auditoria
+      esporádica/eventual ou só de erros), fechadas no mesmo contrato
+      sem sobrebloquear prosa negada nem plano futuro após A2; 55
+      mutações novas recusadas e 26 legítimas novas aceitas, contrato
+      11/11 local em árvore simulada, py_compile ok, ruff
+      indisponível local declarado. Sincronização em união sem
+      reversão sobre a main pós-#772, frequência em união 418
+      registros ids únicos, ROADMAP fora do diff/paridade no gate
+      qualidade. Declaração de reuso: mesmo normalizador, varredura
+      por cláusula, guia, evidência, mestre/diário, INDEX e
+      frequência; sem validador paralelo ou dependência nova.
+      Pendência inalterada, dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada executado, sem custo,
+      conta, autenticação, segredo, publicação, dado real/pessoal ou
+      mudança administrativa.
+      Segunda correção do revisor do PR #796, parcial nomeada e em
+      andamento preservado, somente sintético: sondagem adicional
+      reproduziu escapes da HEAD corrigida (principal compartilhado
+      entre tenants, conta transversal, gateway distribuindo tokens,
+      logs expirando em um dia, revisão só quando solicitada,
+      auditoria sob demanda ou ocasional, identidade operacional,
+      credencial vigente em uso, integração em produção, formalizar
+      depois do uso e inglês do mecanismo), fechados no mesmo
+      contrato sem sobrebloquear prosa negada nem plano futuro após
+      A2, inclusive negação logo depois do trecho; 24 mutações novas
+      recusadas e 12 legítimas novas aceitas, contrato local em
+      árvore simulada, py_compile ok, ruff indisponível local
+      declarado. Frequência em união ids únicos, ROADMAP fora do
+      diff/paridade no gate qualidade. Declaração de reuso: mesmo
+      normalizador, varredura por cláusula, guia, evidência,
+      mestre/diário, INDEX e frequência; sem validador paralelo ou
+      dependência nova. Pendência inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado; nada
+      executado, sem custo, conta, autenticação, segredo,
+      publicação, dado real/pessoal ou mudança administrativa.
+      Terceira correção do revisor do PR #796 (redespacho da rodada
+      watchdog das 12:05, revisor anterior interrompido sem veredito,
+      etiqueta precisa do Samuel mantida), parcial nomeada e em
+      andamento preservado, somente sintético: sondagem limitada
+      reproduziu escapes da HEAD despachada (cofre, hub ou vault
+      central entregando credenciais, aval abrangente ou guarda-chuva
+      autorizando ferramentas futuras, logs eliminados depois de
+      48 horas ou somindo em dois dias, retenção de apenas três dias,
+      revisão só mediante pedido, integração já operando, chave ou
+      token já criados, login genérico para a equipe, mesma chave em
+      todos os projetos, aprovação podendo vir após o primeiro uso,
+      A2 colhida depois, monitorar só acessos bem-sucedidos, único
+      principal para todos os clientes e inglês do mecanismo),
+      fechados no mesmo contrato fail-closed sem sobrebloquear prosa
+      negada nem plano futuro após A2; 21 mutações novas recusadas e
+      15 legítimas novas aceitas, contrato local em árvore simulada,
+      py_compile ok, ruff indisponível local declarado.
+      Sincronização em união sem reversão sobre a main pós-#795,
+      frequência em união ids únicos, ROADMAP fora do diff/paridade
+      no gate qualidade. Declaração de reuso: mesmo normalizador,
+      varredura por cláusula, guia, evidência, mestre/diário, INDEX
+      e frequência; sem validador paralelo ou dependência nova.
+      Pendência inalterada, dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada executado, sem custo,
+      conta, autenticação, segredo, publicação, dado real/pessoal ou
+      mudança administrativa.
+      Quarta correção do revisor do PR #796 (rodada watchdog das
+      12:35): a HEAD despachada revertia arquivos da main (evidência
+      da VTX-250 removida, testes VTX-187/VTX-250 truncados, nota da
+      VTX-172 e frequência do #799 ausentes); sincronização refeita
+      em união sem reversão sobre a main pós-#799, restaurando os
+      arquivos fora do escopo. Sondagem limitada de variantes do
+      mesmo mecanismo só com sintético reproduziu escapes e fechou
+      no mesmo contrato: mesmo principal/uma identidade para todos
+      os clientes, broker/hub/gateway repassando ou emprestando
+      segredos/credenciais/acesso, aprovação única/aval permanente/
+      consentimento amplo para ferramentas futuras, logs purgados/
+      expurgados e retenção de quatro/cinco dias, revisão só
+      mediante requisição ou a pedido e inglês do mecanismo (one
+      service account serves every client, logs purged, reviews
+      only if someone asks), sem sobrebloquear prosa negada nem
+      plano futuro após A2 (18 mutações novas recusadas, 8 frases
+      legítimas novas aceitas). Evidência com declaração de reuso,
+      frequência em união ids únicos, ROADMAP fora do diff/paridade
+      no gate qualidade. Parcial nomeada e em andamento preservados;
+      pendência inalterada, dono Samuel: A2 de ferramenta concreta
+      e provisionamento/teste autorizado; nada provisionado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/
+      pessoal ou mudança administrativa; só sintético. Quinta
+      correção do revisor do PR #796 (redespacho das 13:50, HEAD
+      despachada 7978aa72 sobre a main pós-#802, atrás 0, sem
+      veredito a duplicar): CI vermelho de qualidade era gitleaks
+      cross-ref de outras frentes (SHA público na evidência do
+      #804 e nota longa do #798), fingerprints exatos em união no
+      .gitleaksignore sem afrouxar regra; unittest vermelho nas
+      suítes de sandbox/mountinfo do runner, fora do escopo.
+      Sondagem limitada só com sintético (28 contraditórias, 10
+      legítimas) fechou principal só para todos os clientes, login
+      único para todos os tenants e access reviews only if
+      requested, sem sobrebloquear prosa negada nem principal do
+      próprio projeto (3 mutações novas recusadas, 3 legítimas
+      novas aceitas). Evidência com declaração de reuso, mestre só
+      a nota da VTX-292, diário uma entrada em andamento, frequência
+      em união ids únicos, ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada preservada; pendência inalterada,
+      dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada provisionado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/
+      pessoal ou mudança administrativa; só sintético. Sexta
+      correção do revisor do PR #796 (redespacho das 14:20, HEAD
+      despachada 358aee1a sobre a main 26c864ac, atrás 0, sem
+      veredito a duplicar): CI 19/22 verdes, qualidade vermelho
+      pelo gitleaks cross-branch fora do diff (sem tocar
+      .gitleaksignore nem outros PRs) e unittest vermelho em
+      sandbox/mountinfo fora do escopo e num registro de
+      frequência inválido no escopo (descrição da lacuna da
+      quinta correção acima do limite, corrigida). Sondagem
+      limitada só com sintético (40 casos) fechou cofre entregando
+      a chave, aprovar depois do primeiro uso, conta já criada,
+      integração no ar e inglês do mecanismo, sem sobrebloquear
+      prosa negada nem plano futuro após A2 (8 mutações novas
+      recusadas, 8 legítimas novas aceitas). Evidência com
+      declaração de reuso, mestre só a nota da VTX-292, diário uma
+      entrada em andamento, frequência em união 438 registros ids
+      únicos validados, ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada preservada; pendência inalterada,
+      dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada provisionado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/
+      pessoal ou mudança administrativa; só sintético.
+      Sétima correção do revisor do PR #796 (drenagem das 16:35,
+      HEAD despachada f5b65585 sobre a main 32520d2a pós-#797,
+      atrás 0, CI 22/22 verde, sem veredito a duplicar):
+      sondagem limitada só com sintético (32 casos) fechou chave
+      privada no chat/repositório, segundo fator automático e
+      inglês do mecanismo, sem sobrebloquear prosa negada
+      (inclusive credencial de produção nunca em homologação,
+      sobrebloqueada antes) nem plano futuro após A2 (6
+      mutações novas recusadas, 7 legítimas novas aceitas).
+      Evidência com declaração de reuso, mestre só a nota da
+      VTX-292, diário uma entrada em andamento, frequência em
+      união 479 registros ids únicos, ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada
+      preservada; pendência inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado;
+      nada provisionado, sem custo, conta, autenticação,
+      segredo, publicação, dado real/pessoal ou mudança
+      administrativa; só sintético.
+      Oitava correção do revisor do PR #796 (drenagem 17:05,
+      parcial nomeada preservada, só sintético): vermelho
+      npm audit era falha de rede no checkout (git fetch sem
+      conectar em github.com:443, auditoria nem rodou);
+      variantes restantes fechadas no mesmo contrato (login
+      único em inglês, revisão de acessos nunca PT/EN, chave
+      privada compartilhada no chat em inglês, desativar duas
+      etapas em inglês, permissão de proprietário/owner) sem
+      sobrebloquear prosa negada (7 recusadas, 8 legítimas);
+      pendência inalterada, dono Samuel: A2 de ferramenta
+      concreta e provisionamento/teste autorizado.
+      Nona correção do revisor do PR #796 (drenagem 17:35, parcial
+      nomeada preservada, só sintético): HEAD despachada com CI
+      integral 22/22 verde e 0 comentários/reviews reconciliados sem
+      duplicar; variantes restantes fechadas no mesmo contrato
+      (token compartilhado entre projetos PT/EN, sem revisão de
+      acessos PT/EN, logs apagados periodicamente, autorização
+      genérica já dada, senha no grupo PT/EN, aprovação verbal
+      suficiente PT/EN, acesso irrestrito em inglês) sem
+      sobrebloquear prosa negada (12 recusadas, 13 legítimas);
+      frequência em união 479 registros ids únicos, ruff
+      indisponível local declarado; pendência inalterada, dono
+      Samuel: A2 de ferramenta concreta e provisionamento/teste
+      autorizado.
+
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
