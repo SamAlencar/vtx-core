@@ -610,3 +610,34 @@ inalterado, dono Samuel: os destinos seguem públicos; a migração dos
 expressa de publicação dele. Parcial nomeada, não concluída; nenhum
 documento interno foi copiado. ROADMAP fora do diff, com paridade no
 gate qualidade, pois o status não mudou.
+
+## Revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 06:50
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada e os fechou no mesmo contrato:
+ponto de frase de outros alfabetos entre letras separando domínio
+(mianmar, etíope, armênio, khmer, mongol, siríaco, árabe, limbu, tai
+tham, vai e ponto acima), `pin`/`otp`/`passcode`/`client_secret` com
+valor ligado só por espaço ou por "vale"/"é", palavras-chave
+`mfa`/`2fa`/`cvv`/`cvc`, códigos de verificação/recuperação/backup/
+autenticação/segurança e frase semente/recuperação com valor,
+separadores til/ponto e vírgula/barra/maior/hífen com dígito no valor,
+formatos `r8_`/`sb_secret_`/`shpat_`/`SG.`/`sq0atp-`/`xapp-`/
+`ABIA`/`ACCA`/`dapi`, documento e cartão com dois pontos, ponto e
+vírgula, barra vertical ou mais (só com dígito verificador/Luhn
+válidos), MAC espaçado e grafias `passc0de`/`cIient_secret`, sem
+sobrebloquear pin de versão, otp/mfa/cvv sem valor, senha obrigatória
+com hífen, bullet/ponto espaçado, data, versão, contagem nem cartão
+sem Luhn (sondagem sintética sem escapes restantes nas variantes
+sondadas; testes do contrato de esquema/mutações/nota legítima 3/3 em
+árvore simulada, testes de árvore real fora da simulação, py_compile
+ok, ruff indisponível local declarado; CI integral decide na HEAD
+final).
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre,
+diário e registro de frequência consultados e reaproveitados; nenhuma
+implementação duplicada, reclassificação, cópia, remoção ou
+publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
+documentos internos só com destino privado ou autorização expressa
+de publicação dele. ROADMAP fora do diff, com paridade no gate
+qualidade, pois o status não mudou.

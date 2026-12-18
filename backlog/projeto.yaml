@@ -2300,6 +2300,13 @@ tarefas:
     andamento, etiqueta precisa do Samuel: migração dos 23 internos
     só com destino privado ou autorização expressa de Samuel;
     nenhum documento copiado, removido ou publicado.
+    Revisão corretora independente do PR #773: variantes sintéticas
+    restantes da nota (ponto de outros alfabetos, pin/otp/passcode/
+    client_secret por espaço/vale, mfa/2fa/cvv/códigos/frase semente,
+    separadores novos, formatos r8_/sb_secret_/shpat_/SG./sq0atp-/
+    xapp-/ABIA/ACCA/dapi, documento/cartão com separador novo, MAC
+    espaçado, grafia leet) fechadas no mesmo contrato sem
+    sobrebloquear nota legítima; parcial e bloqueio inalterados.
 
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
