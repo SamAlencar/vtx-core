@@ -157,3 +157,7 @@ o caminho ou sobrebloqueava nome legítimo.
 Sem A2 executada, custo, publicação, segredo, dado pessoal ou
 mudança administrativa. Só sintético. Produtor não mescla nem
 revisa o próprio PR.
+
+## Sincronização independente com a main após o PR #765
+
+A main estava em `093026729949cb24121a24dc08e7ef261c2cfe85`. A tentativa de clone falhou por DNS (`Could not resolve host: github.com`); a sincronização foi feita pela Git Data API, sem bypass: merge commit `c8f306ceb7706e4a68b6a2be2f6f4555f490704f`, com pais na ordem HEAD anterior do PR e main. A árvore preservou os oito arquivos do pacote e as alterações da main, inclusive as entradas VTX-187 no INDEX e na frequência. A ordem do JSONL foi preservada; comparação com a main mostra quatro linhas adicionais, sem reescrita do histórico. HEAD de revisão após ajuste de ordenação: `774acad6c94757191190c527b0c97612a34e3645`, descendente do merge commit e com base exatamente na main acima. A revisão final aguarda CI integral nesta HEAD.
