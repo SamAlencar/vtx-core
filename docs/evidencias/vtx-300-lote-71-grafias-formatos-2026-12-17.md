@@ -182,7 +182,8 @@ validador, sem sobrebloquear versão, data, cartão sem Luhn
 (prefixo de agrupamento maior não dispara sozinho; cartão de
 15/16 seguido de grupo curto, como CVV, dispara), prosa de
 senha/token no cofre, contagem (`key_count`/`keys_count`), pin
-de versão fixada nem webhook de configuração com versão;
+de versão/commit fixado (sem separador, como no catálogo vigente)
+nem webhook de configuração com versão;
 regressões sintéticas no mesmo teste, valores montados em tempo
 de execução. Local: 2/2 testes de grafias/formatos dos lotes
 67/70/71/72/73; ruff indisponível local (declarado), suíte

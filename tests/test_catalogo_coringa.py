@@ -632,6 +632,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhooks/configuracao",
             "https://example.invalid/webhook/v1/configuracao",
             "pin 1.2.3 de versao fixada",
+            "pin 7498767 de commit fixado",
             {"config": {"key_count": 3, "keys_count": 2}},
             {"config": {"pass_count": 3, "session_count": 2}},
             {

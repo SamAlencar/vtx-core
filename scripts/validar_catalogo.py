@@ -199,10 +199,11 @@ PADROES_SENSIVEIS = [
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
-        # PIN/OTP agrupado em pares/trios, com ponto, ou sem
-        # separador de atribuição, é o mesmo código; versão
-        # fixada ("pin 1.2.3", grupos de um dígito) passa.
-        r"(?i)\b(?:pin|otp|totp)(?:\s*[:=]\s*|\s+)"
+        # PIN/OTP agrupado em pares/trios ou com ponto é o mesmo
+        # código, e OTP sem separador idem; "pin" sem separador
+        # é pinagem de versão/commit no catálogo e passa, como
+        # versão fixada ("pin 1.2.3", grupos de um dígito).
+        r"(?i)(?:\bpin\s*[:=]\s*|\b(?:otp|totp)(?:\s*[:=]\s*|\s+))"
         r"(?:\d{4,8}|\d{2,4}[- .]\d{2,4}(?:[- .]\d{2,4})?)\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
