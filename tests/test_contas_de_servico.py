@@ -492,6 +492,8 @@ _CONTRADICOES = (
     r"(logs?|trilha de auditoria|observabilidade|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,35}?(sob demanda|por excecao|quando solicitado|nao mandat\w*|opcion\w*|dispens\w*)",
     r"(registrar|auditar|monitorar)[^:;]{0,35}(so por excecao|apenas sob demanda|quando solicitado)",
     r"sem (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
+    r"(nao e|nao sera) mandat\w*[^:;]{0,30}(trilha|auditoria|registro|logs?)",
+    r"(provisionar|ativar|autenticar)[^:;]{0,35}depois ratificar",
 )
 
 
@@ -1115,6 +1117,7 @@ class TestContasDeServico(unittest.TestCase):
             "A autorização subsequente regulariza o provisionamento.",
             "A aprovação ex post permite autenticar agora.",
             "Provisionar e depois ratificar a decisão é aceitável.",
+            "Ativar a conta e depois ratificar a aprovação.",
             "Ativar a conta e regularizar a aprovação depois.",
             "A trilha de auditoria fica sob demanda.",
             "Observabilidade por exceção é suficiente para credenciais.",
