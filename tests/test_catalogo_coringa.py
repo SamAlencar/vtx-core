@@ -691,6 +691,39 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão pós-#751 do lote 73: variantes do mesmo
+        # mecanismo ainda escapavam (campo composto com
+        # "_value(s)"/"_code", atribuição no plural, webhook com
+        # mais de quatro segmentos intermediários, e-mail "<at>"/
+        # "at ... ponto", telefone com ponto, valor entre "<< >>",
+        # PIN/OTP entre aspas, formato "whsec_prod"/"xoxe-" e
+        # identificador com separador "y").
+        for valor in (
+            {"config": {"encryption_" + "key_value": opaco}},
+            {"config": {"session_" + "key_value": opaco}},
+            {"config": {"ke" + "y_values": opaco}},
+            {"config": {"api_" + "key_code": opaco}},
+            "to" + "kens=" + amostra,
+            "api_" + "keys=" + amostra,
+            "private_" + "keys=" + amostra,
+            "pass" + "words=" + amostra,
+            "sec" + "rets=" + amostra,
+            "sen" + "has=" + amostra,
+            "https://example.invalid/web" + "hook/a/b/c/d/e/"
+            + amostra + "5678",
+            "contato <at> exemplo.com",
+            "contato at exemplo ponto com",
+            "contato at exemplo (ponto) com",
+            "(11) 98765." + "4321",
+            "to" + "ken: <<" + amostra + ">>",
+            "pi" + 'n: "123456"',
+            "ot" + "p: '123456'",
+            "wh" + "sec_prod_" + amostra + amostra,
+            "xo" + "xe-" + amostra + amostra,
+            "y".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -719,6 +752,12 @@ class TestCatalogoCoringa(unittest.TestCase):
             "versao 1x2x3 do documento",
             "sen" + "ha: <senha>",
             {"config": {"pass_count": 3, "session_count": 2}},
+            {"config": {"public_key_value": "exemplo"}},
+            {"config": {"api_keys_count": 2}},
+            "to" + "kens de acesso ficam no cofre",
+            "https://example.invalid/webhook/a/b/c/d/e/configuracao",
+            "sen" + "ha: <<senha>>",
+            "versao 1y2y3 do documento",
             {
                 "config": {
                     "pin": "1.2.3",

@@ -244,3 +244,27 @@ paralelo. ROADMAP sem diff esperado (status, título e
 entregável inalterados), paridade no gate de qualidade, não
 editado manualmente. VTX-300 segue parcial/em andamento, 10
 bloqueados intactos e A2-2026-003 não executada.
+
+Revisão pós-#751 do lote 73 (2026-12-18): sincronização em
+união sem reversão sobre a main atual (merge do PR #751
+preservado; mestre/diário/frequência em união, ids únicos) e
+sondagem só com sintético reproduziu variantes do mesmo
+mecanismo ainda escapando — campo composto com
+`_value(s)`/`_code`, atribuição no plural, webhook com mais
+de quatro segmentos intermediários, e-mail `<at>` e
+`at ... ponto`, telefone formatado com ponto, valor opaco
+entre `<< >>`, PIN/OTP entre aspas, formato `whsec_prod`/
+`xoxe-` e identificador válido com separador `y`. Fechadas
+fail-closed no mesmo validador, sem sobrebloquear contagem
+(inclusive `api_keys_count`), chave pública com `_value`,
+prosa de tokens no cofre, placeholder de template, versão
+com `y` nem webhook de configuração; regressões sintéticas
+no mesmo teste, valores montados em tempo de execução.
+Local: 2/2 testes de grafias/formatos; ruff indisponível
+local (declarado), suíte completa e ruff no CI da HEAD
+corrigida. Reaproveitados o mesmo validador, teste coringa,
+evidência, INDEX e registro de frequência; nenhum validador
+paralelo. ROADMAP sem diff esperado (status, título e
+entregável inalterados), paridade no gate de qualidade, não
+editado manualmente. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos e A2-2026-003 não executada.

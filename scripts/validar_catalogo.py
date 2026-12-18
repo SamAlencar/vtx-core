@@ -90,6 +90,14 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "apikeyvalue", "accesskeyvalue", "authkeysid",
     "sessionkeyid", "sessionkeyids", "jwtkeyid", "privatekeysid",
     "apikeysid", "accesskeysid",
+    # Revisão pós-#751 do lote 73: composto de chave com "_code"
+    # nomeia o mesmo identificador ("api_key_code"); "key_code"
+    # sozinho (código de tecla) não entra.
+    "apikeycode", "apikeycodes", "privatekeycode", "accesskeycode",
+    "authkeycode", "sessionkeycode", "encryptionkeycode",
+    "signingkeycode", "masterkeycode", "clientkeycode",
+    "consumerkeycode", "sshkeycode", "pgpkeycode", "gpgkeycode",
+    "jwtkeycode",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -155,7 +163,16 @@ def _campo_credencial(nome):
     base = normalizado.rstrip("0123456789")
     if base in CAMPOS_METADADO_CREDENCIAL:
         return False
-    return base in CAMPOS_CREDENCIAL_NORMALIZADOS or any(
+    # Sufixo "_value(s)"/"_valor(es)" não muda o campo:
+    # "encryption_key_value", "session_key_value" e "key_values"
+    # são o mesmo valor; "public_key_value" continua metadado.
+    sem_valor = re.sub(r"(?:values?|valores?)$", "", base)
+    if sem_valor in CAMPOS_METADADO_CREDENCIAL:
+        return False
+    return (
+        base in CAMPOS_CREDENCIAL_NORMALIZADOS
+        or sem_valor in CAMPOS_CREDENCIAL_NORMALIZADOS
+    ) or any(
         parte.rstrip("0123456789") in PARTES_CREDENCIAL
         for parte in partes
     )
@@ -173,10 +190,10 @@ PADROES_SENSIVEIS = [
         # prefixo já nomeia o segredo, sem depender de atribuição.
         r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
         r"dop_v1_[A-Za-z0-9]{32,}",
-        r"shp(?:at|ca|ss)_(?:(?:test|live)_)?[A-Za-z0-9]{16,}",
+        r"shp(?:at|ca|ss)_(?:(?:test|live|prod)_)?[A-Za-z0-9]{16,}",
         r"SK[0-9a-f]{32}",
         r"key-[0-9a-f]{32}",
-        r"whsec_(?:(?:test|live)_)?[A-Za-z0-9]{16,}",
+        r"whsec_(?:(?:test|live|prod)_)?[A-Za-z0-9]{16,}",
         r"glpat-[A-Za-z0-9_-]{16,}",
         r"hf_[A-Za-z0-9]{20,}",
         r"npm_[A-Za-z0-9]{20,}",
@@ -187,7 +204,7 @@ PADROES_SENSIVEIS = [
         r"xapp-[A-Za-z0-9-]{16,}",
         r"(?:AKIA|ASIA)[0-9A-Z]{16}",
         r"AIza[0-9A-Za-z_-]{20,}",
-        r"xox[baprs]-[A-Za-z0-9-]{10,}",
+        r"xox[baprse]-[A-Za-z0-9-]{10,}",
         r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
         r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----",
         r"(?i)\b(?:bearer|basic)(?:\s+|\s*[:=]\s*)"
@@ -205,7 +222,7 @@ PADROES_SENSIVEIS = [
         r"passwd|segredo|cookie|api[_-]?key|chave[_-]?api|"
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
-        r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
+        r"private[_-]?key)s?(?:[_-](?!count\b)[a-z0-9]+)?"
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]*\s*[\"'`]?"
         r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         # Valor entre chaves/colchetes/ângulos com opaco misto é
@@ -213,14 +230,14 @@ PADROES_SENSIVEIS = [
         # de template sem dígito ("{senha}", "<senha>") passa.
         r"(?i)\b(?:token|secret|senha|password|passwd|segredo|"
         r"api[_-]?key|access[_-]?token|private[_-]?key)"
-        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[{<]\s*[\[({\"'`]*\s*"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[{<]+\s*[\[({<\"'`]*\s*"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
+        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)s?"
         r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
-        r"privateKey|apiKey)[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
+        r"privateKey|apiKey)s?[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
         r"[\"'`]?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         # "auth"/"chave"/"pass" só com valor opaco misto (letra e
         # dígito): "auth: obrigatorio" e "chave: primaria" são
@@ -242,7 +259,7 @@ PADROES_SENSIVEIS = [
         # é pinagem de versão/commit no catálogo e passa, como
         # versão fixada ("pin 1.2.3", grupos de um dígito).
         r"(?i)(?:\bpin\s*[:=]\s*|\b(?:otp|totp)(?:\s*[:=]\s*|\s+))"
-        r"[\[({]?\s*"
+        r"[\[({\"'`]?\s*"
         r"(?:\d{4,8}|\d{2,4}[- .]\d{2,4}(?:[- .]\d{2,4})?)\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
@@ -263,17 +280,17 @@ PADROES_SENSIVEIS = [
         # "webhook/beta/...") não muda o webhook com segredo no
         # caminho; sem segmento opaco misto, configuração passa.
         r"(?i)/(?:webhooks?|hooks?)/"
-        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/){0,4}"
+        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/){0,8}"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
         # parênteses ou código do país, com hífen/espaço.
-        r"(?:\+55[\s-]?)?\(\d{2}\)\s*\d{4,5}[-\s]\d{4}\b",
-        r"\+55\s*\d{2}\s*9?\d{4}[-\s]\d{4}\b",
+        r"(?:\+55[\s.-]?)?\(\d{2}\)\s*\d{4,5}[-.\s]\d{4}\b",
+        r"\+55\s*\d{2}\s*9?\d{4}[-.\s]\d{4}\b",
         # Formatado sem "+" ou com "00"/parênteses no código do
         # país é o mesmo telefone.
-        r"(?:\(\+55\)|0055|(?<!\d)55)[\s-]?\(?\d{2}\)?\s*"
-        r"9?\d{4}[-\s]\d{4}\b",
+        r"(?:\(\+55\)|0055|(?<!\d)55)[\s.-]?\(?\d{2}\)?\s*"
+        r"9?\d{4}[-.\s]\d{4}\b",
         # Contínuo com código do país ou DDD entre parênteses é o
         # mesmo telefone, sem hífen/espaço para separar.
         r"(?:\+55|0055|(?<!\d)55)\d{2}9\d{8}\b",
@@ -294,8 +311,8 @@ PADROES_SENSIVEIS = [
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
         r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s+\.\s*[A-Za-z]{2,}",
         r"(?i)[A-Za-z0-9._%+-]+\s*"
-        r"(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)|"
-        r"\{arroba\}|\barroba\b)\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|<at>|\[arroba\]|\(arroba\)|"
+        r"\{arroba\}|<arroba>|\barroba\b)\s*"
         r"[A-Za-z0-9.-]+?\s*(?:\.|\[\.\]|\(\.\)|\{\.\})\s*"
         r"[A-Za-z]{2,}",
         r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+\s*"
@@ -303,14 +320,15 @@ PADROES_SENSIVEIS = [
         # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado,
         # e "pessoa at exemplo . com" idem.
         r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+"
-        r"(?:\s+dot\s+|\s*[\[({]\s*dot\s*[\])}]\s*|"
+        r"(?:\s+(?:dot|ponto)\s+|"
+        r"\s*[\[({<]\s*(?:dot|ponto)\s*[\])}>]\s*|"
         r"\s*\.\s*|\s*[\[({]\. [\])}]\s*|"
         r"\s*[\[({]\.[\])}]\s*)[A-Za-z]{2,}",
         # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
         r"(?i)[A-Za-z0-9._%+-]+\s*"
-        r"(?:\[at\]|\(at\)|\{at\}|\barroba\b|@)\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|<at>|\barroba\b|@)\s*"
         r"[A-Za-z0-9-]+\s*"
-        r"(?:\[dot\]|\(dot\)|\{dot\}|\bdot\b|\bponto\b)\s*"
+        r"(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\bdot\b|\bponto\b)\s*"
         r"[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
@@ -387,7 +405,7 @@ def _contem_documento(texto):
     # "x" entre grupos ("123x456x...") também separa o mesmo
     # identificador; dimensão/versão sem dígito verificador passa.
     separacao = re.compile(
-        r"(?:[ \t]*(?:[^\w\s]|_|[xX]))+[ \t]*|[ \t]+"
+        r"(?:[ \t]*(?:[^\w\s]|_|[xXyY]))+[ \t]*|[ \t]+"
     )
     for indice in range(len(grupos)):
         digitos = ""
