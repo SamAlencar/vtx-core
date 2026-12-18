@@ -891,6 +891,33 @@ class TestCatalogoCoringa(unittest.TestCase):
             "PIN de acesso: 1234",
             "https://example.invalid/cb?pin=" + "1234",
             "https://example.invalid/cb?mfa=" + "123456",
+            # Lote 75 (follow-up do lote 74 mesclado no PR #772):
+            # identificador com outra letra solta entre grupos,
+            # telefone continuo so com DDD e resposta de
+            # seguranca sem aspas em prosa escapavam.
+            "a".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "Q".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " b ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            ".k.".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "w".join((cnpj[:2], cnpj[2:5], cnpj[5:8],
+                      cnpj[8:12], cnpj[12:])),
+            "1198765" + "4321",
+            "113456" + "7890",
+            "8591234" + "5678",
+            "413222" + "1111",
+            "1198765-" + "4321",
+            "11 98765" + "4321",
+            "119 8765-" + "4321",
+            "security " + "answer: alfa beta",
+            "recovery " + "answer = alfa beta",
+            "resposta de seguranca: alfa beta",
+            "resposta de recuperacao: alfa",
+            "security_question_" + "answer: alfa beta",
+            "answer to security " + "question: alfa beta",
+            "resposta da pergunta de seguranca: alfa beta",
+            "security " + "answer is alfa beta",
+            "resposta de seguranca e alfa beta",
+            {"config": {"security_question_" + "answer": "alfa"}},
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -969,6 +996,20 @@ class TestCatalogoCoringa(unittest.TestCase):
             {"config": {"otp_pin_count": 1, "wallet_pin_count": 1,
                         "security_answer_count": 1}},
             "security answer: documentada no cofre",
+            # Lote 75 sem sobrebloqueio: versao/dimensao com
+            # letra, contagem/epoch/DDD invalido, prosa sem
+            # valor e contagem de resposta.
+            "versao 1a2a3 do documento",
+            "dimensao 10a20 do lote",
+            "contagem 1034567890 registros",
+            "epoch 1760000000 do registro",
+            "codigo 2098765" + "4321 de lote",
+            "resposta de seguranca: documentada no cofre",
+            "resposta de seguranca: pendente de configuracao",
+            "security " + "answer: obrigatoria no login",
+            "recovery " + "answer: documented in vault",
+            {"config": {"security_question_answer_count": 1,
+                        "phone_count": 2}},
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

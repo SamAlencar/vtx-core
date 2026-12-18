@@ -142,6 +142,10 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "bankpin", "securityanswer", "recoveryanswer",
     "respostaseguranca", "respostarecuperacao", "loginpasscode",
     "accesspasscode", "securitypasscode",
+    # Lote 75: resposta a pergunta de seguranca/recuperacao
+    # nomeia o mesmo valor; contagem nao entra.
+    "securityquestionanswer", "recoveryquestionanswer",
+    "respostaperguntaseguranca", "respostaperguntarecuperacao",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -323,6 +327,22 @@ PADROES_SENSIVEIS = [
         r"[\"']?\d{4,8}\b",
         r"(?i)\b(?:security|recovery)[ _-]answer\s*[:=]\s*"
         r"[\"'][a-z]+(?:\s+[a-z]+)+[\"']",
+        # Lote 75: resposta de seguranca/recuperacao sem aspas,
+        # em prosa ou atribuicao, e o mesmo valor; prosa sem
+        # valor (documentada/pendente/obrigatoria/campo) passa.
+        r"(?i)\b(?:(?:security|recovery)(?:[ _-]?question)?"
+        r"[ _-]?answer|answer\s+to\s+(?:the\s+)?"
+        r"(?:security|recovery)\s+question|resposta\s+"
+        r"(?:de|da\s+pergunta\s+de)\s+"
+        r"(?:seguranca|recuperacao)|resposta[ _-]"
+        r"(?:seguranca|recuperacao))"
+        r"\s*(?:[:=]|\bis\b|\beh\b|\be\b)\s*"
+        r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
+        r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
+        r"documented|required|mandatory|pending|configured|"
+        r"campo|field|pergunta|question|valor|value|etapa|"
+        r"procedimento|procedure)\b)"
+        r"[a-z]+(?:\s+[a-z]+){0,2}(?=\s*(?:[.;,]|$))",
         r"(?i)\bc[o\u00f3]digo\s+(?:mfa|totp|2fa|otp)\s*[:=]\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
@@ -446,6 +466,18 @@ PADROES_SENSIVEIS = [
         # pais e o mesmo telefone brasileiro.
         r"(?<!\d)\d{2}[ .-]9\d{4}[-. ]\d{4}\b",
         r"(?<!\d)\d{2}[ .-][2-9]\d{3}[-. ]\d{4}\b",
+        # Lote 75: continuo so com DDD valido (celular 9 ou fixo
+        # 2-5) e o mesmo telefone; contagem/epoch/versao e DDD
+        # invalido passam. Assinante continuo apos o DDD ou
+        # partido so no ultimo grupo idem.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{8}|[2-5]\d{7})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ .-](?:9\d{8}|[2-5]\d{7})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{4}|[2-5]\d{3})[-. ]\d{4}\b",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])9[ .-]\d{4}[-. ]\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -554,8 +586,13 @@ def _contem_documento(texto):
     # continua sendo o portão, então versão/data passam.
     # "x" entre grupos ("123x456x...") também separa o mesmo
     # identificador; dimensão/versão sem dígito verificador passa.
+    # Lote 75: qualquer letra solta (uma só, com pontuação ou
+    # espaço ao redor) entre grupos idem; palavra inteira entre
+    # grupos não separa, e o dígito verificador/Luhn continua
+    # sendo o portão, então versão/dimensão/contagem passam.
     separacao = re.compile(
-        r"(?:[ \t]*(?:[^\w\s]|_|[xXyYzZ]))+[ \t]*|[ \t]+"
+        r"[ \t]*(?:(?:[^\w\s]|_)[ \t]*)*"
+        r"(?:[A-Za-z][ \t]*(?:(?:[^\w\s]|_)[ \t]*)*)?"
     )
     for indice in range(len(grupos)):
         digitos = ""

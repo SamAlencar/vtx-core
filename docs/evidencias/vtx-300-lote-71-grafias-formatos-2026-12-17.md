@@ -546,3 +546,42 @@ sem valor, versão nem query curta de etapa. Regressões sintéticas no
 mesmo teste (2/2 testes de grafias/formatos locais em árvore
 simulada, `py_compile` ok, ruff indisponível local declarado; suíte
 completa e ruff no CI da HEAD final).
+
+## Lote 75 — follow-up do lote 74 (PR 772 mesclado)
+
+Produtor Devi, rodada watchdog das 09:50 de 2026-12-18, sobre a
+main `4acde172` (merge do PR 772, lote 74 parcial nomeada), sem
+PR VTX-300 aberto ao conferir pela API. Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu os
+três escapes nomeados no follow-up do lote 74 e fechou no mesmo
+validador fail-closed: identificador válido com outra letra
+solta entre grupos (qualquer letra única, com espaço ou
+pontuação ao redor; palavra inteira entre grupos não separa e o
+dígito verificador/Luhn segue sendo o portão), telefone
+contínuo só com DDD válido (celular com 9 ou fixo 2-5, inclusive
+assinante contínuo após o DDD ou partido só no último grupo) e
+resposta de segurança/recuperação sem aspas em prosa ou
+atribuição (inclusive pergunta de segurança e campo
+`security_question_answer`), sem sobrebloquear contagem
+(inclusive `security_question_answer_count`/`phone_count`),
+prosa sem valor (documentada/pendente/obrigatória/documented),
+versão/dimensão com letra, epoch, DDD inválido nem query curta
+de etapa. Regressões sintéticas no mesmo teste coringa (2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado; suíte
+completa e ruff no CI da HEAD final). Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. ROADMAP fora do diff, paridade no
+gate qualidade, sem edição manual. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285,
+dono cada tarefa fechar com evidência). Sem A2 executada,
+custo, publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético. Produtor não revisa nem mescla o
+próprio PR.
