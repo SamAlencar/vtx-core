@@ -90,3 +90,7 @@ tarefas:
       esperado porque status não mudou; gerador oficial é a única via.
       Sem A2, custo, segredo ou dado real/pessoal. Frequência da auditoria
       registrada em registro/frequencia-acesso/2026-12.jsonl.
+      Revisão corretora independente (PR #759): lint-markdown MD018
+      corrigido e variantes sintéticas da nota do manifesto fechadas
+      no mesmo contrato sem sobrebloquear nota legítima; parcial
+      nomeada mantida, bloqueio de Samuel inalterado.

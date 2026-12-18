@@ -484,8 +484,8 @@ sintéticas são novos.
 
 Main consultada pela API: 5497da9786eec1424d5cffffa85ef08f44321c64. O mestre mantém VTX-187 em
 em andamento; o diário de 2026-12-17 registra uma entrada também em
-em andamento; o ROADMAP atual continua listando VTX-187. Os PRs
-#619, #645, #664, #680 e #696 estão integrados. O PR #696 é o pacote
+em andamento; o ROADMAP atual continua listando VTX-187. Os PRs de
+número 619, 645, 664, 680 e 696 estão integrados. O PR #696 é o pacote
 executável mais recente, com HEAD
 dc3a3f76d4417a011df49e7b725d6c06f97a15c1, CI histórico 22/22 jobs
 verdes (workflow testes 21/21 e supply-chain 1/1), e teste contratual
@@ -508,3 +508,34 @@ foi duplicado; não houve reclassificação nem cópia de conteúdo.
 registro/frequencia-acesso/2026-12.jsonl; acessos listados são
 arquivos e metadados efetivamente consultados, sem estimativa de
 tempo, chamadas ou volume não fornecido pela API.
+
+## Correção do revisor corretor independente — PR #759
+
+Na HEAD despachada, `lint-markdown` falhou (MD018: linha da seção
+acima começando com número de PR) e `qualidade` falhou só no Gitleaks
+varrendo todos os refs (1 achado fora do diff deste PR; a main da base
+estava verde em `qualidade`). A linha foi refluída nesta correção.
+
+Variantes do mesmo mecanismo (nota livre do manifesto em repositório
+público) reproduzidas só com sintético e fechadas no mesmo contrato
+`tests/test_vtx187_migracao.py`: e-mail ofuscado com chaves, domínio
+com ponto espaçado, TLD fora da lista anterior e ponto ideográfico,
+IPv4 com octetos válidos, telefone com o 9 agrupado à parte, documento
+com separadores mistos e dígito verificador válido, cartão de 13 a 19
+dígitos com Luhn válido, credencial ligada por "é"/"is" ou só por
+espaço com dígito no valor, campo de autenticação curto, formatos de
+token de webhook/loja/chat/OAuth e palavra-chave com homóglifo
+cirílico ou acento. Sem sobrebloquear nota comum, senha/token no
+cofre sem valor, senha obrigatória, versão de três partes, contagem,
+cartão sem Luhn nem fim de frase. Regressões sintéticas novas no
+contrato (24 mutações recusadas, 8 notas legítimas aceitas; 9/9 testes
+do contrato executáveis em árvore simulada locais, ruff indisponível
+local declarado; CI integral decide na HEAD final).
+
+**Reuso do revisor:** manifesto, allowlist, teste contratual, esta
+evidência, mestre, diário e registro de frequência consultados e
+reaproveitados; nenhuma implementação duplicada, nenhuma
+reclassificação, cópia, remoção ou publicação. Bloqueio nomeado
+inalterado, dono Samuel: destinos públicos; tornar privados ou
+autorizar expressamente a publicação. Parcial nomeada, não concluída;
+nenhum documento interno foi copiado.
