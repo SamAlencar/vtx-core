@@ -280,3 +280,12 @@ tarefas:
       variantes do mesmo mecanismo fechadas (dois Psets de mesmo nome
       no elemento, RelatedObjects só com o próprio elemento duplicado
       e controle/ANSI/quebra de linha ecoados no erro).
+      Continuação do revisor corretor pós-#751: sincronização em
+      união sem reversão sobre a main do merge do PR #751 (mestre,
+      diário e frequência em união, ids únicos), identidade do
+      objetos-ifc.md reconciliada no manifesto e na allowlist
+      VTX-187 sem mudar classificação, e variantes do mesmo
+      mecanismo fechadas (Pset dentro de conjunto de definições
+      compartilhado, preservando as demais definições do elemento
+      e dos outros; controle C1 e invisível ecoados no erro).
+      Parcial nomeada preservada, pendência e donos inalterados.

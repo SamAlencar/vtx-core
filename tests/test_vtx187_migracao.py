@@ -717,7 +717,7 @@ class TestVtx187Migracao(unittest.TestCase):
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/conhecimento/bim-ifc.md", "conhecimento/bim-ifc.md", "0320f35f7317fc8f8713e3287fc12caa52eda5d6", 17033),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/conhecimento/tekto-ferramentas.md", "conhecimento/tekto-ferramentas.md", "fe3730dc326325cbc8e1610fcab52e6b9316d7f3", 8358),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/lacunas-vtx.md", "docs/lacunas-vtx.md", "e408dd911005989cda7d10666399e988f74637cf", 4089),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/poc/objetos-ifc.md", "docs/poc/objetos-ifc.md", "8916cfc16d309dc8415512ff5903908cd03656f9", 14879),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/poc/objetos-ifc.md", "docs/poc/objetos-ifc.md", "c9008ffd19d3b7931c0c594641ffe21f651b8465", 15307),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/produto/PRD.md", "docs/produto/PRD.md", "b6f2ccbb79f1c7928785e40f13fd8a66d9da72a5", 10754),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md", "docs/retrospectivas/2026-12-16-piloto-vtx051.md", "c4464e9748ab03c5e312a51e48652027e47a7355", 4915),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/ficha.md", "ficha.md", "9bda8ff0d8ba5399d8a3753458bb419316b79e5b", 2154),

@@ -34,7 +34,9 @@ elemento é descompartilhado (sai da relação compartilhada e ganha Pset
 próprio com os valores pedidos); antes de remover, só ele sai da relação.
 Erro também não ecoa entrada inválida não armazenável nem controle.
 Dois Psets de mesmo nome no elemento são tratados todos, não só o id
-que o `get_psets` devolve.
+que o `get_psets` devolve. Pset dentro de conjunto de definições
+(`IfcPropertySetDefinitionSet`) também: sair da relação preserva as
+demais definições do elemento e dos outros definidos.
 """
 from __future__ import annotations
 
@@ -220,28 +222,61 @@ def _validar_lote(f, objetos):
     return preparados, erros
 
 
-def _descompartilhar_pset(e, pset) -> bool:
+def _definicoes(rel) -> list:
+    """Definições de uma relação: entidade única ou conjunto (tupla)."""
+    definicao = rel.RelatingPropertyDefinition
+    if definicao is None:
+        return []
+    if isinstance(definicao, (list, tuple)):
+        return [d for d in definicao if d is not None]
+    return [definicao]
+
+
+def _descompartilhar_pset(f, e, pset) -> bool:
     """Tira `e` das relações que definem `pset` também para outros.
 
-    Devolve True se o Pset era compartilhado (e `e` saiu da relação, sem
-    tocar nos demais definidos nem no Pset deles). Sem isto, `edit_pset`/
-    `remove_pset` na ocorrência de um elemento mutaria todos os elementos
-    que compartilham o mesmo `IfcPropertySet` — efeito fora do lote que a
-    pós-condição, que só confere os objetos pedidos, não enxerga.
+    Devolve True se o Pset era compartilhado ou estava num conjunto de
+    definições (e `e` saiu dele, sem tocar nos demais definidos nem no
+    Pset deles, preservando as outras definições do conjunto para `e`).
+    Sem isto, `edit_pset`/`remove_pset` na ocorrência de um elemento
+    mutaria todos os elementos que compartilham o mesmo
+    `IfcPropertySet` — efeito fora do lote que a pós-condição, que só
+    confere os objetos pedidos, não enxerga.
     """
     rels = [rel for rel in list(getattr(e, "IsDefinedBy", []) or [])
             if rel.is_a("IfcRelDefinesByProperties")
-            and rel.RelatingPropertyDefinition == pset]
+            and pset in _definicoes(rel)]
     # Compartilhado é definir OUTRO elemento: RelatedObjects só com o
     # próprio elemento duplicado não compartilha com ninguém — tratar
-    # como compartilhado deixaria relação vazia órfã ao sair dela.
-    if not any(x != e for rel in rels for x in list(rel.RelatedObjects or [])):
+    # como compartilhado deixaria relação vazia órfã ao sair dela. Já
+    # conjunto de definições exige sair mesmo solo: `remove_pset` na
+    # entidade levaria junto as demais definições do conjunto.
+    compartilhado = any(x != e for rel in rels
+                        for x in list(rel.RelatedObjects or []))
+    if not compartilhado and not any(len(_definicoes(rel)) > 1
+                                     for rel in rels):
         return False
     # Compartilhado em alguma relação: `e` sai de todas as que definem
     # este Pset, inclusive uma solo — senão a solo manteria o Pset velho
-    # definindo `e` ao lado do novo (editar) ou após a remoção.
+    # definindo `e` ao lado do novo (editar) ou após a remoção. As
+    # demais definições de um conjunto seguem definindo `e`.
     for rel in rels:
-        rel.RelatedObjects = [x for x in list(rel.RelatedObjects or []) if x != e]
+        restantes = [d for d in _definicoes(rel) if d != pset]
+        outros = [x for x in list(rel.RelatedObjects or []) if x != e]
+        if outros:
+            rel.RelatedObjects = outros
+            if restantes:
+                nova = ifcopenshell.api.root.create_entity(
+                    f, ifc_class="IfcRelDefinesByProperties")
+                nova.RelatedObjects = [e]
+                nova.RelatingPropertyDefinition = (
+                    restantes[0] if len(restantes) == 1
+                    else tuple(restantes))
+        elif restantes:
+            rel.RelatingPropertyDefinition = (
+                restantes[0] if len(restantes) == 1 else tuple(restantes))
+        else:
+            rel.RelatedObjects = []
     return True
 
 
@@ -252,18 +287,19 @@ def _psets_mesmo_nome(e, nome) -> list:
     mesmo nome no elemento (exportação duplicada), editar/remover só o
     devolvido manteria o outro definindo `e` com os valores velhos —
     ao lado do novo, ou após a remoção — fora do lote/pós-condição.
+    Conjunto de definições é aberto: o Pset pode estar dentro dele.
     """
     vistos, psets = set(), []
     for rel in list(getattr(e, "IsDefinedBy", []) or []):
         if not rel.is_a("IfcRelDefinesByProperties"):
             continue
-        definicao = rel.RelatingPropertyDefinition
-        if definicao is None or not definicao.is_a("IfcPropertySet"):
-            continue
-        if definicao.Name != nome or definicao.id() in vistos:
-            continue
-        vistos.add(definicao.id())
-        psets.append(definicao)
+        for definicao in _definicoes(rel):
+            if not definicao.is_a("IfcPropertySet"):
+                continue
+            if definicao.Name != nome or definicao.id() in vistos:
+                continue
+            vistos.add(definicao.id())
+            psets.append(definicao)
     return psets
 
 
@@ -283,7 +319,7 @@ def _aplicar_objeto(f, e, obj):
                 # da relação; os outros mantêm o Pset intacto.
                 for pset in _psets_mesmo_nome(e, nome) or [
                         f.by_id(existentes[nome]["id"])]:
-                    if not _descompartilhar_pset(e, pset):
+                    if not _descompartilhar_pset(f, e, pset):
                         ifcopenshell.api.pset.remove_pset(
                             f, product=e, pset=pset)
         for nome, props in obj["psets"].items():
@@ -292,7 +328,7 @@ def _aplicar_objeto(f, e, obj):
             if igual_valor(novo, velho):
                 continue
             velhos = _psets_mesmo_nome(e, nome) if nome in existentes else []
-            if len(velhos) == 1 and not _descompartilhar_pset(e, velhos[0]):
+            if len(velhos) == 1 and not _descompartilhar_pset(f, e, velhos[0]):
                 # Único e não compartilhado: edita no lugar, como antes.
                 pset = velhos[0]
             else:
@@ -304,7 +340,7 @@ def _aplicar_objeto(f, e, obj):
                 # e o remove_pset mutaria o Pset dos outros.
                 restantes = velhos[1:] if len(velhos) == 1 else velhos
                 for velho_pset in restantes:
-                    if not _descompartilhar_pset(e, velho_pset):
+                    if not _descompartilhar_pset(f, e, velho_pset):
                         ifcopenshell.api.pset.remove_pset(
                             f, product=e, pset=velho_pset)
                 pset = ifcopenshell.api.pset.add_pset(f, product=e, name=nome)

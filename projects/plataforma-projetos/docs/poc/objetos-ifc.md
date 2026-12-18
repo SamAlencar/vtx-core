@@ -184,10 +184,17 @@ fora da pós-condição da §10, que só confere os objetos pedidos.
   remover, só ele sai da relação e os outros mantêm o Pset intacto.
   Pset não compartilhado segue o caminho anterior (`edit_pset`/
   `remove_pset`), sem sobrebloquear a edição legítima.
+- **Mesmo nome, duplicado e conjunto de definições:** dois Psets de
+  mesmo nome no elemento são tratados todos (o `get_psets` devolve um
+  id só); `RelatedObjects` só com o próprio elemento duplicado não é
+  compartilhamento; e Pset dentro de conjunto de definições
+  compartilhado sai sem levar as demais definições do elemento nem
+  mutar os outros definidos.
 - **Erro sem eco:** GlobalId inválido ou nome de campo desconhecido com
   NUL/surrogate isolado (ou valor gigante) era ecoado no erro, que
   também é gravado na camada (`jsonb`/log) e quebraria ao gravar. O erro
-  agora traz ausência/contagem, nunca a entrada inválida.
+  agora traz ausência/contagem, nunca a entrada inválida, e
+  controle/ANSI/invisível ecoado é neutralizado.
 
 Evidência:
 [vtx-152-pset-compartilhado-2026-12-18.md](../../../../docs/evidencias/vtx-152-pset-compartilhado-2026-12-18.md).

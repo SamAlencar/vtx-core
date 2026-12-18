@@ -21,7 +21,7 @@ omitir o nome não é edição) e `grupos` compara como conjunto, porque a
 relação de grupo não tem ordem — reordenar a lista não é mudança nem deve
 destacar o elemento no diff visual. Erro não ecoa entrada inválida
 (GlobalId ou nome de campo não armazenável vira ausência/contagem e
-controle/ANSI/quebra de linha ecoado é neutralizado), porque
+controle/ANSI/quebra de linha/invisível ecoado é neutralizado), porque
 o erro também é gravado na camada. Criação e exclusão de
 elemento aparecem como adicionados/removidos, mas não são aplicadas por
 esta camada: criar continua pelas funções de domínio.
@@ -41,16 +41,25 @@ _CLASSE = re.compile(r"^Ifc[A-Za-z0-9]+$")
 
 
 def _sanitizar_erro(texto) -> str:
-    # Controle C0/DEL, surrogate, separador de linha/parágrafo e bidi não
-    # vão para a camada/log: além de não armazenável (NUL/surrogate),
-    # quebra de linha/ANSI ecoado forja linha de log e bidi inverte a
-    # leitura da mensagem. Texto comum (acento, pontuação) passa intacto.
+    # Controle C0/C1/DEL, surrogate, separador de linha/parágrafo, bidi,
+    # marca invisível (zero-width, word joiner, BOM, soft hyphen, filler
+    # hangul/braille), seletor de variação e tag não vão para a
+    # camada/log: além de não armazenável (NUL/surrogate), quebra de
+    # linha (inclusive NEL)/ANSI ecoado forja linha de log, bidi inverte
+    # a leitura da mensagem e invisível esconde o que foi ecoado. Texto
+    # comum (acento, pontuação) passa intacto.
     return "".join(
-        "?" if (ord(c) < 0x20 or ord(c) == 0x7F
+        "?" if (ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
                 or 0xD800 <= ord(c) <= 0xDFFF
-                or ord(c) in (0x2028, 0x2029)
+                or ord(c) in (0x00AD, 0x061C, 0x115F, 0x1160, 0x180E,
+                              0x2028, 0x2029, 0x2800, 0x3164, 0xFEFF, 0xFFA0)
+                or 0x200B <= ord(c) <= 0x200F
                 or 0x202A <= ord(c) <= 0x202E
-                or 0x2066 <= ord(c) <= 0x2069)
+                or 0x2060 <= ord(c) <= 0x2064
+                or 0x2066 <= ord(c) <= 0x2069
+                or 0xFE00 <= ord(c) <= 0xFE0F
+                or 0xE0000 <= ord(c) <= 0xE007F
+                or 0xE0100 <= ord(c) <= 0xE01EF)
         else c
         for c in str(texto))
 

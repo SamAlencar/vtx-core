@@ -452,6 +452,60 @@ class TestObjetos(unittest.TestCase):
         for relacao in self.f.by_type("IfcRelDefinesByProperties"):
             self.assertTrue(list(relacao.RelatedObjects or []))
 
+    def _conjunto_de_definicoes_compartilhado_com_p2(self):
+        # Pset_WallCommon dentro de um conjunto de definições junto de
+        # Pset_Extra, definindo p1 e p2: editar/remover o primeiro não
+        # pode mutar p2 nem levar o Pset_Extra de p1 junto.
+        api = ifcopenshell.api
+        extra = api.pset.add_pset(self.f, product=self.p1, name="Pset_Extra")
+        api.pset.edit_pset(self.f, pset=extra, properties={"Codigo": "E1"})
+        rel_extra = next(
+            r for r in self.p1.IsDefinedBy
+            if r.is_a("IfcRelDefinesByProperties")
+            and r.RelatingPropertyDefinition == extra)
+        rel_wall = self._relacoes_pset(self.p1)[0]
+        wall = rel_wall.RelatingPropertyDefinition
+        rel_wall.RelatingPropertyDefinition = (wall, extra)
+        rel_wall.RelatedObjects = [*list(rel_wall.RelatedObjects), self.p2]
+        self.f.remove(rel_extra)
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(
+            objs[self.p1.GlobalId]["psets"]["Pset_Extra"], {"Codigo": "E1"})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"],
+            True)
+        return wall, extra
+
+    def test_editar_pset_em_conjunto_compartilhado_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False},
+                      "Pset_Extra": {"Codigo": "E1"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": False},
+            "Pset_Extra": {"Codigo": "E1"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"}})
+
+    def test_remover_pset_em_conjunto_compartilhado_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_Extra": {"Codigo": "E1"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_Extra": {"Codigo": "E1"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"}})
+
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
         tipos = self.o.extrair(ifcopenshell.open(str(TEK_MODEL)), classe="IfcElementType")

@@ -208,6 +208,25 @@ class TestDiferenca(unittest.TestCase):
         self.assertEqual(legitimo["mensagem"],
                          "Parede (exemplo): valor inválido.")
 
+    def test_erro_nao_ecoa_controle_c1_nem_invisivel(self):
+        # NEL/CSI (C1) também forjam linha/ANSI, e invisível ecoado
+        # (zero-width, BOM, seletor de variação, tag, filler) esconde o
+        # que entrou no erro gravado; texto comum passa intacto.
+        invisiveis = ("\x85", "\x9b", "\u061c", "\u200b", "\u200e",
+                      "\u2060", "\ufeff", "\u00ad", "\ufe0f",
+                      "\U000e0061", "\u3164", "\u2800")
+        for invisivel in invisiveis:
+            with self.subTest(invisivel=repr(invisivel)):
+                erro = _erro(f"a{invisivel}b", "falha_aplicacao",
+                             f"msg{invisivel}fim")
+                self.assertIsNone(erro["globalid"])
+                self.assertNotIn(invisivel, erro["mensagem"])
+        legitimo = _erro("abc_$123", "valor_invalido",
+                         "Parede ção — 1,5 m² (exemplo): inválido.")
+        self.assertEqual(legitimo["globalid"], "abc_$123")
+        self.assertEqual(legitimo["mensagem"],
+                         "Parede ção — 1,5 m² (exemplo): inválido.")
+
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
         codigos = [e["codigo"] for e in d["erros"]]

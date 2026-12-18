@@ -135,3 +135,37 @@ final exata). Declaração de reuso: mesmo contrato, fixture e
 descompartilhamento deste PR; novo só o tratamento de mesmo nome,
 a detecção por outro elemento e a sanitização de controle, sem
 dependência nova. Pendência nomeada inalterada, com donos acima.
+
+## Continuação do revisor corretor (PR #762, sincronização pós-#751)
+
+Sincronização em união sem reversão sobre a main do merge do PR #751
+(VTX-081): mestre só com as linhas VTX-081 da main e VTX-152 deste PR,
+diário de 2026-12-17 da main, diário de 2026-12-18 com a entrada
+VTX-152 e frequência em união (300 registros, ids únicos, incluindo o
+deste revisor). Identidade do `objetos-ifc.md` (15307 bytes)
+reconciliada no manifesto VTX-187 e na allowlist exata de
+`tests/test_vtx187_migracao.py`, sem mudar classificação
+(`interno-aguardando-destino-privado`) nem copiar, remover ou publicar
+documento algum. ROADMAP fora do diff (status, título e entregável
+inalterados; paridade no gate `qualidade`).
+
+Variantes do mesmo mecanismo sondadas só com sintético na HEAD
+despachada e fechadas neste PR: Pset dentro de conjunto de definições
+(`IfcPropertySetDefinitionSet`, tupla em
+`RelatingPropertyDefinition`) compartilhado com outro elemento —
+`_psets_mesmo_nome` ignorava o conjunto (e quebraria na tupla) e o
+descompartilhamento não casava a relação, então editar/remover
+mutaria o outro elemento ou levaria as demais definições do conjunto
+junto; agora o conjunto é aberto, o elemento sai preservando as
+demais definições para si e para os outros. E controle C1 (NEL/CSI) e
+invisível (zero-width, marca bidi, word joiner, BOM, soft hyphen,
+seletor de variação, tag, filler hangul/braille) ecoados no erro —
+forjam linha/ANSI e escondem o eco; sanitização estendida, texto
+comum com acento e pontuação intacto. Testes: diff 15/15 locais em
+árvore simulada; integração ganha editar/remover Pset em conjunto
+compartilhado preservando as demais definições (IfcOpenShell e ruff
+indisponíveis local, declarados; gate é o CI integral na HEAD final
+exata). Declaração de reuso: mesmo contrato, fixture e
+descompartilhamento deste PR; novo só abrir o conjunto de definições
+e estender a sanitização, sem dependência nova. Pendência nomeada
+inalterada, com donos acima; parcial nomeada preservada.
