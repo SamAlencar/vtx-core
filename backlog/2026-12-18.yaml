@@ -1801,3 +1801,107 @@ tarefas:
       anotado como PL/Python. Sincronização em união sobre
       a main pós-#776 sem reversão. Parcial nomeada segue,
       pendência dono Samuel inalterada.
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Lote 74 parcial nomeada (não concluída), 2026-12-18,
+      rodada watchdog das 06:05; lote 73 mesclado no PR #755,
+      main 594b7e08 sem PR VTX-300 aberto ao conferir, produtor
+      anterior interrompido sem efeito externo. Variantes
+      sintéticas do mesmo mecanismo fechadas fail-closed no
+      mesmo validador: campo pin_id/mfa_code/
+      verification_code/recovery_code/backup_codes/
+      security_code/cvv/card_number/recovery_phrase/
+      seed_phrase/otp_id, atribuição equivalente e
+      Authorization ApiKey, formato sbp_/sb_secret_/gsk_/
+      xai-/r8_/pplx-, webhook com segmento opaco partido por
+      ponto, código de autorização em query, telefone com DDD
+      formatado sem parênteses/país, e-mail (arroba)/(ponto) e
+      identificador com separador z, sem sobrebloquear versão,
+      prosa sem valor, slug de configuração, código
+      promocional, contagem nem client_id. Regressão sintética
+      no teste coringa (2/2 locais, py_compile ok, ruff
+      indisponível local declarado; CI é o gate), evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-300-lote-71-grafias-formatos-2026-12-17.md,
+      INDEX e frequência do produtor no mesmo pacote. ROADMAP
+      sem diff esperado, paridade no gate de qualidade, sem
+      edição manual. Pendência nomeada inalterada: 10
+      bloqueados intactos (6 exclusões do lote 36, dono Samuel
+      revogar, A2-2026-003 não executada; VTX-251/VTX-147/
+      VTX-292/VTX-285, dono cada tarefa fechar com evidência).
+      Sem A2 executada, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa; só sintético.
+      Produtor não revisa nem mescla o próprio PR.
+      Revisão independente do lote 74 (rodada watchdog das
+      06:50): CI vermelho corrigido no mesmo PR (lint-markdown
+      MD018 na evidência, responsável do diário sem perfil
+      agents/ e registro de frequência do produtor sem o
+      descricao da lacuna acima de 240) e variantes vizinhas do mesmo mecanismo
+      fechadas só com sintético (código de acesso, one time
+      code espaçado, 2FA, PIN composto, chave de recuperação,
+      CVV entre aspas, frase de recuperação PT entre aspas,
+      query auth_code, webhook com + e telefone com ponto ou
+      hífen após o DDD), sem sobrebloquear prosa sem valor,
+      slug com versão nem contagem; regressões sintéticas
+      (2/2 testes de grafias locais, py_compile ok, ruff
+      indisponível local declarado; CI é o gate), evidência
+      com declaração de reuso e frequência do revisor em
+      união ids únicos. Parcial nomeada preservada, 10
+      bloqueados intactos, A2-2026-003 não executada; só
+      sintético.
+      Correção do revisor na rodada das 07:20: CI vermelho da
+      HEAD cd241f9e era link quebrado por reversão de arquivos
+      do PR 770 na ressincronização anterior; restaurados byte
+      a byte da main abd9eb0c. Variantes vizinhas fechadas só
+      com sintético (login/confirm/confirmation code, PIN de
+      auth/sms/cartão, two-factor, seed_words/wallet_seed,
+      pin_code_value, passcode rotulado/em query, código de
+      confirmação), sem sobrebloquear prosa/contagem; 2/2
+      testes de grafias locais, ruff indisponível local
+      declarado, CI é o gate. Parcial nomeada preservada, 10
+      bloqueados intactos; só sintético.
+      Correção do revisor na rodada das 08:05 pós-#756:
+      ressincronização em união sem reversão sobre a main
+      552aa35e (arquivos do PR 756 preservados) e variantes
+      vizinhas fechadas só com sintético (access_code em
+      campo/rótulo/query, auth code e two-factor code
+      rotulados, mnemonic/recovery_words/backup_phrase,
+      login_pin/confirm_pin/two_factor_pin/
+      wallet_seed_phrase, recovery/seed words entre aspas),
+      sem sobrebloquear prosa/contagem; 2/2 testes de grafias
+      locais, ruff indisponível local declarado, CI é o gate.
+      Parcial nomeada preservada, 10 bloqueados intactos; só
+      sintético.
+      Ressincronização do revisor sobre a main 090ecc29
+      pós-#776 durante o CI, união sem reversão (arquivos
+      do PR 776 preservados); parcial nomeada, 10 bloqueados
+      intactos; só sintético.
+      Ressincronização do revisor sobre a main 1a473a3a
+      pós-#775 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
+      Ressincronização do revisor sobre a main 967a5304
+      pós-#781 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
+      Ressincronização do revisor sobre a main 50692bbe
+      pós-#774 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
+      Ressincronização do revisor sobre a main 00fa4f71
+      pós-#779 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
+      Ressincronização do revisor sobre a main 29a4b981
+      pós-#780 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
+       Ressincronização do revisor corretor (rodada watchdog das 09:50 de 
+      2026-12-18, redespacho) em união sem reversão sobre a main atual pós
+      -#783/#782: arquivos e modos dos merges posteriores preservados, mes
+      tre só a nota da VTX-300, diário uma entrada em andamento, frequênci
+      a em união ids únicos, ROADMAP fora do diff/paridade no gate qualida
+      de. VTX-300 segue parcial nomeada/em andamento, 10 bloqueados intact
+      os (6 exclusões da matriz do lote 36, dono Samuel revogar, A2-2026-0
+      03 não executada; VTX-251/VTX-147/VTX-292/VTX-285), sem A2/custo/pub
+      licação/segredo/dado real ou pessoal/mudança administrativa; só sint
+      ético.
