@@ -47,9 +47,12 @@ quem produz não aprova o próprio trabalho.
   `href`/`src`/`srcset`/`action` e afins — inclusive
   `imagesrcset`, `attributionsrc` e destinos do MathML —,
   após atributo entre aspas com `>`, meta refresh, elemento `style` com
-  `@import`/`url()` e atributo `style` com
-  `url()`/`image-set()`, inclusive sem aspas, com entidade HTML
-  ou escape CSS) também falham; texto com colchete escapado ou
+  `@import`/`url()`/`image()` e atributo `style` com
+  `url()`/`image-set()`/`image()`, inclusive sem aspas, com
+  entidade HTML ou escape CSS, destino escondido em elemento de
+  script ou manipulador de evento e destinos de plugin, applet
+  ou animação SMIL mirando o link) também falham; texto com
+  colchete escapado ou
   aninhado não esconde o alvo da conferência.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
