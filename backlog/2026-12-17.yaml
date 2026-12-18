@@ -2118,6 +2118,20 @@ tarefas:
       restauração operacional completa. Parcial nomeada, sem A2/custo/
       publicação/segredo/dado real. Produtor do follow-up não revisa
       nem mescla o próprio PR.
+      Follow-up da revisão do PR #742 (mesclado pelo revisor dedicado
+      na HEAD 86662d9f, merge e6e88608; nenhuma ação duplicada):
+      variantes fora da HEAD mesclada reproduzidas só com sintético —
+      fork plantado compartilhando um commit real contava como
+      snapshot na retenção (identidade agora exige commits contidos
+      nos da referência) e último dado recuperável posterior ao
+      snapshot com RPO zero declarava saúde (agora
+      rpo_inconsistente); regressões nos mesmos testes, documento e
+      INDEX alinhados, frequência do revisor, ROADMAP sem diff
+      esperado. Pendências dono Samuel inalteradas: manifesto real,
+      destino externo independente, metas RPO/RTO, classes B–E e
+      restauração operacional completa. Parcial nomeada, sem
+      A2/custo/publicação/segredo/dado real. Produtor do follow-up
+      não revisa nem mescla o próprio PR.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
