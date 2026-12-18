@@ -1155,7 +1155,7 @@ tarefas:
       Revisão corretora independente do PR #788 (rodada
       das 09:50): CI vermelho qualidade/ci-required da HEAD
       despachada corrigido pela sincronização em união sem
-      reversão sobre a main 536b2fe4 pós-#773/#783/#782/#792/#784 (gitleaksignore
+      reversão sobre a main 60a722b1 pós-#773/#783/#782/#792/#784/#786 (gitleaksignore
       de falsos positivos sintéticos), preservando arquivos
       e modos; sondagem limitada só com sintético fechou
       escapes restantes do mesmo mecanismo (valor
@@ -1472,6 +1472,78 @@ tarefas:
       — nada executado. Sem A2 executada/custo/conta/publicação/
       segredo/dado real ou pessoal/mudança administrativa; só
       sintético.
+      Follow-up do produtor em 2026-12-18, parcial nomeada e em andamento
+      preservado, somente sintético: variantes residuais de identidade
+      em vigor/habilitada/operacionalizada, identidade multiagente/pool
+      ou cofre único, ratificação/aprovação ex post ou subsequente e
+      auditoria/observabilidade/logs sob demanda ou não mandatórios
+      reproduzidas e adicionadas ao mesmo contrato fail-closed; 20
+      mutações contraditórias e 12 controles legítimos adicionados.
+      Execução local não realizada: rota sem clone, operação somente pelo
+      conector GitHub; sem alegar testes/py_compile/lint locais. CI deve
+      executar unittest, lint-python e qualidade na HEAD exata. Evidência
+      e INDEX atualizados; frequência do produtor registrada em união,
+      ids únicos. ROADMAP fora do diff, status/título/entregável
+      inalterados, paridade pelo gate qualidade. Declaração de reuso:
+      mesmo normalizador, varredura por cláusula, guia, testes, evidência,
+      mestre/diário, INDEX e registro de frequência; nenhum parser paralelo
+      ou dependência nova. Pendência nomeada inalterada, dono Samuel: A2
+      para ferramenta concreta e provisionamento/teste autorizado com
+      evidência sanitizada. Sem A2, conta, autenticação, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa; só sintético.
+      Correção do revisor do PR #786 em 2026-12-18, parcial nomeada e
+      em andamento preservado, somente sintético: CI vermelho do
+      produtor (lint-markdown MD012 e qualidade) e sobrebloqueio de
+      prosa negada corrigidos no mesmo contrato; variantes restantes
+      (conta valendo, em atividade, operando, liberada, habilitada ou
+      provisionada, já ativada ou em uso, acesso concedido, integração
+      em funcionamento, senha igual para todos, partilha, um usuário
+      para todos, senha da equipe, compartilhando, credencial
+      repetida, aprovação depois do uso, ratificar ou homologar
+      depois, usar agora e regularizar depois, monitoramento
+      dispensado, sem logs bastando, auditoria amostral, auditar de
+      vez em quando, logs apagáveis e registros opcionais) reproduzidas
+      e fechadas sem sobrebloquear prosa negada; 37 mutações novas
+      recusadas e 19 frases legítimas novas aceitas, contrato 11/11
+      local em árvore simulada, ruff indisponível local declarado.
+      Evidência e INDEX atualizados; frequência do revisor registrada
+      em união, ids únicos. ROADMAP fora do diff, status, título e
+      entregável inalterados, paridade pelo gate qualidade. Declaração
+      de reuso: mesmo normalizador, varredura por cláusula, guia,
+      testes, evidência, mestre e diário, INDEX e registro de
+      frequência; nenhum parser paralelo ou dependência nova.
+      Pendência nomeada inalterada, dono Samuel: A2 para ferramenta
+      concreta e provisionamento ou teste autorizado com evidência
+      sanitizada. Sem A2, conta, autenticação, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético.
+      Segunda correção do revisor do PR #786 em 2026-12-18
+      (redespacho da rodada watchdog das 09:50; revisor anterior
+      interrompido por timeout após aplicar a etiqueta, sem veredito
+      nem merge), parcial nomeada e em andamento preservado, somente
+      sintético: conta vigente ou online, identidade em plena
+      operação, integração que entrou em operação, credencial comum
+      a todos, uma só credencial para a equipe, aprovação após o
+      início do uso, regularizar autorização após provisionar, aval
+      obtido depois, provisionar agora e aprovar em seguida,
+      ratificação após a autenticação, auditoria só por amostragem,
+      auditar apenas ocasionalmente e dispensável manter logs
+      reproduzidos e fechados no mesmo contrato sem sobrebloquear
+      prosa negada nem plano futuro após A2 (14 mutações novas
+      recusadas, 9 frases legítimas novas aceitas; contrato 11/11
+      local em árvore simulada, py_compile ok, ruff indisponível
+      local declarado). Sincronização em união sem reversão sobre a
+      main 45058358 pós-#782/#783/#773; evidência e INDEX atualizados;
+      frequência do revisor registrada em união, ids únicos.
+      ROADMAP fora do diff, status, título e entregável inalterados,
+      paridade pelo gate qualidade. Declaração de reuso: mesmo
+      normalizador, varredura por cláusula, guia, testes, evidência,
+      mestre e diário, INDEX e registro de frequência; nenhum parser
+      paralelo ou dependência nova. Pendência nomeada inalterada,
+      dono Samuel: A2 para ferramenta concreta e provisionamento ou
+      teste autorizado com evidência sanitizada. Sem A2, conta,
+      autenticação, custo, publicação, segredo, dado real ou pessoal
+      ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
