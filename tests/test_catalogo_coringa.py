@@ -928,6 +928,46 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer: alfa123 beta",
             cpf[:3] + "a" + cpf[3:6] + "." + cpf[6:9]
             + "-" + cpf[9:],
+            # Redespacho lote 75: letra solta misturada a
+            # grupos espacados sem letra, telefone com outro
+            # separador apos o DDD ou assinante partido de
+            # outro modo e resposta de seguranca sem aspas com
+            # outro separador/formato de valor escapavam.
+            cpf[:3] + " " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " x " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " " + cpf[6:9]
+            + " x " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " e " + cpf[6:9]
+            + " " + cpf[9:],
+            cnpj[:2] + " " + cnpj[2:5] + " w " + cnpj[5:8]
+            + " " + cnpj[8:12] + " " + cnpj[12:],
+            "4242 4242 x " + "4242 4242",
+            "11/98765-" + "4321",
+            "11_98765_" + "4321",
+            "11:98765:" + "4321",
+            "11,98765," + "4321",
+            "11|98765|" + "4321",
+            "11~98765~" + "4321",
+            "119876/" + "54321",
+            "11 9876-" + "54321",
+            "11 98-" + "7654321",
+            "11 3456/" + "7890",
+            "11/3456-" + "7890",
+            "(11)/98765-" + "4321",
+            "+55/11/98765-" + "4321",
+            "security " + "answer - alfa beta",
+            "security " + "answer -> alfa beta",
+            "security " + "answer (alfa beta)",
+            "security_" + "answer=alfa-beta",
+            "security_" + "answer=alfa_beta",
+            "security " + "answer: alfa/beta",
+            "security " + "answer: alfa beta gama delta "
+            "epsilon zeta eta",
+            "security." + "answer: alfa beta",
+            "security " + "answer alfa beta",
+            "resposta de seguranca - alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1028,6 +1068,16 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/tree/"
             "12dd345d678a901b23efb456789012345678",
             "resposta de seguranca: deve ser guardada no cofre",
+            # Redespacho lote 75 sem sobrebloqueio: data/hora/
+            # versao com grupos, prosa de resposta sem valor
+            # com outro separador e contagem passam.
+            "data 11 2026-12-18 do registro",
+            "hora 11:30:45 do registro",
+            "versao 11.2.0.2 do documento",
+            "security " + "answer - documentada no cofre",
+            "security " + "answer is required for login",
+            "security " + "answer count: 3",
+            "resposta de seguranca e um campo obrigatorio",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

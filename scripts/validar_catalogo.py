@@ -330,23 +330,37 @@ PADROES_SENSIVEIS = [
         # Lote 75: resposta de seguranca/recuperacao sem aspas,
         # em prosa ou atribuicao, e o mesmo valor; prosa sem
         # valor (documentada/pendente/obrigatoria/campo) passa.
-        r"(?i)\b(?:(?:security|recovery)(?:[ _-]?question)?"
-        r"[ _-]?answer|answer\s+to\s+(?:the\s+)?"
+        r"(?i)\b(?:(?:security|recovery)(?:[ _\-./]?question)?"
+        r"[ _\-./]?answer|answer\s+to\s+(?:the\s+)?"
         r"(?:security|recovery)\s+question|resposta\s+"
         r"(?:de|da\s+pergunta\s+de)\s+"
-        r"(?:seguranca|recuperacao)|resposta[ _-]"
+        r"(?:seguranca|recuperacao)|resposta[ _\-./]"
+        r"(?:seguranca|recuperacao)|resposta\s+"
         r"(?:seguranca|recuperacao))"
-        r"\s*(?:[:=]|\bis\b|\beh\b|\be\b)\s*"
+        # Redespacho lote 75: outro separador entre rotulo e
+        # valor (seta, barra, ponto e virgula, virgula, hifen,
+        # parenteses/colchetes, "is:" ou nenhum) e o mesmo
+        # valor sem aspas; prosa sem valor abaixo passa.
+        r"(?:\s*(?:->|=>|[:=|;,/\-\[({]|\bis\b\s*:?|\beh\b|\be\b)"
+        r"\s*[\[(\{\"'`]?\s*|\s+)"
         r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
         r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
         r"documented|required|mandatory|pending|configured|"
         r"campo|field|pergunta|question|valor|value|etapa|"
         r"procedimento|procedure|deve|devem|precisa|precisam|"
         r"sera|foi|foram|esta|estao|nao|nunca|sempre|guardad[ao]s?|"
-        r"armazenad[ao]s?|must|should|will|stored|kept)\b)"
+        r"armazenad[ao]s?|must|should|will|stored|kept|count|"
+        r"contagem|total|quantidade|policy|politica|regra|fluxo|"
+        r"processo|protegid[ao]s?|criptografad[ao]s?|mascarad[ao]s?|"
+        r"ocult[ao]s?|ausentes?|inexistentes?|nul[ao]s?|vazi[ao]s?|"
+        r"cadastrad[ao]s?|informad[ao]s?|preenchid[ao]s?|"
+        r"exigid[ao]s?|solicitad[ao]s?|validad[ao]s?|"
+        r"verificad[ao]s?|um|uma|o|a|the|an|is|eh|e)\b)"
         # Revisao lote 75: valor com mais palavras ou digito e o
-        # mesmo valor sem aspas; prosa sem valor acima passa.
-        r"[a-z0-9]+(?:\s+[a-z0-9]+){0,5}(?=\s*(?:[.;,]|$))",
+        # mesmo valor sem aspas; redespacho: valor partido por
+        # hifen/sublinhado/ponto/barra/arroba ou mais longo idem,
+        # prosa sem valor acima passa.
+        r"[a-z0-9]+(?:[ \t_\-./!@+~][a-z0-9]+){0,11}\b",
         r"(?i)\bc[o\u00f3]digo\s+(?:mfa|totp|2fa|otp)\s*[:=]\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
@@ -487,6 +501,53 @@ PADROES_SENSIVEIS = [
         r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
         r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ .-]9[ .-]"
         r"(?:\d{4}[-. ]\d{4}|\d{8})(?!\d)",
+        # Redespacho lote 75: outro separador apos o DDD
+        # (barra, sublinhado, dois-pontos, virgula, ponto e
+        # virgula, barra vertical, til, asterisco, cerquilha,
+        # mais, igual) e assinante partido de outro modo
+        # (um corte em qualquer posicao, canonico ou digito a
+        # digito) sao o mesmo telefone; DDD valido e o portao
+        # no continuo/partido, data/hora/versao com mais
+        # grupos e DDD invalido continuo passam. Com
+        # separador apos o DDD e assinante canonico, qualquer
+        # DDD idem (precedente do lote 74).
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[13457"
+        r"9]|8[1-9]|9[1-9])[ ./\-_:;,|~*#+=]??(?:9\d{8}|[2-5]\d{7}|9\d{0}["
+        r" ./\-_:;,|~*#+=]\d{8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_"
+        r":;,|~*#+=]\d{6}|9\d{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*"
+        r"#+=]\d{4}|9\d{5}[ ./\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d"
+        r"{2}|9\d{7}[ ./\-_:;,|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7"
+        r"}|[2-5]\d{1}[ ./\-_:;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d"
+        r"{5}|[2-5]\d{3}[ ./\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]"
+        r"\d{3}|[2-5]\d{5}[ ./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+"
+        r"=]\d{1}|9[ ./\-_:;,|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;"
+        r",|~*#+=](?:\d[ ./\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d"
+        r"[ ./\-_:;,|~*#+=]){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"(?<!\d)\d{2}[ ./\-_:;,|~*#+=](?:9\d{4}|[2-5]\d{3})[ ./\-_:;,|~*#"
+        r"+=]\d{4}(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"(?:\(\+55\)|\+55|0055|(?<!\d)55)[ ./\-_:;,|~*#+=]??\(?\d{2}\)?[ "
+        r"./\-_:;,|~*#+=]??(?:9\d{8}|[2-5]\d{7}|9\d{0}[ ./\-_:;,|~*#+=]\d{"
+        r"8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_:;,|~*#+=]\d{6}|9\d"
+        r"{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*#+=]\d{4}|9\d{5}[ ."
+        r"/\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d{2}|9\d{7}[ ./\-_:;"
+        r",|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7}|[2-5]\d{1}[ ./\-_"
+        r":;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d{5}|[2-5]\d{3}[ ./"
+        r"\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]\d{3}|[2-5]\d{5}[ "
+        r"./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+=]\d{1}|9[ ./\-_:;"
+        r",|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;,|~*#+=](?:\d[ ./"
+        r"\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d[ ./\-_:;,|~*#+=]"
+        r"){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"\(\d{2}\)[ ./\-_:;,|~*#+=](?:9\d{8}|[2-5]\d{7}|9\d{0}[ ./\-_:;,|"
+        r"~*#+=]\d{8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_:;,|~*#+=]"
+        r"\d{6}|9\d{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*#+=]\d{4}|"
+        r"9\d{5}[ ./\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d{2}|9\d{7}"
+        r"[ ./\-_:;,|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7}|[2-5]\d{"
+        r"1}[ ./\-_:;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d{5}|[2-5]"
+        r"\d{3}[ ./\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]\d{3}|[2-"
+        r"5]\d{5}[ ./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+=]\d{1}|9"
+        r"[ ./\-_:;,|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;,|~*#+=]("
+        r"?:\d[ ./\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d[ ./\-_:;"
+        r",|~*#+=]){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -604,7 +665,7 @@ def _contem_documento(texto):
         r"(?:[A-Za-z][ \t]*(?:(?:[^\w\s]|_)[ \t]*)*)?"
     )
 
-    def _letra_solta_valida(indice, seguinte, cruzou_espaco):
+    def _letra_solta_valida(indice, seguinte, cruzou_espaco, vaos):
         # Revisao lote 75 (CI qualidade vermelho): letra solta
         # juntava grupos sem relacao ate fechar digito
         # verificador/Luhn por acaso -- versao/hash seguido de
@@ -612,43 +673,64 @@ def _contem_documento(texto):
         # sem cruzar espaco sem letra no caminho e fora de token
         # com corrida de letras entre digitos (hash/versao);
         # palavra-prefixo/sufixo do token nao bloqueia.
-        if cruzou_espaco:
-            return False
+        # Redespacho lote 75: letra solta misturada a grupos
+        # espacados sem letra e o mesmo identificador quando
+        # todos os vaos sao so espaco ou letra solta espacada/
+        # colada, sem pontuacao (enumeracao com virgula/# e
+        # versao/hash com data pontuada seguem fora), grupos
+        # curtos de identificador e digito verificador/Luhn
+        # como portao.
+        if cruzou_espaco or any(
+            re.fullmatch(r"[ \t]+[A-Za-z][ \t]+", vao)
+            and vao.strip().lower() in "aeo"
+            for vao in vaos
+        ) or any(
+            any(c.isspace() for c in vao)
+            and any(not c.isalnum() and not c.isspace() for c in vao)
+            and re.search(r"[A-Za-z]", vao)
+            for vao in vaos
+        ):
+            tamanhos = [
+                len(grupo[0])
+                for grupo in grupos[indice:seguinte + 1]
+            ]
+            return (
+                len(tamanhos) >= 3
+                and all(1 <= tamanho <= 5 for tamanho in tamanhos)
+                and any(
+                    re.fullmatch(r"[ \t]+", vao) for vao in vaos
+                )
+                and all(
+                    re.fullmatch(
+                        r"[ \t]+|[ \t]*[A-Za-z][ \t]*", vao
+                    )
+                    for vao in vaos
+                )
+            )
         inicio, fim = grupos[indice][1], grupos[seguinte][2]
         while inicio > 0 and texto[inicio - 1].isalnum():
             inicio -= 1
         while fim < len(texto) and texto[fim].isalnum():
             fim += 1
-        token = texto[inicio:fim]
-        return not re.search(r"\d[A-Za-z]{2,}\d", token)
+        trecho = texto[inicio:fim]
+        return not re.search(r"\d[A-Za-z]{2,}\d", trecho)
 
     for indice in range(len(grupos)):
         digitos = ""
         usou_letra = False
         cruzou_espaco = False
+        vaos = []
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
                 if not separacao.fullmatch(vao):
                     break
-                letras = re.findall(r"[A-Za-z]", vao)
-                if letras:
-                    # "a"/"e"/"o" espacado e palavra da prosa
-                    # (enumeracao), nao separador de identificador.
-                    if (
-                        letras[0].lower() in "aeo"
-                        and vao[:1].isspace()
-                        and vao[-1:].isspace()
-                    ):
-                        break
-                    # Letra com espaco e pontuacao no vao e
-                    # fronteira de prosa (sufixo de versao antes
-                    # de data entre parenteses), nao separador.
-                    if any(c.isspace() for c in vao) and any(
-                        not c.isalnum() and not c.isspace()
-                        for c in vao
-                    ):
-                        break
+                vaos.append(vao)
+                if re.search(r"[A-Za-z]", vao):
+                    # "a"/"e"/"o" espacado e letra com espaco e
+                    # pontuacao sao fronteira de prosa, salvo a
+                    # forma misturada so com espacos validada em
+                    # _letra_solta_valida (redespacho lote 75).
                     usou_letra = True
                 elif any(c.isspace() for c in vao):
                     cruzou_espaco = True
@@ -656,7 +738,7 @@ def _contem_documento(texto):
             if len(digitos) > 19:
                 break
             if usou_letra and not _letra_solta_valida(
-                indice, seguinte, cruzou_espaco
+                indice, seguinte, cruzou_espaco, vaos
             ):
                 continue
             if len(digitos) == 11 and _documento_valido(
