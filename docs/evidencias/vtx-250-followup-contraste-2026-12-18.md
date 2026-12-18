@@ -200,10 +200,10 @@ meta-negação, prosa negada, configuração desejada nem plano
 futuro; 21 frases contraditórias novas recusadas e 10
 legítimas novas aceitas, contrato 9/9 local, `py_compile`
 válido, ruff indisponível localmente, declarado.
-Sincronização em união sem reversão sobre a `main` pós-#782
+Sincronização em união sem reversão sobre a `main` pós-#792
 (que trouxe o `.gitleaksignore` do #773): mestre só a linha
 VTX-250, diário uma entrada `em andamento`, frequência em
-união (402 registros, ids únicos), ROADMAP fora do diff com
+união (403 registros, ids únicos), ROADMAP fora do diff com
 paridade no gate de qualidade. Reverificação somente-leitura
 pela API: `main` protegida, ruleset 29515867 ativo sem
 bypass, `allow_auto_merge: false`, lacunas inalteradas;

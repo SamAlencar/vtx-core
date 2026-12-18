@@ -161,7 +161,7 @@ nenhuma alteração administrativa:
   sobrebloquear meta-negação, prosa negada, configuração
   desejada nem plano futuro.
   Redespacho da revisão na rodada das 09:50, sincronizado em
-  união sobre a `main` pós-#782: revisão ou aprovação dada
+  união sobre a `main` pós-#792: revisão ou aprovação dada
   como obrigatória sem qualificador, checks ou PR dados como
   não exigidos, aprovações obsoletas dadas como apagadas e o
   inglês do mecanismo, trava dada como entrada em efeito, já
