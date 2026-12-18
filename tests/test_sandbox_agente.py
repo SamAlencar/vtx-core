@@ -630,6 +630,60 @@ class TestSandboxAgente(unittest.TestCase):
             set(),
         )
 
+    def test_revisor_recusa_mountinfo_forjado_ou_mascarado(self):
+        # Follow-up da revisão do PR #740: mountinfo mascarado/forjado
+        # com a montagem de "/" presente escondia o bind mount da
+        # cópia — symlink quebrado virava "ausente", linha curta/
+        # malformada era pulada em silêncio e ponto de montagem
+        # relativo, não canônico ou com escape octal fora dos quatro
+        # do kernel não casava com a raiz resolvida.
+        base = Path(self.temporary.name)
+        raiz = b"1 0 0:1 / / rw - ext4 /dev/sintetico rw\n"
+        forjados = [
+            b"2 1 /tmp/copia-sintetica\n",
+            b"lixo qualquer aqui mesmo agora\n",
+            b"\n",
+            b"2 1 0:1 / tmp/copia-sintetica rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / //tmp/copia-sintetica rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/x/../copia-sintetica rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia-sintetica/ rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp\\057copia-sintetica rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /\\164mp/copia-sintetica rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia-sintetica rw ext4 /dev/sintetico rw extra\n",
+            b"2 1 0:1 / /tmp/copia-sintetica rw opcional:1 - ext4 /dev/sintetico rw\n",
+            b"1 1 0:1 / /tmp/copia-sintetica rw - ext4 /dev/sintetico rw\n",
+        ]
+        for indice, linha in enumerate(forjados):
+            mountinfo = base / f"mountinfo-forjado-{indice}"
+            mountinfo.write_bytes(raiz + linha)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente._pontos_de_montagem(mountinfo)
+        quebrado = base / "mountinfo-quebrado"
+        quebrado.symlink_to(base / "mountinfo-inexistente")
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(quebrado)
+        falso = base / "mountinfo-falso"
+        falso.write_bytes(raiz)
+        atalho = base / "mountinfo-atalho"
+        atalho.symlink_to(falso)
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(atalho)
+        # Formas reais do kernel seguem aceitas, sem sobrebloqueio:
+        # campo opcional, barra invertida, tabulação e quebra de
+        # linha escapadas em octal no nome do ponto de montagem.
+        legitimo = base / "mountinfo-legitimo"
+        legitimo.write_bytes(
+            raiz
+            + b"2 1 0:1 / /tmp/copia-sintetica rw shared:1 - ext4 /dev/sintetico rw\n"
+            + b"3 1 0:1 / /tmp/com\\134barra\\011tab\\012nl rw unbindable"
+            b" - ext4 /dev/sintetico rw\n"
+            + b"4 1 0:1 / /tmp/apagada-sintetica//deleted rw - ext4 /dev/sintetico rw\n"
+        )
+        pontos = sandbox_agente._pontos_de_montagem(legitimo)
+        self.assertIn(Path("/tmp/copia-sintetica"), pontos)
+        self.assertIn(Path("/tmp/com\\barra\ttab\nnl"), pontos)
+        self.assertIn(Path("/tmp/apagada-sintetica"), pontos)
+
     def test_timeout_remove_container_e_preserva_falha(self):
         calls = []
 
