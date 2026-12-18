@@ -823,7 +823,7 @@ tarefas:
       atributo/caminho corrigido (39 testes no arquivo), parcial
       nomeada e pendências do dono Samuel inalteradas.
 
-      Follow-up produtor (18/12): sobre a main 29a4b981, após PR #781 mesclado e sem PR VTX-302 aberto, sondagem só sintética reproduziu atribuição sensível escondida por percent-encoding duplo/triplo, entidades HTML aninhadas e escape JSON em camadas. Mesmo normalizador generalizado para até cinco passadas, parando por estabilidade; seis positivos e cinco controles negativos no mesmo contrato, sem sobrebloquear prosa, placeholder ou referência sem valor. Evidência docs/evidencias/vtx-302-followup-codificacao-empilhada-2026-12-18.md e seção 21 do relatório; INDEX e frequência reconciliados. Execução local não feita por restrição sem clone; CI integral decide na HEAD final exata. ROADMAP sem diff, status/título/entregável inalterados, paridade pelo gate qualidade. Parcial nomeada e quatro bloqueios de Samuel inalterados: B-09, intenção dos quatro repositórios, credencial de leitura de alertas e escopo logs/artefatos. Só sintético; sem A2, custo, publicação, segredo, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR. Revisão corretora rodada 09:05: oito passadas e NFKD no laço fecham camada profunda/largura cheia sem sobrebloquear placeholder/prosa/referência (10/8 no contrato, 41 testes), CI vermelho corrigido no mesmo PR, etiqueta precisa do Samuel; parcial nomeada e pendências inalteradas (403 é lacuna, nunca zero). Revisão corretora 09:50 (redespacho): união sem reversão pós-#773/#783/#782/#792 e variantes retidas fechadas no mesmo auditor sem duplicar (esquema/Digest/frase/seed/HMAC/pass_code/formato/símbolo/ternário/join; 52/16, 43 testes), sem sobrebloquear referência/prosa/public_key; parcial nomeada e bloqueios de Samuel inalterados (403 é lacuna, nunca zero).
+      Follow-up produtor (18/12): sobre a main 29a4b981, após PR #781 mesclado e sem PR VTX-302 aberto, sondagem só sintética reproduziu atribuição sensível escondida por percent-encoding duplo/triplo, entidades HTML aninhadas e escape JSON em camadas. Mesmo normalizador generalizado para até cinco passadas, parando por estabilidade; seis positivos e cinco controles negativos no mesmo contrato, sem sobrebloquear prosa, placeholder ou referência sem valor. Evidência docs/evidencias/vtx-302-followup-codificacao-empilhada-2026-12-18.md e seção 21 do relatório; INDEX e frequência reconciliados. Execução local não feita por restrição sem clone; CI integral decide na HEAD final exata. ROADMAP sem diff, status/título/entregável inalterados, paridade pelo gate qualidade. Parcial nomeada e quatro bloqueios de Samuel inalterados: B-09, intenção dos quatro repositórios, credencial de leitura de alertas e escopo logs/artefatos. Só sintético; sem A2, custo, publicação, segredo, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR. Revisão corretora rodada 09:05: oito passadas e NFKD no laço fecham camada profunda/largura cheia sem sobrebloquear placeholder/prosa/referência (10/8 no contrato, 41 testes), CI vermelho corrigido no mesmo PR, etiqueta precisa do Samuel; parcial nomeada e pendências inalteradas (403 é lacuna, nunca zero). Revisão corretora 09:50 (redespacho): união sem reversão pós-#773/#783/#782/#792/#784 e variantes retidas fechadas no mesmo auditor sem duplicar (esquema/Digest/frase/seed/HMAC/pass_code/formato/símbolo/ternário/join; 52/16, 43 testes), sem sobrebloquear referência/prosa/public_key; parcial nomeada e bloqueios de Samuel inalterados (403 é lacuna, nunca zero).
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -930,6 +930,127 @@ tarefas:
       publicação, segredo, dado real ou mudança
       administrativa. Produtor não mescla nem revisa o próprio
       PR; branch congelada após abrir.
+      Follow-up do produtor (rodada das 08:35) sobre a main
+      1a473a3a (merge do PR #775), sem PR aberto da tarefa e
+      sem tocar os PRs abertos em áreas disjuntas:
+      reverificação somente-leitura com as mesmas lacunas e
+      variantes sintéticas do mesmo mecanismo fechadas no
+      mesmo contrato (contraste conclusivo sem vírgula e
+      meta-negação de negar legitimando a afirmação seguinte,
+      conclusão com concluiu ou marcada como concluída,
+      separador do identificador com bullet, por cento,
+      e-comercial ou interrogação, trava dada como
+      implementada, no ar ou rodando, revisão dada como
+      mandatória ou indispensável, merge dado como exigindo
+      aprovação ou só acontecendo com ela, valores sessenta,
+      thirteen, twenty e romano, booleano y, automerge dado
+      como ativo, push direto dado como rejeitado ou vedado,
+      aprovações antigas dadas como invalidadas, resolução
+      de conversas dada como obrigatória sem verbo, code
+      owner no singular, aprovação dada como dispensada,
+      administradores com carta branca e equipe com bypass),
+      sem sobrebloquear meta-negação, prosa negada,
+      configuração desejada nem plano futuro; 53 frases
+      contraditórias novas recusadas e 12 legítimas novas
+      aceitas, contrato 9/9 local em árvore simulada,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-250-followup-contraste-2026-12-18.md,
+      frequência do produtor registrada em união, ROADMAP
+      fora do diff com paridade no gate de qualidade. Ruff
+      indisponível local declarado; suíte completa não
+      executada localmente, CI integral na HEAD exata a
+      conferir na revisão. Parcial nomeada preservada,
+      pendência A2 do Samuel (com VTX-172/VTX-227)
+      inalterada; sem custo, publicação, segredo, dado real
+      ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir.
+      Correção do revisor independente na mesma rodada:
+      sondagem sintética limitada reproduziu variantes
+      restantes do mesmo mecanismo e fechou no mesmo
+      contrato (contraste na verdade/enfim/por sinal/de
+      resto, conclusão como não estando mais em andamento
+      ou tendo se tornado concluída, separador do
+      identificador com seção/parágrafo/seta/aspas, trava
+      em operação ou seguindo implementada/rodando, revisão
+      como exigência/pré-condição, merge necessitando de
+      aprovação, valores duzentos/sixty e romano além de IV,
+      booleano s/positivo, push direto vetado ou dado como
+      não permitido, aprovações anteriores invalidadas,
+      resolução de threads obrigatória sem verbo,
+      proprietário do código dado como precisando aprovar,
+      administrador no singular com bypass e checks
+      dispensados), sem sobrebloquear meta-negação, prosa
+      negada, configuração desejada nem plano futuro;
+      33 frases contraditórias novas recusadas e 10
+      legítimas novas aceitas, contrato 9/9 local em árvore
+      simulada, sincronização em união sem reversão sobre a
+      main pós-#774, frequência em união, ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
+      Continuidade da revisão independente na rodada das
+      09:05, sobre a HEAD e04aad45 com CI integral verde e
+      sem comentários ou reviews a reconciliar: sondagem
+      sintética limitada reproduziu variantes restantes do
+      mesmo mecanismo e fechou no mesmo contrato (contraste
+      quer dizer, em última análise ou basicamente,
+      separador do identificador generalizado para qualquer
+      pontuação ou símbolo, conclusão como dada por
+      concluída ou não sendo mais pendência, trava dada
+      como já funcionando ou entrada em funcionamento,
+      revisão como um requisito, merge dependendo da
+      aprovação, pressupondo aprovação, só saindo com ela
+      ou sujeito a ela, valores quatrocentos, quinhentos e
+      romano além de X, automerge dado como no ar, GitHub
+      dado como vedando push direto, aprovações velhas
+      dadas como descartadas, conversas e threads tendo de
+      estar resolvidas, owner do código dado como
+      precisando aprovar, equipe dada como contornando a
+      proteção ou isenta do ruleset, passe livre no
+      singular, enforcement dado como off, protected dado
+      como no, off ou 0 e checks, PR ou revisão dados como
+      desnecessários), sem sobrebloquear meta-negação,
+      inclusive meta-negação de negar com cláusula interna
+      negada, prosa negada, configuração desejada nem plano
+      futuro; 42 frases contraditórias novas recusadas e
+      12 legítimas novas aceitas, contrato 9/9 local em
+      árvore simulada, ruff indisponível local declarado,
+      sincronização em união sem reversão sobre a main
+      pós-#778, frequência em união (393 registros, ids
+      únicos), ROADMAP fora do diff com paridade no gate
+      qualidade. Parcial nomeada preservada, pendência A2
+      do Samuel (com VTX-172/VTX-227) inalterada; sem
+      custo, publicação, segredo, dado real ou mudança
+      administrativa.
+      Redespacho da revisão independente na rodada das
+      09:50, sobre a HEAD c848cce5 com CI qualidade e
+      ci-required vermelhos pelo gitleaks cross-branch e
+      comentário do revisor dedicado pedindo sincronização,
+      reconciliado sem duplicar: sondagem sintética limitada
+      reproduziu variantes restantes do mesmo mecanismo e
+      fechou no mesmo contrato (revisão ou aprovação dada
+      como obrigatória sem qualificador, checks ou PR dados
+      como não exigidos, aprovações obsoletas dadas como
+      apagadas e o inglês do mecanismo, trava dada como
+      entrada em efeito, já surtindo efeito ou em pleno
+      vigor, conclusão dada como não constando mais como
+      pendente ou fora do backlog, merge sem aval ou só
+      depois da aprovação, conversas ou threads abertas
+      dadas como bloqueando, dono do código dado como quem
+      aprova, push direto dado como não aceito e dupla
+      negação com não é mentira que), sem sobrebloquear
+      meta-negação, prosa negada, configuração desejada nem
+      plano futuro; 21 frases contraditórias novas recusadas
+      e 10 legítimas novas aceitas, contrato 9/9 local,
+      ruff indisponível local declarado, sincronização em
+      união sem reversão sobre a main pós-#792, frequência
+      em união (403 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
+
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
@@ -1053,7 +1174,7 @@ tarefas:
       e controle/ANSI/quebra de linha ecoados no erro).
       Continuação do revisor corretor pós-#751: sincronização em
       união sem reversão sobre a main do merge do PR #751 (mestre,
-      diário e frequência em união (402 registros, ids únicos), ids únicos), identidade do
+      diário e frequência em união, ids únicos), identidade do
       objetos-ifc.md reconciliada no manifesto e na allowlist
       VTX-187 sem mudar classificação, e variantes do mesmo
       mecanismo fechadas (Pset dentro de conjunto de definições
@@ -1387,7 +1508,7 @@ tarefas:
       comum) sem sobrebloquear vírgula espaçada, apelido com versão
       nem Projeto Arroba. Sincronização em união sem reversão sobre
       a main 5f3edd31 (merges dos PRs #765, #758, #759, #760 e #753;
-      mestre, diário, INDEX e frequência em união (402 registros, ids únicos), ids únicos).
+      mestre, diário, INDEX e frequência em união, ids únicos).
       Pendência nomeada inalterada, dono Samuel: VTX-094, semana de
       uso real e decisão continuar/pivotar antes de cliente ou
       repositório real. Sem A2 executada, custo, publicação,

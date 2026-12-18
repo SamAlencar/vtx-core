@@ -58,10 +58,10 @@ O mesmo normalizador `_normalizar` agora repete, no máximo cinco vezes e até e
 
 - HEAD despachada `3ea1f6b2` reconfirmada pela API (CI 22/22 verde,
   0 comentários/reviews, etiqueta `precisa do Samuel`), atrás da
-  `main` pós-#773/#783/#782/#792; sincronização em união sem reversão
+  `main` pós-#773/#783/#782/#792/#784; sincronização em união sem reversão
   (`.gitleaksignore` da `main` já é superconjunto dos fingerprints
   sintéticos, mestre só a nota da VTX-302, diário uma entrada,
-  frequência em união (402 registros, ids únicos), ROADMAP fora do diff/paridade no gate
+  frequência em união (406 registros, ids únicos), ROADMAP fora do diff/paridade no gate
   qualidade, auditor 100755).
 - Sondagem limitada só sintética conferiu o pacote local retido do
   produtor subagente e reproduziu escapes na HEAD despachada,
