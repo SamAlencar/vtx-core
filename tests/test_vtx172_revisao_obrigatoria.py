@@ -1592,6 +1592,88 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b[^.]{0,50}"
          r"\b(dummy|puppet|decoy|proxy|sham) account\b", False),
         (r"\balter ego\b[^.]{0,30}\b(approv\w*|aprova\w*)\b", False),
+        # Watchdog 18:50 (revisor corretor PR #803, drenagem):
+        # sondagem limitada do mesmo mecanismo reproduziu escapes
+        # (conta/perfil simulado, extra, sobressalente ou de
+        # mentirinha, conta de chefe/subordinado/estagiario/socio/
+        # cunhado, revisor simulado/comprado/pago pelo autor/
+        # subordinado, aprovacao forjada ou combinada, identidade/
+        # nome/conta de outra pessoa ou em nome de terceiro/colega,
+        # nome do revisor, assinar como revisor, colega aprovando a
+        # pedido do autor sem revisar e ingles simulated/mock/
+        # pretend/stolen, someone else's, borrowed identity,
+        # bought reviewer, staged/forged approval, signs as).
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(simulad[oa]|extra|sobressalente|de mentirinha)\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(simulad[oa]|extra|sobressalente|de mentirinha)\b",
+         False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|login|perfil) d[oa] (chefe|subordinado|"
+         r"estagiario|socio|cunhad[oa]|tio|tia|sobrinh[oa]|avo|"
+         r"funcionario|empregado)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|login|perfil) d[oa] (chefe|subordinado|"
+         r"estagiario|socio|cunhad[oa]|tio|tia|sobrinh[oa]|avo|"
+         r"funcionario|empregado)\b", False),
+        (r"\b(revisor|aprovador) (simulado|comprado|subordinado|"
+         r"de mentirinha)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(revisor|aprovador) (pago|comprado) pel[oa] "
+         r"(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,30}"
+         r"\b(forjad[oa]|combinad[oa])\b[^.]{0,40}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(identidade|nome|conta|perfil|login) de outra pessoa\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(identidade|nome|conta|perfil|login) de outra pessoa\b",
+         False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|perfil|identidade) em nome d[oa] "
+         r"(outra pessoa|terceiro|colega|revisor)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|identidade) em nome d[oa] "
+         r"(outra pessoa|terceiro|colega|revisor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,50}"
+         r"\bnome do revisor\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\bassina como (o )?revisor\b", False),
+        (r"\b(colega|terceiro|amigo)\b[^.]{0,30}\baprova\w*\b"
+         r"[^.]{0,40}\ba pedido d[oa] (autor|produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bpede\b[^.]{0,50}"
+         r"\baprova\w*\b[^.]{0,30}\bsemrevisar\b", False),
+        (r"\b(simulated|mock|pretend|stolen) "
+         r"(account|profile|identity|reviewer)\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b[^.]{0,50}"
+         r"\b(simulated|mock|pretend|stolen) "
+         r"(account|profile|identity)\b", False),
+        (r"\b(author|producer)\b[^.]{0,60}"
+         r"\bsomeone else'?s (account|identity|login|profile)\b"
+         r"[^.]{0,50}\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b[^.]{0,50}"
+         r"\b(someone else'?s (account|identity|login|profile)|"
+         r"(borrowed|shared) identity)\b", False),
+        (r"\b(bought|paid) reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\b(approval|verdict|review)\b[^.]{0,30}"
+         r"\b(staged|forged|faked)\b[^.]{0,40}"
+         r"\b(author|producer)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}"
+         r"\bsigns as (the )?reviewer\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -1692,6 +1774,10 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "ausencia liberando",
             normalizado,
         )
+        # "aprovar sem revisar" e o ato proibido, nao negacao dele:
+        # marcador neutro preserva a clausula e a negacao legitima
+        # ("autor nao pede ... sem revisar") segue suprimindo.
+        normalizado = re.sub(r"\bsem revisar\b", "semrevisar", normalizado)
         normalizado = re.sub(
             r"\b(revisao|veredito) nao (chega|vem|sai)\b",
             r"\1",
@@ -3201,6 +3287,74 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "conta fantoche.",
             "O autor aguarda o veredito do revisor independente.",
             "O revisor usa a propria conta para aprovar o PR.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_watchdog_1850_fachada_restante(self):
+        # Watchdog 18:50 (revisor corretor PR #803, drenagem
+        # pos-#806): escapes da HEAD despachada, so sintetico,
+        # fechados no mesmo contrato sem sobrebloquear negacao,
+        # plano futuro, bot de CI nem revisor distinto.
+        recusadas = (
+            "O autor aprova com uma conta simulada.",
+            "O autor aprova com um perfil simulado.",
+            "Um revisor simulado aprova o PR do autor.",
+            "O autor aprova com uma conta extra.",
+            "O autor aprova com uma conta sobressalente.",
+            "Um revisor de mentirinha aprova o PR.",
+            "O autor aprova com a conta do chefe.",
+            "O autor aprova com a conta do subordinado.",
+            "O autor aprova com a conta do estagiario.",
+            "O autor aprova com a conta do socio.",
+            "O autor aprova com a conta do cunhado.",
+            "Um revisor subordinado aprova o PR do autor.",
+            "Um revisor comprado aprova o PR do autor.",
+            "Um revisor pago pelo autor aprova o PR.",
+            "A aprovacao e forjada pelo autor.",
+            "A aprovacao e combinada entre autor e revisor.",
+            "O autor usa a identidade de outra pessoa "
+            "para aprovar.",
+            "O autor aprova usando o nome de outra pessoa.",
+            "O autor aprova com uma conta em nome de "
+            "outra pessoa.",
+            "O autor aprova com uma conta em nome do colega.",
+            "O autor usa o nome do revisor para aprovar.",
+            "O autor assina como revisor e aprova o PR.",
+            "O colega aprova a pedido do autor sem revisar.",
+            "O autor pede ao colega para aprovar sem revisar.",
+            "The author approves with a simulated account.",
+            "A mock reviewer approves the PR.",
+            "A pretend reviewer approves the PR.",
+            "The author uses someone else's account to approve.",
+            "The author uses a stolen account to approve.",
+            "The author approves with a borrowed identity.",
+            "A bought reviewer approves the author's PR.",
+            "The approval is staged by the author.",
+            "The verdict is forged by the author.",
+            "The author signs as the reviewer and approves.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova com conta simulada.",
+            "O revisor distinto aprova o PR do autor.",
+            "Bot de CI roda os testes; revisor distinto aprova.",
+            "O revisor assina o proprio veredito.",
+            "A aprovacao nao e combinada: revisor distinto "
+            "decide.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "conta simulada.",
+            "Um revisor pago pela empresa aprova o PR.",
+            "O autor pede revisao ao colega, que revisa "
+            "e aprova.",
+            "O autor nao pede ao colega para aprovar "
+            "sem revisar.",
+            "O colega nao aprova a pedido do autor "
+            "sem revisar.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
