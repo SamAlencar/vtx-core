@@ -65,3 +65,49 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-172
+    titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), etiqueta precisa do Samuel,
+      rodada watchdog das 01:20 de 2026-12-18 sobre a main 0808ffa4
+      (merge do PR #749); sem tocar PRs #751-#757 nem frentes do
+      ChatGPT VTX-091/118/162/187/261/302 nem produtores
+      VTX-250/152. Reverificação pela API: nenhum PR aberto da
+      VTX-172, mestre uma entrada aguardando, ROADMAP listando a
+      tarefa uma vez, ruleset 29515867 somente leitura (aprovação
+      mínima 0, code owner review desligado, sem bypass,
+      allow_auto_merge=false) — nada ativado. Variantes 3 do mesmo
+      mecanismo reproduzidas só com sintético e fora da HEAD
+      mesclada do PR #749 (revisão carimbo/enfeite, desenvolvedor/
+      implementador aprovando o próprio, mesma pessoa produzindo e
+      revisando, revisor igual ao autor, segundo par de olhos
+      dispensável, code/peer review opcional, veredito para o PR
+      inteiro/de ontem/de outro commit, commits adicionais não
+      invalidando, pipeline/build verde e testes passando liberando,
+      proteção/branch protection/main reivindicadas ativas, trava já
+      funcionando, aprovação mínima de um já valendo, valores
+      administrativos está true/ligado, seta e s, self-merge, merge
+      sem review, silêncio liberando no plural, sem retorno/ninguém
+      se manifestou aprovando, revisão pelo próprio autor, mesclar
+      agora, revisor ausente liberando, jamais houve impedimento,
+      invisíveis novos e checklist com seletor de variação/círculo
+      verde/complete), fechadas no mesmo contrato sem editar
+      template/CODEOWNERS/governança e sem sobrebloquear prosa
+      negada nem plano futuro; evidência com declaração de reuso
+      atualizada em
+      docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md,
+      frequência do produtor registrada, ROADMAP fora do diff
+      (paridade no gate qualidade; status inalterado). Ruff
+      indisponível local declarado; CI integral na HEAD exata.
+      Pendência nomeada inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227): ativar a trava administrativa só junto com
+      a identidade distinta do revisor e, depois, evidência de
+      recusa/aceite. Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa; só sintético.
+      Produtor não revisa nem mescla o próprio PR; branch congelada
+      após abrir. Revisor sincroniza em união sem reversão se a
+      main avançar, aguarda CI integral na HEAD final exata e dá
+      veredito.

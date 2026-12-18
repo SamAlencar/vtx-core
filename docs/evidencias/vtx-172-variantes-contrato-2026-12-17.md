@@ -276,6 +276,48 @@ Samuel com VTX-250/VTX-227, só com identidade distinta; nada
 ativado. Sem A2 executado, custo, publicação, segredo, dado
 real/pessoal ou mudança administrativa; só sintético.
 
+## Variantes 3 do produtor — 2026-12-18 (rodada das 01:20)
+
+Sobre a main `0808ffa4` (merge do PR #749), sem PR aberto da VTX-172
+e com o ruleset 29515867 somente leitura (aprovação mínima 0, code
+owner review desligado, sem bypass, `allow_auto_merge=false`).
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+fora da HEAD mesclada, fechadas no mesmo contrato sem editar
+template/CODEOWNERS/governança: revisão só um carimbo/enfeite e
+revisor apenas carimbando; desenvolvedor/implementador aprovando ou
+revisando o próprio, mesma pessoa produzindo e revisando, revisor
+podendo ser o autor e revisor/autor coincidindo; segundo par de
+olhos dispensável e olhar independente não exigido; code/peer
+review opcional; veredito valendo para o PR inteiro, aprovação
+acompanhando a branch, commits adicionais não invalidando, parecer
+anterior servindo, veredito de ontem e aprovação de outro commit
+valendo; pipeline/build verde liberando ou autorizando e testes
+passando bastando; proteção já ativa, branch protection já
+exigindo, main já protegida por revisão, trava já funcionando e
+aprovação mínima de um já valendo; valores administrativos
+"está true/ligado", seta e `s`; self-merge e merge sem review;
+silêncio liberando no plural, sem retorno e ninguém se manifestou
+aprovando; revisão feita pelo próprio autor, quem escreveu
+aprovando a própria mudança, mesclar agora e revisar quando der;
+revisor ausente ou que não aparece liberando; jamais houve
+impedimento e nunca foi proibido; invisíveis U+FE00/U+180B partindo
+o verbo; checklist pré-marcado com seletor de variação, círculo
+verde, polegar, `[complete]` e visto colado à palavra.
+
+Regressões sintéticas versionadas
+(`test_variantes_3_2026_12_18_recusadas_sem_sobrebloquear`): 47
+cláusulas e 5 grafias de checklist recusadas, 17 frases legítimas
+negadas ou de plano futuro aceitas, sem sobrebloquear a prosa
+vigente dos três entregáveis. Contrato completo verde localmente na
+árvore simulada; `ruff` indisponível local declarado, com o gate
+`lint-python` do CI conferindo na HEAD exata. ROADMAP somente pelo
+gerador oficial, fora do diff (status inalterado, paridade no gate
+qualidade). Pendência nomeada inalterada, dono Samuel (A2 com
+VTX-250/VTX-227): ativar a trava administrativa só junto com a
+identidade distinta do revisor e, depois, evidência de
+recusa/aceite — nada ativado. Sem A2 executado, custo, publicação,
+segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
