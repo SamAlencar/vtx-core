@@ -72,3 +72,13 @@ eb74496faf9a29fa5eef9958065823fe25524d2e:docs/evidencias/vtx-187-migracao-docume
 # na main sob outro prefixo. Fingerprint exato, sem afrouxar regra
 # alguma; a fonte do PR dono deve montar o valor em tempo de execucao.
 5574bcf31cfefe656332dfc610b5efe36fa275d2:tests/test_vtx187_migracao.py:generic-api-key:481
+
+# Falso positivo do PR #785 (VTX-302), commit f21b9a02 do produtor:
+# valores sinteticos de teste apos palavra de credencial codificada,
+# regra generic-api-key. O gitleaks varre todas as refs e derrubava o
+# gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
+# regra alguma; a fonte do PR dono deve montar o valor em tempo de
+# execucao.
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1224
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1225
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1228

@@ -517,3 +517,14 @@ diff, paridade no gate qualidade). Sem correção nova de
 mecanismo nesta ressincronização. VTX-300 segue parcial/em
 andamento, 10 bloqueados intactos, A2-2026-003 não executada;
 só sintético.
+
+Correção do revisor ao CI vermelho de `qualidade` na HEAD
+`26e4646e`: o gitleaks (histórico completo, todas as refs)
+achou 3 falsos positivos do commit `f21b9a02` do PR 785
+(VTX-302, valores sintéticos após palavra de credencial
+codificada em `tests/test_vtx302_auditor_superficies.py`,
+linhas 1224/1225/1228, regra generic-api-key), sem relação com
+o diff deste PR; fingerprints exatos acrescentados ao
+`.gitleaksignore`, sem afrouxar regra alguma, seguindo o
+precedente já registrado no arquivo. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos; só sintético.
