@@ -91,11 +91,17 @@ PADROES = {
         # mesma grafia (...BEGIN PRIVATE KEY...,
         # :::BEGIN PRIVATE KEY:::, |||BEGIN PRIVATE KEY|||,
         # @@@BEGIN PRIVATE KEY@@@; revisor rodada 14:20).
-        r"(?i)[-*=#~_+/.:|@]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        # Cerca de circunflexo/cifrao/porcento/exclamacao/
+        # interrogacao e a mesma grafia (^^^BEGIN PRIVATE
+        # KEY^^^, $$$BEGIN PRIVATE KEY$$$; revisor drenagem
+        # pos-805). O circunflexo normaliza para o separador
+        # simbolo ja conhecido, que entra na cerca. BEGIN
+        # PUBLIC KEY segue livre.
+        r"(?i)[-*=#~_+/.:|@^$%!?§]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
         r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
         r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
         r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
-        r"[-*=#~_+/.:|@]{3,}"
+        r"[-*=#~_+/.:|@^$%!?§]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -567,6 +573,24 @@ def _chave_de_segredo(chave: str) -> bool:
         "fifth", "tenth", "preview", "trial", "demo", "internal",
         "external", "standby", "mirror", "replica", "vault",
         "hot", "cold", "warm", "dead",
+        # Cor/ordinal/direcao composta/estado/escopo restantes
+        # sao a mesma rotacao (api_key_brown, api_key_sixth,
+        # api_key_northeast, api_key_active, api_key_failover,
+        # api_key_central, api_key_marrom, api_key_sexta;
+        # revisor drenagem pos-805).
+        "brown", "cyan", "magenta", "teal", "olive", "maroon",
+        "navy", "lime", "aqua", "silver", "gold", "beige",
+        "violet", "indigo", "turquoise", "sixth", "seventh",
+        "eighth", "ninth", "eleventh", "twelfth", "northeast",
+        "southeast", "southwest", "northwest", "active",
+        "inactive", "retired", "deprecated", "archived",
+        "expired", "failover", "recovery", "spare", "extra",
+        "fresh", "stale", "central", "global", "regional",
+        "remote", "online", "offline", "marrom", "cinza",
+        "roxo", "laranja", "rosa", "preto", "branco",
+        "vermelho", "sexta", "setima", "oitava", "nona",
+        "decima", "ativo", "inativo", "arquivado", "expirado",
+        "contingencia", "recuperacao",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (

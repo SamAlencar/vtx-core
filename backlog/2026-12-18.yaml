@@ -994,6 +994,44 @@ tarefas:
       logs/artefatos). Só sintético; sem A2 executada, custo,
       publicação, segredo, dado real ou pessoal nem mudança
       administrativa.
+      Revisão corretora independente (PR #798, drenagem
+      pós-gitleaks da rodada watchdog 14:20 de 2026-12-18, teto
+      de trabalho em andamento de Samuel às 14:49): HEAD
+      despachada `74b43729` já corrigida e pronta, 0
+      comentários/reviews reconciliados sem duplicar; o PR #805
+      mesclou os dois fingerprints exatos dos falsos positivos
+      cross-branch na `main` `0eee229e`, e esta revisão
+      sincroniza em união sobre essa `main` sem reversão,
+      removendo os fingerprints obsoletos só da branch e
+      mantendo os dois da `main` no `.gitleaksignore`, sem
+      afrouxar regra. Sondagem limitada só sintética reproduziu
+      escapes restantes do mesmo mecanismo e fechou no mesmo
+      auditor sem duplicar achado: rotação cor/ordinal/direção
+      composta/estado/escopo restante (`api_key_brown`,
+      `api_key_sixth`, `api_key_northeast`, `api_key_active`,
+      `api_key_failover`, `api_key_central`, `api_key_marrom`,
+      `api_key_sexta`) e cerca de circunflexo/cifrão/porcento/
+      exclamação/interrogação no cabeçalho privado, sem
+      sobrebloquear `public_key_brown`/`primary_key_sixth`/
+      `public_key_central`/cabeçalho público/contagem/
+      `codigo_de_barras`/`hash`/`cert` sozinhos (67 positivos
+      exatamente um achado, 12 controles negativos; 50 testes
+      no arquivo, suíte local em árvore simulada 50/50,
+      `py_compile`/YAML/JSONL ok, ruff indisponível local
+      declarado, lint no CI). Declaração de reuso do revisor:
+      reaproveitados e úteis o auditor, o contrato sintético,
+      esta evidência, o relatório, mestre/diário, INDEX, a
+      evidência do PR #805 e o esquema do registro de
+      frequência; nenhum arquivo novo além dos já no pacote e
+      dos vindos da `main` na sincronização; lacuna procurada
+      e não achada além das variantes acima. Parcial nomeada
+      `em andamento` preservada, etiqueta `precisa do Samuel`
+      e pendências de Samuel inalteradas (B-09, intenção dos
+      quatro repositórios, credencial de leitura de alertas
+      com 403 como lacuna nunca zero e escopo de
+      logs/artefatos). Só sintético; sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal nem mudança
+      administrativa.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
