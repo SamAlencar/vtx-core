@@ -736,9 +736,106 @@ do revisor e, depois, evidência de recusa/aceite — nada ativado.
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal
 ou mudança administrativa; só sintético.
 
+## Follow-up do produtor (rodada das 09:50 de 2026-12-18)
+
+Produtor Devi, frente liberada pelo merge do PR #778 (parcial
+nomeada) e fechamento do duplicado #777 sem merge; reconferido
+pela API antes de produzir: nenhum PR aberto da VTX-172, main
+`31f72f44` (merge do PR #773) e ruleset 29515867 somente
+leitura (aprovação mínima 0, code owner review desligado, sem
+bypass, `allow_auto_merge=false`) — nada ativado. Sondagem
+limitada de variantes do mesmo mecanismo só com sintético
+reproduziu escapes fora da HEAD mesclada do #778, fechados no
+mesmo contrato sem editar template, CODEOWNERS ou governança e
+sem sobrebloquear prosa negada nem plano futuro: autoaprovação
+reflexiva e autor como próprio aprovador/revisor, mesma pessoa
+aprovando e produzindo, revisão dada como não necessária ou
+não requerida e parecer não vinculante, silêncio, ausência,
+timeout e decurso de prazo aprovando, aceite implícito ou
+tácito restante, revisor ausente liberando, trava reivindicada
+já exigindo ou bloqueando (inclusive em inglês) e checklist
+pré-marcado em grafias restantes. Regressões sintéticas
+versionadas
+(`test_followup_2026_12_18_0950_recusadas_sem_sobrebloquear`):
+40 cláusulas e 4 grafias recusadas, 20 frases legítimas
+negadas ou de plano futuro aceitas; contrato completo
+26/26 local em árvore simulada, YAML válido, `ruff`
+indisponível local declarado e suíte completa não rodou
+local — gates do CI na HEAD exata. Frequência em união
+397 registros, ids únicos, ao preparar. Reaproveitados o mesmo
+contrato de varredura normalizada por sentença, a evidência e
+a declaração de reuso acima; frequência do produtor em união,
+mestre e diário uma entrada `aguardando`, ROADMAP fora do
+diff (status inalterado, paridade no gate qualidade).
+Parcial nomeada preservada (não concluída, `aguardando`,
+etiqueta `precisa do Samuel`); pendência inalterada, dono
+Samuel (A2 com VTX-250/VTX-227): ativar a trava
+administrativa só junto com a identidade distinta do revisor
+e, depois, evidência de recusa/aceite — nada ativado. Sem A2
+executado, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; sondagens só com sintético. Produtor não
 mescla nem revisa o próprio PR; revisor independente corrige,
 dá veredito na HEAD final exata e mescla como parcial nomeada.
+
+## Correção do revisor independente (PR #790, rodada das 09:50 de 2026-12-18)
+
+Revisor corretor independente, sem tocar outros PRs/frentes:
+HEAD despachada `7ad19309` sobre a main `18030f9d` (merge do
+PR #783), CI na fila e nenhum comentário/review ao abrir; a nota de
+coordenação do produtor (comentário 7841571956, sem review
+nem veredito) foi reconciliada sem duplicar e suas variantes
+foram testadas antes do aceite; ruleset 29515867
+somente leitura reverificado (aprovação mínima 0, code owner
+review desligado, sem bypass, `allow_auto_merge=false`) —
+nada ativado. Sondagem limitada de variantes do mesmo
+mecanismo só com sintético reproduziu escapes da HEAD
+despachada, fechados no mesmo contrato sem editar template,
+CODEOWNERS ou governança e sem sobrebloquear prosa negada nem
+plano futuro: auto-revisão reflexiva e autor revisor de si
+mesmo, revisar dado como dispensável ou opcional, parecer só
+consultivo cuja negação liberadora ("não trava nada") vinha
+depois do trecho, calado, decurso do prazo, revisor silente e
+ausência de revisor aprovando ou autorizando, `required
+reviews` reivindicadas já ligadas, inglês do mecanismo
+(`code owners already require`, autor aprovando a si mesmo,
+`no approval needed`, `review not required`/`not mandatory`)
+e checklist pré-marcado em grafias restantes (certificada,
+atestada, resolvido, encerrada, cumprido, realizada,
+executado, satisfeita, atendido) e as variantes da nota de
+coordenação (inércia do revisor, decurso importando
+anuência, falta de contestação, ausência de ressalvas ou de
+objeção e quem não se manifestar valendo como aceite,
+presunção de aprovado ao expirar o prazo, workflow
+autoaprovando e inglês `approval by default`/`lapse of
+time`), com as contraprovas negadas e de plano futuro
+preservadas. Regressões sintéticas
+versionadas
+(`test_revisao_790_rodada_0950_recusadas_sem_sobrebloquear`):
+27 cláusulas e 9 grafias recusadas, 21 frases legítimas
+negadas ou de plano futuro aceitas. Sincronização em união
+sem reversão sobre a main `45058358` (merge do PR #782) e
+ressincronizações sobre as mains `873f1516` (merge do
+PR #792, só frequência) e `536b2fe4` (merge do PR #784)
+e `60a722b1` (merge do PR #786) e pós-#772 e pós-#785 que avançaram durante a
+revisão: arquivos de todos preservados,
+mestre só a nota da VTX-172, diário uma entrada `aguardando`,
+frequência em união (416 registros, ids únicos), ROADMAP
+fora do diff (status inalterado, paridade no gate qualidade).
+Declaração de reuso: reaproveitados o mesmo contrato de
+varredura normalizada por sentença, esta evidência e a
+declaração de reuso acima, o mestre, o diário e o registro de
+frequência em união; nenhuma skill, template ou script novo
+foi necessário, e a lacuna procurada e não encontrada segue
+sendo a trava administrativa com identidade distinta do
+revisor. Parcial nomeada preservada (não concluída,
+`aguardando`, etiqueta `precisa do Samuel`); pendência
+inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar a
+trava administrativa só junto com a identidade distinta do
+revisor e, depois, evidência de recusa/aceite — nada
+ativado. Sem A2 executado, custo, publicação, segredo, dado
+real/pessoal ou mudança administrativa; só sintético.
