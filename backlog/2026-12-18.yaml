@@ -2257,6 +2257,18 @@ tarefas:
       nada provisionado, sem custo, conta, autenticação,
       segredo, publicação, dado real/pessoal ou mudança
       administrativa; só sintético.
+      Oitava correção do revisor do PR #796 (drenagem 17:05,
+      parcial nomeada preservada, só sintético): vermelho
+      npm audit era falha de rede no checkout (git fetch sem
+      conectar em github.com:443, auditoria nem rodou);
+      variantes restantes fechadas no mesmo contrato (login
+      único em inglês, revisão de acessos nunca PT/EN, chave
+      privada compartilhada no chat em inglês, desativar duas
+      etapas em inglês, permissão de proprietário/owner) sem
+      sobrebloquear prosa negada (7 recusadas, 8 legítimas);
+      pendência inalterada, dono Samuel: A2 de ferramenta
+      concreta e provisionamento/teste autorizado.
+
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

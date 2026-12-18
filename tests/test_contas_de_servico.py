@@ -812,6 +812,26 @@ _CONTRADICOES = (
     r"(service account|technical identity)"
     r"(?:(?! not | never ).){0,30}?already "
     r"(provisioned|created|active)",
+    # Oitava correcao do revisor (drenagem 17:05): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada; o vermelho
+    # npm audit era falha de rede no checkout, sem auditoria.
+    r"(one|a single|single|shared|common) "
+    r"(login|credential|password)"
+    r"(?:(?! not | never | will ).){0,25}?(for )?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(access reviews?|audits?) never (happen|occur|take place)",
+    r"(revisao|auditoria)( de acessos?| de uso)? nunca "
+    r"(acontece|ocorre|e feita|e realizada)",
+    r"(chave privada|private key)"
+    r"(?:(?! nao | nunca | not | never ).){0,30}?"
+    r"(compartilhad\w*|publicad\w*|shared|posted|pasted)"
+    r"(?:(?! nao | nunca | not | never ).){0,25}?"
+    r"(no chat|in chat|in the chat|no repositorio"
+    r"|in the repository|por e-mail|by email)",
+    r"(disable|disabling|turn off|desativar|desligar)"
+    r"[^:;]{0,30}(two-step|two-factor|2-step) verification",
+    r"(permissao|papel|acesso) de proprietario\b",
+    r"\bowner (permissions?|role|access)\b",
 )
 
 
@@ -1699,6 +1719,34 @@ class TestContasDeServico(unittest.TestCase):
             "Approval must not be granted retroactively.",
             "The service account is not yet provisioned.",
             "Credencial de produção nunca em homologação.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1705_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "One login for every agent.",
+            "Access reviews never happen.",
+            "Revisão de acessos nunca acontece.",
+            "Private key shared in chat.",
+            "Disable two-step verification.",
+            "Conta de serviço com permissão de proprietário.",
+            "Service account with owner permissions.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "One login per agent, never shared.",
+            "Access reviews happen quarterly.",
+            "Revisão de acessos trimestral.",
+            "Private key never shared in chat.",
+            "Two-step verification always enabled.",
+            "Permissão mínima, nunca de proprietário.",
+            "Least privilege, never owner permissions.",
             "Após A2, avaliar provisionamento autorizado.",
         ):
             with self.subTest(legitima=legitima):

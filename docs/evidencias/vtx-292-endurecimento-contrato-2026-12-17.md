@@ -755,3 +755,46 @@ provisionamento ou teste autorizado com evidência sanitizada. Sem
 A2 executada, conta, autenticação, custo, publicação, segredo,
 dado real ou pessoal ou mudança administrativa; só sintético.
 Nada provisionado.
+
+## Oitava correção do revisor do PR #796 (drenagem 17:05)
+
+HEAD despachada `ba672500` sobre a main `e56e18d7` pós-#798,
+atrás 0, CI 19/22 verde, etiqueta `precisa do Samuel`, 0
+comentários e 0 reviews — nenhum veredito ou merge a duplicar;
+o efeito do revisor anterior já estava nessa HEAD.
+
+Diagnóstico do vermelho pelos logs: `npm audit
+(scripts/markdownlint)` e `npm audit
+(projects/sandbox-trail-code)` falharam no checkout, antes de
+qualquer auditoria — `git fetch` sem conectar em
+`github.com:443` nas três tentativas de cada job (exit 128);
+nenhuma vulnerabilidade foi apontada nem mascarada, e
+`ci-required` só refletiu esses dois jobs. Correção é
+reexecutar o CI na HEAD final, sem dependência nova nem custo.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (24 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: login único para todos
+os agentes em inglês, revisão de acessos que nunca acontece
+(PT/EN), chave privada compartilhada no chat em inglês,
+desativar verificação em duas etapas em inglês e permissão
+de proprietário/`owner permissions`, sem sobrebloquear prosa
+negada, revisão periódica, verificação sempre ativa nem plano
+futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1705_variantes_restantes` 7
+mutações recusadas e 8 frases legítimas aceitas; sondagem
+direta do validador e do guia sem violações, `py_compile`
+ok, frequência em união 478 registros ids únicos, ruff
+indisponível local declarado, lint e suíte completa no CI
+da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por
+cláusula, guia, evidência, mestre, diário, INDEX e registro
+de frequência; nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada.
+Sem A2 executada, conta, autenticação, custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa; só
+sintético. Nada provisionado.
