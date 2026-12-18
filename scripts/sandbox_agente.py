@@ -655,7 +655,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # valor, variante em caixa alta ("RW", "Ro=x") ou par
         # contraditório no mesmo campo ("suid,nosuid",
         # "sync,async", "relatime,noatime") é forma que o kernel
-        # nunca emite. Valor também não leva controle cru (CR,
+        # nunca emite. O mesmo vale para pares de sistema de
+        # arquivos específico no mesmo campo ("discard,nodiscard",
+        # "discard=async,nodiscard", "barrier=1,nobarrier",
+        # "hard,soft", "ssd,nossd", "compress=zstd,nocompress"):
+        # são o mesmo estado booleano, e o kernel emite no máximo
+        # um lado, na grafia canônica em caixa baixa; flag
+        # específica com valor ("hard=x", "nodiscard=x") ou em
+        # caixa alta ("DISCARD", "Hard") também é forjada. Chave
+        # que legitimamente leva valor em algum sistema
+        # (discard=async, barrier=1, compress=zstd,
+        # space_cache=v2, uuid=on, dax=always, data=ordered,
+        # errors=remount-ro) não é bloqueada por levar valor, só
+        # pelo par contraditório ou pela caixa. Valor também não
+        # leva controle cru (CR,
         # demais C0, DEL): o kernel escapa em octal o que é
         # separador e não emite controle em valor de opção.
         # Forma fora disso é campo deslocado/forjado.
@@ -686,25 +699,320 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "noiversion", "seclabel", "acl", "noacl", "user_xattr",
             "nouser_xattr", "private", "shared", "slave",
             "unbindable",
+            # Flags de sistema de arquivos específico que o kernel
+            # emite só sem valor e em caixa baixa. Chave com valor
+            # legítimo em algum sistema (discard, barrier,
+            # compress, space_cache, uuid, dax, quota, data,
+            # errors, context...) fica fora desta lista e só entra
+            # no par contraditório e na conferência de caixa.
+            "nodiscard", "nobarrier", "hard", "soft",
+            "delalloc", "nodelalloc", "block_validity",
+            "noblock_validity", "journal_checksum",
+            "nojournal_checksum", "journal_async_commit",
+            "nojournal_async_commit", "dioread_lock",
+            "dioread_nolock", "auto_da_alloc", "noauto_da_alloc",
+            "oldalloc", "orlov", "bh", "nobh", "noload", "nodebug",
+            "attr2", "noattr2", "inode32", "inode64", "bigtime",
+            "nobigtime", "inobtcount", "noinobtcount", "reflink",
+            "noreflink", "nouuid", "nodax", "wsync", "filestreams",
+            "rtinherit", "nortinherit", "grpid", "nogrpid",
+            "bsdgroups", "sysvgroups", "usrquota", "uquota",
+            "grpquota", "gquota", "prjquota", "pquota", "noquota",
+            "ssd", "nossd", "ssd_spread", "nospace_cache",
+            "autodefrag", "noautodefrag", "datacow", "nodatacow",
+            "datasum", "nodatasum", "nocompress", "flushoncommit",
+            "noflushoncommit", "treelog", "notreelog", "check_int",
+            "nocheck_int", "check_int_data", "nocheck_int_data",
+            "enospc_debug", "noenospc_debug",
+            "user_subvol_rm_allowed", "ref_verify", "skip_balance",
+            "clear_cache", "gc_merge", "nogc_merge",
+            "extent_cache", "noextent_cache", "inline_xattr",
+            "noinline_xattr", "inline_data", "noinline_data",
+            "inline_dentry", "noinline_dentry", "flush_merge",
+            "noflush_merge", "atgc", "noatgc",
+            "disable_roll_forward", "norecovery", "fastboot",
+            "inlinecrypt", "test_dummy_encryption",
+            "bg", "fg", "tcp", "udp", "lock", "nolock", "cto",
+            "nocto", "ac", "noac", "fsc", "nofsc", "rdirplus",
+            "nordirplus", "sharecache", "nosharecache", "resvport",
+            "noresvport", "migration", "nomigration", "sloppy",
+            "posix", "intr", "nointr", "serverino", "noserverino",
+            "setuids", "nosetuids", "dynperm", "nodynperm",
+            "mapchars", "nomapchars", "cifsacl", "nocifsacl",
+            "brl", "nobrl", "seal", "noseal", "noperm", "nounix",
+            "directio", "strictcache", "mfsymlinks", "sfu",
+            "rwpidforward", "forceuid", "forcegid", "multiuser",
+            "forcemand", "nosync", "nodirsync", "symfollow",
+            "nosymfollow", "async_read", "sync_read",
+            "default_permissions", "allow_other", "big_writes",
+            "dcache", "nodcache", "rbytes", "norbytes",
+            "asyncreaddir", "noasyncreaddir", "osdkeepalive",
+            "flush", "noflush", "showexec", "quiet", "rodir",
+            "numtail", "nonumtail", "usefree", "sys_immutable",
+            "utf8", "nocase", "sparse", "nosparse", "showmeta",
+            "noshowmeta", "hide_dot_files", "nohide_dot_files",
+            "windows_names", "nowindows_names", "prealloc",
+            "rock", "norock", "joliet", "nojoliet", "unhide",
+            "cruft", "nointegrity", "tail", "notail",
+            "hashed_relocation", "nohashed_relocation",
+            "userxattr", "nouserxattr", "volatile", "novolatile",
+            "memory_recursiveprot", "nsdelegate", "posixacl",
+            "noposixacl", "xattr", "noxattr", "clone_children",
+            "noclone_children", "cpu", "cpuacct", "cpuset",
+            "blkio", "devices", "freezer", "net_cls", "net_prio",
+            "perf_event", "hugetlb", "pids", "rdma", "misc",
+            "systemd", "indirect", "nofsync", "kmsg_dump",
+            "newinstance", "noswap", "loose", "fscache",
+            # Revisão independente: lado de par que só estava no
+            # par contraditório também é flag sem valor
+            # ("load=x", "quota=x", "swap=x" passavam), e flags
+            # específicas fora da lista (largeio/ikeep do XFS,
+            # sign/forcedirectio do CIFS, allow_root do FUSE,
+            # nologreplay do btrfs, uqnoenforce e afins).
+            "load", "debug", "perm", "unix", "integrity",
+            "direct", "swap", "quota", "largeio",
+            "nolargeio", "ikeep", "noikeep", "nowsync",
+            "nofilestreams", "sign", "nosign", "allow_root",
+            "forcedirectio", "mapposix", "resilienthandles",
+            "persistenthandles", "nostrictsync", "swalloc",
+            "nologreplay", "uqnoenforce", "gqnoenforce",
+            "pqnoenforce",
+            # Revisão independente rodada das 06:50: flags dos
+            # pares restantes (orphan_file do ext4, localio do
+            # NFS, norwpidforward do CIFS, data_flush do F2FS)
+            # também só sem valor e em caixa baixa.
+            "orphan_file", "noorphan_file", "localio",
+            "nolocalio", "norwpidforward", "data_flush",
+            "nodata_flush",
         }
-        # Pares que o kernel nunca emite juntos no mesmo campo;
-        # relatime/noatime/strictatime/atime são um eixo só e
-        # diratime/nodiratime outro (nodiratime coexiste com
-        # qualquer eixo atime, mas nunca com diratime).
+        # Pares que o kernel nunca emite juntos no mesmo campo:
+        # genéricos, de sistema de arquivos específico e o lado
+        # com valor do mesmo estado (discard=async com nodiscard,
+        # barrier=1 com nobarrier, compress=zstd com nocompress,
+        # space_cache=v2 com nospace_cache, uuid=on com nouuid,
+        # dax=always com nodax). relatime/noatime/strictatime/
+        # atime são um eixo só e diratime/nodiratime outro
+        # (nodiratime coexiste com qualquer eixo atime, mas nunca
+        # com diratime); eixos de sinônimos do mesmo estado
+        # (user_xattr/userxattr, grpid/bsdgroups, mand/forcemand,
+        # acl/posixacl, usrquota/uquota...) também emitem no
+        # máximo uma forma por campo. Opções que coexistem
+        # legitimamente não viram par: usrquota com grpquota e
+        # prjquota, ssd com ssd_spread, compress_extension com
+        # nocompress_extension, sync com dirsync, acl com
+        # user_xattr, eixo atime único com nodiratime.
         pares_contraditorios = (
             {"rw", "ro"},
             {"suid", "nosuid"},
             {"dev", "nodev"},
             {"exec", "noexec"},
             {"sync", "async"},
-            {"mand", "nomand"},
+            {"sync", "nosync"},
+            {"dirsync", "nodirsync"},
+            {"dirsync", "nosync"},
+            {"symfollow", "nosymfollow"},
             {"lazytime", "nolazytime"},
             {"iversion", "noiversion"},
-            {"acl", "noacl"},
-            {"user_xattr", "nouser_xattr"},
             {"diratime", "nodiratime"},
+            {"discard", "nodiscard"},
+            {"barrier", "nobarrier"},
+            {"hard", "soft"},
+            {"delalloc", "nodelalloc"},
+            {"block_validity", "noblock_validity"},
+            {"journal_checksum", "nojournal_checksum"},
+            {"journal_async_commit", "nojournal_async_commit"},
+            {"dioread_lock", "dioread_nolock"},
+            {"auto_da_alloc", "noauto_da_alloc"},
+            {"oldalloc", "orlov"},
+            {"bh", "nobh"},
+            {"load", "noload"},
+            {"debug", "nodebug"},
+            {"attr2", "noattr2"},
+            {"inode32", "inode64"},
+            {"bigtime", "nobigtime"},
+            {"inobtcount", "noinobtcount"},
+            {"reflink", "noreflink"},
+            {"uuid", "nouuid"},
+            {"dax", "nodax"},
+            {"rtinherit", "nortinherit"},
+            {"quota", "noquota"},
+            {"usrquota", "noquota"},
+            {"uquota", "noquota"},
+            {"grpquota", "noquota"},
+            {"gquota", "noquota"},
+            {"prjquota", "noquota"},
+            {"pquota", "noquota"},
+            {"ssd", "nossd"},
+            {"space_cache", "nospace_cache"},
+            {"autodefrag", "noautodefrag"},
+            {"datacow", "nodatacow"},
+            {"datasum", "nodatasum"},
+            {"compress", "nocompress"},
+            {"compress-force", "nocompress"},
+            {"flushoncommit", "noflushoncommit"},
+            {"treelog", "notreelog"},
+            {"check_int", "nocheck_int"},
+            {"check_int_data", "nocheck_int_data"},
+            {"enospc_debug", "noenospc_debug"},
+            {"gc_merge", "nogc_merge"},
+            {"extent_cache", "noextent_cache"},
+            {"inline_xattr", "noinline_xattr"},
+            {"inline_data", "noinline_data"},
+            {"inline_dentry", "noinline_dentry"},
+            {"flush_merge", "noflush_merge"},
+            {"atgc", "noatgc"},
+            {"bg", "fg"},
+            {"tcp", "udp"},
+            {"lock", "nolock"},
+            {"cto", "nocto"},
+            {"ac", "noac"},
+            {"fsc", "nofsc"},
+            {"rdirplus", "nordirplus"},
+            {"sharecache", "nosharecache"},
+            {"resvport", "noresvport"},
+            {"migration", "nomigration"},
+            {"intr", "nointr"},
+            {"serverino", "noserverino"},
+            {"setuids", "nosetuids"},
+            {"dynperm", "nodynperm"},
+            {"mapchars", "nomapchars"},
+            {"cifsacl", "nocifsacl"},
+            {"brl", "nobrl"},
+            {"seal", "noseal"},
+            {"perm", "noperm"},
+            {"unix", "nounix"},
+            {"async_read", "sync_read"},
+            {"dcache", "nodcache"},
+            {"rbytes", "norbytes"},
+            {"asyncreaddir", "noasyncreaddir"},
+            {"flush", "noflush"},
+            {"case", "nocase"},
+            {"sparse", "nosparse"},
+            {"showmeta", "noshowmeta"},
+            {"hide_dot_files", "nohide_dot_files"},
+            {"windows_names", "nowindows_names"},
+            {"rock", "norock"},
+            {"joliet", "nojoliet"},
+            {"integrity", "nointegrity"},
+            {"tail", "notail"},
+            {"hashed_relocation", "nohashed_relocation"},
+            {"volatile", "novolatile"},
+            {"xattr", "noxattr"},
+            {"clone_children", "noclone_children"},
+            {"direct", "indirect"},
+            {"fsync", "nofsync"},
+            {"swap", "noswap"},
+            {"loose", "fscache"},
+            # Revisão independente: pares específicos que ainda
+            # passavam no mesmo campo (XFS largeio/ikeep, CIFS
+            # sign/nosign) e sinônimo do mesmo estado
+            # (disable_roll_forward é o norecovery do F2FS;
+            # noquota com uqnoenforce e afins do XFS).
+            {"largeio", "nolargeio"},
+            {"ikeep", "noikeep"},
+            {"wsync", "nowsync"},
+            {"filestreams", "nofilestreams"},
+            {"sign", "nosign"},
+            {"disable_roll_forward", "norecovery"},
+            {"noquota", "uqnoenforce"},
+            {"noquota", "gqnoenforce"},
+            {"noquota", "pqnoenforce"},
+            # Revisão independente rodada das 06:50: pares
+            # específicos restantes no mesmo campo
+            # (orphan_file/noorphan_file do ext4,
+            # localio/nolocalio do NFS, rwpidforward/
+            # norwpidforward e mfsymlinks/sfu do CIFS — esquema
+            # de symlink é estado único —, data_flush/
+            # nodata_flush do F2FS) e sinônimo quota ao lado do
+            # tipo de quota (o kernel emite usrquota/grpquota/
+            # prjquota, nunca quota junto do tipo).
+            {"orphan_file", "noorphan_file"},
+            {"localio", "nolocalio"},
+            {"rwpidforward", "norwpidforward"},
+            {"data_flush", "nodata_flush"},
+            {"mfsymlinks", "sfu"},
+            {"quota", "usrquota"},
+            {"quota", "grpquota"},
+            {"quota", "prjquota"},
+            {"quota", "uquota"},
+            {"quota", "gquota"},
+            {"quota", "pquota"},
+        )
+        eixos_contraditorios = (
+            {"atime", "noatime", "relatime", "strictatime"},
+            # Propagação é estado único: private/shared/slave/
+            # unbindable nunca coexistem no mesmo campo.
+            {"private", "shared", "slave", "unbindable"},
+            {"user_xattr", "nouser_xattr", "userxattr",
+             "nouserxattr"},
+            {"grpid", "nogrpid", "bsdgroups", "sysvgroups"},
+            {"mand", "nomand", "forcemand"},
+            {"acl", "noacl", "posixacl", "noposixacl"},
+            {"usrquota", "uquota"},
+            {"grpquota", "gquota"},
+            {"prjquota", "pquota"},
+        )
+        # Chaves com valor legítimo cuja grafia canônica do
+        # kernel é caixa baixa: variante em caixa alta ("DATA=",
+        # "Errors=", "VERS=") é forjada, mas o valor segue livre
+        # (errors=remount-ro, data=ordered, context=...). A
+        # grafia mista legítima conhecida (dotsOK do vfat) fica
+        # fora de propósito.
+        chaves_valor_conhecidas = {
+            "vers", "nfsvers", "proto", "sec", "rsize", "wsize",
+            "minorversion", "mountaddr", "case", "fsync",
+            "timeo", "retrans", "actimeo", "acregmin", "acregmax",
+            "acdirmin", "acdirmax", "namlen", "port", "mountport",
+            "mountvers", "mountproto", "lookupcache", "local_lock",
+            "clientaddr", "addr", "xprtsec", "nconnect",
+            "max_connect", "data", "data_err", "errors", "commit",
+            "journal_ioprio", "usrjquota", "grpjquota", "jqfmt",
+            "stripe", "sb", "init_itable", "max_batch_time",
+            "min_batch_time", "resize", "logbufs", "logbsize",
+            "logdev", "rtdev", "rtextsize", "sunit", "swidth",
+            "allocsize", "subvol", "subvolid", "device", "ratio",
+            "metadata_ratio", "max_inline", "thread_pool",
+            "alloc_start", "rescue", "fragment",
+            "check_int_print_mask", "active_logs",
+            "background_gc", "discard_unit", "alloc_mode",
+            "fsync_mode", "checkpoint", "compress_algorithm",
+            "compress_log_size", "compress_extension",
+            "nocompress_extension", "memory", "block_unit",
+            "unusable_cap", "cache", "trans", "access", "msize",
+            "dfltuid", "dfltgid", "afid", "aname", "uname",
+            "lowerdir", "upperdir", "workdir", "redirect_dir",
+            "metacopy", "index", "xino", "nfs_export", "user_id",
+            "group_id", "max_read", "blksize", "size",
+            "nr_inodes", "mode", "uid", "gid", "mpol", "huge",
+            "pagesize", "min_size", "hidepid", "subset",
+            "ptmxmode", "fd", "pgrp", "timeout", "minproto",
+            "maxproto", "iocharset", "codepage", "shortname",
+            "tz", "time_offset", "check", "umask", "fmask",
+            "dmask", "file_mode", "dir_mode", "domain",
+            "username", "cruid", "backupuid", "backupgid",
+            "echo_interval", "rasize", "bsize", "snapshot",
+            "cache_strategy", "threads", "hash", "context",
+            "fscontext", "defcontext", "rootcontext", "map",
+            "block", "session", "sbsector", "creator", "type",
+            "name", "recover_session", "osd_idle_ttl",
+            "crush_location", "write_from_replica",
+            "snapdirname", "mds_namespace",
+            # Revisão rodada das 06:50: chaves com valor do FUSE
+            # em caixa alta (FSNAME=, SUBTYPE=) também forjadas.
+            "fsname", "subtype", "rootmode",
+        }
+        chaves_conhecidas = (
+            flags_sem_valor
+            | chaves_valor_conhecidas
+            | {chave for par in pares_contraditorios for chave in par}
+            | {chave for eixo in eixos_contraditorios for chave in eixo}
         )
         conjunto = set(chaves)
+        valores = {
+            parte.split("=", 1)[0]: parte.split("=", 1)[1]
+            for parte in partes
+            if "=" in parte
+        }
         return (
             not any(
                 "=" in parte
@@ -712,21 +1020,34 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for parte in partes
             )
             and not any(
-                chave.lower() in flags_sem_valor
-                and chave not in flags_sem_valor
+                chave.lower() in chaves_conhecidas
+                and chave not in chaves_conhecidas
                 for chave in chaves
             )
             and not any(par <= conjunto for par in pares_contraditorios)
-            and len(
-                conjunto & {"atime", "noatime", "relatime", "strictatime"}
+            and all(
+                len(conjunto & eixo) <= 1
+                for eixo in eixos_contraditorios
             )
-            <= 1
-            # Propagação é estado único: private/shared/slave/
-            # unbindable nunca coexistem no mesmo campo.
-            and len(
-                conjunto & {"private", "shared", "slave", "unbindable"}
+            # Sinônimo de chave distinta do mesmo eixo NFS: o
+            # kernel canoniza em vers=/proto= e nunca emite
+            # nfsvers= ao lado de vers= nem flag tcp/udp/rdma ao
+            # lado de proto=/mountproto= (proto=tcp com udp é
+            # contraditório, proto=tcp com tcp é a mesma forma
+            # duplicada e proto=rdma com rdma também). actimeo=
+            # é o atalho dos quatro tempos de cache: o kernel
+            # emite actimeo= sozinho ou os tempos individuais,
+            # nunca os dois no mesmo campo.
+            and not {"vers", "nfsvers"} <= conjunto
+            and not (
+                {"proto", "mountproto"} & valores.keys()
+                and conjunto & {"tcp", "udp", "rdma"}
             )
-            <= 1
+            and not (
+                "actimeo" in valores
+                and conjunto
+                & {"acregmin", "acregmax", "acdirmin", "acdirmax"}
+            )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
         )
