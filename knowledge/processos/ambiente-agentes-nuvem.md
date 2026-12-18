@@ -66,6 +66,13 @@ em `tests/unit/ambiente-nuvem.test.ts` e documento
   conta ou segredo novo é decisão do Samuel (A2), fora deste pacote.
 - O ambiente atual não precisa de segredo algum: instalar dependências
   travadas e rodar a suíte é operação sem credencial.
+- A leitura do arquivo pelo validador é estrita (rodada de
+  2026-12-17, parcial nomeada mantida): arquivo regular de até 64 KiB,
+  UTF-8 válido, sem chave duplicada em nenhum objeto e sem constante
+  não JSON (`NaN`/`Infinity`), para nenhum parser ler um valor
+  diferente do validado — por exemplo, `disableAllMcpServers` ou
+  `install` repetidos com o primeiro valor divergente. Erro de leitura
+  não ecoa o caminho informado nem o valor recusado.
 
 ## 3. Permissões do agente de nuvem
 
@@ -111,3 +118,5 @@ entrega é a metade que depende dele; a prova real segue o protocolo:
       justificativa registrada na tarefa.
 - [ ] Não embutir segredo em comando; referenciar só pelo nome.
 - [ ] PR com pacote inteiro; quem mescla é o revisor distinto.
+- [ ] Sem chave duplicada nem constante não JSON no `environment.json`;
+      conferir pela CLI do validador, não só por leitura visual.

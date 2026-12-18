@@ -1844,6 +1844,19 @@ tarefas:
       custo, conta, segredo, dado pessoal ou publicação nova.
       Produtor não mescla nem revisa o próprio PR; ordem da cadeia:
       med-hub PR #7 antes da reconciliação no núcleo.
+      Rodada de endurecimento sobre a main 01c66b97 (nenhum PR
+      aberto no vtx-core nem no med-hub ao conferir; arquivo do
+      med-hub relido e válido no perfil med-hub): sondagem
+      adversarial só sintética fechou chave JSON duplicada aceita
+      pela leitura, constante não JSON, UTF-8 inválido derrubando,
+      caminho ecoado em erro, tipos forjados com igualdade divergente
+      e documento aceitando cláusula contraditória/checklist
+      pré-marcado. Leitura estrita até 64 KiB, tipos exatos,
+      regressões no mesmo contrato e evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-062-endurecimento-validador-2026-12-17.md.
+      Parcial nomeada mantida, sem cobrar Samuel: criar o ambiente
+      na conta Cursor dele e despachar a prova real seguem dele.
   - id: VTX-091
     titulo: "Interface web: atividade dos agentes e handoffs"
     area: "Plataforma interna"
