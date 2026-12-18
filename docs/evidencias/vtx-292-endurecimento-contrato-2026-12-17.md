@@ -376,3 +376,14 @@ repositório, catálogo VTX-300 não tocado.
 Sem A2 executada, conta, sessão, credencial, custo, publicação,
 segredo, dado pessoal ou mudança administrativa. Só sintético.
 Produtor não mescla nem revisa o próprio PR.
+
+
+## Follow-up do produtor — variantes residuais (2026-12-18)
+
+Sondagem adicional do mesmo contrato, exclusivamente com frases sintéticas, reproduziu lacunas não cobertas pelas rodadas anteriores: identidade/conta declarada "em vigor", habilitada para uso, ativada no provedor ou operacionalizada; identidade multiagente, pool/cofre único e identidade única abrangendo agentes/projetos; ratificação, autorização ou aprovação ex post/subsequente e regularização posterior; trilha de auditoria, observabilidade, monitoramento e registro de uso descritos como sob demanda, por exceção, apenas quando solicitados ou não mandatórios.
+
+A correção permanece no único contrato de `tests/test_contas_de_servico.py`, sem parser paralelo: oito padrões adicionais cobrem esses sinônimos e grafias, incluindo ratificação após provisionar/ativar e declaração de auditoria não mandatória. Foram acrescentadas 20 frases contraditórias sintéticas e 12 controles de prosa negada/plano futuro para regressão. **Execução local não realizada**: esta frente operou somente pelo conector GitHub, sem clone/DNS e sem ambiente de execução; não se declara resultado de teste, `py_compile`, lint ou suíte. O CI do PR deve executar `unittest`, `lint-python` e `qualidade` na HEAD exata.
+
+Reconciliado como parcial nomeada, `em andamento` preservado; ROADMAP permanece fora do diff, pois status/título/entregável não mudam e a paridade é verificada pelo gate oficial. Declaração de reuso: reutilizados o mesmo teste/normalizador/varredura por cláusula, o guia de contas de serviço, a evidência acumulada dos PRs #754/#779, o mestre/diário, INDEX e registro de frequência; nenhum validador paralelo, dependência ou template novo.
+
+Pendência nomeada, dono Samuel: aprovar ferramenta concreta (A2, com finalidade, custo, dados e escopos) e autorizar provisionamento/teste pelo responsável competente com evidência sanitizada. Nada provisionado, autenticado ou testado; sem custo, conta, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
