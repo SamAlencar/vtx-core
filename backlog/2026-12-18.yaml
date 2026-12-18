@@ -137,6 +137,47 @@ tarefas:
       lacuna acima do teto do esquema de frequência,
       corrigida pelo revisor. Parcial nomeada, pendências
       com Samuel inalteradas.
+      Continuação documental (18/12): leitura estática do
+      opcoes_validas identificou valor de opção/super-opção
+      aceitando controle cru/CR e lacuna de coerência de modo
+      quando codificada em valor. Sem patch executável ou teste
+      nesta rodada: conector GitHub-only não executa ruff/suíte.
+      Plano sintético e limites registrados em
+      docs/evidencias/vtx-147-opcoes-controle-2026-12-18.md;
+      VTX-147 segue em andamento, pendências de Samuel
+      inalteradas; ROADMAP sem edição manual.
+      Correção do revisor independente (18/12): lacuna
+      implementada no mesmo validador fail-closed — rw/ro
+      como chave com valor e controle cru/CR/DEL em valor
+      de opção/super-opção recusam, sem sobrebloquear bind
+      remount (opções ro com super-opções rw e vice-versa)
+      nem o mountinfo real; regressões sintéticas no mesmo
+      arquivo de testes. Parcial nomeada, pendências com
+      Samuel inalteradas.
+      Revisão independente (rodada das 04:05): sincronização
+      em união sem reversão sobre a main dos merges dos
+      PRs #764 e #755
+      e variantes do mesmo mecanismo fechadas no mesmo
+      validador — flag genérica sem valor com valor
+      (nosuid=x, sync=x, relatime=x, seclabel=x), caixa alta
+      (RW, Ro=x, NOSUID) e par contraditório no mesmo campo
+      (suid/nosuid, exec/noexec, dev/nodev, sync/async,
+      relatime/noatime, mand/nomand, acl/noacl,
+      private/shared) recusam em opções e super-opções, sem
+      sobrebloquear eixo atime único com nodiratime, sync com
+      dirsync, acl/user_xattr, discard=async nem o mountinfo
+      real; regressões sintéticas no mesmo arquivo (16/16
+      local em árvore simulada, ruff indisponível local
+      declarado). Parcial nomeada, pendências com Samuel
+      inalteradas.
+      Revisão independente (rodada das 04:35): par
+      contraditório diratime/nodiratime no mesmo campo
+      (opções e super-opções) reproduzido só com sintético
+      e fechado no mesmo validador, sem sobrebloquear
+      relatime,diratime, noatime,nodiratime nem o
+      mountinfo real; regressões sintéticas no mesmo
+      arquivo. Parcial nomeada, pendências com Samuel
+      inalteradas.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
@@ -213,6 +254,22 @@ tarefas:
       nem tipo_projeto/tipo_obra. Parcial nomeada e donos inalterados.
       Ressincronização em união sem reversão sobre a main
       c0fd82dc6cf87f61bf67a778de994a360c962e08 durante a revisão.
+      Continuidade da revisão do PR #769 (rodada das 05:20):
+      HEAD despachada com CI integral verde e achado do revisor
+      dedicado (comentário 7833491681) já reconciliado, sem
+      duplicar; variantes do mesmo mecanismo de separador entre
+      grupos reproduzidas só com sintético e fechadas no mesmo
+      validador (símbolo qualquer %, =, +, ~, ^, !, ?, $, euro,
+      estrela ou bullet em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio e ditado em maiúsculas, com pontuação em
+      volta, outro nome de símbolo ou x em CPF/CNPJ), sem
+      sobrebloquear dimensão com x, desconto, igualdade solta,
+      prosa com vírgula antes de "com", medida nem versão;
+      sincronização em união sem reversão sobre a main do merge
+      do PR #768 (mestre só a linha VTX-162, diário uma entrada
+      aguardando, frequência em união ids únicos), ROADMAP fora
+      do diff com paridade no gate qualidade. Parcial nomeada e
+      donos inalterados.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"

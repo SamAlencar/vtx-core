@@ -129,15 +129,20 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    `arroba`/`ponto`, largura cheia ou caractere invisível/de formato no
    meio), CPF/CNPJ com separador misto, repetido sem teto (4+ também),
    qualquer pontuação ou símbolo entre os grupos (sequência sem
-   letra nem dígito), colchetes ou ditado
-   (`ponto`/`traço`/`barra`/`vírgula`), ou sem formato — inclusive como número
+   letra nem dígito), colchetes ou ditado (nome de símbolo como
+   `ponto`/`traço`/`barra`/`vírgula`/`asterisco`/`cerquilha`, em
+   maiúsculas ou com pontuação em volta, ou o `x` entre grupos), ou
+   sem formato — inclusive como número
    JSON, sem formato de texto —, telefone com ou sem parênteses, com
    ponto, grupo do 9 ou separador repetido/alternativo sem teto, CEP
    com separador repetido ou alternativo (sem ponto nem vírgula:
    `12345.678 mm` e `01310,100 mm` são medidas legítimas), URL com ou
    sem esquema (`www.`), domínio nu, IP, par de coordenadas e cartão
-   agrupado, todos também com separador repetido ou alternativo
-   (`*`, `|`, `#`, `@`, `§`) sem teto entre grupos, GlobalId IFC de 22 caracteres, segredo
+   agrupado, todos também com separador repetido ou qualquer
+   símbolo sem letra nem dígito (`*`, `|`, `#`, `@`, `§`, `%`, `=`,
+   `+`, `~`, euro, estrela, bullet e afins; CEP sem ponto nem
+   vírgula, demais sem vírgula de lista/medida) sem teto entre
+   grupos, GlobalId IFC de 22 caracteres, segredo
    colado (JWT, `Bearer` com ou sem espaço após os dois-pontos, chave de
    acesso com prefixo de provedor, cabeçalho de chave privada, senha
    atribuída) e chave com

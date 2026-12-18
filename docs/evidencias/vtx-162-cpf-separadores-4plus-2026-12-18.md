@@ -87,6 +87,43 @@ Sondagem local sintética na árvore preparada; ruff indisponível no
 ambiente local do revisor, declarado — lint e suíte integral valem
 pelo CI na HEAD final exata. Contrato §4 atualizado com a regra.
 
+## Continuidade da revisão (rodada das 05:20)
+
+HEAD despachada `88dc224acc67af792a03cb48756d5954d2169d3b` sobre a
+main do merge do PR #767, CI integral verde reconferido; achado do
+revisor dedicado do ChatGPT (comentário 7833491681, HEAD antiga,
+registro de frequência com `uso` fora do enum) já reconciliado nas
+rodadas anteriores e reconfirmado, sem duplicar veredito; 0 reviews.
+Variantes do mesmo mecanismo de separador entre grupos, reproduzidas
+só com sintético na HEAD despachada e fechadas no mesmo validador: a
+classe estreita de símbolos ainda escondia CEP, cartão, telefone,
+IP, coordenada, e-mail e domínio com `%`, `=`, `+`, `~`, `^`, `!`,
+`?`, `$`, euro, estrela, bullet, ponto médio ou travessão, e o
+ditado de CPF/CNPJ escapava em maiúsculas, com pontuação em volta,
+com outro nome de símbolo (`asterisco`, `cerquilha`, `arroba`,
+`underline`, `espaço`, `igual`, `mais`, `dois pontos`,
+`ponto e vírgula`) ou com `x` entre os grupos. Correção: separador
+numérico vira qualquer sequência sem letra nem dígito (sem vírgula
+de lista/medida; CEP também sem ponto), domínio/e-mail aceitam
+símbolo no lugar do ponto sem espaço nem pontuação de frase, e o
+ditado fica insensível a caixa com os nomes acima. Regressão
+`test_revisao_769_simbolo_qualquer_e_ditado`: 22 variantes recusadas
+e 7 legítimas aceitas (dimensão com `x` de dois grupos, desconto,
+igualdade solta, prosa com vírgula/ponto e vírgula antes de "com",
+medida, lista), sem sobrebloquear dimensão, versão, arquivo,
+`tipo_projeto`/`tipo_obra` nem `pixel_mm`/`piso`. Sondagem local
+sintética na árvore preparada: 47 variantes recusadas e 19 legítimas
+aceitas, `py_compile` ok; ruff indisponível no ambiente local do
+revisor, declarado — lint e suíte integral valem pelo CI na HEAD
+final exata. Sincronização em união sem reversão sobre a main do
+merge do PR #768 (`78fc93c01f72d161b3c360f7e704241ddb957d06`):
+mestre só a linha VTX-162 sobre a main nova, diário uma entrada
+`aguardando`, frequência em união com ids únicos, arquivos do #768
+preservados, ROADMAP fora do diff com paridade no gate qualidade.
+Variante fora da HEAD mesclada vira follow-up nomeado: letra solta
+distinta de `x` entre grupos (ex.: `123a456a789a00`) não é ditado
+nem símbolo e segue fora — reavaliar se a superfície mudar.
+
 ## Limites contra sobrebloqueio
 
 Continuam aceitos: `3000 mm`, `12345.678 mm`, versão `1.2.3` (inclusive
