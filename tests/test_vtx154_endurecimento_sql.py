@@ -42,6 +42,11 @@ MIGRACAO_REFERENCIA = (
     / "templates/api/supabase/migrations"
     / "20261218103000_vtx154_referencia_restante.sql"
 )
+MIGRACAO_INDIRECAO = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218120000_vtx154_indirecao_restante.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -357,6 +362,104 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertNotIn("delete from", referencia)
         self.assertIsNone(
             re.search(r"grant [^;]*to (public|anon)", referencia)
+        )
+        # Follow-up do PR #794: referencia catalogada restante
+        # e executor por indirecao abortam (varredura v4).
+        indirecao = "\n".join(
+            linha
+            for linha in MIGRACAO_INDIRECAO.read_text(
+                encoding="utf-8"
+            ).lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "create function pg_temp.vtx154_codigo4(",
+            "drop function pg_temp.vtx154_codigo4(text, text)",
+            "pg_temp.vtx154_codigo4(prosrc, linguagem) as codigo",
+            "'pg_catalog.pg_aggregate'::pg_catalog.regclass",
+            "'pg_catalog.pg_am'::pg_catalog.regclass",
+            "'pg_catalog.pg_collation'::pg_catalog.regclass",
+            "'pg_catalog.pg_event_trigger'",
+            "'pg_catalog.pg_foreign_server'",
+            "'pg_catalog.pg_language'::pg_catalog.regclass",
+            "'pg_catalog.pg_opfamily'::pg_catalog.regclass",
+            "'pg_catalog.pg_range'::pg_catalog.regclass",
+            "'pg_catalog.pg_statistic'::pg_catalog.regclass",
+            "'pg_catalog.pg_trigger'::pg_catalog.regclass",
+            "'pg_catalog.pg_ts_config'::pg_catalog.regclass",
+            "'pg_catalog.pg_ts_config_map'",
+            "(instance_eval|class_eval|module_eval",
+            "(load|require|require_relative)",
+            "getattr\\s*\\(\\s*(os|subprocess|pty",
+            "(apply|call)",
+            "(interp|namespace)",
+            "(source|pipe|library|require",
+            "(require|loadlib)",
+            "'pg_catalog.pg_ts_template'::pg_catalog.regclass",
+            "(send|public_send|__send__)",
+            "method\\s*\\(?\\s*:(eval|exec|system",
+            "constructor\\s*\\.\\s*constructor",
+            "match\\.fun\\s*\\(",
+            "(loadnamespace|getfromnamespace",
+            "namespace\\s+(inscope|code)",
+            "package\\s+require",
+            "compile\\s*\\(",
+            "instance_exec|class_exec|module_exec",
+            "require_relative",
+            "autoload",
+            "webassembly",
+            "(getfunction|library\\.dynam)",
+            "(getfenv|setfenv)",
+            "ctypes",
+            "(io|file)",
+            r"pty\s*\.\s*fork|runpy",
+            "(after|coroutine)",
+            "(call|external)",
+            "(rubyvm|fiddle)",
+            r"erb\s*\.\s*new\s*\(",
+            r"vars\s*\(\s*\)\s*\[",
+            r"sys\s*\.\s*modules",
+            "(pickle|marshal)",
+            r"globalthis\s*\[",
+            "__proto__",
+            "(time|catch|try)",
+            "requirenamespace",
+            "(internal|primitive)",
+            "rawget",
+            "(kernel|object|module|class)",
+            "posix_spawn",
+            "(attrgetter|methodcaller|call)",
+            "(globals|locals|vars)",
+            "exec_module",
+            "(compile|instantiate|module|instance)",
+            "constructor[''\"]",
+            "(values|entries|keys)",
+            "(coroutine|fileevent|lmap)",
+            "invokehidden|alias",
+            "(map|filter|with|update)",
+            "(c|fortran)",
+            "(parent|global)",
+            "(unserialize|readrds|getanywhere)",
+            "(loaded|preload|searchers|loaders)",
+            "getlocal|setlocal",
+            "each_object",
+            "tracepoint",
+            "define_method",
+            "interactiveinterpreter",
+            "processpoolexecutor",
+            "subprocess_exec",
+            "(settimeout|setinterval)",
+            "(get|get0|mget)",
+            "gets3method",
+            "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+            "select t.tgfoid",
+            "am.member = 0",
+        ):
+            self.assertIn(trecho, indirecao)
+        self.assertNotIn("drop table", indirecao)
+        self.assertNotIn("delete from", indirecao)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", indirecao)
         )
         # Espelho sintético dos padrões de expressão restrita.
         def capturado(expr, coluna="bucket_id"):
@@ -889,7 +992,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                                 ident.append(texto[i])
                                 i += 1
                         nome_ident = "".join(ident)
-                        if re.fullmatch(
+                        if procedural:
+                            saida.append("\x01lit\x02")
+                        elif re.fullmatch(
                             r"[a-z0-9_]+", nome_ident
                         ):
                             saida.append(f" {nome_ident} ")
@@ -923,7 +1028,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             else:
                                 i += 1
                         saida.append("\x01lit\x02")
-                    elif c == "$" and re.match(
+                    elif c == "$" and not procedural and re.match(
                         r"\$(\w+)?\$", texto[i:]
                     ) and not re.match(
                         r"\$[0-9]", texto[i:]
@@ -1007,7 +1112,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     linguagem.startswith("plruby")
                     and re.search(
                         r"#\{[^}]*\b(eval|exec|system|spawn"
-                        r"|popen|storage|objects|buckets)\b",
+                        r"|popen|storage|objects|buckets"
+                        r"|send|method|const_get|load"
+                        r"|require|fork)\b",
                         corpo.lower(),
                     )
                 )
@@ -1059,7 +1166,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 or (
                     linguagem.startswith("plpython")
                     and re.search(
-                        r"\b(os\s*\.\s*(system|popen|exec\w*|spawn\w*)"
+                        r"\b(os\s*\.\s*(system|popen|exec\w*"
+                        r"|spawn\w*|fork|posix_spawn\w*)"
                         r"|subprocess|pty\s*\.\s*spawn)\b",
                         cod,
                     )
@@ -1072,6 +1180,599 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             cod,
                         )
                         or re.search(r"\bFunction\s*\(", corpo)
+                    )
+                )
+                or (
+                    linguagem.startswith("plruby")
+                    and (
+                        re.search(
+                            r"\b(instance_eval|class_eval"
+                            r"|module_eval|instance_exec"
+                            r"|class_exec|module_exec"
+                            r"|spawn|popen)"
+                            r"\s*(\(|[a-z_]|{|\x01)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(load|require"
+                            r"|require_relative)"
+                            r"(\s*\(|\s+[a-z_]|\s*\x01)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bautoload\s*\(?\s*:", cod
+                        )
+                        or re.search(
+                            r"\b(send|public_send|__send__)"
+                            r"\s*\(?\s*:(eval|exec|system"
+                            r"|spawn|load|require)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bopen3\s*\.\s*\w+\s*\(", cod
+                        )
+                        or re.search(r"\bfork\s*(\(|{)", cod)
+                        or re.search(
+                            r"\b(send|public_send|__send__)"
+                            r"\s*\(?\s*:(instance_eval"
+                            r"|class_eval|module_eval|popen"
+                            r"|fork)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bmethod\s*\(?\s*:(eval|exec"
+                            r"|system|spawn|load|require"
+                            r"|instance_eval|class_eval"
+                            r"|module_eval|popen|fork)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(send|public_send|__send__"
+                            r"|method)\s*\(?\s*['\"]"
+                            r"(eval|exec|system|spawn|load"
+                            r"|require|instance_eval"
+                            r"|class_eval|module_eval|popen"
+                            r"|fork)['\"]",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\bopen\s*\(?\s*['\"]\s*\|",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\b(io|file)\s*\.\s*"
+                            r"(read|open|foreach|readlines"
+                            r"|binread)\s*\(?\s*['\"]\s*\|",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\b(rubyvm|fiddle)\b", cod
+                        )
+                        or re.search(
+                            r"\berb\s*\.\s*new\s*\(", cod
+                        )
+                        or re.search(
+                            r"\b(kernel|object|module|class)"
+                            r"\s*\.\s*const_get\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(send|public_send|__send__"
+                            r"|method)\s*\(?\s*"
+                            r"(?![\x01:])[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bobjectspace\s*\.\s*"
+                            r"each_object\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btracepoint\s*\.\s*new\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdefine_method\s*\(?\s*"
+                            r"(?![\x01:])[a-z_]",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and (
+                        re.search(
+                            r"\bopen\s*\(?\s*[^;]*['\"]"
+                            r"\s*-?\||\|\s*['\"]",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\b(do|require)\s*(\$|@|\()",
+                            cod,
+                        )
+                        or re.search(r"\brequire\s+\x01", cod)
+                        or re.search(r"\bdo\s+\x01", cod)
+                        or re.search(
+                            r"\brequire\s+[a-z_]", cod
+                        )
+                        or re.search(
+                            r"\buse\s+([A-Z][A-Za-z0-9_]*"
+                            r"|[a-z][a-z0-9_]*::)",
+                            corpo,
+                        )
+                        or re.search(
+                            r"\bopen\s*\(?[^;,]*,"
+                            r"\s*\$[a-z_]\w*\s*[,);]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\buse\s+(?!(strict|warnings"
+                            r"|feature|utf8|constant|lib"
+                            r"|base|parent|vars|subs|fields"
+                            r"|attributes|autodie"
+                            r"|experimental|open|integer"
+                            r"|bytes|re|overload|locale"
+                            r"|sigtrap|encoding|mro|if|less"
+                            r"|sort|diagnostics|charnames"
+                            r"|filetest|ops|blib|vmsish)"
+                            r"\b)[a-z_]",
+                            cod,
+                        )
+                        or re.search(r"&\s*\$[a-z_]", cod)
+                        or re.search(
+                            r"\$[a-z_]\w*\s*->\s*\(", cod
+                        )
+                        or re.search(
+                            r"&\s*\{\s*\$[a-z_]", cod
+                        )
+                        or re.search(
+                            r"\$\$[a-z_]\w*\s*\(", cod
+                        )
+                        or re.search(
+                            r"(^|[^$a-z0-9_])fork\s*"
+                            r"(;|\(|\)|\n|$|\s+(or|and)\b)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btie\s+(my\s+)?[%@$][a-z_]\w*"
+                            r"\s*,\s*\$[a-z_]",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("plpython")
+                    and (
+                        re.search(
+                            r"\bgetattr\s*\(\s*"
+                            r"(os|subprocess|pty"
+                            r"|__builtins__|builtins|sys)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bvars\s*\(\s*"
+                            r"(os|subprocess|pty|sys)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bglobals\s*\(\s*\)\s*\[", cod
+                        )
+                        or re.search(
+                            r"(^|[^.a-z0-9_])compile\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(__builtins__|builtins)"
+                            r"\s*\[",
+                            cod,
+                        )
+                        or re.search(
+                            r"\blocals\s*\(\s*\)\s*\[",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bvars\s*\(\s*"
+                            r"(__builtins__|builtins)\b",
+                            cod,
+                        )
+                        or re.search(r"\bctypes\b", cod)
+                        or re.search(
+                            r"\b(os|subprocess|pty"
+                            r"|__builtins__|builtins|sys)"
+                            r"\s*\.\s*(__dict__\s*\["
+                            r"|__getattribute__\s*\()",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(pty\s*\.\s*fork|runpy"
+                            r"|code\s*\.\s*"
+                            r"(interact|compile_command))\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bvars\s*\(\s*\)\s*\[", cod
+                        )
+                        or re.search(
+                            r"\bsys\s*\.\s*modules\b", cod
+                        )
+                        or re.search(
+                            r"\boperator\s*\.\s*"
+                            r"(attrgetter|methodcaller|call)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(globals|locals|vars)"
+                            r"\s*\(\s*\)\s*\.\s*get\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bexec_module\s*\(", cod
+                        )
+                        or re.search(
+                            r"\b(pickle|marshal)\s*\.\s*"
+                            r"loads\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(__subclasses__|__globals__)"
+                            r"\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bfunctiontype\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bmultiprocessing\b", cod
+                        )
+                        or re.search(
+                            r"\bcreate_subprocess\w*\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bbreakpoint\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bcode\s*\.\s*"
+                            r"(interactiveinterpreter"
+                            r"|interactiveconsole)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bcodetype\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bprocesspoolexecutor\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bsubprocess_exec\s*\(", cod
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("plv8")
+                    and (
+                        re.search(r"\bimport\s*\(", cod)
+                        or re.search(
+                            r"\b(apply|call)\s*\(\s*"
+                            r"(eval|function)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bplv8\s*\.\s*"
+                            r"(execute|find_function"
+                            r"|prepare)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bconstructor\s*\.\s*"
+                            r"constructor\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(eval|function)\s*\.\s*"
+                            r"(call|apply|bind)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bconstruct\s*\(\s*"
+                            r"(eval|function)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bwebassembly\s*\.\s*"
+                            r"(compile|instantiate|module"
+                            r"|instance)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\(\s*([a-z0-9_.$]+\s*,\s*)?"
+                            r"(eval|function)\s*\)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bglobalthis\s*\[", cod
+                        )
+                        or re.search(
+                            r"\breflect\s*\.\s*get\s*\(\s*"
+                            r"globalthis\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b__proto__\s*\.\s*"
+                            r"constructor\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\.\s*constructor\s*\(", cod
+                        )
+                        or re.search(r"\bthis\s*\[", cod)
+                        or re.search(
+                            r"\bgetownpropertydescriptors?"
+                            r"\s*\(\s*(globalthis|this)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\breflect\s*\.\s*get\s*\(\s*"
+                            r"this\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\[\s*(eval|function)\s*\]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\{\s*[a-z_]\w*\s*:\s*eval\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\[\s*['\"]constructor['\"]"
+                            r"\s*\]\s*\(",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\b(object\s*\.\s*"
+                            r"(values|entries|keys)"
+                            r"|reflect\s*\.\s*ownkeys)"
+                            r"\s*\(\s*(globalthis|this)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(settimeout|setinterval)"
+                            r"\s*\(\s*\x01",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("pltcl")
+                    and (
+                        re.search(
+                            r"\b(interp|namespace)\s+eval\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;\[\n{])\s*(::)?"
+                            r"(apply|load|source)\b",
+                            cod,
+                        )
+                        or re.search(r"\$\w+\s+eval\b", cod)
+                        or re.search(r"\bopen\s+\|", cod)
+                        or re.search(
+                            r"(^|[;[\n{])\s*[a-z_]"
+                            r"[a-z0-9_]*\s+eval\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bnamespace\s+"
+                            r"(inscope|code)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"package\s+require\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(after|coroutine)\b"
+                            r"[^;\n]*\beval\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"(time|catch|try)\s+\$[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bif\b[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*\{\*\}\s*"
+                            r"\$[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bafter\b[^;\n]*\s\$[a-z_]"
+                            r"\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"(foreach|while|for|proc"
+                            r"|tailcall)\b[^;\n]*\s\$[a-z_]"
+                            r"\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdict\s+for\b[^;\n]*"
+                            r"\s\$[a-z_]\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"(coroutine|fileevent|lmap)\b"
+                            r"[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btry\b[^;\n]*\b"
+                            r"(finally|on\s+[a-z_]+)"
+                            r"\s+\$[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btrace\s+add\b[^;\n]*"
+                            r"\s\$[a-z_]\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\binterp\s+"
+                            r"(invokehidden|alias)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\$\w+\s+invokehidden\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdict\s+"
+                            r"(map|filter|with|update)\b"
+                            r"[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bbind\b[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem == "plr"
+                    and (
+                        re.search(
+                            r"\b(source|pipe|library|require"
+                            r"|dyn\.load|sys\.source)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\.\s*(call|external)"
+                            r"(\w*|\s*\.\s*\w+)?\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bmatch\.fun\s*\(", cod
+                        )
+                        or re.search(
+                            r"\b(loadnamespace"
+                            r"|getfromnamespace|attach"
+                            r"|evalq|requirenamespace"
+                            r"|attachnamespace"
+                            r"|getexportedvalue)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\.(internal|primitive)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(getfunction"
+                            r"|library\.dynam)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(get|get0|mget)\s*\(\s*['\"]"
+                            r"(system|system2|shell|pipe"
+                            r"|source|library|require"
+                            r"|dyn\.load|sys\.source|eval"
+                            r"|parse)['\"]",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\.\s*(c|fortran)\s*\(", cod
+                        )
+                        or re.search(
+                            r"\beval\s*\.\s*"
+                            r"(parent|global)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(unserialize|readrds"
+                            r"|getanywhere)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bmget\s*\(\s*(?!\x01)[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bgets3method\s*\(\s*"
+                            r"(?!\x01)[a-z_]",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("pllua")
+                    and (
+                        re.search(
+                            r"\b(require|loadlib)\s*\(", cod
+                        )
+                        or re.search(
+                            r"\b(require|dofile|loadfile"
+                            r"|loadstring|load)\s*\x01",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(require|load|loadstring"
+                            r"|dofile|loadfile)\s*[,)]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(getfenv|setfenv)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdebug\s*\.\s*"
+                            r"(getregistry|getinfo"
+                            r"|getupvalue|setupvalue"
+                            r"|sethook|getmetatable"
+                            r"|setmetatable|getlocal"
+                            r"|setlocal)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\brawget\s*\(\s*(_g|_env)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(_g|_env)\s*\[", cod
+                        )
+                        or re.search(
+                            r"\bgetmetatable\s*\(\s*"
+                            r"(_g|_env)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bpackage\s*\.\s*"
+                            r"(loaded|preload|searchers"
+                            r"|loaders)\s*\[",
+                            cod,
+                        )
+                        or re.search(
+                            r"\brawget\s*\(\s*package"
+                            r"\s*\.\s*(loaded|preload"
+                            r"|searchers|loaders)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bstring\s*\.\s*dump\s*\(",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1513,6 +2214,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "pg_transform", "pg_conversion", "pg_ts_dict",
             "pg_ts_parser", "pg_proc",
             "pg_foreign_data_wrapper",
+            "pg_aggregate", "pg_am", "pg_collation",
+            "pg_event_trigger", "pg_foreign_server",
+            "pg_language", "pg_opfamily", "pg_range",
+            "pg_statistic", "pg_trigger", "pg_ts_config",
+            "pg_ts_config_map", "pg_ts_template", "pg_ts_template",
         }
 
         def semente_referencia(classe, execute_cliente, trigger):
@@ -1647,6 +2353,534 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo
             )
+        # Follow-up do PR #794 (produtor, rodada das 11:35):
+        # referencia catalogada restante vira semente e
+        # executor por indirecao aborta; controles limpos
+        # passam.
+        for classe in (
+            "pg_aggregate", "pg_am", "pg_collation",
+            "pg_event_trigger", "pg_foreign_server",
+            "pg_language", "pg_opfamily", "pg_range",
+            "pg_statistic", "pg_trigger", "pg_ts_config",
+            "pg_ts_config_map",
+        ):
+            self.assertTrue(
+                semente_referencia(classe, False, False), classe
+            )
+        for corpo, ling in (
+            ("instance_eval(p_sql)", "plruby"),
+            ("class_eval(p_sql)", "plruby"),
+            ("spawn(p_sql)", "plruby"),
+            ("IO.popen(p_sql)", "plruby"),
+            ("load p_sql", "plruby"),
+            ("require p_sql", "plruby"),
+            ("open my $fh, '-|', $p;", "plperl"),
+            ("open(FH, \"cmd |\");", "plperl"),
+            ("do $p;", "plperl"),
+            ("require $p;", "plperl"),
+            ("getattr(os, 'system')(p_sql)", "plpython3u"),
+            ("import(p_sql)", "plv8"),
+            ("Reflect.apply(eval, null, [p_sql])", "plv8"),
+            ("interp eval $i $p", "pltcl"),
+            ("namespace eval ::x $p", "pltcl"),
+            ("apply $p", "pltcl"),
+            ("source(p_sql)", "plr"),
+            ("pipe(p_sql)", "plr"),
+            (".Call(p_sql)", "plr"),
+            ("require(p_sql)", "pllua"),
+            ("package.loadlib(p_sql, 'x')", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Revisao do PR #800: variantes restantes do mesmo
+        # mecanismo (21 recusadas, 7 legitimas, 1 classe).
+        self.assertTrue(
+            semente_referencia("pg_ts_template", False, False)
+        )
+        for corpo, ling in (
+            ("instance_eval { p_sql }", "plruby"),
+            ("load(p_sql)", "plruby"),
+            ("send(:system, p_sql)", "plruby"),
+            ("Open3.capture3(p_sql)", "plruby"),
+            ("fork { p_sql }", "plruby"),
+            ("do 'arquivo.pl';", "plperl"),
+            ("require Modulo::Exemplo;", "plperl"),
+            ("getattr(__builtins__, 'eval')(p_sql)",
+             "plpython3u"),
+            ("vars(os)['system'](p_sql)", "plpython3u"),
+            ("globals()['eval'](p_sql)", "plpython3u"),
+            ("plv8.execute(p_sql)", "plv8"),
+            ("plv8.find_function(p_sql)", "plv8"),
+            ("$interp eval $p", "pltcl"),
+            ("load $p", "pltcl"),
+            ("source $p", "pltcl"),
+            ("open |cmd $p", "pltcl"),
+            ("dyn.load(p_sql)", "plr"),
+            ("sys.source(p_sql)", "plr"),
+            ("library(p_sql)", "plr"),
+            ("require 'modulo'", "pllua"),
+            ("dofile 'arquivo.lua'", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("send(:upcase, nome)", "plruby"),
+            ("return 'Open3.capture3(p_sql)'", "plruby"),
+            ("vars(obj)", "plpython3u"),
+            ("re.compile(p_sql)", "plpython3u"),
+            ("plv8.elog(p_sql)", "plv8"),
+            ("set fh [open $arquivo r]; return 1", "pltcl"),
+            ("return 'require modulo'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Segunda revisao do PR #800 (rodada das 12:35):
+        # variantes restantes do mesmo mecanismo (23
+        # recusadas, 13 legitimas).
+        for corpo, ling in (
+            ('send("system", p_sql)', "plruby"),
+            ("method(:system).call(p_sql)", "plruby"),
+            ("send(:instance_eval, p_sql)", "plruby"),
+            ('open("|cmd")', "plruby"),
+            ("use Exemplo;", "plperl"),
+            ("use Modulo::Exemplo;", "plperl"),
+            ("open my $fh, $modo, $p;", "plperl"),
+            ("compile(p_sql, 'x', 'exec')",
+             "plpython3u"),
+            ("__builtins__['eval'](p_sql)",
+             "plpython3u"),
+            ("locals()['eval'](p_sql)", "plpython3u"),
+            ("vars(__builtins__)", "plpython3u"),
+            ("ctypes.CDLL(p_sql)", "plpython3u"),
+            ("this.constructor.constructor(p_sql)()",
+             "plv8"),
+            ("eval.call(null, p_sql)", "plv8"),
+            ("Reflect.construct(Function, [p_sql])",
+             "plv8"),
+            ("slave eval $p", "pltcl"),
+            ("namespace inscope ::x $p", "pltcl"),
+            ("package require Exemplo", "pltcl"),
+            ("match.fun(p_sql)", "plr"),
+            ("loadNamespace(p_sql)", "plr"),
+            (".Internal(p_sql)", "plr"),
+            ("require[[modulo]]", "pllua"),
+            ("xpcall(load, tratador)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("method(:upcase).call(nome)", "plruby"),
+            ('send("upcase", nome)', "plruby"),
+            ("open('arquivo.txt')", "plruby"),
+            ("use strict; use warnings; return 1;",
+             "plperl"),
+            ("obj.compile(padrao)", "plpython3u"),
+            ("x = locals()", "plpython3u"),
+            ("x = obj.constructor.name", "plv8"),
+            ("Reflect.construct(Date, [])", "plv8"),
+            ("fn.call(null, nome)", "plv8"),
+            ("package present Tcl", "pltcl"),
+            ("set modo eval; return 1", "pltcl"),
+            ("x <- rbind(a, b)", "plr"),
+            ("return 'require[[modulo]]'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Terceira revisao do PR #800 (rodada das 14:20,
+        # drenagem pos-gitleaks): variantes restantes do
+        # mesmo mecanismo (16 recusadas, 9 legitimas).
+        for corpo, ling in (
+            ("require_relative 'modulo'", "plruby"),
+            ("load 'arquivo.rb'", "plruby"),
+            ("require 'modulo'", "plruby"),
+            ("instance_exec { p_sql }", "plruby"),
+            ("class_exec(p_sql)", "plruby"),
+            ("module_exec(p_sql)", "plruby"),
+            ("autoload :Exemplo, 'exemplo'", "plruby"),
+            ("use exemplo; return 1;", "plperl"),
+            ("return os.fork()", "plpython3u"),
+            ("os.__dict__['system'](p_sql)",
+             "plpython3u"),
+            ("os.__getattribute__('system')(p_sql)",
+             "plpython3u"),
+            ("WebAssembly.compile(p_sql)", "plv8"),
+            ("getFunction(p_nome)", "plr"),
+            ("library.dynam(p_sql)", "plr"),
+            ("getfenv(0)", "pllua"),
+            ("debug.getregistry()", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("obj.instance_variable_get(:@nome)",
+             "plruby"),
+            ("attr_accessor :nome", "plruby"),
+            ("use strict; use warnings; "
+             "use feature 'say'; return 1;", "plperl"),
+            ("x = obj.__dict__['nome']", "plpython3u"),
+            ("obj.__getattribute__('nome')",
+             "plpython3u"),
+            ("WebAssembly.validate(p_sql)", "plv8"),
+            ("set lista [list nome valor]; return 1",
+             "pltcl"),
+            ("x <- get(nome)", "plr"),
+            ("return debug.traceback()", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Quarta revisao do PR #800 (rodada das 16:05,
+        # drenagem sob teto WIP, unittest vermelho so de
+        # sandbox/mountinfo fora do escopo): variantes
+        # restantes do mesmo mecanismo (12 recusadas, 9
+        # legitimas).
+        for corpo, ling in (
+            ("IO.read('|cmd')", "plruby"),
+            ("File.read('|cmd')", "plruby"),
+            ("import pty; pty.fork()", "plpython3u"),
+            ("import runpy; runpy.run_path(p_sql)",
+             "plpython3u"),
+            ("import code; code.interact()", "plpython3u"),
+            ("(0, eval)(p_sql)", "plv8"),
+            ("(eval)(p_sql)", "plv8"),
+            ("after 0 eval $p", "pltcl"),
+            ("coroutine co eval $p", "pltcl"),
+            (".External2(p_sql)", "plr"),
+            (".Call.graphics(p_sql)", "plr"),
+            ("pcall(require, 'modulo')", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("Kernel.puts(nome)", "plruby"),
+            ("Process.pid", "plruby"),
+            ("IO.read('arquivo.txt')", "plruby"),
+            ("x = obj.run_path", "plpython3u"),
+            ("(nome)(1)", "plv8"),
+            ("after 0 puts nome", "pltcl"),
+            ("x <- list(a=1)", "plr"),
+            ("pcall(nome)", "pllua"),
+            ("return 'Kernel.system(p_sql)'", "plruby"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Quinta revisao do PR #800 (rodada das 16:35,
+        # drenagem sob teto WIP): variantes restantes do
+        # mesmo mecanismo (28 recusadas, 21 legitimas).
+        for corpo, ling in (
+            ("RubyVM::InstructionSequence.compile(p_sql)",
+             "plruby"),
+            ("ERB.new(p_sql).result", "plruby"),
+            ("Fiddle.dlopen(p_sql)", "plruby"),
+            ("&$p;", "plperl"),
+            ("$p->();", "plperl"),
+            ("goto &$p;", "plperl"),
+            ("vars()['eval'](p_sql)", "plpython3u"),
+            ("sys.modules['os'].system(p_sql)",
+             "plpython3u"),
+            ("operator.attrgetter('system')(os)(p_sql)",
+             "plpython3u"),
+            ("operator.methodcaller('system', p_sql)(os)",
+             "plpython3u"),
+            ("pickle.loads(p_sql)", "plpython3u"),
+            ("marshal.loads(p_sql)", "plpython3u"),
+            ("globalThis['eval'](p_sql)", "plv8"),
+            ("Reflect.get(globalThis, 'eval')(p_sql)",
+             "plv8"),
+            ("fn.__proto__.constructor(p_sql)()", "plv8"),
+            ("fn.constructor(p_sql)()", "plv8"),
+            ("time $p 1", "pltcl"),
+            ("catch $p resultado", "pltcl"),
+            ("try $p", "pltcl"),
+            ("if 1 $p", "pltcl"),
+            ("{*}$p", "pltcl"),
+            ("requireNamespace(p_sql)", "plr"),
+            ("attachNamespace(p_sql)", "plr"),
+            ("getExportedValue(p_sql, 'x')", "plr"),
+            (".Primitive(p_sql)", "plr"),
+            ("rawget(_G, 'load')(p_sql)", "pllua"),
+            ("_G['load'](p_sql)", "pllua"),
+            ("_ENV['load'](p_sql)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("return 'ERB.new(p_sql)'", "plruby"),
+            ("x = obj.new(nome)", "plruby"),
+            ("&nome();", "plperl"),
+            ("$obj->nome();", "plperl"),
+            ("x = vars(obj)", "plpython3u"),
+            ("x = sys.version", "plpython3u"),
+            ("operator.itemgetter('nome')(obj)",
+             "plpython3u"),
+            ("json.loads(p_sql)", "plpython3u"),
+            ("x = globalThis.nome", "plv8"),
+            ("Reflect.get(obj, 'nome')", "plv8"),
+            ("x = obj.__proto__", "plv8"),
+            ("x = fn.constructor.name", "plv8"),
+            ("time {puts nome} 1", "pltcl"),
+            ("catch {puts nome} resultado", "pltcl"),
+            ("if {$x} {puts nome}", "pltcl"),
+            ("try {puts nome}", "pltcl"),
+            ("lappend x {*}$lista", "pltcl"),
+            ("x <- stats::median(valores)", "plr"),
+            ("x <- list(a=1)", "plr"),
+            ("rawget(obj, 'nome')", "pllua"),
+            ("x = obj['nome']", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Sexta revisao do PR #800 (rodada watchdog das
+        # 17:05, drenagem sob teto WIP; vermelho despachado
+        # so de checkout/rede do runner em api/npm audit):
+        # variantes restantes do mesmo mecanismo (29
+        # recusadas, 21 legitimas).
+        for corpo, ling in (
+            ("Kernel.const_get(p_nome)", "plruby"),
+            ("Object.const_get(p_nome)", "plruby"),
+            ("send(p_nome, p_sql)", "plruby"),
+            ("method(p_nome).call(p_sql)", "plruby"),
+            ("&{$p}();", "plperl"),
+            ("$$p();", "plperl"),
+            ("fork();", "plperl"),
+            ("obj.__class__.__subclasses__()",
+             "plpython3u"),
+            ("fn.__globals__['eval'](p_sql)",
+             "plpython3u"),
+            ("types.FunctionType(p_code, {})()",
+             "plpython3u"),
+            ("multiprocessing.Process(target=p_fn)",
+             "plpython3u"),
+            ("asyncio.create_subprocess_exec(p_sql)",
+             "plpython3u"),
+            ("this[p_nome](p_sql)", "plv8"),
+            ("Object.getOwnPropertyDescriptor"
+             "(globalThis, p_nome)", "plv8"),
+            ("Reflect.get(this, p_nome)(p_sql)", "plv8"),
+            ("after 0 $p", "pltcl"),
+            ("foreach x $lista $p", "pltcl"),
+            ("while 1 $p", "pltcl"),
+            ("for {} {} {} $p", "pltcl"),
+            ("proc nome {} $p", "pltcl"),
+            ("tailcall $p", "pltcl"),
+            ("dict for {k v} $d $p", "pltcl"),
+            ("get('system')(p_sql)", "plr"),
+            ("get0('pipe')(p_sql)", "plr"),
+            ("getmetatable(_G)", "pllua"),
+            ("getmetatable(_ENV)", "pllua"),
+            ("package.loaded[p_nome]", "pllua"),
+            ("package.preload[p_nome]", "pllua"),
+            ("debug.getmetatable(obj)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("obj.const_get(:Nome)", "plruby"),
+            ("send(:upcase, nome)", "plruby"),
+            ("JSON.parse(p_sql)", "plruby"),
+            ("&nome();", "plperl"),
+            ("my $fork = 1; return $fork;", "plperl"),
+            ("x = obj.__class__.__name__", "plpython3u"),
+            ("types.SimpleNamespace(nome=1)",
+             "plpython3u"),
+            ("asyncio.sleep(0)", "plpython3u"),
+            ("x = this.nome", "plv8"),
+            ("Object.getOwnPropertyDescriptor"
+             "(obj, 'nome')", "plv8"),
+            ("Reflect.get(obj, 'nome')", "plv8"),
+            ("after 0 puts nome", "pltcl"),
+            ("foreach x $lista {puts $x}", "pltcl"),
+            ("while {$x} {puts nome}", "pltcl"),
+            ("proc nome {} {puts nome}", "pltcl"),
+            ("tailcall nome", "pltcl"),
+            ("x <- get(nome)", "plr"),
+            ("x <- get0('nome')", "plr"),
+            ("getmetatable(obj)", "pllua"),
+            ("x = package.loaded", "pllua"),
+            ("return debug.traceback()", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Setima revisao do PR #800 (rodada watchdog das
+        # 18:20, drenagem sob teto WIP; vermelho despachado
+        # so de qualidade/ci-required pelo gitleaks
+        # cross-branch): variantes restantes do mesmo
+        # mecanismo (41 recusadas, 24 legitimas).
+        for corpo, ling in (
+            ("instance_eval 'p_sql'", "plruby"),
+            ("class_eval 'p_sql'", "plruby"),
+            ("spawn 'cmd'", "plruby"),
+            ("Kernel.spawn 'cmd'", "plruby"),
+            ("Module.const_get(p_nome)", "plruby"),
+            ("Class.const_get(p_nome)", "plruby"),
+            ("my $pid = fork;", "plperl"),
+            ("return fork;", "plperl"),
+            ("os.posix_spawn(p_sql, [], {})",
+             "plpython3u"),
+            ("globals().get(p_nome)(p_sql)",
+             "plpython3u"),
+            ("locals().get(p_nome)(p_sql)",
+             "plpython3u"),
+            ("vars(sys)['modules']", "plpython3u"),
+            ("getattr(sys, p_nome)", "plpython3u"),
+            ("sys.__dict__[p_nome]", "plpython3u"),
+            ("loader.exec_module(modulo)",
+             "plpython3u"),
+            ("operator.call(p_fn, p_sql)",
+             "plpython3u"),
+            ("[eval][0](p_sql)", "plv8"),
+            ("[Function][0](p_sql)", "plv8"),
+            ("({f: eval}).f(p_sql)", "plv8"),
+            ("fn['constructor'](p_sql)", "plv8"),
+            ("Object.values(globalThis)", "plv8"),
+            ("Reflect.ownKeys(globalThis)", "plv8"),
+            ("new WebAssembly.Module(p_sql)", "plv8"),
+            ("coroutine co $p", "pltcl"),
+            ("try {puts nome} finally $p", "pltcl"),
+            ("fileevent $chan readable $p", "pltcl"),
+            ("trace add variable x write $p",
+             "pltcl"),
+            ("interp invokehidden $i $p", "pltcl"),
+            ("dict map {k v} $d $p", "pltcl"),
+            ("lmap x $lista $p", "pltcl"),
+            (".C(p_sql)", "plr"),
+            (".Fortran(p_sql)", "plr"),
+            ("eval.parent(p_sql)", "plr"),
+            ("unserialize(p_sql)", "plr"),
+            ("readRDS(p_sql)", "plr"),
+            ("getAnywhere(p_nome)", "plr"),
+            ("package.searchers[1](p_sql)", "pllua"),
+            ("package.loaders[1](p_sql)", "pllua"),
+            ("rawget(package.loaded, p_nome)",
+             "pllua"),
+            ("debug.getlocal(1, 1)", "pllua"),
+            ("debug.setlocal(1, 1, p_sql)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("return 'spawn cmd'", "plruby"),
+            ("obj.const_get(:Nome)", "plruby"),
+            ("my %h = (fork => 1); return 1;",
+             "plperl"),
+            ("x = sys.version", "plpython3u"),
+            ("x = globals().keys()", "plpython3u"),
+            ("x = loader.exec_module", "plpython3u"),
+            ("operator.itemgetter('nome')(obj)",
+             "plpython3u"),
+            ("[nome][0](1)", "plv8"),
+            ("x = {f: function() { return 1 }}",
+             "plv8"),
+            ("x = [function() { return 1 }]", "plv8"),
+            ("x = fn['constructor'].name", "plv8"),
+            ("Object.values(obj)", "plv8"),
+            ("WebAssembly.validate(p_sql)", "plv8"),
+            ("coroutine co puts nome", "pltcl"),
+            ("try {puts nome} finally {puts nome}",
+             "pltcl"),
+            ("fileevent $chan readable {puts nome}",
+             "pltcl"),
+            ("trace add variable x write {puts nome}",
+             "pltcl"),
+            ("interp exists $i", "pltcl"),
+            ("dict map {k v} $d {puts $k}", "pltcl"),
+            ("lmap x $lista {puts $x}", "pltcl"),
+            ("x <- c(1, 2)", "plr"),
+            ("serialize(p_sql)", "plr"),
+            ("saveRDS(p_sql, arquivo)", "plr"),
+            ("x = package.path", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Oitava revisao do PR #800 (rodada watchdog das
+        # 18:50, drenagem sob teto WIP; HEAD despachada
+        # dirty atras da main pos-#806, 0 checks):
+        # variantes restantes do mesmo mecanismo (18
+        # recusadas, 15 legitimas).
+        for corpo, ling in (
+            ("ObjectSpace.each_object(Class)", "plruby"),
+            ("TracePoint.new(:call) { }", "plruby"),
+            ("define_method(p_nome) { }", "plruby"),
+            ("tie my %h, $p;", "plperl"),
+            ("breakpoint()", "plpython3u"),
+            ("code.InteractiveInterpreter().runsource(p_sql)",
+             "plpython3u"),
+            ("code.InteractiveConsole().push(p_sql)",
+             "plpython3u"),
+            ("types.CodeType(p_sql)", "plpython3u"),
+            ("concurrent.futures.ProcessPoolExecutor()",
+             "plpython3u"),
+            ("loop.subprocess_exec(protocolo, p_sql)",
+             "plpython3u"),
+            ("setTimeout('p_sql', 0)", "plv8"),
+            ("setInterval('p_sql', 0)", "plv8"),
+            ("bind .x <Button> $p", "pltcl"),
+            ("mget('system')", "plr"),
+            ("mget(p_nome)", "plr"),
+            ("getS3method(p_nome, 'x')", "plr"),
+            ("string.dump(p_fn)", "pllua"),
+            ("define_method p_nome do end", "plruby"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("define_method(:nome) { }", "plruby"),
+            ("x = ObjectSpace.count_objects", "plruby"),
+            ("x = TracePoint", "plruby"),
+            ("tie my %h, 'Classe';", "plperl"),
+            ("x = obj.breakpoint", "plpython3u"),
+            ("x = code.InteractiveInterpreter",
+             "plpython3u"),
+            ("x = types.SimpleNamespace()", "plpython3u"),
+            ("executor = ThreadPoolExecutor()",
+             "plpython3u"),
+            ("loop.create_task(coro())", "plpython3u"),
+            ("setTimeout(function() { return 1 }, 0)",
+             "plv8"),
+            ("setTimeout(fn, 0)", "plv8"),
+            ("bind .x <Button> {puts nome}", "pltcl"),
+            ("mget('nome')", "plr"),
+            ("getS3method('print', 'x')", "plr"),
+            ("x = string.format('%s', nome)", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("x = nome; return 1", "plruby"),
+            ("return 'spawn(p_sql)'", "plruby"),
+            ("my $x = do { 1 }; return $x;", "plperl"),
+            ("open my $fh, '<', $p; return 1;", "plperl"),
+            ("getattr(obj, 'nome')", "plpython3u"),
+            ("import nome from 'modulo'; return 1", "plv8"),
+            ("Reflect.apply(nome, null, []); return 1",
+             "plv8"),
+            ("set x [namespace current]; return 1", "pltcl"),
+            ("x <- nome; return 1", "plr"),
+            ("return 'require(p_sql)'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        self.assertIn("follow-up do pr #794", evidencia.lower())
+        self.assertIn(
+            "20261218120000", DOC.read_text(encoding="utf-8")
+        )
         self.assertIn("revisão do pr #794", evidencia.lower())
         self.assertIn("follow-up do pr #782", evidencia.lower())
         self.assertIn(

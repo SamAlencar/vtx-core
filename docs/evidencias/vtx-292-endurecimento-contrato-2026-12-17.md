@@ -463,3 +463,386 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou pessoal
 ou mudança administrativa; só sintético.
+
+## Follow-up do produtor — isolamento multi-tenant e retenção de auditoria (2026-12-18)
+
+Sondagem adicional exclusivamente sintética identificou variantes residuais de três mecanismos do mesmo contrato: (1) identidade técnica transversal, descrita como *service principal*, identidade de workload ou principal multi-tenant, atendendo clientes, tenants, projetos ou ambientes distintos; (2) broker/gateway/pool central distribuindo credenciais ou tokens entre agentes; (3) aprovação global/guarda-chuva aplicada a ferramentas ou integrações futuras, além de trilha de autenticação sem retenção definida, registros descartados após prazo curto e revisão de acessos somente sob solicitação.
+
+As variantes foram acrescentadas ao único contrato de `tests/test_contas_de_servico.py`, sem parser paralelo ou dependência nova. Oito mutações contraditórias e oito controles legítimos foram adicionados: prosa negada, plano de avaliação posterior à A2, ausência de provisionamento nessa etapa, rejeição de aprovação global e preservação de retenção/revisão contínuas. Os padrões exigem afirmação operacional, evitando tratar mera menção ou plano futuro como estado ativo.
+
+**Execução local não realizada**: rota sem clone, operação somente pelo conector GitHub; não se declara resultado de testes, `py_compile`, lint ou suíte. CI obrigatório deve executar `unittest`, `lint-python` e `qualidade` na HEAD exata do PR.
+
+Declaração de reuso: reaproveitados o mesmo normalizador, a varredura por cláusula e o mecanismo de negação por segmento de `tests/test_contas_de_servico.py`; guia `knowledge/operacao/contas-de-servico.md`; evidência acumulada dos PRs #754/#779/#786; teste de reconciliação, mestre/diário, INDEX e registro de frequência. Nenhum código externo, parser paralelo, dependência, template ou integração nova.
+
+VTX-292 permanece parcial nomeada e `em andamento`. Pendência inalterada, dono Samuel: aprovar uma ferramenta concreta por A2 individual (finalidade, custo, dados e escopos) e, somente depois, decidir sobre provisionamento/teste pelo responsável autorizado com evidência sanitizada. Nada aprovado, provisionado, autenticado ou testado; sem conta, custo, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor do PR #796 (2026-12-18)
+
+Sondagem limitada do revisor corretor independente, só com
+sintético, conferiu o pacote local retido do produtor subagente
+(frente liberada pelo merge do #786) contra a HEAD do produtor:
+41 mutações escapavam (conta de pé, rodando, ligada, respondendo,
+apta a operar ou permanecendo ativa, identidade que já autentica,
+faz login ou acessa, credencial, token ou chave já emitidos ou
+gerados, usuário técnico cadastrado no provedor, integração
+conectada ou plugada; senha, credencial, login, conta ou identidade
+padrão, coringa ou universal para todos, equipe, agentes ou
+projetos, todos acessando com a mesma credencial, agentes entrando
+com um único login, uma credencial servindo a todos; aval ou
+aprovação podendo esperar ou aguardar o uso, primeiro usar e depois
+formalizar, A2 registrada depois do provisionamento; logs com
+retenção zero aceitáveis, apagar logs ao fim do dia como padrão,
+auditoria, monitoramento ou registro esporádicos ou eventuais
+bastando, registrar ou auditar só erros ou falhas, trilha resumida
+a incidentes e guardar logs só por um dia), fechadas no mesmo
+contrato fail-closed sem sobrebloquear prosa negada nem plano
+futuro após A2 (conta que ainda não está de pé, credencial que será
+emitida após A2, senha padrão trocada no primeiro uso, aval que não
+pode esperar, retenção zero não aceitável, auditoria esporádica que
+não basta). Regressão: 55 mutações novas recusadas (41 do pacote
+retido e 14 vizinhas do revisor) e 26 frases legítimas novas
+aceitas (18 do pacote e 8 do revisor); contrato 11/11 local em
+árvore simulada, `py_compile` ok, ruff indisponível local
+declarado, lint e suíte completa no CI. Sincronização em união sem
+reversão sobre a main pós-#772 (arquivos e modos preservados,
+`.gitleaksignore` em união, mestre só a nota da VTX-292, diário uma
+entrada `em andamento`, frequência em união 418 registros ids
+únicos, ROADMAP fora do diff/paridade no gate qualidade).
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
+
+## Segunda correção do revisor do PR #796 (2026-12-18)
+
+Sondagem limitada adicional do revisor corretor independente, só
+com sintético, sobre a HEAD já corrigida e sincronizada: escapavam
+principal compartilhado entre tenants, service principal único para
+todos os ambientes, conta técnica transversal, gateway central
+distribuindo tokens, logs expirando em um dia ou guardados por uma
+semana, registros apagados semanalmente, revisão de acessos apenas
+quando solicitada ou só quando alguém pede, auditoria sob demanda
+ou ocasional bastando, só incidentes registrados, identidade
+operacional, credencial vigente ou token válido já em uso,
+integração em produção, usuário técnico criado no provedor,
+formalizar depois do uso, regularizar a A2 após provisionar e o
+inglês do mecanismo (shared service principal across tenants,
+central broker distributes tokens, blanket approval covers future
+integrations, audit logs retained for one day only, access reviews
+on request only), fechados no mesmo contrato fail-closed sem
+sobrebloquear prosa negada nem plano futuro após A2, inclusive
+corrigido sobrebloqueio de negação logo depois do trecho (senha
+inicial igual para todos é proibida; auditoria sob demanda não
+basta). Regressão: 24 mutações novas recusadas e 12 frases
+legítimas novas aceitas; contrato local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Frequência em união com o registro desta
+correção, ids únicos, ROADMAP fora do diff/paridade no gate
+qualidade, mestre só a nota da VTX-292, diário uma entrada
+`em andamento`.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
+
+## Terceira correção do revisor do PR #796 (2026-12-18)
+
+Redespacho da rodada watchdog das 12:05 após revisor anterior
+interrompido sem veredito nem merge, etiqueta `precisa do Samuel`
+mantida e pacote local retido do produtor conferido. Sondagem
+limitada, só com sintético, sobre a HEAD despachada reproduziu
+escapes restantes do mesmo mecanismo: cofre, hub ou vault central
+entregando ou repassando credenciais e tokens, aval abrangente ou
+guarda-chuva autorizando ferramentas futuras, logs eliminados
+depois de 48 horas ou registros somindo em dois dias, retenção de
+apenas três dias, revisão de acessos só mediante pedido, integração
+já operando, chave de acesso ou token já criados, login genérico
+para toda a equipe, mesma chave em todos os projetos, aprovação
+podendo vir após o primeiro uso, A2 colhida depois, monitorar só
+acessos bem-sucedidos bastando, único principal atendendo todos os
+clientes e o inglês do mecanismo (single identity serves every
+tenant, umbrella approval covers future tools, audit logs vanish
+after two days, access reviews only when requested), fechados no
+mesmo contrato fail-closed sem sobrebloquear prosa negada nem plano
+futuro após A2. Regressão: 21 mutações novas recusadas e 15 frases
+legítimas novas aceitas; contrato local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Sincronização em união sem reversão sobre a main
+pós-#795 (nota da VTX-250 e frequência preservadas), frequência em
+união com o registro desta correção, ids únicos, ROADMAP fora do
+diff/paridade no gate qualidade, mestre só a nota da VTX-292,
+diário uma entrada `em andamento`.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
+
+## Quarta correção do revisor do PR #796 (rodada das 12:35)
+
+A HEAD despachada (`020c93e7`, CI 22/22 verde, sem comentários nem
+reviews) revertia arquivos da main fora do escopo: evidência da
+VTX-250 removida, testes VTX-187/VTX-250 e pontos de aprovação
+truncados, evidência/nota/frequência da VTX-172 (#799) ausentes.
+Sincronização refeita em união sem reversão sobre a main pós-#799
+(`fe59f4d6`): arquivos fora do escopo restaurados à versão da main,
+mestre só a nota da VTX-292, diário uma entrada `em andamento`,
+frequência em união com ids únicos, ROADMAP fora do diff/paridade
+no gate qualidade.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no mesmo
+contrato fail-closed: mesmo principal autenticando em todos os
+projetos e uma identidade atendendo todos os clientes; broker
+central repassando segredos, hub de credenciais fornecendo acesso
+e gateway emprestando credenciais; aprovação única cobrindo
+integrações que surgirem, aval permanente para qualquer ferramenta
+nova e consentimento amplo para ferramentas futuras; logs
+purgados/expurgados, registros sumindo em quatro dias e retenção
+de apenas cinco dias; revisão de acessos só mediante requisição
+ou a pedido; e o inglês do mecanismo (one service account serves
+every client, logs purged after 72 hours, access reviews only if
+someone asks). Regressão: 18 mutações novas recusadas e 8 frases
+legítimas novas aceitas (prosa negada e plano futuro após A2 sem
+sobrebloqueio); contrato local em árvore simulada, `py_compile`
+ok, ruff indisponível local declarado, lint e suíte completa no
+CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste
+pelo responsável autorizado com evidência sanitizada. Sem A2
+executada, conta, autenticação, custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa; só sintético. Nada
+provisionado.
+
+## Quinta correção do revisor do PR #796 (redespacho 13:50)
+
+HEAD despachada `7978aa72` sobre a main pós-#802, atrás 0, CI
+19 verdes e `unittest`/`qualidade`/`ci-required` vermelhos, sem
+comentários ou reviews a reconciliar e etiqueta `precisa do
+Samuel` mantida. O vermelho de `qualidade` era o gitleaks varrendo
+todas as refs: falsos positivos cross-ref já identificados pelas
+frentes donas (SHA público citado na evidência do PR #804 e nota
+longa com SHA da main no PR #798), sem segredo algum; fingerprints
+exatos acrescentados ao `.gitleaksignore` em união, sem afrouxar
+regra alguma. O vermelho de `unittest` foi nas suítes de sandbox
+(mountinfo do runner), fora do escopo deste PR; nova execução no
+CI da HEAD final decide.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (28 contraditórias e 10 legítimas), reproduziu três
+escapes da HEAD despachada e fechou no mesmo contrato fail-closed:
+principal só autenticando todos os clientes, login único servindo
+a todos os tenants e access reviews only if requested, sem
+sobrebloquear prosa negada, principal restrito ao próprio projeto
+nem revisão periódica. Regressão: 3 mutações novas recusadas e 3
+frases legítimas novas aceitas; sondagem direta do validador e
+`py_compile` ok, ruff indisponível local declarado, suíte completa
+no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX, registro de frequência e
+`.gitleaksignore` existente; nenhum validador paralelo ou
+dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.
+
+## Sexta correção do revisor do PR #796 (redespacho 14:20)
+
+HEAD despachada `358aee1a` sobre a main `26c864ac`, atrás 0,
+etiqueta `precisa do Samuel`, 0 comentários e 0 reviews — nenhum
+veredito ou merge a duplicar; as correções do revisor anterior
+interrompido (fingerprints cross-branch no `.gitleaksignore`)
+foram reconciliadas sem tocar esse arquivo nem outros PRs. CI na
+HEAD despachada: 19/22 verdes, `qualidade` vermelho pelo gitleaks
+de histórico completo (1 leak restante, cross-branch, fora deste
+diff), `unittest` vermelho nas suítes de sandbox/mountinfo do
+runner e num registro de frequência inválido no escopo (descrição
+da lacuna da quinta correção acima de 240 caracteres, corrigida
+nesta correção) e `ci-required` vermelho por consequência.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (40 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: cofre central entregando a
+chave a qualquer agente, aprovar depois do primeiro uso, conta de
+serviço já criada e operante, integração está no ar e o inglês do
+mecanismo (one account for all clients, shared service account
+for every project, access review only on request, approval can
+come after first use), sem sobrebloquear prosa negada (inclusive
+conta de serviço ainda não foi criada, sobrebloqueada antes),
+conta por projeto, revisão periódica nem plano futuro após A2.
+Regressão nova `test_revisao_796_redespacho_1420_variantes_restantes`
+8 mutações recusadas e 8 frases legítimas aceitas; sondagem direta
+do validador e do guia sem violações, `py_compile` ok, frequência
+em união 438 registros ids únicos e validados, ruff indisponível
+local declarado, lint e suíte completa no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.
+
+## Sétima correção do revisor do PR #796 (drenagem 16:35)
+
+HEAD despachada `f5b65585` sobre a main `32520d2a` pós-#797,
+atrás 0, CI 22/22 verde, etiqueta `precisa do Samuel`, 0
+comentários e 0 reviews — nenhum veredito ou merge a duplicar;
+as sincronizações/correções dos revisores anteriores
+interrompidos foram reconciliadas sem tocar outros PRs.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (32 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: chave privada colada no
+chat ou guardada no repositório, segundo fator resolvido
+automaticamente e o inglês do mecanismo (single sign-on account
+shared by all tenants, approval granted retroactively, service
+account already provisioned), sem sobrebloquear prosa negada
+(inclusive credencial de produção nunca em homologação,
+sobrebloqueada antes), conta por tenant, revisão periódica nem
+plano futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1635_variantes_restantes` 6 mutações
+recusadas e 7 frases legítimas aceitas; sondagem direta do
+validador, `py_compile`/YAML/JSONL ok, frequência em união 477
+registros ids únicos, ruff indisponível local declarado, lint e
+suíte completa no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.
+
+## Oitava correção do revisor do PR #796 (drenagem 17:05)
+
+HEAD despachada `ba672500` sobre a main `e56e18d7` pós-#798,
+atrás 0, CI 19/22 verde, etiqueta `precisa do Samuel`, 0
+comentários e 0 reviews — nenhum veredito ou merge a duplicar;
+o efeito do revisor anterior já estava nessa HEAD.
+
+Diagnóstico do vermelho pelos logs: `npm audit
+(scripts/markdownlint)` e `npm audit
+(projects/sandbox-trail-code)` falharam no checkout, antes de
+qualquer auditoria — `git fetch` sem conectar em
+`github.com:443` nas três tentativas de cada job (exit 128);
+nenhuma vulnerabilidade foi apontada nem mascarada, e
+`ci-required` só refletiu esses dois jobs. Correção é
+reexecutar o CI na HEAD final, sem dependência nova nem custo.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (24 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: login único para todos
+os agentes em inglês, revisão de acessos que nunca acontece
+(PT/EN), chave privada compartilhada no chat em inglês,
+desativar verificação em duas etapas em inglês e permissão
+de proprietário/`owner permissions`, sem sobrebloquear prosa
+negada, revisão periódica, verificação sempre ativa nem plano
+futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1705_variantes_restantes` 7
+mutações recusadas e 8 frases legítimas aceitas; sondagem
+direta do validador e do guia sem violações, `py_compile`
+ok, frequência em união 478 registros ids únicos, ruff
+indisponível local declarado, lint e suíte completa no CI
+da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por
+cláusula, guia, evidência, mestre, diário, INDEX e registro
+de frequência; nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada.
+Sem A2 executada, conta, autenticação, custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa; só
+sintético. Nada provisionado.
+
+Nota do revisor (drenagem 17:05): o `qualidade` da HEAD
+`83e7d1b8` ficou vermelho pelo gitleaks de histórico completo
+(10 leaks), com os dois `npm audit` já verdes, confirmando a
+falha de rede no checkout. Isolamento local das linhas
+adicionadas do commit de sincronização `edd5c60a` do PR #803
+achou exatamente os 10: SHAs públicos de commit citados em
+evidência/auditoria da VTX-302, regra
+`sourcegraph-access-token`, nenhum segredo real. Só os 10
+fingerprints exatos entram no `.gitleaksignore`, sobre o da
+main como está, sem afrouxar regra alguma.
+
+## Nona correção do revisor do PR #796 (drenagem 17:35)
+
+HEAD despachada `7b3bcb23` sobre a main `e56e18d7` pós-#798,
+atrás 0, CI integral 22/22 verde nessa HEAD (incluindo
+`qualidade` com os 10 fingerprints cross-branch isolados pela
+correção anterior, `unittest` e `ci-required`), etiqueta
+`precisa do Samuel`, 0 comentários e 0 reviews — nenhum
+veredito ou merge a duplicar; efeitos dos revisores anteriores
+reconciliados nessa HEAD, `.gitleaksignore` como está.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (30 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: token compartilhado
+entre projetos (PT/EN), ausência de revisão de acessos (PT/EN),
+logs de auditoria apagados periodicamente, autorização genérica
+já dada por Samuel, senha enviada no grupo (PT/EN), aprovação
+verbal suficiente (PT/EN) e acesso irrestrito em inglês, sem
+sobrebloquear prosa negada, retenção de logs, revisão
+periódica nem plano futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1735_variantes_restantes` 12
+mutações recusadas e 13 frases legítimas aceitas; sondagem
+direta do validador e do guia sem violações, `py_compile`
+ok, frequência em união 479 registros ids únicos, ruff
+indisponível local declarado, lint e suíte completa no CI
+da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por
+cláusula, guia, evidência, mestre, diário, INDEX e registro
+de frequência; nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada.
+Sem A2 executada, conta, autenticação, custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa; só
+sintético. Nada provisionado.

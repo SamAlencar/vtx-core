@@ -87,6 +87,144 @@ qualquer com ``href``/``*schema=`` e meta de destino
 ``audio``/``video``/``link``/``sameAs``/``license``/
 ``canonical``/``mainEntityOfPage``/``DC.*``, sem bloquear
 meta de descrição/palavras-chave/tipo nem ``<?xml?>``.
+O follow-up da rodada das 09:05 fechou variantes restantes
+do mesmo mecanismo: meta de destino de esquema
+(``mainEntity``/``subjectOf``/``citation``/``isBasedOn``/
+``archivedAt``/``exampleOfWork``/``workExample``/
+``isPartOf``/``hasPart``/``mentions``/``identifier``/
+``parentItem``), ``msapplication-task`` e
+``apple-itunes-app``, meta com prefixo de destino
+(``dc:source``/``dc:relation``/``dc:identifier``,
+``music:song``/``album``, ``video:movie``/``series``),
+destino RDFa/microdado fora de ``meta`` (``property``/
+``itemprop`` com ``content`` em qualquer elemento e
+``<data itemprop=... value=...>``), instrução de
+processamento com ``url``/``uri``/``location``/``source``
+e SMIL mirando ``ping``/``handler``, sem bloquear meta de
+autor/descrição/título/tipo/seção, ``msapplication-window``,
+RDFa de título, microdado de autor/SKU nem ``<data>`` comum.
+A revisão corretora independente do PR #788 fechou variantes
+restantes do mesmo mecanismo: valor de ``property``/
+``itemprop``/``name`` com vários tokens ou espaço inicial
+(``og:title og:image``, ``name image``), propriedade de
+destino restante (``seeAlso``/``about``/``isDefinedBy``,
+``foaf:homepage``/``depiction``/``page``, ``dc:coverage``,
+``schema:about``), portador de valor de microdado
+(``time`` com ``datetime``, ``meter``/``progress``/``input``
+com ``value``, ``data`` com namespace ou prefixo com
+sublinhado, elemento com sublinhado), ``http-equiv``
+``Link``/``Content-Location`` e instrução de processamento
+com ``target``/``file``/``path``/``link``, sem bloquear
+valor multi-token legítimo, data de publicação, avaliação,
+``Content-Type``, ``foaf:name`` nem SKU. A continuação da
+revisão (rodada das 11:35) fechou ainda ``location``/
+``distribution``/``coverage``/``monetization`` de esquema,
+recurso Dublin Core (``dc:hasPart``, ``dcterms:replaces`` e
+afins), ``foaf:*Homepage``, ``http-equiv``
+``Content-Security-Policy``/``P3P``/``Report-To``, instrução
+de processamento com ``systemId``/``publicId``/``base``/
+``ref``/``include``/``import``/``document`` e SMIL mirando
+``content``/``datetime``, sem bloquear nome de entidade
+(``provider``/``author``), localidade, ``Cache-Control`` nem
+``itemid``/``vocab``. O redespacho da revisão (rodada das
+12:05) fechou ainda a forma prefixada das palavras de destino
+(``schema:mainEntity``/``citation``/``media``/``thumbnail``/
+``photo``/``screenshot``/``mentions``/``archivedAt``/
+``encoding``, ``foaf:thumbnail``/``img``), relação de destino
+sem prefixo (``partOfSeries``/``memberOf``/``inAlbum``/
+``conformsTo``/``replaces``/``requires``/``references``/
+``isReplacedBy``), nome de destino (``webhook``/``callback``/
+``redirect``/``endpoint``/``destination``), RDFa ``rel``/``rev``
+com ``content``/``value``, ``http-equiv``
+``Reporting-Endpoints``, instrução de processamento com
+atributo de destino restante (``destination``/``endpoint``/
+``resource``/``data``/``action``/``manifest``/``srcset``/
+``ping`` e afins) e SMIL com namespace ou mirando ``srcset``,
+sem bloquear ``schema:name``/``description``, ``dc:title``,
+``rel="author"``, SMIL de opacidade com namespace,
+``participant`` nem ``department``. O redespacho da revisão
+(rodada das 12:35) fechou ainda separador restante entre
+tokens de ``property``/``itemprop``/``name``/``rel``/``rev``
+(``og:title,og:image``, ``name;image``, ``name/image`` e
+prefixo ``.og:image``/``/og:image``), dois-pontos codificado
+como entidade no valor (``og&#58;image``, ``og&colon;image``),
+destino restante (``target``/``potentialAction``,
+``twitter:site``/``creator``, ``al:android:package``),
+``http-equiv`` de relatório/cookie (``Set-Cookie``,
+``Expect-CT``, ``Public-Key-Pins``, ``NEL``), instrução de
+processamento com ``catalog``/``stylesheet`` e SMIL com
+elemento hifenizado (``svg-animate``) ou mirando manipulador
+de evento (``attributeName="onclick"``), sem bloquear
+``og:title,og:description``, ``og:site_name``,
+``Content-Type``, ``Cache-Control`` nem SMIL de opacidade.
+O redespacho da rodada das 13:50 fechou ainda separador
+restante entre tokens (``nome+image``, ``nome#image`` e
+prefixo ``+og:image``), ``http-equiv`` de origem/serviço
+alternativo (``Alt-Svc``, ``Access-Control-Allow-Origin``,
+``Timing-Allow-Origin``, ``Permissions-Policy``), instrução
+de processamento com ``host``/``origin``/``server``/``feed``/
+``service``/``remote``/``proxy``/``mirror``/``upstream``/
+``address``, relação de esquema restante
+(``isRelatedTo``/``isSimilarTo``/``additionalType``/
+``parentOrganization``/``subOrganization``/``successorOf``/
+``predecessorOf``) e ``fb:app_id``/``twitter:domain``, sem
+bloquear ``nome+descricao``, ``og:title+og:description``,
+``X-Content-Type-Options``, ``Referrer-Policy``, marca nem
+``twitter:card``. O redespacho da rodada das 14:20 fechou
+ainda separador restante entre tokens (``nome^image``,
+``nome&image``, ``nome$image`` e prefixo ``^og:image``),
+``http-equiv`` de política/origem restante
+(``Document-Policy``, ``Clear-Site-Data``,
+``Cross-Origin-*-Policy``, ``Service-Worker-Allowed``,
+``Origin-Agent-Cluster``), instrução de processamento com
+``domain``/``site``/``portal``/``gateway``/``notify``/
+``issuer``/``audience``/``subscriber``, relação
+``translationOfWork``/``workTranslation`` e identificador
+``fb:pages``/``fb:admins``/``al:ios:app_store_id``, sem
+bloquear ``nome^descricao``, ``Content-Language``,
+``X-UA-Compatible``, avaliação, patrocinador nem
+``twitter:card``. A drenagem pós-gitleaks (PR #805
+mesclado) fechou ainda instrução de processamento com
+``return``/``reply``/``recipient`` e identificador
+``fb:profile_id``/``twitter:site:id``/``creator:id``, sem
+bloquear ``profile:first_name``, ``Cache-Control``,
+``Referrer-Policy`` nem ``twitter:card``. O redespacho da
+rodada das 17:05 (drenagem) fechou ainda separador
+tipográfico restante (aspas angulares/tipográficas,
+reticências, adaga, seção, parágrafo e largura total
+restante), ``http-equiv`` de política restante
+(``X-DNS-Prefetch-Control``/``X-XSS-Protection``/
+``X-Permitted-Cross-Domain-Policies``/``X-Robots-Tag``/
+``Content-Disposition``/``WWW-Authenticate``/
+``Proxy-Authenticate``/``Set-Cookie2``/``Frame-Options``),
+instrução de processamento com ação/destino restante
+(``form``/``submit``/``upload``/``download``/``fetch``/
+``connect``/``subscribe``/``publish``/``forward``/
+``relay``/``bridge``/``broker``) e meta de geo/
+identificador (``geo``/``address``/``openingHours``/
+``latitude``/``longitude``/``postalCode``/
+``streetAddress``/``hasMenu``/``isbn``/``issn``/``doi``/
+``gtin``, inclusive prefixado), sem bloquear
+``nome\u00abdescricao``, ``geography``, ``doing``,
+``addressLocality`` nem ``X-Content-Type-Options``.
+O redespacho
+da rodada das 16:35 (drenagem) fechou ainda separador
+tipográfico/de largura total entre tokens
+(``nome·image``, ``nome•image``, ``nome—image``,
+dois-pontos de largura total, crase e ``<``/``>``), ``http-equiv``
+``Onion-Location``/``Feature-Policy``/
+``Strict-Transport-Security``/``X-Frame-Options``/
+``Access-Control-Allow-*``/``Origin-Trial``, instrução
+de processamento com ``route``/``channel``/``queue``/
+``topic``/``stream``/``socket``/``connection``/
+``listener``/``consumer``/``checkout``/``payment``/
+``login``/``account`` e meta de mapa/reserva/contato
+(``hasMap``/``map``/``contactPoint``/``booking``/
+``offers``/``breadcrumb``/``webPage``/
+``containedInPlace``/``venue``/``telephone``/``email``),
+sem bloquear ``nome·descricao``, ``default-style``,
+``Content-Type``/``Content-Language``, avaliação,
+patrocinador nem autor/descrição.
 """
 from __future__ import annotations
 
@@ -282,6 +420,65 @@ _LINK_REFERENCIA = re.compile(
 # destino (cor, cursor comum), ``content:attr()`` comum, SMIL
 # de opacidade/transform, ``xml:lang``, meta de descrição e
 # citação em ``title``/``data-``/``aria-`` seguem permitidos.
+# Destino de esquema fora de ``meta`` também falha: RDFa/
+# microdado (``property``/``itemprop`` de destino com
+# ``content`` em qualquer elemento, ``<data>`` com
+# ``value``), meta ``mainEntity``/``citation``/afins,
+# ``msapplication-task``, ``apple-itunes-app``, prefixo
+# ``dc:source``/``music:song``/``video:movie``, instrução
+# de processamento com ``url``/``uri``/``location``/
+# ``source`` e SMIL mirando ``ping``/``handler``.
+# A revisão do PR #788 também fecha valor multi-token ou com
+# espaço inicial, ``seeAlso``/``about``/``isDefinedBy``/
+# ``foaf:homepage``/``depiction``/``page``/``dc:coverage``,
+# portador ``time``/``meter``/``progress``/``input`` e
+# ``data`` com namespace/prefixo, elemento com sublinhado,
+# ``http-equiv`` ``Link``/``Content-Location`` e instrução
+# de processamento com ``target``/``file``/``path``/``link``.
+# A continuação da revisão fecha ``location``/``distribution``/
+# ``coverage``/``monetization``, recurso Dublin Core
+# (``hasPart``/``replaces``/``requires``/``conformsTo``),
+# ``foaf:*Homepage``, ``http-equiv`` de política com destino
+# (``Content-Security-Policy``/``P3P``/``Report-To``), PI com
+# ``systemId``/``base``/``include``/``import``/``document`` e
+# SMIL mirando ``content``/``datetime``. O redespacho fecha a forma
+# prefixada das palavras de destino (``schema:mainEntity``/
+# ``media``/``thumbnail``/``encoding``, ``foaf:img``), relação
+# sem prefixo (``partOfSeries``/``conformsTo``/``replaces``),
+# nome de destino (``webhook``/``endpoint``/``destination``),
+# RDFa ``rel``/``rev``, ``http-equiv`` ``Reporting-Endpoints``,
+# PI com atributo de destino restante e SMIL com namespace
+# ou mirando ``srcset``.
+# O redespacho das 12:35 fecha separador , ; | / entre tokens
+# e prefixo . ou / no valor, dois-pontos como entidade
+# (``og&#58;image``), ``target``/``potentialAction``,
+# ``twitter:site``/``creator``, ``al:android:package``,
+# ``http-equiv`` ``Set-Cookie``/``Expect-CT``/
+# ``Public-Key-Pins``/``NEL``, PI ``catalog``/``stylesheet``
+# e SMIL hifenizado ou mirando ``on*``.
+# O redespacho das 13:50 fecha separador restante entre
+# tokens e prefixo, ``http-equiv`` de origem, PI com
+# ``host``/``origin`` e afins, relação de esquema restante
+# e ``fb:app_id``/``twitter:domain``.
+# O redespacho das 14:20 fecha separador ^ & $ entre tokens
+# e prefixo, ``http-equiv`` de política/origem restante, PI
+# com ``domain``/``site`` e afins, relação de tradução e
+# ``fb:pages``/``fb:admins``/``al:ios:app_store_id``.
+# A drenagem pós-gitleaks fecha PI ``return``/``reply``/
+# ``recipient`` e ``fb:profile_id``/``twitter:site:id``.
+# O redespacho das 16:35 fecha separador tipográfico/
+# largura total, ``http-equiv`` de localização/política
+# restante, PI com rota/canal e afins e meta de mapa/
+# reserva/contato, sem bloquear ``default-style``.
+# O redespacho das 17:05 fecha separador tipográfico
+# restante, ``http-equiv`` de política restante, PI com
+# ação/destino restante e meta de geo/identificador,
+# sem bloquear ``addressLocality``/``geography``.
+# A drenagem das 18:20 fecha separador tipográfico/
+# largura total restante, ``http-equiv`` de autenticação/
+# proxy/origem restante, PI com destino/credencial
+# restante e meta de vínculo/lugar restante, sem
+# bloquear ``placeholder``/``Vary``/``Retry-After``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -291,12 +488,12 @@ _LINK_HTML = re.compile(
     r"|pluginspage|pluginurl|object"
     r"|(?<!data-)(?<!aria-)(?:resource|backgroundimage))\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
+    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location|content-security-policy|p3p|report-to|reporting-endpoints|set-cookie|expect-ct|public-key-pins|nel|alt-svc|access-control-allow-origin|timing-allow-origin|permissions-policy|document-policy|clear-site-data|cross-origin-(?:opener|embedder|resource)-policy|service-worker-allowed|origin-agent-cluster|onion-location|feature-policy|strict-transport-security|x-frame-options|access-control-allow-[a-z-]+|origin-trial|x-dns-prefetch-control|x-xss-protection|x-permitted-cross-domain-policies|x-robots-tag|content-disposition|www-authenticate|proxy-authenticate|set-cookie2|frame-options|authentication-info|proxy-authentication-info|sec-websocket-(?:accept|protocol|extensions|key|version)|upgrade|via|forwarded|x-forwarded-[a-z-]+|x-real-ip|x-original-url|x-rewrite-url|authorization|cookie|host|origin|referer)\b"
     r"|<\s*script\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/]on[a-z]+\s*="
     r"|<\s*param\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bvalue\s*="
-    r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
+    r"|<\s*(?:[a-z][a-z0-9.-]*[:-])?(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\battributename\s*=\s*[\"']?\s*"
     r"(?:xml:base|(?:[a-z][a-z0-9.-]*:)?(?:href|src|poster|data"
@@ -304,8 +501,8 @@ _LINK_HTML = re.compile(
     r"|archive|classid|code|manifest|profile|dynsrc|lowsrc"
     r"|usemap|srcdoc|icon|imagesrcset|attributionsrc"
     r"|definitionurl|altimg|pluginspage|pluginurl|object|value"
-    r"|resource|backgroundimage))(?=[\"'\s/>]|$)"
-    r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
+    r"|resource|backgroundimage|ping|handler|content|datetime|srcset|on[a-z]+))(?=[\"'\s/>]|$)"
+    r"|<\s*(?:[a-z][a-z0-9.-]*[:-])?(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
     r"(?:\"[^\"]*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|-?[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
@@ -322,37 +519,91 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|[a-z]*schema)\s*="
-    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|return|reply|recipient|route|channel|queue|topic|stream|socket|connection|listener|consumer|checkout|payment|login|account|form|submit|upload|download|fetch|connect|subscribe|publish|forward|relay|bridge|broker|canonical|permalink|auth|token|credential|session|cookie|protocol|scheme|query|fragment|email|mailto|telephone|phone|contact|wallet|order|invoice|[a-z]*schema)\s*="
+    r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]+)*"
+    r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage)[a-z:_-]*"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z:_-]*"
+    r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
-    r"|sameas|license|canonical|ofpage)[a-z0-9_-]*"
-    r"|thumbnail|photo"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z0-9_-]*"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
+    r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
-    r"(?:badge|notification|config)"
+    r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
-    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]+)*"
+    r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage)[a-z:_-]*"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z:_-]*"
+    r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
-    r"|sameas|license|canonical|ofpage)[a-z0-9_-]*"
-    r"|thumbnail|photo"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z0-9_-]*"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
+    r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
-    r"(?:badge|notification|config)"
+    r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b"
+    r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
+    r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]+)*"
+    r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director|link|license"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z:_-]*"
+    r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
+    r"|(?:dc|dcterms)\.[a-z][a-z-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot|audio|video|link"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z0-9_-]*"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
+    r"|depiction|coverage)\b[\"']?"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\b(?:value|datetime)\s*="
+    r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
+    r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:value|datetime)\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c\u00ab\u00bb\u2039\u203a\u201c\u201d\u2018\u2019\u2026\u2020\u00a7\u00b6\uff3c\uff0d\uff3f\uff5e\u201a\u201e\u2030\u2032\u2033\u00a1\u00bf\u00d7\u00f7\u2192\u00b0\u00ac\u00a6\u2010\u2011\u2012\u2015\uff0b\uff1f\uff20\uff05\uff03]+)*"
+    r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director|link|license"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z:_-]*"
+    r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
+    r"|(?:dc|dcterms)\.[a-z][a-z-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot|audio|video|link"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email|geo(?![a-z])|address(?![a-z0-9_-])|openinghours|latitude|longitude|postalcode|streetaddress|alumniof|worksfor|affiliation|birthplace|deathplace|place(?![a-z])|hasmenu|isbn(?![a-z])|issn(?![a-z])|doi(?![a-z])|gtin(?![a-z]))[a-z0-9_-]*"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
+    r"|depiction|coverage)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|-?[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
     r"|(?m:(?:^|>|[\[;])[ \t]*<!\s*"
@@ -1071,6 +1322,405 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta name="DC.identifier" content="../fora">\n',
             '<meta content="../fora" '
             'name="dcterms.relation">\n',
+            '<meta itemprop="mainEntity" content="../fora">\n',
+            '<meta content="../fora" '
+            'itemprop="subjectOf">\n',
+            '<meta itemprop="citation" content="../fora">\n',
+            '<meta itemprop="isBasedOn" content="../fora">\n',
+            '<meta itemprop="archivedAt" content="../fora">\n',
+            '<meta itemprop="exampleOfWork" '
+            'content="../fora">\n',
+            '<meta itemprop="workExample" content="../fora">\n',
+            '<meta itemprop="isPartOf" content="../fora">\n',
+            '<meta itemprop="hasPart" content="../fora">\n',
+            '<meta itemprop="mentions" content="../fora">\n',
+            '<meta itemprop="identifier" content="../fora">\n',
+            '<meta itemprop="parentItem" content="../fora">\n',
+            '<meta name="msapplication-task" '
+            'content="name=x;action-uri=../fora">\n',
+            '<meta name="apple-itunes-app" '
+            'content="app-id=1, app-argument=../fora">\n',
+            '<meta name="dc:source" content="../fora">\n',
+            '<meta name="dc:relation" content="../fora">\n',
+            '<meta name="dc:identifier" content="../fora">\n',
+            '<meta property="music:song" content="../fora">\n',
+            '<meta property="music:album" content="../fora">\n',
+            '<meta property="video:movie" content="../fora">\n',
+            '<meta property="video:series" content="../fora">\n',
+            '<div property="og:image" '
+            'content="../fora.png">x</div>',
+            '<div content="../fora.png" '
+            'property="og:image">x</div>',
+            '<span itemprop="image" '
+            'content="../fora.png">x</span>',
+            '<data itemprop="url" value="../fora">x</data>',
+            '<data value="../fora" itemprop="url">x</data>',
+            '<?qualquer url="../fora"?>\n',
+            '<?qualquer uri="../fora"?>\n',
+            '<?qualquer location="../fora"?>\n',
+            '<?qualquer source="../fora"?>\n',
+            '<svg><a><set attributeName="ping" '
+            'to="../fora"/></a></svg>',
+            '<svg><set attributeName="handler" '
+            'to="../fora"/></svg>',
+            '<div property="og:title og:image" content="../fora.png">x</div>',
+            '<span itemprop="name image" content="../fora.png">x</span>',
+            '<span itemprop="author url" content="../fora">x</span>',
+            '<div property=" og:image" content="../fora.png">x</div>',
+            '<div content="../fora.png" property="og:title og:image">x</div>',
+            '<data itemprop="name url" value="../fora">x</data>',
+            '<data value="../fora" itemprop="name url">x</data>',
+            '<meta name="description dc:source" content="../fora">',
+            '<meta itemprop="seeAlso" content="../fora">',
+            '<meta itemprop="about" content="../fora">',
+            '<meta itemprop="isDefinedBy" content="../fora">',
+            '<div property="foaf:homepage" content="../fora">x</div>',
+            '<div property="foaf:depiction" content="../fora">x</div>',
+            '<div property="foaf:page" content="../fora">x</div>',
+            '<meta name="dc:coverage" content="../fora">',
+            '<meta property="schema:about" content="../fora">',
+            '<data itemprop="about" value="../fora">x</data>',
+            '<time itemprop="url" datetime="../fora">x</time>',
+            '<meter itemprop="url" value="1">x</meter>',
+            '<progress itemprop="image" value="1">x</progress>',
+            '<input itemprop="url" value="../fora">',
+            '<meta http-equiv="Link" content="../fora">',
+            '<meta http-equiv="Content-Location" content="../fora">',
+            '<?qualquer target="../fora"?>',
+            '<?qualquer file="../fora"?>',
+            '<?qualquer path="../fora"?>',
+            '<?qualquer link="../fora"?>',
+            '<meu_meta property="og:image" content="../fora.png">x</meu_meta>',
+            '<meu_data itemprop="url" value="../fora">x</meu_data>',
+            '<div itemprop="location" content="../fora">x</div>',
+            '<div itemprop="distribution" content="../fora">x</div>',
+            '<data itemprop="location" value="../fora">x</data>',
+            '<div property="schema:location" content="../fora">x</div>',
+            '<div itemprop="spatialCoverage" content="../fora">x</div>',
+            '<meta name="monetization" content="$exemplo">',
+            '<div property="dc:hasPart" content="../fora">x</div>',
+            '<div property="dcterms:replaces" content="../fora">x</div>',
+            '<div property="dcterms:requires" content="../fora">x</div>',
+            '<div property="foaf:workplaceHomepage" '
+            'content="../fora">x</div>',
+            '<meta property=":og:image" content="../fora">',
+            '<meta http-equiv="Content-Security-Policy" '
+            'content="report-uri ../fora">',
+            '<meta http-equiv="P3P" content="policyref=../fora">',
+            '<meta http-equiv="Report-To" content="../fora">',
+            '<?qualquer systemId="../fora"?>',
+            '<?qualquer publicId="../fora"?>',
+            '<?qualquer base="../fora"?>',
+            '<?qualquer ref="../fora"?>',
+            '<?qualquer include="../fora"?>',
+            '<?qualquer import="../fora"?>',
+            '<?qualquer document="../fora"?>',
+            '<svg><set attributeName="content" to="../fora"/></svg>',
+            '<svg><set attributeName="datetime" to="../fora"/></svg>',
+            '<meta property="schema:mainEntity" content="../fora">',
+            '<meta property="schema:citation" content="../fora">',
+            '<meta property="schema:media" content="../fora">',
+            '<meta property="schema:thumbnail" content="../fora">',
+            '<meta property="schema:photo" content="../fora">',
+            '<meta property="schema:screenshot" content="../fora">',
+            '<meta property="schema:mentions" content="../fora">',
+            '<meta property="schema:archivedAt" content="../fora">',
+            '<meta property="schema:encoding" content="../fora">',
+            '<div property="foaf:thumbnail" content="../fora">x</div>',
+            '<div property="foaf:img" content="../fora">x</div>',
+            '<meta name="partOfSeries" content="../fora">',
+            '<meta name="memberOf" content="../fora">',
+            '<meta name="inAlbum" content="../fora">',
+            '<meta name="conformsTo" content="../fora">',
+            '<meta name="replaces" content="../fora">',
+            '<meta name="requires" content="../fora">',
+            '<meta name="references" content="../fora">',
+            '<meta name="isReplacedBy" content="../fora">',
+            '<meta name="webhook" content="../fora">',
+            '<meta name="callback" content="../fora">',
+            '<meta name="redirect" content="../fora">',
+            '<meta name="endpoint" content="../fora">',
+            '<meta name="destination" content="../fora">',
+            '<meta http-equiv="Reporting-Endpoints" content="../fora">',
+            '<?qualquer destination="../fora"?>',
+            '<?qualquer endpoint="../fora"?>',
+            '<?qualquer resource="../fora"?>',
+            '<?qualquer data="../fora"?>',
+            '<?qualquer action="../fora"?>',
+            '<?qualquer manifest="../fora"?>',
+            '<?qualquer srcset="../fora"?>',
+            '<?qualquer ping="../fora"?>',
+            '<svg><animate attributeName="srcset" values="../fora"/></svg>',
+            '<svg:animate attributeName="href" values="../fora"/>',
+            '<x:set attributeName="href" to="../fora"/>',
+            '<span rel="og:image" content="../fora">x</span>',
+            '<span rev="schema:image" content="../fora">x</span>',
+            '<data itemprop="schema:mainEntity" value="../fora">x</data>',
+            '<div property="og:title,og:image" content="../fora.png">x</div>',
+            '<div property="og:title;og:image" content="../fora.png">x</div>',
+            '<span itemprop="name|image" content="../fora.png">x</span>',
+            '<span itemprop="name/image" content="../fora.png">x</span>',
+            '<div property=".og:image" content="../fora.png">x</div>',
+            '<div property="/og:image" content="../fora.png">x</div>',
+            '<div content="../fora.png" property="og:title,og:image">x</div>',
+            '<data itemprop="name,url" value="../fora">x</data>',
+            '<meta property="og&#58;image" content="../fora.png">',
+            '<meta property="og&colon;image" content="../fora.png">',
+            '<meta property="og&#x3a;image" content="../fora.png">',
+            '<meta itemprop="target" content="../fora">',
+            '<meta itemprop="potentialAction" content="../fora">',
+            '<meta property="schema:target" content="../fora">',
+            '<meta name="twitter:site" content="@exemplo">',
+            '<meta name="twitter:creator" content="@exemplo">',
+            '<meta property="al:android:package" content="com.exemplo">',
+            '<meta http-equiv="Set-Cookie" content="x=y">',
+            '<meta http-equiv="Expect-CT" content="report-uri=../fora">',
+            '<meta http-equiv="Public-Key-Pins" content="report-uri=../fora">',
+            '<meta http-equiv="NEL" content="../fora">',
+            '<?qualquer catalog="../fora"?>',
+            '<?qualquer stylesheet="../fora"?>',
+            '<svg-animate attributeName="href" to="../fora"></svg-animate>',
+            '<svg><rect><animate attributeName="onclick" to="x"/></rect></svg>',
+            '<svg><set attributeName="onload" to="x"/></svg>',
+            '<meta name="nome+image" content="../fora.png">',
+            '<meta name="nome#image" content="../fora.png">',
+            '<meta name="nome~image" content="../fora.png">',
+            '<meta name="nome*image" content="../fora.png">',
+            '<meta name="nome=image" content="../fora.png">',
+            '<meta name="nome@image" content="../fora.png">',
+            '<meta name="nome%image" content="../fora.png">',
+            '<meta name="nome!image" content="../fora.png">',
+            '<meta name="nome?image" content="../fora.png">',
+            '<meta name="nome(image" content="../fora.png">',
+            '<meta name="+og:image" content="../fora.png">',
+            '<meta name="#og:image" content="../fora.png">',
+            '<meta name="~og:image" content="../fora.png">',
+            '<meta name="*og:image" content="../fora.png">',
+            '<meta http-equiv="Alt-Svc" content="../fora">',
+            '<meta http-equiv="Access-Control-Allow-Origin" '
+            'content="../fora">',
+            '<meta http-equiv="Timing-Allow-Origin" '
+            'content="../fora">',
+            '<meta http-equiv="Permissions-Policy" '
+            'content="../fora">',
+            '<?qualquer host="../fora"?>',
+            '<?qualquer origin="../fora"?>',
+            '<?qualquer server="../fora"?>',
+            '<?qualquer feed="../fora"?>',
+            '<?qualquer service="../fora"?>',
+            '<?qualquer remote="../fora"?>',
+            '<?qualquer proxy="../fora"?>',
+            '<?qualquer mirror="../fora"?>',
+            '<?qualquer upstream="../fora"?>',
+            '<?qualquer address="../fora"?>',
+            '<span itemprop="isRelatedTo" '
+            'content="../fora">x</span>',
+            '<span itemprop="isSimilarTo" '
+            'content="../fora">x</span>',
+            '<span itemprop="additionalType" '
+            'content="../fora">x</span>',
+            '<span itemprop="parentOrganization" '
+            'content="../fora">x</span>',
+            '<span itemprop="subOrganization" '
+            'content="../fora">x</span>',
+            '<span itemprop="successorOf" '
+            'content="../fora">x</span>',
+            '<span itemprop="predecessorOf" '
+            'content="../fora">x</span>',
+            '<meta name="fb:app_id" content="exemplo">',
+            '<meta name="twitter:domain" content="exemplo">',
+            '<meta name="nome^image" content="../fora.png">',
+            '<meta name="nome&image" content="../fora.png">',
+            '<meta name="nome$image" content="../fora.png">',
+            '<meta name="^og:image" content="../fora.png">',
+            '<meta name="$og:image" content="../fora.png">',
+            '<meta http-equiv="Document-Policy" content="x">',
+            '<meta http-equiv="Clear-Site-Data" content="x">',
+            '<meta http-equiv="Cross-Origin-Opener-Policy" '
+            'content="x">',
+            '<meta http-equiv="Cross-Origin-Embedder-Policy" '
+            'content="x">',
+            '<meta http-equiv="Cross-Origin-Resource-Policy" '
+            'content="x">',
+            '<meta http-equiv="Service-Worker-Allowed" '
+            'content="../fora">',
+            '<meta http-equiv="Origin-Agent-Cluster" content="?1">',
+            '<?qualquer domain="../fora"?>',
+            '<?qualquer site="../fora"?>',
+            '<?qualquer portal="../fora"?>',
+            '<?qualquer gateway="../fora"?>',
+            '<?qualquer notify="../fora"?>',
+            '<?qualquer issuer="../fora"?>',
+            '<?qualquer audience="../fora"?>',
+            '<?qualquer subscriber="../fora"?>',
+            '<span itemprop="translationOfWork" '
+            'content="../fora">x</span>',
+            '<span itemprop="workTranslation" '
+            'content="../fora">x</span>',
+            '<meta name="fb:pages" content="123">',
+            '<meta name="fb:admins" content="123">',
+            '<meta property="al:ios:app_store_id" content="123">',
+            '<?qualquer return="../fora"?>',
+            '<?qualquer reply="../fora"?>',
+            '<?qualquer recipient="../fora"?>',
+            '<meta name="fb:profile_id" content="123">',
+            '<meta name="twitter:site:id" content="123">',
+            '<meta name="twitter:creator:id" content="123">',
+            '<meta name="nome`image" content="../fora.png">',
+            '<meta name="nome<image" content="../fora.png">',
+            '<meta name="nome>image" content="../fora.png">',
+            '<meta name="nome\u00b7image" content="../fora.png">',
+            '<meta name="nome\u2022image" content="../fora.png">',
+            '<meta name="nome\u2014image" content="../fora.png">',
+            '<meta name="nome\u2013image" content="../fora.png">',
+            '<meta property="og\uff1aimage" content="../fora.png">',
+            '<meta name="nome\uff0fimage" content="../fora.png">',
+            '<meta name="nome\uff5cimage" content="../fora.png">',
+            '<meta name="\u00b7og:image" content="../fora.png">',
+            '<data itemprop="nome\u00b7image" value="../fora.png">'
+            'x</data>',
+            '<meta content="../fora.png" name="nome\u00b7image">',
+            '<meta http-equiv="Onion-Location" content="../fora">',
+            '<meta http-equiv="Feature-Policy" content="x">',
+            '<meta http-equiv="Strict-Transport-Security" '
+            'content="x">',
+            '<meta http-equiv="X-Frame-Options" content="x">',
+            '<meta http-equiv="Access-Control-Allow-Credentials" '
+            'content="x">',
+            '<meta http-equiv="Origin-Trial" content="x">',
+            '<?qualquer route="../fora"?>',
+            '<?qualquer channel="../fora"?>',
+            '<?qualquer queue="../fora"?>',
+            '<?qualquer topic="../fora"?>',
+            '<?qualquer stream="../fora"?>',
+            '<?qualquer socket="../fora"?>',
+            '<?qualquer connection="../fora"?>',
+            '<?qualquer listener="../fora"?>',
+            '<?qualquer consumer="../fora"?>',
+            '<?qualquer checkout="../fora"?>',
+            '<?qualquer payment="../fora"?>',
+            '<?qualquer login="../fora"?>',
+            '<?qualquer account="../fora"?>',
+            '<span itemprop="hasMap" content="../fora">x</span>',
+            '<meta name="map" content="../fora">',
+            '<span itemprop="contactPoint" content="../fora">x</span>',
+            '<meta name="booking" content="../fora">',
+            '<span itemprop="offers" content="../fora">x</span>',
+            '<meta name="breadcrumb" content="../fora">',
+            '<meta name="webPage" content="../fora">',
+            '<span itemprop="containedInPlace" '
+            'content="../fora">x</span>',
+            '<meta name="venue" content="../fora">',
+            '<meta name="telephone" content="exemplo">',
+            '<meta name="email" content="exemplo">',
+            '<meta property="schema:hasMap" content="../fora">',
+            '<meta name="nome\u00abimage" content="../fora.png">',
+            '<meta name="nome\u00bbimage" content="../fora.png">',
+            '<meta name="nome\u2039image" content="../fora.png">',
+            '<meta name="nome\u203aimage" content="../fora.png">',
+            '<meta name="nome\u201cimage" content="../fora.png">',
+            '<meta name="nome\u201dimage" content="../fora.png">',
+            '<meta name="nome\u2018image" content="../fora.png">',
+            '<meta name="nome\u2019image" content="../fora.png">',
+            '<meta name="nome\u2026image" content="../fora.png">',
+            '<meta name="nome\u2020image" content="../fora.png">',
+            '<meta name="nome\u00a7image" content="../fora.png">',
+            '<meta name="nome\u00b6image" content="../fora.png">',
+            '<meta name="nome\uff3cimage" content="../fora.png">',
+            '<meta name="nome\uff0dimage" content="../fora.png">',
+            '<meta name="nome\uff3fimage" content="../fora.png">',
+            '<meta name="nome\uff5eimage" content="../fora.png">',
+            '<meta name="\u00abog:image" content="../fora.png">',
+            '<data itemprop="nome\u00abimage" value="../fora.png">'
+            'x</data>',
+            '<meta content="../fora.png" name="nome\u00abimage">',
+            '<meta http-equiv="X-DNS-Prefetch-Control" content="x">',
+            '<meta http-equiv="X-XSS-Protection" content="x">',
+            '<meta http-equiv="X-Permitted-Cross-Domain-Policies" content="x">',
+            '<meta http-equiv="X-Robots-Tag" content="x">',
+            '<meta http-equiv="Content-Disposition" content="x">',
+            '<meta http-equiv="WWW-Authenticate" content="x">',
+            '<meta http-equiv="Proxy-Authenticate" content="x">',
+            '<meta http-equiv="Set-Cookie2" content="x">',
+            '<meta http-equiv="Frame-Options" content="x">',
+            '<?qualquer form="../fora"?>',
+            '<?qualquer submit="../fora"?>',
+            '<?qualquer upload="../fora"?>',
+            '<?qualquer download="../fora"?>',
+            '<?qualquer fetch="../fora"?>',
+            '<?qualquer connect="../fora"?>',
+            '<?qualquer subscribe="../fora"?>',
+            '<?qualquer publish="../fora"?>',
+            '<?qualquer forward="../fora"?>',
+            '<?qualquer relay="../fora"?>',
+            '<?qualquer bridge="../fora"?>',
+            '<?qualquer broker="../fora"?>',
+            '<meta name="geo" content="../fora">',
+            '<meta name="address" content="../fora">',
+            '<meta name="openingHours" content="../fora">',
+            '<meta name="latitude" content="../fora">',
+            '<meta name="longitude" content="../fora">',
+            '<meta name="postalCode" content="../fora">',
+            '<meta name="streetAddress" content="../fora">',
+            '<meta name="hasMenu" content="../fora">',
+            '<meta name="isbn" content="../fora">',
+            '<meta name="issn" content="../fora">',
+            '<meta name="doi" content="../fora">',
+            '<meta name="gtin" content="../fora">',
+            '<meta property="schema:geo" content="../fora">',
+            '<meta property="schema:isbn" content="../fora">',
+            '<meta name="nome\u201aimage" content="../fora.png">',
+            '<meta name="nome\u201eimage" content="../fora.png">',
+            '<meta name="nome\u2030image" content="../fora.png">',
+            '<meta name="nome\u2032image" content="../fora.png">',
+            '<meta name="nome\u00a1image" content="../fora.png">',
+            '<meta name="nome\u00bfimage" content="../fora.png">',
+            '<meta name="nome\u00d7image" content="../fora.png">',
+            '<meta name="nome\u2192image" content="../fora.png">',
+            '<meta name="nome\uff0bimage" content="../fora.png">',
+            '<meta name="nome\uff20image" content="../fora.png">',
+            '<meta name="\u201aog:image" content="../fora.png">',
+            '<data itemprop="nome\u201aimage" value="../fora.png">'
+            'x</data>',
+            '<meta content="../fora.png" name="nome\u201eimage">',
+            '<meta http-equiv="Authentication-Info" content="x">',
+            '<meta http-equiv="Proxy-Authentication-Info" content="x">',
+            '<meta http-equiv="Sec-WebSocket-Accept" content="x">',
+            '<meta http-equiv="Sec-WebSocket-Protocol" content="x">',
+            '<meta http-equiv="Upgrade" content="x">',
+            '<meta http-equiv="Via" content="x">',
+            '<meta http-equiv="Forwarded" content="x">',
+            '<meta http-equiv="X-Forwarded-Host" content="x">',
+            '<meta http-equiv="X-Real-IP" content="x">',
+            '<meta http-equiv="X-Original-URL" content="x">',
+            '<meta http-equiv="Authorization" content="x">',
+            '<meta http-equiv="Cookie" content="x">',
+            '<meta http-equiv="Host" content="x">',
+            '<meta http-equiv="Origin" content="x">',
+            '<meta http-equiv="Referer" content="x">',
+            '<?qualquer canonical="../fora"?>',
+            '<?qualquer permalink="../fora"?>',
+            '<?qualquer auth="../fora"?>',
+            '<?qualquer token="../fora"?>',
+            '<?qualquer credential="../fora"?>',
+            '<?qualquer session="../fora"?>',
+            '<?qualquer cookie="../fora"?>',
+            '<?qualquer protocol="../fora"?>',
+            '<?qualquer scheme="../fora"?>',
+            '<?qualquer query="../fora"?>',
+            '<?qualquer fragment="../fora"?>',
+            '<?qualquer email="../fora"?>',
+            '<?qualquer telephone="../fora"?>',
+            '<?qualquer contact="../fora"?>',
+            '<?qualquer wallet="../fora"?>',
+            '<meta name="alumniOf" content="../fora">',
+            '<meta name="worksFor" content="../fora">',
+            '<meta name="affiliation" content="../fora">',
+            '<meta name="birthPlace" content="../fora">',
+            '<meta name="deathPlace" content="../fora">',
+            '<meta name="place" content="../fora">',
+            '<meta property="schema:alumniOf" content="../fora">',
+            '<meta property="schema:worksFor" content="../fora">',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1179,6 +1829,82 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta property="og:type" content="website">\n',
             '<?xml version="1.0" encoding="UTF-8"?>\n',
             '<div style="content:attr(data-x, texto)">x</div>',
+            '<meta property="profile:first_name" '
+            'content="exemplo">\n',
+            '<meta property="article:section" '
+            'content="exemplo">\n',
+            '<meta name="msapplication-window" '
+            'content="width=800;height=600">\n',
+            '<div property="og:title" content="texto">x</div>',
+            '<span itemprop="author" content="equipe">x</span>',
+            '<data value="123">x</data>',
+            '<data itemprop="sku" value="123">x</data>',
+            '<meta itemprop="name" content="exemplo">\n',
+            '<meta name="viewport" '
+            'content="width=device-width">\n',
+            '<div property="og:title og:description" content="texto">x</div>',
+            '<span itemprop="name description" content="texto">x</span>',
+            '<time itemprop="datePublished" datetime="2026-12-18">x</time>',
+            '<meter itemprop="ratingValue" value="4">x</meter>',
+            '<meta http-equiv="Content-Type" content="text/html">',
+            '<meu_meta property="og:title" content="texto">x</meu_meta>',
+            '<div property="foaf:name" content="equipe">x</div>',
+            '<meu_data itemprop="sku" value="123">x</meu_data>',
+            '<input itemprop="name" value="exemplo">',
+            '<span itemprop="provider" content="equipe">x</span>',
+            '<span itemprop="addressLocality" content="Sul">x</span>',
+            '<meta http-equiv="Cache-Control" content="no-cache">',
+            '<meta name="generator" content="exemplo">',
+            '<meta property="schema:name" content="exemplo">',
+            '<meta property="schema:description" content="texto">',
+            '<meta property="dc:title" content="exemplo">',
+            '<span rel="author" content="equipe">x</span>',
+            '<svg:animate attributeName="opacity" values="0;1"/>',
+            '<?qualquer titulo="exemplo"?>',
+            '<meta name="participant" content="equipe">',
+            '<meta name="department" content="Sul">',
+            '<div property="og:title,og:description" content="texto">x</div>',
+            '<span itemprop="name;description" content="texto">x</span>',
+            '<meta property="og:site_name" content="exemplo">',
+            '<meta name="keywords" content="exemplo, teste">',
+            '<svg-animate attributeName="opacity" to="0.5"></svg-animate>',
+            '<?qualquer versao="1"?>',
+            '<meta name="nome+descricao" content="texto">',
+            '<div property="og:title+og:description" '
+            'content="texto">x</div>',
+            '<span itemprop="name#description" '
+            'content="texto">x</span>',
+            '<meta name="+og:title" content="texto">',
+            '<meta http-equiv="X-Content-Type-Options" '
+            'content="nosniff">',
+            '<meta http-equiv="Referrer-Policy" '
+            'content="no-referrer">',
+            '<span itemprop="brand" content="equipe">x</span>',
+            '<meta name="twitter:card" content="summary">',
+            '<meta name="nome^descricao" content="texto">',
+            '<div property="og:title^og:description" '
+            'content="texto">x</div>',
+            '<meta http-equiv="Content-Language" content="pt-BR">',
+            '<meta http-equiv="X-UA-Compatible" content="IE=edge">',
+            '<span itemprop="aggregateRating" content="5">x</span>',
+            '<span itemprop="sponsor" content="equipe">x</span>',
+            '<meta name="nome\u00b7descricao" content="texto">',
+            '<meta name="nome`descricao" content="texto">',
+            '<div property="og:title\u00b7og:description" '
+            'content="texto">x</div>',
+            '<?qualquer titulo="exemplo"?>',
+            '<meta name="nome\u00abdescricao" content="texto">',
+            '<div property="og:title\u00abog:description" '
+            'content="texto">x</div>',
+            '<meta name="geography" content="texto">',
+            '<meta name="doing" content="texto">',
+            '<meta name="nome\u201adescricao" content="texto">',
+            '<meta name="nome\u2192descricao" content="texto">',
+            '<div property="og:title\u201aog:description" '
+            'content="texto">x</div>',
+            '<meta name="placeholder" content="texto">',
+            '<meta http-equiv="Vary" content="Accept">',
+            '<meta http-equiv="Retry-After" content="120">',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
