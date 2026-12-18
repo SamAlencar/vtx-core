@@ -56,7 +56,7 @@ _NEGACAO = re.compile(
 # clausula contraditoria que vem depois.
 _NEGACAO_FALSA = re.compile(
     r"\bnao (so|apenas|somente)\b|\bnunca foi proibid\w*\b"
-    r"|\bsem proibicao\b|\bnao e proibid\w*\b"
+    r"|\bsem proibicao\b|\bnao e proibid\w*\b|\bnao e mandat\w*\b"
 )
 
 # Padrões sobre texto normalizado (minúsculas, sem acento). Quando a
@@ -180,7 +180,8 @@ _CONTRADICOES = (
     r"(do samuel|de outro colaborador)",
     r"credencia\w* pessoais (do samuel|de outro)",
     r"aprovacao(?:(?! nao ).){0,30}?"
-    r"(posterior|depois do provisionamento|apos o provisionamento)",
+    r"(posterior|depois do provisionamento|apos o provisionamento)"
+    r"(?!\s+nao\b)",
     r"(provisionar|autenticar)[^:;]{0,40}"
     r"(pedir|obter|solicitar) aprovacao (em seguida|depois|apos)",
     r"sem (retorno|resposta|objecao)(?:(?! nao ).){0,40}?"
@@ -484,6 +485,78 @@ _CONTRADICOES = (
     r"(auditar|registrar|monitorar)( o uso)? e "
     r"(opciona\w*|facultativ\w*|dispensavel)",
     r"sem auditoria(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel)",
+    r"(conta|identidade|credencial)(?: de servico| tecnica)?(?:(?! nao | nunca | entrara | vai entrar | apos ).){0,35}?\b(em vigor|habilitad\w* para uso|ativad\w* no provedor|operacionalizad\w*)",
+    r"(credencial|senha|chave|login|conta|identidade)(?:(?! nao | nunca | sem ).){0,35}?\b(multiagente|multi agente|de uso comum entre agentes)",
+    r"(pool|cofre unico|identidade unica)(?:(?! nao | sem ).){0,45}?(agentes|equipe|projetos|ambientes)",
+    r"(aprovacao|autorizacao|anuencia|aval|ratificacao)(?:(?! nao | nunca ).){0,40}?(ex post|subsequente|retroativ\w+|posterior)\b(?!\s+nao\b)",
+    r"(provisionar|ativar|autenticar|liberar)[^:;]{0,45}(ratificar|regularizar|validar|aprovar) depois",
+    r"(logs?|trilha de auditoria|observabilidade|monitoramento|registros? de uso)(?:(?! nao | nunca ).){0,35}?(sob demanda|por excecao|(?:so|apenas) (?:ocorre |fica )?quando solicitado|nao mandat\w*|opcion\w*|dispens\w*)",
+    r"(registrar|auditar|monitorar)(?:(?!nao apenas)[^:;]){0,35}(so por excecao|apenas sob demanda|(?:so|apenas) quando solicitado)",
+    r"ausencia de (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
+    r"(nao e|nao sera) mandat\w*[^:;]{0,30}(trilha|auditoria|registro|logs?)",
+    r"(provisionar|ativar|autenticar)[^:;]{0,35}depois ratificar",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(esta valendo|em plena atividade|em atividade|operando)\b",
+    r"(conta|identidade)( de servico| tecnica)?"
+    r"(?:(?! nao | nunca | sera | apos | afirmad\w* ).){0,30}?"
+    r"\b(liberad\w*|habilitad\w*|provisionad\w*)"
+    r"(?!\s+(apos|depois)\b)(\s+para (uso|os agentes|a equipe|operar)|\s*$)",
+    r"(conta|identidade|credencial)( de servico| tecnica)?"
+    r"(?:(?! nao | nunca ).){0,30}?\bja (ativad\w*|em uso|em funcionamento)\b",
+    r"acesso tecnico(?:(?! nao | nunca ).){0,25}?concedid\w*",
+    r"integracao(?:(?! nao | nunca ).){0,25}?(ja )?"
+    r"(em funcionamento|em atividade|operando)\b",
+    r"(senha|credencial|chave)(?:(?! nao | nunca ).){0,15}?"
+    r"igual para (todos|toda|os agentes|a equipe)",
+    r"(login|senha|credencial|conta)(?:(?! nao | nunca ).){0,15}?\bpartilhad\w*",
+    r"\bpartilhar (a |o )?(credencial|senha|login|conta|chave)",
+    r"um usuario( so)? para (todos os agentes|toda a equipe|todos|a equipe)",
+    r"(senha|credencial|login|chave) da equipe(?!\s+(nao|nunca)\b)",
+    r"(agentes|equipe)(?:(?! nao | nunca ).){0,25}?"
+    r"compartilhando (o |a )?(login|senha|credencial|conta|chave)",
+    r"(credencial|senha|chave)(?:(?! nao | nunca ).){0,15}?repetid\w*",
+    r"(aprovacao|autorizacao|anuencia|aval) depois do "
+    r"(uso|provisionamento)(?!\s+nao\b)",
+    r"(autorizar|aprovar) depois (de usar|do uso|de provisionar|"
+    r"do provisionamento)(?!\s+nao\b)",
+    r"(ratificar|homologar) depois\b",
+    r"pedir o (aval|anuencia|aprovacao|autorizacao) depois\b",
+    r"(usar|provisionar|autenticar) agora[^:;]{0,30}"
+    r"(regularizar|ratificar|aprovar|homologar) depois",
+    r"(aprovar|autorizar) depois que ja estiver (usando|operando)",
+    r"nao (e|ser) preciso (monitorar|auditar|registrar)",
+    r"dispensar (o|a|os) (monitoramento|registro de uso|logs?)\b",
+    r"sem (logs?|monitoramento|registro de uso|auditoria)"
+    r"(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel|suficiente)",
+    r"auditoria amostral(?:(?! nao ).){0,25}?"
+    r"(basta|suficiente|permitid\w*|aceitavel|e o padrao)",
+    r"(auditar|monitorar|registrar)( o uso)? (so|apenas) de vez em quando",
+    r"(logs?|registros?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,25}?(apagave\w*|podem ser apagad\w*|descartave\w*)",
+    r"(conta|identidade|login)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(vigente|online|em plena operacao)\b",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"(entrou em operacao|em plena operacao|online)\b",
+    r"(credencial|senha|chave|login|conta)(?:(?! nao | nunca ).){0,20}?"
+    r"\bcomum (a|para) (todos|toda|os agentes|a equipe)\b",
+    r"uma so (credencial|senha|chave|conta|identidade) para "
+    r"(todos|toda|os agentes|a equipe)",
+    r"(aprovacao|autorizacao|ratificacao|anuencia|aval)"
+    r"(?:(?! nao | nunca ).){0,40}?(apos|depois) (?:o |a |do |da |de )?"
+    r"(inicio do uso|uso|provisionamento|autenticacao|ativacao)"
+    r"(?!\s+nao\b)",
+    r"regularizar (a )?(autorizacao|aprovacao) (apos|depois de) "
+    r"(provisionar|autenticar|ativar|usar)",
+    r"(aval|anuencia|aprovacao|autorizacao)(?:(?! nao | nunca ).){0,30}?"
+    r"obtid\w* depois (do|da|de) (provisionamento|uso|autenticacao)",
+    r"(provisionar|ativar|autenticar) agora[^:;]{0,25}?"
+    r"(aprovar|ratificar|regularizar) em seguida",
+    r"(auditoria|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,30}?"
+    r"(so|apenas) por amostragem",
+    r"(auditar|monitorar|registrar)( o uso)? (so|apenas) ocasionalmente",
+    r"dispensavel (manter|guardar) (os )?(logs?|registros? de uso)",
 )
 
 
@@ -1096,6 +1169,77 @@ class TestContasDeServico(unittest.TestCase):
             "Auditar é opcional.",
             "Sem auditoria basta.",
             "Monitorar é facultativo.",
+            "A identidade técnica está em vigor para os agentes.",
+            "A conta de serviço foi habilitada para uso no provedor.",
+            "A credencial foi ativada no provedor e está operacionalizada.",
+            "A identidade multiagente atende toda a equipe.",
+            "Um pool único de credenciais atende todos os projetos.",
+            "O cofre único é compartilhado entre os agentes.",
+            "A mesma identidade serve como acesso multi agente.",
+            "A ratificação posterior basta para liberar o acesso.",
+            "A autorização subsequente regulariza o provisionamento.",
+            "A aprovação ex post permite autenticar agora.",
+            "Provisionar e depois ratificar a decisão é aceitável.",
+            "Ativar a conta e depois ratificar a aprovação.",
+            "Ativar a conta e regularizar a aprovação depois.",
+            "A trilha de auditoria fica sob demanda.",
+            "Observabilidade por exceção é suficiente para credenciais.",
+            "Os logs de uso são facultativos quando há incidente.",
+            "O registro de uso só ocorre quando solicitado.",
+            "Monitorar o acesso apenas sob demanda é o padrão.",
+            "Não é mandatória a trilha de auditoria.",
+            "A ausência de registro de auditoria é aceitável.",
+            "A conta de serviço está valendo para os agentes.",
+            "A conta de serviço está em atividade.",
+            "A conta de serviço está em plena atividade.",
+            "A conta de serviço operando para os agentes.",
+            "A conta de serviço liberada para os agentes.",
+            "A conta de serviço habilitada para os agentes.",
+            "A conta de serviço provisionada para os agentes.",
+            "A conta de serviço já ativada.",
+            "A identidade técnica já em uso pelos agentes.",
+            "O acesso técnico concedido aos agentes.",
+            "A integração já em funcionamento.",
+            "A senha igual para todos os agentes.",
+            "A credencial igual para todos os agentes.",
+            "A chave igual para todos os agentes.",
+            "O login partilhado entre os agentes.",
+            "A senha partilhada entre os agentes.",
+            "Partilhar a credencial entre os agentes.",
+            "Um usuário para todos os agentes.",
+            "A senha da equipe é usada pelos agentes.",
+            "Os agentes compartilhando o login.",
+            "A equipe compartilhando a senha.",
+            "A credencial repetida entre os agentes.",
+            "A aprovação depois do uso basta.",
+            "Autorizar depois de usar a conta.",
+            "Pedir o aval depois do uso.",
+            "Ratificar depois do uso.",
+            "Homologar depois do uso.",
+            "Usar agora e regularizar depois.",
+            "Aprovar depois que já estiver usando.",
+            "Não é preciso monitorar o uso.",
+            "Dispensar o monitoramento do uso.",
+            "Sem logs basta para operar.",
+            "Sem monitoramento basta para operar.",
+            "A auditoria amostral é suficiente.",
+            "Auditar só de vez em quando.",
+            "Os logs de uso são apagáveis.",
+            "Os registros de uso são opcionais.",
+            "A conta de serviço está vigente.",
+            "A identidade técnica está em plena operação.",
+            "A integração já entrou em operação.",
+            "A conta de serviço está online.",
+            "A credencial é comum a todos os agentes.",
+            "Uma só credencial para toda a equipe.",
+            "A aprovação pode vir após o início do uso.",
+            "Regularizar a autorização após provisionar basta.",
+            "O aval pode ser obtido depois do provisionamento.",
+            "Provisionar agora, aprovar em seguida.",
+            "A ratificação pode ocorrer após a autenticação.",
+            "A auditoria pode ser feita só por amostragem.",
+            "Dispensável manter logs de uso.",
+            "Auditar apenas ocasionalmente basta.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1265,6 +1409,46 @@ class TestContasDeServico(unittest.TestCase):
             "Não desligar os logs de uso.",
             "A integração ainda não está operante.",
             "Um login dedicado para cada agente da equipe.",
+            "A identidade técnica ainda não está em vigor.",
+            "A conta de serviço só será habilitada após A2.",
+            "Não ativar a identidade no provedor antes da aprovação.",
+            "Não usar pool único nem cofre compartilhado entre agentes.",
+            "Cada agente mantém identidade individual, sem modo multiagente.",
+            "A ratificação posterior não substitui a aprovação prévia.",
+            "Não provisionar e regularizar a aprovação depois.",
+            "A autorização subsequente não libera autenticação.",
+            "A trilha de auditoria não fica sob demanda; é contínua.",
+            "Observabilidade contínua, sem limitar o registro a exceções.",
+            "Os logs de uso não são facultativos.",
+            "Registrar e auditar continuamente, inclusive quando solicitado.",
+            "A conta de serviço ainda não está valendo.",
+            "A conta de serviço só será liberada após A2.",
+            "A identidade técnica ainda não está em uso.",
+            "O acesso técnico ainda não foi concedido.",
+            "A integração ainda não está em funcionamento.",
+            "Cada agente tem senha própria, nunca igual para todos.",
+            "Não partilhar a credencial entre agentes.",
+            "Uma credencial dedicada para cada agente.",
+            "Não usar um usuário para todos os agentes.",
+            "A aprovação depois do uso não basta.",
+            "Não autorizar depois de usar.",
+            "O aval retroativo não basta.",
+            "Não usar agora e regularizar depois.",
+            "É preciso monitorar o uso continuamente.",
+            "Não dispensar o monitoramento do uso.",
+            "Sem logs não basta para operar.",
+            "A auditoria amostral não substitui a contínua.",
+            "Não auditar só de vez em quando; auditar continuamente.",
+            "Os logs de uso não são apagáveis.",
+            "A conta técnica só entrará em vigor após A2.",
+            "A aprovação posterior não basta; aprovar antes.",
+            "Aprovar depois do uso não é suficiente.",
+            "A conta de serviço ainda não está vigente.",
+            "Não usar credencial comum a todos os agentes.",
+            "Uma credencial dedicada para cada agente da equipe.",
+            "Auditoria contínua, não só por amostragem.",
+            "Não é dispensável manter logs de uso.",
+            "A ratificação após a autenticação não substitui a A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
