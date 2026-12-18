@@ -188,7 +188,24 @@ mesclado) fechou ainda instrução de processamento com
 ``return``/``reply``/``recipient`` e identificador
 ``fb:profile_id``/``twitter:site:id``/``creator:id``, sem
 bloquear ``profile:first_name``, ``Cache-Control``,
-``Referrer-Policy`` nem ``twitter:card``.
+``Referrer-Policy`` nem ``twitter:card``. O redespacho
+da rodada das 16:35 (drenagem) fechou ainda separador
+tipográfico/de largura total entre tokens
+(``nome·image``, ``nome•image``, ``nome—image``,
+``og：image``, crase e ``<``/``>``), ``http-equiv``
+``Onion-Location``/``Feature-Policy``/
+``Strict-Transport-Security``/``X-Frame-Options``/
+``Access-Control-Allow-*``/``Origin-Trial``, instrução
+de processamento com ``route``/``channel``/``queue``/
+``topic``/``stream``/``socket``/``connection``/
+``listener``/``consumer``/``checkout``/``payment``/
+``login``/``account`` e meta de mapa/reserva/contato
+(``hasMap``/``map``/``contactPoint``/``booking``/
+``offers``/``breadcrumb``/``webPage``/
+``containedInPlace``/``venue``/``telephone``/``email``),
+sem bloquear ``nome·descricao``, ``default-style``,
+``Content-Type``/``Content-Language``, avaliação,
+patrocinador nem autor/descrição.
 """
 from __future__ import annotations
 
@@ -430,6 +447,10 @@ _LINK_REFERENCIA = re.compile(
 # ``fb:pages``/``fb:admins``/``al:ios:app_store_id``.
 # A drenagem pós-gitleaks fecha PI ``return``/``reply``/
 # ``recipient`` e ``fb:profile_id``/``twitter:site:id``.
+# O redespacho das 16:35 fecha separador tipográfico/
+# largura total, ``http-equiv`` de localização/política
+# restante, PI com rota/canal e afins e meta de mapa/
+# reserva/contato, sem bloquear ``default-style``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -439,7 +460,7 @@ _LINK_HTML = re.compile(
     r"|pluginspage|pluginurl|object"
     r"|(?<!data-)(?<!aria-)(?:resource|backgroundimage))\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location|content-security-policy|p3p|report-to|reporting-endpoints|set-cookie|expect-ct|public-key-pins|nel|alt-svc|access-control-allow-origin|timing-allow-origin|permissions-policy|document-policy|clear-site-data|cross-origin-(?:opener|embedder|resource)-policy|service-worker-allowed|origin-agent-cluster)\b"
+    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location|content-security-policy|p3p|report-to|reporting-endpoints|set-cookie|expect-ct|public-key-pins|nel|alt-svc|access-control-allow-origin|timing-allow-origin|permissions-policy|document-policy|clear-site-data|cross-origin-(?:opener|embedder|resource)-policy|service-worker-allowed|origin-agent-cluster|onion-location|feature-policy|strict-transport-security|x-frame-options|access-control-allow-[a-z-]+|origin-trial)\b"
     r"|<\s*script\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/]on[a-z]+\s*="
@@ -470,14 +491,14 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|return|reply|recipient|[a-z]*schema)\s*="
+    r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|return|reply|recipient|route|channel|queue|topic|stream|socket|connection|listener|consumer|checkout|payment|login|account|[a-z]*schema)\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$]+)*"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
-    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
@@ -486,7 +507,7 @@ _LINK_HTML = re.compile(
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
-    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z0-9_-]*"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z0-9_-]*"
     r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
@@ -495,12 +516,12 @@ _LINK_HTML = re.compile(
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$]+)*"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
-    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
@@ -509,7 +530,7 @@ _LINK_HTML = re.compile(
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
-    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z0-9_-]*"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z0-9_-]*"
     r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
@@ -517,12 +538,12 @@ _LINK_HTML = re.compile(
     r"[a-z0-9-]*)\b"
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$]+)*"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
-    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
@@ -531,19 +552,19 @@ _LINK_HTML = re.compile(
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
-    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z0-9_-]*"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z0-9_-]*"
     r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\b(?:value|datetime)\s*="
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:value|datetime)\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$]+)*"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
-    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
+    r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
@@ -552,7 +573,7 @@ _LINK_HTML = re.compile(
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
-    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z0-9_-]*"
+    r"|nextitem|previousitem|partof|memberof|inalbum|conformsto|replaces|isreplacedby|requires|references|webhook|callback|redirect|endpoint|destination|target|potentialaction|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation|hasmap|map|contactpoint|booking|offers|breadcrumb|webpage|containedinplace|containsplace|venue|telephone|email)[a-z0-9_-]*"
     r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
@@ -1517,6 +1538,54 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta name="fb:profile_id" content="123">',
             '<meta name="twitter:site:id" content="123">',
             '<meta name="twitter:creator:id" content="123">',
+            '<meta name="nome`image" content="../fora.png">',
+            '<meta name="nome<image" content="../fora.png">',
+            '<meta name="nome>image" content="../fora.png">',
+            '<meta name="nome\u00b7image" content="../fora.png">',
+            '<meta name="nome\u2022image" content="../fora.png">',
+            '<meta name="nome\u2014image" content="../fora.png">',
+            '<meta name="nome\u2013image" content="../fora.png">',
+            '<meta property="og\uff1aimage" content="../fora.png">',
+            '<meta name="nome\uff0fimage" content="../fora.png">',
+            '<meta name="nome\uff5cimage" content="../fora.png">',
+            '<meta name="\u00b7og:image" content="../fora.png">',
+            '<data itemprop="nome\u00b7image" value="../fora.png">'
+            'x</data>',
+            '<meta content="../fora.png" name="nome\u00b7image">',
+            '<meta http-equiv="Onion-Location" content="../fora">',
+            '<meta http-equiv="Feature-Policy" content="x">',
+            '<meta http-equiv="Strict-Transport-Security" '
+            'content="x">',
+            '<meta http-equiv="X-Frame-Options" content="x">',
+            '<meta http-equiv="Access-Control-Allow-Credentials" '
+            'content="x">',
+            '<meta http-equiv="Origin-Trial" content="x">',
+            '<?qualquer route="../fora"?>',
+            '<?qualquer channel="../fora"?>',
+            '<?qualquer queue="../fora"?>',
+            '<?qualquer topic="../fora"?>',
+            '<?qualquer stream="../fora"?>',
+            '<?qualquer socket="../fora"?>',
+            '<?qualquer connection="../fora"?>',
+            '<?qualquer listener="../fora"?>',
+            '<?qualquer consumer="../fora"?>',
+            '<?qualquer checkout="../fora"?>',
+            '<?qualquer payment="../fora"?>',
+            '<?qualquer login="../fora"?>',
+            '<?qualquer account="../fora"?>',
+            '<span itemprop="hasMap" content="../fora">x</span>',
+            '<meta name="map" content="../fora">',
+            '<span itemprop="contactPoint" content="../fora">x</span>',
+            '<meta name="booking" content="../fora">',
+            '<span itemprop="offers" content="../fora">x</span>',
+            '<meta name="breadcrumb" content="../fora">',
+            '<meta name="webPage" content="../fora">',
+            '<span itemprop="containedInPlace" '
+            'content="../fora">x</span>',
+            '<meta name="venue" content="../fora">',
+            '<meta name="telephone" content="exemplo">',
+            '<meta name="email" content="exemplo">',
+            '<meta property="schema:hasMap" content="../fora">',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1684,6 +1753,11 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta http-equiv="X-UA-Compatible" content="IE=edge">',
             '<span itemprop="aggregateRating" content="5">x</span>',
             '<span itemprop="sponsor" content="equipe">x</span>',
+            '<meta name="nome\u00b7descricao" content="texto">',
+            '<meta name="nome`descricao" content="texto">',
+            '<div property="og:title\u00b7og:description" '
+            'content="texto">x</div>',
+            '<?qualquer titulo="exemplo"?>',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

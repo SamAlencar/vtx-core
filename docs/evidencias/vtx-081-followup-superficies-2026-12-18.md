@@ -875,3 +875,51 @@ após a coleta da VTX-076, até 2027-01-13. Somente
 sintético; sem A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa. ROADMAP fora do diff,
 paridade pelo gate de qualidade.
+
+## Rodada das 16:35 — revisor corretor (drenagem)
+
+Reconfirmação pela API: HEAD `2d72e870` sobre a main
+`32520d2a` (merge do PR #797), atrás 0, CI integral
+22/22 verde, etiqueta `precisa do Samuel`, status
+`aguardando` preservado; 2 vereditos anteriores em
+HEADs superadas e 1 review antiga reconciliados sem
+duplicar. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético (cerca de 50 casos),
+reproduziu escapes e os fechou no mesmo validador
+fail-closed: separador tipográfico/de largura total
+entre tokens de `property`/`itemprop`/`name`/`rel`/`rev`
+e prefixo (`nome·image`, `nome•image`, `nome—image`,
+`nome–image`, `og：image`, `nome／image`, `nome｜image`,
+crase, `<`/`>`), `http-equiv` `Onion-Location`/
+`Feature-Policy`/`Strict-Transport-Security`/
+`X-Frame-Options`/`Access-Control-Allow-*`/
+`Origin-Trial`, instrução de processamento com
+`route`/`channel`/`queue`/`topic`/`stream`/`socket`/
+`connection`/`listener`/`consumer`/`checkout`/
+`payment`/`login`/`account` e meta de mapa/reserva/
+contato (`hasMap`/`map`/`contactPoint`/`booking`/
+`offers`/`breadcrumb`/`webPage`/`containedInPlace`/
+`containsPlace`/`venue`/`telephone`/`email`, inclusive
+prefixado), sem sobrebloquear `nome·descricao`,
+`og:title·og:description`, `default-style` (controle
+estabelecido), `Content-Type`/`Content-Language`,
+`Cache-Control`, `Referrer-Policy`, avaliação,
+patrocinador, provedor, localidade nem autor/descrição.
+Regressões sintéticas novas (44 recusadas, 4 controles
+novos; sondagem direta 44/44 recusadas e 24/24
+controles aceitos); `py_compile`/YAML/JSONL locais,
+ruff indisponível local declarado (lint no CI).
+
+Declaração de reuso desta rodada: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema; nenhuma skill, script ou template novo, e a
+lacuna segue a pendência nomeada. Frequência deste
+revisor registrada em união, ids únicos. VTX-081
+permanece `aguardando`/parcial nomeada, etiqueta
+`precisa do Samuel`; receitas VTX-078/079/080 somente
+após a coleta da VTX-076, até 2027-01-13. Somente
+sintético; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa. ROADMAP fora do diff,
+paridade pelo gate de qualidade.

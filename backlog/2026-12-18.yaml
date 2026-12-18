@@ -1675,6 +1675,27 @@ tarefas:
       união. Parcial nomeada e pendência inalteradas:
       receitas VTX-078/079/080 somente após a coleta da
       VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 16:35,
+      drenagem sob teto WIP) sobre a HEAD 2d72e870 (CI
+      22/22 verde, vereditos/review anteriores
+      reconciliados sem duplicar) fechou variantes
+      restantes do mesmo mecanismo só com sintético
+      (separador tipográfico/largura total entre tokens,
+      http-equiv Onion-Location/Feature-Policy/HSTS/
+      X-Frame-Options/Access-Control-Allow-*/
+      Origin-Trial, PI com route/channel/queue/topic/
+      stream/socket/connection/listener/consumer/
+      checkout/payment/login/account e meta de mapa/
+      reserva/contato hasMap/map/contactPoint/booking/
+      offers/breadcrumb/webPage/containedInPlace/venue/
+      telephone/email) sem sobrebloquear nome·descricao,
+      default-style, Content-Type/Language, avaliação,
+      patrocinador nem autor/descrição. Regressões
+      sintéticas novas (44 recusadas, 4 controles),
+      evidência com declaração de reuso e frequência do
+      revisor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após
+      a coleta da VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
