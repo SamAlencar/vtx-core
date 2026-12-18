@@ -124,6 +124,26 @@ lint na CI integral da HEAD final exata). Regra espelhada em
 histórico e registro de frequência do revisor. Pendência nomeada
 inalterada abaixo.
 
+### Correção do revisor do follow-up (PR #728)
+
+Sondagem sintética do revisor independente do follow-up
+reproduziu variantes do mesmo mecanismo ainda aceitas: `>`
+dentro de atributo entre aspas escondia o `href`/`src`
+seguinte (`<a title=">" href="../fora.md">`), atributos de
+destino menos comuns passavam (`ping`, `codebase`,
+`manifest`, `dynsrc` e afins), meta refresh com destino
+relativo passava e definição de referência indentada em
+continuação de lista ou com tabulação após o marcador de
+lista/citação escapava. Correção no mesmo contrato, com
+regressões sintéticas de recusa e aceites legítimos
+(`details`, título entre aspas sem destino, nota de rodapé,
+checklist e prosa com colchetes); regra espelhada em
+`skills/README.md`, mestre/diário reconciliados sem apagar
+histórico e registro de frequência do revisor. Ruff
+indisponível local declarado; suíte completa e lint na CI
+integral da HEAD final exata. Pendência nomeada inalterada
+abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078
