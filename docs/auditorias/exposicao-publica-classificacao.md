@@ -437,3 +437,12 @@ o relatório, as evidências de inventário/proposta/primeiro run e os
 testes contratuais já versionados. Nenhum código novo de auditoria
 foi criado. Nenhum conteúdo de repositório externo foi lido nesta
 rodada, nem segredo, dado pessoal ou dado real.
+
+Correção do revisor do PR #760: variantes sintéticas do mesmo
+mecanismo escapavam do auditor (atribuição com separador só de
+espaço/quebra/tabulação ou ponto e vírgula, telefone contínuo com
+código do país e e-mail com o sinal de conta ℀) e foram fechadas
+no mesmo auditor, sem sobrebloquear prosa nem contínuo sem país,
+31 testes no arquivo. A supressão de Gitleaks sem achado
+correspondente acrescentada neste PR foi removida na sincronização
+sobre a `main` pós-#765; restam os fingerprints exatos do #765.

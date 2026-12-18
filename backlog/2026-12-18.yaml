@@ -91,7 +91,11 @@ tarefas:
       docs/evidencias/vtx-302-watchdog-reconciliacao-2026-12-18.md;
       seção 20 do relatório atualizada. Reuso declarado: script e
       workflow existentes, testes e evidências anteriores; nenhum
-      código de auditoria novo. Frequência declarada no registro mensal.
+      código de auditoria novo. Revisão sincronizou sobre a main
+      pós-#765, removeu supressão de Gitleaks sem achado e fechou
+      variantes sintéticas do auditor (separador espaço/quebra/ponto
+      e vírgula, telefone contínuo com país, e-mail ℀), 31 testes.
+      Frequência declarada no registro mensal.
       Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
       permissão ou configuração administrativa alterada. Produtor não
       revisa nem mescla o próprio PR.

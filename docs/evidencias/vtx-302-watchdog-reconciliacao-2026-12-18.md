@@ -82,15 +82,21 @@ Na revisão desta parcial, o CI da HEAD inicial ficou vermelho em
 quatro pendências. O revisor corrigiu no próprio PR, sem ampliar o
 escopo: uma linha em branco removida e a contagem reconciliada como
 três decisões A2 mais uma decisão de escopo/aceite, nos dois
-documentos. O gate `qualidade` também ficou vermelho só no
-Gitleaks (1 achado varrendo todas as refs): padrão sintético de
-teste do commit intermediário de revisão do PR #754, já corrigido
-na fonte dele, mas presente no histórico. O revisor adicionou o
-fingerprint exato desse falso positivo ao `.gitleaksignore`, sem
-afrouxar regra alguma, como nas uniões anteriores. Nenhuma
-pendência do dono Samuel foi executada ou
-alterada. Variantes do auditor fora desta HEAD documental vão para
-follow-up nomeado, sem misturar código nesta reconciliação.
+documentos. O gate `qualidade` ficou vermelho só no Gitleaks
+varrendo todas as refs; o diagnóstico dedicado do PR #765 isolou
+os dois achados reais no PR #759 e mostrou que o fingerprint
+acrescentado neste PR para um commit do PR #754 não correspondia
+a achado algum. Na sincronização em união sobre a `main` pós-#765,
+o revisor removeu essa supressão sem achado e manteve só os dois
+fingerprints exatos do #765, sem afrouxar regra alguma. Variantes
+sintéticas do mesmo mecanismo sondadas pelo revisor na HEAD
+despachada escapavam do auditor: atribuição com separador só de
+espaço/quebra/tabulação ou ponto e vírgula, telefone contínuo com
+código do país e e-mail com o sinal de conta ℀. Fechadas no mesmo
+auditor, sem sobrebloquear prosa nem contínuo sem país (31 testes
+no arquivo, locais em árvore simulada; ruff indisponível local
+declarado). Nenhuma pendência do dono Samuel foi executada ou
+alterada.
 
 ## Resultado
 
