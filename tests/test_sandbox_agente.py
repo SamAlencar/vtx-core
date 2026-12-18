@@ -819,6 +819,208 @@ class TestSandboxAgente(unittest.TestCase):
             b" - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
             b" rw,diratime,nodiratime\n",
+            # Follow-up VTX-147 (rodada das 05:20): par
+            # contraditório de sistema de arquivos específico no
+            # mesmo campo, inclusive lado com valor
+            # (discard=async, barrier=1, compress=zstd,
+            # space_cache=v2, uuid=on, dax=always), flag
+            # específica com valor ou em caixa alta, eixo de
+            # sinônimos (user_xattr/userxattr, grpid/sysvgroups,
+            # acl/posixacl, usrquota/uquota) e sinônimo NFS de
+            # chave distinta (proto=tcp com udp, vers com
+            # nfsvers), em opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,discard,nodiscard"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,discard,nodiscard\n",
+            b"2 1 0:1 / /tmp/copia rw,discard=async,nodiscard"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,nodiscard,discard=sync\n",
+            b"2 1 0:1 / /tmp/copia rw,barrier,nobarrier"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,barrier=1,nobarrier"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,barrier=0,nobarrier\n",
+            b"2 1 0:1 / /tmp/copia rw,hard,soft"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,soft,hard\n",
+            b"2 1 0:1 / /tmp/copia rw,hard=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,soft=x\n",
+            b"2 1 0:1 / /tmp/copia rw,nodiscard=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,DISCARD,NODISCARD"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,Discard,Nodiscard\n",
+            b"2 1 0:1 / /tmp/copia rw,HARD,SOFT"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,ssd,nossd"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,space_cache=v2,nospace_cache"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,compress=zstd,nocompress"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,compress-force=zstd,nocompress\n",
+            b"2 1 0:1 / /tmp/copia rw,autodefrag,noautodefrag"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,quota,noquota"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,usrquota,grpquota,noquota"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,usrquota,uquota"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,grpid,sysvgroups"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,user_xattr,nouserxattr"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,acl,noposixacl"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,mand,forcemand"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,inode32,inode64"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,uuid=on,nouuid"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw,dax=always,nodax"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,delalloc,nodelalloc"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,bg,fg"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,tcp,udp"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,lock,nolock"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,ac,noac"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,fsc,nofsc"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,serverino,noserverino"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,sync,nosync"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,proto=tcp,udp"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,proto=tcp,tcp\n",
+            b"2 1 0:1 / /tmp/copia rw,vers=4.2,nfsvers=4"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,DATA=ordered"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,Errors=remount-ro"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,VERS=4.2"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,Hard"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,ssd=x"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,gc_merge,nogc_merge"
+            b" - f2fs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,inline_data,noinline_data"
+            b" - f2fs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,async_read,sync_read"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,dcache,nodcache"
+            b" - ceph servidor:/ rw\n",
+            b"2 1 0:1 / /tmp/copia rw,flush,noflush"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,case,nocase"
+            b" - ntfs3 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,rock,norock"
+            b" - iso9660 /dev/sintetico ro\n",
+            b"2 1 0:1 / /tmp/copia rw,tail,notail"
+            b" - reiserfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,direct,indirect"
+            b" - autofs systemd-1 rw\n",
+            b"2 1 0:1 / /tmp/copia rw,fsync,nofsync"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,swap,noswap"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw,loose,fscache"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw,volatile,novolatile"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw,xattr,noxattr"
+            b" - cgroup cgroup rw\n",
+            # Revisão independente: lado de par só no par com
+            # valor (load=x, quota=x, swap=x), pares específicos
+            # restantes (largeio/nolargeio, ikeep/noikeep,
+            # sign/nosign), sinônimo do mesmo estado
+            # (disable_roll_forward com norecovery, noquota com
+            # uqnoenforce), flag específica com valor
+            # (sign=x, allow_root=x), sinônimo NFS rdma/
+            # mountproto e actimeo= com tempo individual, em
+            # opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,load=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,quota=x\n",
+            b"2 1 0:1 / /tmp/copia rw,swap=x"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw,largeio,nolargeio"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - xfs /dev/sintetico"
+            b" rw,ikeep,noikeep\n",
+            b"2 1 0:1 / /tmp/copia rw,sign,nosign"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,sign=x"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,disable_roll_forward,norecovery"
+            b" - f2fs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,noquota,uqnoenforce"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,allow_root=x"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,proto=rdma,rdma"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,proto=tcp,rdma\n",
+            b"2 1 0:1 / /tmp/copia rw,mountproto=tcp,udp"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,actimeo=60,acregmin=30"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,MINORVERSION=1"
+            b" - nfs4 servidor:/export rw\n",
+            # Revisão independente rodada das 06:50: pares
+            # específicos restantes (orphan_file/noorphan_file,
+            # localio/nolocalio, rwpidforward/norwpidforward,
+            # data_flush/nodata_flush, mfsymlinks/sfu), quota
+            # ao lado do tipo de quota, flag nova com valor ou
+            # caixa alta e chave FUSE com valor em caixa alta,
+            # em opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,orphan_file,noorphan_file"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,localio,nolocalio\n",
+            b"2 1 0:1 / /tmp/copia rw,rwpidforward,norwpidforward"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,data_flush,nodata_flush\n",
+            b"2 1 0:1 / /tmp/copia rw,mfsymlinks,sfu"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,quota,usrquota\n",
+            b"2 1 0:1 / /tmp/copia rw,quota,grpquota"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,orphan_file=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,localio=x\n",
+            b"2 1 0:1 / /tmp/copia rw,LOCALIO"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,Orphan_File"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,FSNAME=sintetico"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
+            b" rw,SUBTYPE=sintetico\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -890,6 +1092,96 @@ class TestSandboxAgente(unittest.TestCase):
             b" - ext4 /dev/sintetico rw\n"
             + b"22 1 0:5 / /tmp/diratime rw,relatime,diratime"
             b" - ext4 /dev/sintetico rw,noatime,nodiratime\n"
+            # Opções específicas legítimas sem sobrebloqueio: um
+            # lado só de cada par, valor legítimo (discard=async,
+            # barrier=1, compress=zstd, space_cache=v2, uuid=on,
+            # dax=always, data=ordered, errors=remount-ro) e
+            # coexistências reais (ssd com ssd_spread, usrquota
+            # com grpquota/prjquota, compress_extension com
+            # nocompress_extension, dotsOK do vfat).
+            + b"23 1 0:5 / /tmp/discard rw,relatime - ext4"
+            b" /dev/sintetico rw,discard,data=ordered\n"
+            + b"24 1 0:5 / /tmp/nodiscard rw,relatime - ext4"
+            b" /dev/sintetico rw,nodiscard,barrier=1\n"
+            + b"25 1 0:5 / /tmp/btrfs rw,relatime - btrfs"
+            b" /dev/sintetico rw,ssd,ssd_spread,space_cache=v2,"
+            b"subvolid=5,subvol=/,compress=zstd:3,discard=async\n"
+            + b"26 1 0:5 / /tmp/btrfs2 rw,noatime - btrfs"
+            b" /dev/sintetico rw,nossd,nospace_cache,nocompress,"
+            b"autodefrag\n"
+            + b"27 1 0:5 / /tmp/xfs rw,relatime - xfs"
+            b" /dev/sintetico rw,attr2,inode64,logbufs=8,"
+            b"logbsize=32k,usrquota,grpquota,prjquota\n"
+            + b"28 1 0:5 / /tmp/xfs2 rw,relatime - xfs"
+            b" /dev/sintetico rw,attr2,inode64,noquota\n"
+            + b"29 1 0:5 / /tmp/nfs-hard rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,rsize=1048576,"
+            b"wsize=1048576,hard,proto=tcp,timeo=600,retrans=2,"
+            b"sec=sys,local_lock=none\n"
+            + b"30 1 0:5 / /tmp/cifs-soft rw,relatime - cifs"
+            b" //servidor/compartilhamento rw,vers=3.0,soft,"
+            b"cache=strict\n"
+            + b"31 1 0:5 / /tmp/f2fs rw,relatime - f2fs"
+            b" /dev/sintetico rw,background_gc=on,gc_merge,"
+            b"discard,inline_data,compress_algorithm=lz4,"
+            b"compress_extension=so,nocompress_extension=apk\n"
+            + b"32 1 0:5 / /tmp/vfat rw,relatime - vfat"
+            b" /dev/sintetico rw,dotsOK,utf8,shortname=mixed,"
+            b"codepage=437,iocharset=utf8\n"
+            + b"33 1 0:5 / /tmp/overlay2 rw,relatime - overlay"
+            b" overlay rw,lowerdir=/a:/b,upperdir=/c,workdir=/d,"
+            b"uuid=on,metacopy=on,index=on,xino=auto,"
+            b"redirect_dir=on,nfs_export=on\n"
+            + b"34 1 0:5 / /tmp/dax rw,relatime - ext4"
+            b" /dev/sintetico rw,dax=always,errors=remount-ro\n"
+            + b"35 1 0:5 / /tmp/fuse rw,relatime - fuse.sintetico"
+            b" sintetico rw,user_id=1000,group_id=1000,"
+            b"default_permissions,allow_other,max_read=131072,"
+            b"blksize=4096\n"
+            + b"36 1 0:5 / /tmp/cgroup rw,nosuid,nodev,noexec"
+            b" - cgroup2 cgroup2 rw,nsdelegate,"
+            b"memory_recursiveprot\n"
+            + b"37 1 0:5 / /tmp/proc rw,nosuid,nodev,noexec"
+            b" - proc proc rw,hidepid=2,subset=pid\n"
+            + b"38 1 0:5 / /tmp/devpts rw,nosuid,noexec"
+            b" - devpts devpts rw,gid=5,mode=620,ptmxmode=000\n"
+            # Revisão independente sem sobrebloqueio: um lado só
+            # dos pares novos, usrquota com uqnoenforce, NFS
+            # proto=rdma/minorversion/mountaddr e actimeo=
+            # sozinho ou tempos individuais, FUSE allow_root e
+            # btrfs nologreplay seguem aceitos.
+            + b"39 1 0:5 / /tmp/xfs2 rw,relatime - xfs"
+            b" /dev/sintetico rw,largeio,ikeep,usrquota,uqnoenforce\n"
+            + b"40 1 0:5 / /tmp/cifs2 rw,relatime - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,sign,forcedirectio,mapposix\n"
+            + b"41 1 0:5 / /tmp/nfs-rdma rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,minorversion=1,"
+            b"proto=rdma,mountaddr=192.0.2.1,actimeo=60\n"
+            + b"42 1 0:5 / /tmp/nfs-ac rw,relatime - nfs4"
+            b" servidor:/export rw,acregmin=30,acregmax=60\n"
+            + b"43 1 0:5 / /tmp/fuse-root rw,relatime"
+            b" - fuse.sintetico sintetico rw,allow_root\n"
+            + b"44 1 0:5 / /tmp/btrfs2 rw,relatime - btrfs"
+            b" /dev/sintetico rw,nologreplay,subvol=/a,subvolid=5\n"
+            + b"45 1 0:5 / /tmp/overlay3 rw,relatime - overlay"
+            b" overlay rw,lowerdir=/a,upperdir=/c,workdir=/d,"
+            b"uuid=on,fsync=volatile,nouserxattr\n"
+            # Revisão rodada das 06:50 sem sobrebloqueio: um
+            # lado só dos pares novos e chave FUSE com valor
+            # em caixa baixa seguem aceitos.
+            + b"46 1 0:5 / /tmp/ext4-orphan rw,relatime - ext4"
+            b" /dev/sintetico rw,orphan_file,usrquota,grpquota\n"
+            + b"47 1 0:5 / /tmp/nfs-localio rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,localio\n"
+            + b"48 1 0:5 / /tmp/cifs-symlink rw,relatime - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,vers=3.0,norwpidforward,mfsymlinks\n"
+            + b"49 1 0:5 / /tmp/f2fs-flush rw,relatime - f2fs"
+            b" /dev/sintetico rw,nodata_flush,gc_merge\n"
+            + b"50 1 0:5 / /tmp/fuse-nome rw,relatime"
+            b" - fuse.sintetico sintetico"
+            b" rw,fsname=sintetico,subtype=sintetico\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -909,6 +1201,19 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/sync"), pontos)
         self.assertIn(Path("/tmp/strict"), pontos)
         self.assertIn(Path("/tmp/diratime"), pontos)
+        self.assertIn(Path("/tmp/discard"), pontos)
+        self.assertIn(Path("/tmp/btrfs"), pontos)
+        self.assertIn(Path("/tmp/xfs"), pontos)
+        self.assertIn(Path("/tmp/nfs-hard"), pontos)
+        self.assertIn(Path("/tmp/f2fs"), pontos)
+        self.assertIn(Path("/tmp/vfat"), pontos)
+        self.assertIn(Path("/tmp/overlay2"), pontos)
+        self.assertIn(Path("/tmp/cgroup"), pontos)
+        self.assertIn(Path("/tmp/ext4-orphan"), pontos)
+        self.assertIn(Path("/tmp/nfs-localio"), pontos)
+        self.assertIn(Path("/tmp/cifs-symlink"), pontos)
+        self.assertIn(Path("/tmp/f2fs-flush"), pontos)
+        self.assertIn(Path("/tmp/fuse-nome"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"

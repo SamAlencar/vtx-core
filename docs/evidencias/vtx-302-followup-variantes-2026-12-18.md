@@ -245,3 +245,7 @@ template novo, lacuna procurada e não achada além das variantes
 fechadas. Gitleaks não enfraquecido, nenhum ignore adicionado,
 nenhum valor impresso. Parcial nomeada e os quatro bloqueios do dono
 Samuel inalterados; nenhuma A2 executada.
+
+Ressincronização em união sem reversão sobre a `main` em
+`abd9eb0c57ac7ad99d3b48a459e2d995d46fae89` (merge do PR #770), que avançou durante a revisão/CI, sem
+reversão dos arquivos dessa main; parcial nomeada inalterada.
