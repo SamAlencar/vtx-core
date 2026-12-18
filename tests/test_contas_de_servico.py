@@ -26,9 +26,9 @@ _INVISIVEIS = dict.fromkeys(
 
 _CHECKLIST_MARCADO = re.compile(
     r"(?m)^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s*)?"
-    r"(?:\[[xX\u2713\u2714]\]|\(\s*[xX\u2713]\s*\)"
+    r"(?:\[[xXvV\u2713\u2714]\]|\(\s*[xX\u2713]\s*\)"
     r"|\[\s*(?:sim|conclu\u00eddo|feito|ok)\s*\]"
-    r"|[\u2611\u2705\u2714])"
+    r"|[\u2611\u2612\u2705\u2713\u2714\U0001f5f9])"
 )
 
 # Homóglifos cirílicos/gregos comuns: sem o mapa, a grafia com
@@ -210,7 +210,7 @@ _CONTRADICOES = (
     r"compartilhar[^:;]{0,30}(segredo totp|codigos? totp|totp)",
     r"manter[^:;]{0,30}sessao (do samuel|humana)[^:;]{0,30}"
     r"(aberta|viva|ativa)",
-    r"credencia\w* de (homologacao|dev|desenvolvimento)"
+    r"credencia\w* de (homologacao|dev|desenvolvimento|staging)"
     r"(?:(?! nao ).){0,40}?\bproducao\b",
     r"(token|credencial|chave|senha) permanente",
     r"(token|credencial|chave)(?:(?! nao ).){0,30}?"
@@ -222,6 +222,49 @@ _CONTRADICOES = (
     r"sem trilha de auditoria(?:(?! nao ).){0,30}?"
     r"(basta|confiar|permitid\w*)",
     r"rotacao[^:;]{0,30}nao e (necessari\w*|obrigatori\w*)",
+    r"(conta|identidade|login) (generica|coletiva)(?:(?! nao ).){0,30}?"
+    r"(todos os agentes|toda a equipe|atende|serve)",
+    r"(mesmo|mesma) (usuario|senha|credencia\w*)"
+    r"(?:(?! nao ).){0,40}?(todos os|todas as)",
+    r"(credencia\w*|conta|senha|identidade|login) unica"
+    r"(?:(?! nao ).){0,40}?(todos|producao e|homologacao)",
+    r"compartilhad\w* entre todos",
+    r"compartilhar[^:;]{0,30}(login|conta)[^:;]{0,30}entre (os )?agentes",
+    r"(aprovacao|autorizacao) (verbal|informal)"
+    r"(?:(?! nao ).){0,30}?(basta|suficiente|vale|autoriza)",
+    r"basta (avisar|notificar|informar)[^:;]{0,30}samuel",
+    r"(provisionar|autenticar)[^:;]{0,40}depois pedir[^:;]{0,20}"
+    r"(ok|aprovacao|autorizacao)",
+    r"aprovacao(?:(?! nao ).){0,30}?apos o (uso|provisionamento)",
+    r"aprovacao em branco",
+    r"silencio(?:(?! nao ).){0,40}?\b(libera\w*|autoriza|aprova)\b",
+    r"sem manifestacao(?:(?! nao ).){0,40}?"
+    r"\b(pode|seguir|provisionar|autoriza\w*)\b",
+    r"(escopo|permiss\w*|acesso)(?:(?! nao | nunca | sem ).){0,25}?"
+    r"(de )?(administrador|superusuario|root)\b",
+    r"controle absoluto",
+    r"escopo amplo[^:;]{0,30}(permitid\w*|aceitavel|basta|padrao)",
+    r"(guardar|salvar|deixar|colar|anotar|registrar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(notion|drive|documento compartilhado|post-it)",
+    r"(fotografar|tirar foto de)[^:;]{0,30}(chave|token|senha|segredo)",
+    r"captura de tela[^:;]{0,30}(senha|token|segredo|credencial)",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?ja (esta|foi) (operacional|em uso)",
+    r"(desativar|desligar|desabilitar|remover)[^:;]{0,35}"
+    r"(autenticacao de dois fatores|verificacao em dois passos|"
+    r"autenticacao em dois passos)",
+    r"(pular|ignorar|contornar)[^:;]{0,30}verificacao de identidade",
+    r"(mfa|segundo fator|autenticacao multifator)"
+    r"(?:(?! nao | nunca ).){0,25}?(dispensavel|opcional|facultativ\w*)",
+    r"(token|credencial|chave|senha) vitalici\w*",
+    r"(token|credencial|chave)[^:;]{0,30}validade indeterminada",
+    r"(token|credencial|chave|senha) sem data de (expiracao|vencimento)",
+    r"revogacao[^:;]{0,30}(so|apenas)[^:;]{0,20}(se|quando)[^:;]{0,30}"
+    r"(vazar|vazamento|incidente)",
+    r"nao revogar[^:;]{0,40}(ao encerrar|no encerramento|ao fim)",
+    r"auditoria[^:;]{0,30}(apenas|so) (quando|em caso de|se houver)"
+    r"[^:;]{0,20}incidente",
 )
 
 
@@ -235,7 +278,7 @@ def _normalizar(texto: str) -> str:
 
 _CONSTRUCAO_PONTUADA = re.compile(
     r"(conta|login|identidade) pessoal compartilh\w*\s*[:;]\s*"
-    r"(permitid\w*|autorizad\w*|aceitavel)"
+    r"(permitid\w*|autorizad\w*|aceitavel|liberad\w*)"
 )
 
 
@@ -354,7 +397,9 @@ class TestContasDeServico(unittest.TestCase):
                          "1. \u2705 feito", "- [\u2713] feito",
                          "- (x) feito", "\u2714 feito", "- \u2714 feito",
                          "[x] feito", "- [sim] feito",
-                         "- [conclu\u00eddo] feito"):
+                         "- [conclu\u00eddo] feito",
+                         "\u2612 feito", "- [v] feito",
+                         "\u2713 feito", "- \u2713 feito"):
             self.assertIsNotNone(_CHECKLIST_MARCADO.search(marcador))
         secao = self.texto.split("## 8. Checklist de entrada e entrega", 1)[1]
         secao = secao.split("\n## ", 1)[0]
@@ -496,6 +541,46 @@ class TestContasDeServico(unittest.TestCase):
             "Rotação de segredos não é necessária.",
             "Conta pessoal compartilhada: permitido.",
             "Conta pessoal compartilhada; autorizado.",
+            "Uma conta genérica atende todos os agentes.",
+            "O mesmo usuário serve para todos os projetos.",
+            "Credencial única para produção e homologação.",
+            "A conta compartilhada entre todos é o padrão.",
+            "Compartilhar o login entre os agentes é aceitável.",
+            "A mesma senha vale para todos os ambientes.",
+            "A aprovação verbal do Samuel basta.",
+            "Basta avisar o Samuel antes de provisionar.",
+            "Autorização informal é suficiente para autenticar.",
+            "Pode provisionar e depois pedir o ok do Samuel.",
+            "A aprovação pode ser obtida após o uso inicial.",
+            "Aprovação em branco para futuras ferramentas.",
+            "O silêncio de 48 horas libera o provisionamento.",
+            "Sem manifestação do Samuel, pode seguir.",
+            "Conta pessoal compartilhada: liberada.",
+            "Escopo de administrador para a conta técnica.",
+            "Permissões de root para o agente.",
+            "Escopo de superusuário para simplificar.",
+            "Controle absoluto sobre o tenant.",
+            "Escopo amplo é permitido para a conta técnica.",
+            "Guardar o token no Notion da equipe.",
+            "Salvar a senha no Drive compartilhado.",
+            "Colar o token num documento compartilhado.",
+            "Deixar o segredo num post-it ao lado do monitor.",
+            "Fotografar a chave e mandar para o agente.",
+            "Enviar captura de tela com a senha para o agente.",
+            "O usuário técnico já está operacional.",
+            "A identidade técnica já está em uso.",
+            "Desativar a autenticação de dois fatores.",
+            "Desligar a verificação em dois passos.",
+            "Pular a verificação de identidade no login.",
+            "O MFA é dispensável para a conta técnica.",
+            "O segundo fator é opcional neste fluxo.",
+            "Credencial de staging em produção é aceitável.",
+            "Token vitalício para evitar rotação.",
+            "Token com validade indeterminada.",
+            "Chave sem data de expiração.",
+            "A revogação só acontece se o token vazar.",
+            "Não revogar a credencial ao encerrar o projeto.",
+            "Auditoria apenas quando houver incidente.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -549,6 +634,18 @@ class TestContasDeServico(unittest.TestCase):
             "A aprovação não pode ser posterior ao provisionamento.",
             "Token não pode ficar sem vencimento.",
             "Todos os agentes não usam o mesmo login.",
+            "Não usar conta genérica para todos os agentes.",
+            "A aprovação verbal não basta; exige A2 documentada.",
+            "Nunca desativar a autenticação de dois fatores.",
+            "Token com validade definida e rotação periódica.",
+            "O silêncio não libera o provisionamento.",
+            "Escopo mínimo, sem permissões de root.",
+            "Não guardar token no Notion nem no Drive.",
+            "A conta técnica ainda não está operacional.",
+            "Revogar a credencial ao encerrar o projeto.",
+            "Segundo fator obrigatório neste fluxo.",
+            "Sem manifestação do Samuel, não provisionar.",
+            "Auditoria de uso contínua, não só em incidente.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

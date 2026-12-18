@@ -109,3 +109,11 @@ tarefas:
       fora da HEAD do produtor fechadas no mesmo contrato, só
       sintético) e sincronização em união sem reversão sobre a
       main 5497da97; pendência inalterada, dono Samuel.
+      Segunda correção do revisor independente (rodada watchdog
+      das 02:05 de 2026-12-18, só sintético): variantes fora da
+      HEAD 12376636 fechadas no mesmo contrato sem sobrebloquear
+      prosa negada (40 mutações novas recusadas, 12 frases
+      legítimas novas aceitas; contrato 11/11 local, ruff
+      indisponível local declarado); CI 20/22 nessa HEAD com
+      qualidade/ci-required vermelhos só no gitleaks cross-branch.
+      Pendência inalterada, dono Samuel (A2 e provisionamento).

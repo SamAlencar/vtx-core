@@ -118,6 +118,33 @@ CI). Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
 concreta (A2) e provisionamento/teste autorizado com evidência
 sanitizada — nada executado.
 
+
+Segunda correção do revisor independente (2026-12-18, rodada watchdog
+das 02:05, PR #754, só sintético, sobre a HEAD `12376636` e a `main`
+`5497da97`, CI 20/22 com `qualidade`/`ci-required` vermelhos só no
+gitleaks cross-branch): variantes do mesmo mecanismo fora dessa HEAD
+ainda escapavam — conta genérica para todos os agentes, mesmo usuário
+para todos os projetos, credencial/senha única, compartilhada entre
+todos, aprovação verbal/informal ou em branco, bastar avisar o Samuel,
+provisionar e pedir o ok depois, aprovação após o uso, silêncio
+liberando, sem manifestação seguindo, construção pontuada com
+"liberada", escopo de administrador/superusuário/root, controle
+absoluto, escopo amplo permitido, segredo em Notion/Drive/documento
+compartilhado/post-it, fotografar a chave, captura de tela com a
+senha, conta/identidade já operacional ou em uso, desativar
+autenticação de dois fatores ou verificação em dois passos, pular
+verificação de identidade, MFA/segundo fator dispensável ou opcional,
+credencial de staging em produção, token vitalício, validade
+indeterminada, sem data de expiração, revogação só se vazar, não
+revogar ao encerrar, auditoria só em incidente e checklist em outras
+grafias (☒, `[v]`, ✓ solto) — fechadas no mesmo contrato sem
+sobre-bloquear prosa negada (40 mutações novas recusadas, 12 frases
+legítimas novas aceitas; contrato 11/11 local em árvore simulada,
+ruff indisponível local declarado, suíte completa no CI). Pendência
+nomeada inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
