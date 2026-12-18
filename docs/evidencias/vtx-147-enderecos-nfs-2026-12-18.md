@@ -99,3 +99,75 @@ knowledge e `ruff` local. Parcial nomeada inalterada, dono
 Samuel: imagem aprovada, agente real e runtime VTX-279.
 Sem A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa; só sintético.
+
+## Correção do revisor corretor independente (rodada das 11:35)
+
+Na HEAD despachada `172951b2b8ab2acba6c65d628d906765ae06e831`
+sobre a main `52143742a758e62215da86b4c5b40d55e3471b6c`
+(pós-#790, atrás 0), o CI integral já estava verde e não
+havia comentários, reviews nem veredito a duplicar; etiqueta
+`precisa do Samuel` já aplicada. Sondagem limitada só com
+sintético reproduziu escapes do mesmo mecanismo ainda aceitos
+nessa HEAD: eixo `compress=` com `compress-force=` no mesmo
+campo, mínimo acima do máximo (`minproto=5,maxproto=2`,
+`acregmin=60,acregmax=3`, `acdirmin=60,acdirmax=3`,
+`min_batch_time=100,max_batch_time=10`), valor da flag
+desligada (`nodiscard` com `discard_unit=block`,
+`nocheck_int` com `check_int_print_mask=1`), faixa restante
+(`uid=4294967296`, `gid=999999999999`, `tz=9999`/`-9999`,
+`nconnect=0`/`17`, `threads=0`, `logbufs=99`/`1`,
+`ratio=999`, `metadata_ratio=999`, `unusable_cap=999`,
+tamanho/bloco zero em `rsize=`/`wsize=`/`subvolid=`/
+`thread_pool=`/`echo_interval=`/`codepage=0`), sufixo
+numérico fora da chave de tamanho (`uid=1000k`, `uid=1000%`,
+`codepage=437k`, `nr_inodes=50k` e `port=1k`/`port=2049%`,
+que ainda quebravam o `int()` da faixa de porta em vez de
+recusar fail-closed), último rótulo DNS não alfabético
+(`addr=192.0.2.1k`, `addr=a.b`) e caminho/nome forjado
+(`subvol=relativo`, `subvol=/../fora`, `device=x`, `logdev=x`,
+`usrjquota=/etc/sintetico`, `compress_extension=../x`/`.so`).
+Tudo fechado no mesmo `opcoes_validas()` fail-closed, nos
+dois campos, sem segundo parser: par `compress`/
+`compress-force`, mínimo até o máximo nos quatro eixos,
+`discard_unit=`/`check_int_print_mask=` só sem a flag
+desligada, uid/gid até 4294967295, `tz=` −720..840 ou `UTC`,
+`nconnect=` 1–16, `threads=` a partir de 1 ou `percpu`,
+`logbufs=` 2–8, tamanho/bloco/subvolid a partir de 1,
+`ratio=`/`metadata_ratio=`/`unusable_cap=` até 100 com ou
+sem `%`, sufixo de tamanho só em `size=`/`logbsize=`/
+`allocsize=`/`pagesize=`/`min_size=`/`max_inline=` e
+percentual só nas chaves de fração, último rótulo DNS
+alfabético com 2+ letras ou punycode, caminho absoluto sem
+`..` em `subvol=`/`device=`/`logdev=`/`rtdev=`, arquivo de
+quota sem barra e extensão de compressão como nome simples.
+Sem sobrebloqueio: um lado só do eixo, `minproto=2,maxproto=5`,
+tempos de cache em ordem, `discard` com `discard_unit=segment`,
+`uid=1000`, `tz=-180`/`tz=UTC`, `nconnect=4`,
+`threads=percpu`, `logbufs=8` com `logbsize=32k`,
+`size=1024k`, `nr_inodes=1024`/`50%`, `subvol=/a/b`,
+`device=/dev/sintetico`, `usrjquota=aquota.user` e
+`compress_extension=so` com `nocompress_extension=apk`
+seguem aceitos, assim como o mountinfo real do ambiente de
+revisão (só leitura, sem copiar conteúdo). Regressões
+sintéticas novas no mesmo teste (40 linhas forjadas e 6
+linhas legítimas, nos dois campos); suíte do arquivo 16/16
+local em árvore simulada e `py_compile` ok; `ruff`
+indisponível local declarado (lint pelo CI) e suíte
+completa a cargo do CI integral na HEAD final exata. Guia
+§4 atualizado com a regra; mestre só a nota da VTX-147,
+diário uma entrada `em andamento`, frequência do revisor em
+união com IDs únicos, ROADMAP fora do diff/paridade no gate
+qualidade. Declaração de reuso do revisor: skill
+`github_official_change` e conector `custom.github-vtx`
+consultados e úteis; `scripts/sandbox_agente.py`,
+`scripts/sandbox_codigo.py`, `tests/test_sandbox_agente.py`,
+guia §4, INDEX, evidência do produtor/revisor anterior,
+mestre, diário e registro de frequência reaproveitados;
+nenhum template se aplicava, nenhuma dependência, ferramenta,
+fixture real ou segundo validador criado; lacuna procurada
+e não encontrada: catálogo canônico de opções de montagem
+por sistema de arquivos na knowledge e `ruff` local.
+Parcial nomeada inalterada, dono Samuel: imagem aprovada,
+agente real e runtime VTX-279. Sem A2/custo/publicação/
+segredo/dado real ou pessoal/mudança administrativa; só
+sintético.

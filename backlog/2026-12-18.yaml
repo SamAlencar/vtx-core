@@ -559,6 +559,23 @@ tarefas:
       declarado), evidência e guia atualizados,
       frequência do revisor em união com IDs únicos.
       Parcial nomeada preservada, pendências de Samuel
+      inalteradas. Revisão rodada das 11:35 sobre a HEAD
+      172951b2 (CI verde, sem veredito a duplicar): escapes
+      restantes do mesmo mecanismo só com sintético
+      (compress com compress-force, mínimo acima do
+      máximo, valor da flag desligada, faixa de
+      uid/tz/nconnect/logbufs, tamanho zero, sufixo
+      numérico fora da chave de tamanho com port=1k
+      quebrando o int(), último rótulo DNS não alfabético
+      e caminho/nome forjado) fechados no mesmo
+      opcoes_validas() fail-closed, sem sobrebloquear
+      faixa legítima, size=1024k, logbsize=32k nem o
+      mountinfo real; regressões sintéticas novas (40
+      forjadas, 6 legítimas; suíte do arquivo 16/16 local
+      em árvore simulada, ruff indisponível local
+      declarado), evidência e guia atualizados,
+      frequência do revisor em união com IDs únicos.
+      Parcial nomeada preservada, pendências de Samuel
       inalteradas.
 
 

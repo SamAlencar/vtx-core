@@ -850,6 +850,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"datasum", "nodatasum"},
             {"compress", "nocompress"},
             {"compress-force", "nocompress"},
+            # compress= e compress-force= são o mesmo eixo
+            # do btrfs: o kernel emite no máximo um dos dois.
+            {"compress", "compress-force"},
             {"flushoncommit", "noflushoncommit"},
             {"treelog", "notreelog"},
             {"check_int", "nocheck_int"},
@@ -1249,9 +1252,12 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                         rotulo.isascii() and rotulo.isdigit()
                         for rotulo in rotulos
                     )
-                    or (
-                        rotulos[-1].isascii()
-                        and rotulos[-1].isdigit()
+                    or not (
+                        re.fullmatch(r"[a-z]{2,}", rotulos[-1])
+                        or re.fullmatch(
+                            r"xn--[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                            rotulos[-1],
+                        )
                     )
                 ):
                     return False
@@ -1339,7 +1345,31 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave not in chaves_valor_numerico
-                or re.fullmatch(r"\d+([kKmMgG]|%)?", valor)
+                or re.fullmatch(
+                    # Sufixo de tamanho só nas chaves de tamanho
+                    # (size=1024k, logbsize=32k) e percentual só
+                    # nas de fração do total; nas demais o valor
+                    # é dígito puro (uid=1000k, uid=1000%,
+                    # port=1k e codepage=437k passavam, e
+                    # port=1k ainda quebrava o int() da faixa
+                    # de porta em vez de recusar fail-closed).
+                    r"\d+([kKmMgG]|%)?"
+                    if chave in {"size"}
+                    else r"\d+%?"
+                    if chave
+                    in {
+                        "nr_inodes", "resize", "ratio",
+                        "metadata_ratio", "unusable_cap",
+                    }
+                    else r"\d+[kKmMgG]?"
+                    if chave
+                    in {
+                        "logbsize", "allocsize", "pagesize",
+                        "min_size", "max_inline",
+                    }
+                    else r"\d+",
+                    valor,
+                )
                 for chave, valor in valores.items()
             )
             and all(
@@ -1356,7 +1386,10 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave != "threads"
                 or valor == "percpu"
-                or re.fullmatch(r"\d+", valor)
+                or (
+                    re.fullmatch(r"\d+", valor)
+                    and len(valor) <= 9 and int(valor) >= 1
+                )
                 for chave, valor in valores.items()
             )
             and all(
@@ -1372,7 +1405,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave != "tz"
                 or valor == "UTC"
-                or re.fullmatch(r"-?\d+", valor)
+                or (
+                    re.fullmatch(r"-?\d+", valor)
+                    and len(valor) <= 4
+                    and -720 <= int(valor) <= 840
+                )
                 for chave, valor in valores.items()
             )
             and all(
@@ -1437,6 +1474,104 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 "actimeo" in valores
                 and conjunto
                 & {"acregmin", "acregmax", "acdirmin", "acdirmax"}
+            )
+            # Faixas restantes do mesmo mecanismo: uid/gid
+            # cabem em 32 bits, nconnect do NFS é 1-16,
+            # logbufs do XFS é 2-8, tamanho/bloco/subvolid
+            # zero o kernel não emite e ratio/metadata_ratio/
+            # unusable_cap sem % também são fração até 100.
+            and all(
+                chave
+                not in {
+                    "uid", "gid", "dfltuid", "dfltgid",
+                    "backupuid", "backupgid", "user_id",
+                    "group_id", "cruid", "creator",
+                }
+                or (len(valor) <= 10 and int(valor) <= 4294967295)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "nconnect"
+                or (len(valor) <= 2 and 1 <= int(valor) <= 16)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "logbufs"
+                or (len(valor) <= 1 and 2 <= int(valor) <= 8)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "rsize", "wsize", "msize", "bsize",
+                    "rasize", "max_read", "blksize",
+                    "subvolid", "thread_pool", "echo_interval",
+                    "codepage",
+                }
+                or (len(valor) <= 19 and int(valor) >= 1)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {"ratio", "metadata_ratio", "unusable_cap"}
+                or valor.endswith("%")
+                or (len(valor) <= 3 and int(valor) <= 100)
+                for chave, valor in valores.items()
+            )
+            # Mínimo acima do máximo do mesmo eixo e chave de
+            # valor da flag desligada no mesmo campo são o
+            # mesmo estado contraditório dos pares acima.
+            and not any(
+                minimo in valores
+                and maximo in valores
+                and len(valores[minimo]) <= 9
+                and len(valores[maximo]) <= 9
+                and int(valores[minimo]) > int(valores[maximo])
+                for minimo, maximo in (
+                    ("minproto", "maxproto"),
+                    ("acregmin", "acregmax"),
+                    ("acdirmin", "acdirmax"),
+                    ("min_batch_time", "max_batch_time"),
+                )
+            )
+            and not (
+                "nodiscard" in conjunto
+                and "discard_unit" in valores
+            )
+            and not (
+                "nocheck_int" in conjunto
+                and "check_int_print_mask" in valores
+            )
+            # Caminho de subvol/device/logdev/rtdev é absoluto
+            # sem componente .., arquivo de quota é nome sem
+            # barra e extensão de compressão é nome simples
+            # sem ponto nem barra (subvol=relativo,
+            # device=x, usrjquota=/etc/x e
+            # compress_extension=../x passavam).
+            and all(
+                chave not in {"subvol", "device", "logdev", "rtdev"}
+                or (
+                    valor.startswith("/")
+                    and "/../" not in valor
+                    and not valor.endswith("/..")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"usrjquota", "grpjquota"}
+                or re.fullmatch(
+                    r"[A-Za-z0-9_][A-Za-z0-9_.-]*", valor,
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "compress_extension",
+                    "nocompress_extension",
+                }
+                or re.fullmatch(r"[a-z0-9][a-z0-9_-]*", valor)
+                for chave, valor in valores.items()
             )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)

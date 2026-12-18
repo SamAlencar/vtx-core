@@ -1284,6 +1284,78 @@ class TestSandboxAgente(unittest.TestCase):
             b" - f2fs /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,local_lock=none,lock\n",
+            # Revisão independente rodada das 11:35: mesmo
+            # mecanismo restante (eixo compress/compress-force,
+            # mínimo acima do máximo, valor da flag desligada,
+            # faixa de uid/tz/nconnect/logbufs, tamanho zero,
+            # sufixo numérico fora da chave de tamanho — com
+            # port=1k quebrando o int() —, último rótulo DNS
+            # não alfabético e caminho/nome forjado), nos
+            # dois campos.
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,compress=zstd,compress-force=zlib"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - autofs sintetico"
+            b" rw,minproto=5,maxproto=2\n",
+            b"2 1 0:1 / /tmp/copia rw,acregmin=60,acregmax=3\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,acdirmin=60,acdirmax=3\n",
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,min_batch_time=100,max_batch_time=10\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,nodiscard,discard_unit=block\n",
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,nocheck_int,check_int_print_mask=1\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,uid=4294967296\n",
+            b"2 1 0:1 / /tmp/copia rw,gid=999999999999\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,tz=9999\n",
+            b"2 1 0:1 / /tmp/copia rw,tz=-9999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,nconnect=0\n",
+            b"2 1 0:1 / /tmp/copia rw,nconnect=17\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,threads=0\n",
+            b"2 1 0:1 / /tmp/copia rw,ratio=999\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,metadata_ratio=999\n",
+            b"2 1 0:1 / /tmp/copia rw,unusable_cap=999\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,subvol=relativo\n",
+            b"2 1 0:1 / /tmp/copia rw,subvol=/../fora\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,device=x\n",
+            b"2 1 0:1 / /tmp/copia rw,logdev=x\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,usrjquota=/etc/sintetico\n",
+            b"2 1 0:1 / /tmp/copia rw,compress_extension=../x\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,compress_extension=.so\n",
+            b"2 1 0:1 / /tmp/copia rw,codepage=0\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,rsize=0\n",
+            b"2 1 0:1 / /tmp/copia rw,wsize=0\n",
+            b"2 1 0:1 / /tmp/copia rw - xfs /dev/sintetico"
+            b" rw,logbufs=99\n",
+            b"2 1 0:1 / /tmp/copia rw,logbufs=1\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,subvolid=0\n",
+            b"2 1 0:1 / /tmp/copia rw,thread_pool=0\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,port=1k\n",
+            b"2 1 0:1 / /tmp/copia rw,port=2049%\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,uid=1000k\n",
+            b"2 1 0:1 / /tmp/copia rw,uid=1000%\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,codepage=437k\n",
+            b"2 1 0:1 / /tmp/copia rw,addr=192.0.2.1k\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,addr=a.b\n",
+            b"2 1 0:1 / /tmp/copia rw,nr_inodes=50k\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,echo_interval=0\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1577,6 +1649,34 @@ class TestSandboxAgente(unittest.TestCase):
             b" - ext4 /dev/sintetico"
             b" rw,journal_ioprio=3,usrjquota=aquota.user,"
             b"grpjquota=aquota.group\n"
+            # Revisão rodada das 11:35 sem sobrebloqueio: um
+            # lado só do eixo, mínimo até o máximo, faixa
+            # legítima, sufixo só na chave de tamanho e
+            # caminho/nome legítimos seguem aceitos.
+            + b"94 1 0:5 / /tmp/eixo-faixa rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,compress=zstd,subvol=/a/b,subvolid=5,"
+            b"device=/dev/sintetico\n"
+            + b"95 1 0:5 / /tmp/min-max rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,minproto=2,maxproto=5,acregmin=30,"
+            b"acregmax=60,acdirmin=30,acdirmax=60,"
+            b"nconnect=4,rsize=1048576,wsize=1048576,"
+            b"port=2049,addr=servidor.exemplo\n"
+            + b"96 1 0:5 / /tmp/faixa-legitima rw,relatime"
+            b" - tmpfs tmpfs"
+            b" rw,size=1024k,nr_inodes=1024,uid=1000,gid=1000\n"
+            + b"97 1 0:5 / /tmp/xfs-faixa rw,relatime"
+            b" - xfs /dev/sintetico"
+            b" rw,logbufs=8,logbsize=32k,"
+            b"min_batch_time=10,max_batch_time=100\n"
+            + b"98 1 0:5 / /tmp/f2fs-faixa rw,relatime"
+            b" - f2fs /dev/sintetico"
+            b" rw,discard,discard_unit=segment,"
+            b"compress_extension=so,nocompress_extension=apk\n"
+            + b"99 1 0:5 / /tmp/vfat-faixa rw,relatime"
+            b" - vfat /dev/sintetico"
+            b" rw,codepage=437,tz=-180\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
