@@ -72,3 +72,13 @@ eb74496faf9a29fa5eef9958065823fe25524d2e:docs/evidencias/vtx-187-migracao-docume
 # na main sob outro prefixo. Fingerprint exato, sem afrouxar regra
 # alguma; a fonte do PR dono deve montar o valor em tempo de execucao.
 5574bcf31cfefe656332dfc610b5efe36fa275d2:tests/test_vtx187_migracao.py:generic-api-key:481
+
+# Falso positivo da sincronizacao do PR #763 (VTX-227): a arvore da
+# sincronizacao readicionou tests/test_vtx081_skills_arsenal.py da main
+# (valores sinteticos de teste ja mesclados), regra generic-api-key,
+# commit de sincronizacao do revisor. Fingerprint exato, sem afrouxar
+# regra alguma.
+6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
+6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:542
+6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
+6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:544
