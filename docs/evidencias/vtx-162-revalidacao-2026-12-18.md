@@ -58,8 +58,12 @@ Arquivos técnicos mantidos/reutilizados:
 Registro acrescentado em `registro/frequencia-acesso/2026-12.jsonl`,
 ID `2026-12-18-vtx-162-produtor-revalidacao`. Registra os arquivos
 efetivamente consultados/reutilizados nesta rodada; não estima visitas,
-usuários, eventos de produto ou volume de uso. Antes deste registro,
-o JSONL tinha 277 linhas; havia 7 registros históricos da VTX-162.
+usuários, eventos de produto ou volume de uso. Na primeira leitura da
+main (SHA `0808ffa4`), o JSONL tinha 277 linhas e 7 registros históricos
+da VTX-162. Durante a preparação, a main avançou para `5497da97`; dois
+registros concorrentes foram preservados na sincronização em união.
+Na base atual da PR havia 279 linhas antes deste registro; total atual
+280 linhas.
 
 ## Declaração de reuso
 
