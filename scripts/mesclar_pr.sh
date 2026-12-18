@@ -38,7 +38,12 @@
 # tokens, colchetes 〈〉/《》/〔〕/⟦⟧/⟪⟫/❨❩/⦃⦄, separadores fracos
 # ^ \ " ' ` _ * + & @ # $ % e de colchete, símbolos ^ \ " ' ` no
 # qualificador e etiqueta em small caps/sobrescrito/regional também
-# não escondem nem dispensam.
+# não escondem nem dispensam. Reconciliação do achado do revisor
+# dedicado (comentário 7833522830): o teto de 512 tokens do
+# qualificador liberava bloqueio com 513+ tokens atrás de aprovação
+# anterior (reproduzido só com sintético); o qualificador não tem
+# mais teto de tokens, sem sobrebloquear prosa longa sem valor de
+# veredito.
 set -euo pipefail
 
 uso() {
@@ -302,7 +307,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                        + "|[(\\[{<«‹【『〚⁽⦅〈《〔⟦⟪❨⦃]|[)\\]}>»›】』〛⁾⦆〉》〕⟧⟫❩⦄]"
                        + "|[&+@#$%^\\\\\"\u0027`]+"
                        + "|\\*\\*|__|\\*|_|<\\/strong>|<\\/b>|<\\/em>|<\\/i>"
-                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._\u0027’-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,512}"
+                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._\u0027’-][A-Za-zÀ-ÿ0-9ºª]+)*))*"
                        + "[ \\t]*(?<sep>[:=;.|>,?!~…/•·→»›‣◦▪^\\\\\"\u0027`_*+&@#$%()\\[\\]{}<«‹⦅⦆-])"
                        + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                        + "(?<linha>.*)$")?)

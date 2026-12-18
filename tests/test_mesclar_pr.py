@@ -1570,16 +1570,23 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final $revisado: Mudanças necessárias",
             "Veredito final %revisado: Mudanças necessárias",
             # Continuação da revisão do PR #763: qualificador com mais
-            # de 128 tokens, colchetes 〈〉/《》/〔〕/⟦⟧/⟪⟫/❨❩/⦃⦄,
+            # de 128 tokens, colchetes 〈〉/《》/\u3014\u3015/⟦⟧/⟪⟫/\u2768\u2769/⦃⦄,
             # separadores fracos ^\\/"'`_*+&@#$% e de colchete, símbolos
-            # ^\\/"'` no qualificador e ›/‣/◦/▪ também não somem.
+            # ^\\/"'` no qualificador e \u203a/‣/◦/▪ também não somem.
             "Veredito " + "palavra " * 140 + ": Mudanças necessárias",
+            # Reconciliação do achado do revisor dedicado
+            # (comentário 7833522830): acima do antigo teto de 512
+            # tokens o bloqueio também não some; grafias ambíguas
+            # deste arquivo vão em escape Unicode (RUF001/RUF003)
+            # sem perder a cobertura sintética.
+            "Veredito " + "palavra " * 513 + ": Mudanças necessárias",
+            "Veredito " + "@ " * 600 + ": Mudanças necessárias",
             "Veredito 〈final〉: Mudanças necessárias",
             "Veredito 《final》: Mudanças necessárias",
-            "Veredito 〔final〕: Mudanças necessárias",
+            "Veredito \u3014final\u3015: Mudanças necessárias",
             "Veredito ⟦final⟧: Mudanças necessárias",
             "Veredito ⟪final⟫: Mudanças necessárias",
-            "Veredito ❨final❩: Mudanças necessárias",
+            "Veredito \u2768final\u2769: Mudanças necessárias",
             "Veredito ⦃final⦄: Mudanças necessárias",
             "Veredito final ^ Mudanças necessárias",
             "Veredito final \\ Mudanças necessárias",
@@ -1602,8 +1609,8 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final } Mudanças necessárias",
             "Veredito final < Mudanças necessárias",
             "Veredito final « Mudanças necessárias",
-            "Veredito final ‹ Mudanças necessárias",
-            "Veredito final › Mudanças necessárias",
+            "Veredito final \u2039 Mudanças necessárias",
+            "Veredito final \u203a Mudanças necessárias",
             "Veredito final ‣ Mudanças necessárias",
             "Veredito final ◦ Mudanças necessárias",
             "Veredito final ▪ Mudanças necessárias",
@@ -1637,7 +1644,8 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final *destaque* do plano segue.",
             "Veredito 〈final〉 o plano segue sem bloqueio.",
             "Veredito final ( o plano segue.",
-            "Veredito final › o plano segue.",
+            "Veredito final \u203a o plano segue.",
+            "Veredito " + "palavra " * 600 + "o plano segue sem bloqueio.",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1689,7 +1697,7 @@ class TestMesclarPr(unittest.TestCase):
             # Continuação da revisão do PR #763: etiqueta em small
             # caps, sobrescrito/modificador e indicador regional
             # também exige o aval.
-            "ᴘʀᴇᴄɪꜱᴀ ᴅᴏ ꜱᴀᴍᴜᴇʟ",
+            "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟ",
             "ᵖʳᵉᶜⁱˢᵃ ᵈᵒ ˢᵃᵐᵘᵉˡ",
             "\U0001f1f5\U0001f1f7\U0001f1ea\U0001f1e8\U0001f1ee"
             "\U0001f1f8\U0001f1e6 \U0001f1e9\U0001f1f4 "
@@ -1716,9 +1724,9 @@ class TestMesclarPr(unittest.TestCase):
             "não-precisa do Samuel",
             "imprecisa do Samuel",
             "não " + "\U0001d45d\U0001d45f\U0001d452\U0001d450\U0001d456\U0001d460\U0001d44e \U0001d451\U0001d45c \U0001d460\U0001d44e\U0001d45a\U0001d462\U0001d452\U0001d459",
-            "ɴᴀ̃ᴏ ᴘʀᴇᴄɪꜱᴀ ᴅᴏ ꜱᴀᴍᴜᴇʟ",
+            "ɴᴀ̃\u1d0f ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟ",
             "ⁿᵃᵒ ᵖʳᵉᶜⁱˢᵃ ᵈᵒ ˢᵃᵐᵘᵉˡ",
-            "ᴘʀᴇᴄɪꜱᴀ ᴅᴏ ꜱᴀᴍᴜᴇʟᴢɪɴʜᴏ",
+            "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟᴢɪɴʜ\u1d0f",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)

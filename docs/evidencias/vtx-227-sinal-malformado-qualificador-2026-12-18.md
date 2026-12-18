@@ -230,6 +230,31 @@ reaproveitados, nenhuma lacuna nova de reuso). Mestre/diário uma
 entrada `em andamento`, frequência em união, ROADMAP fora do diff
 (status/título/entregável inalterados; paridade no gate qualidade).
 
+## Reconciliação do achado do revisor dedicado (2026-12-18)
+
+O revisor dedicado do ChatGPT registrou no comentário 7833522830,
+sobre a HEAD `8ee8cfd73b91e30bc8484e353f5719838dbadf10`, bloqueio
+de `lint-python` com 13 diagnósticos RUF001/RUF003 em
+`tests/test_mesclar_pr.py` e lacuna de cobertura acima do teto de
+512 tokens do qualificador. Reproduzido só com sintético nesta
+revisão: bloqueio com 513, 600 e 2000 tokens liberava atrás de
+aprovação anterior (o teto `{0,512}` fazia a captura falhar e o
+sinal sumir), enquanto 512 bloqueava. Correção no mesmo portão sem
+enfraquecer regra: qualificador sem teto de tokens (repetição
+ilimitada), regressões sintéticas com 513 palavras e 600 símbolos
+bloqueando e prosa longa de 600 palavras sem valor de veredito
+passando (sem sobrebloqueio), e grafias ambíguas do arquivo de
+teste em escape Unicode (`\u3014`, `\u3015`, `\u2768`, `\u2769`,
+`\u2039`, `\u203a`, `\u1d0f`), preservando em tempo de execução
+exatamente os mesmos caracteres sintéticos cobertos. Sincronização
+em união sem reversão sobre a main atual (mestre só a linha
+VTX-227, diário uma entrada `em andamento`, frequência em união
+com ids únicos, ROADMAP fora do diff/paridade no gate qualidade;
+`scripts/mesclar_pr.sh` modo 100755). Declaração de reuso acima
+vale também para esta reconciliação (mesmos arquivos
+reaproveitados, nenhuma lacuna nova de reuso); ruff indisponível
+local declarado, lint e CI integral na HEAD final exata.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
