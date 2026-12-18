@@ -8,7 +8,11 @@ egress só para o registro npm). Nos dois, o ambiente instala só
 dependências travadas pelo lockfile, não liga MCP (decisão de MCP vazio,
 VTX-282) e nunca carrega segredo embutido. Segredo, se um dia for
 necessário, entra pelo cofre do provedor referenciado só pelo nome — nunca
-como valor neste arquivo. Erros nunca ecoam o valor recusado.
+como valor neste arquivo. Erros nunca ecoam o valor recusado nem o
+caminho informado. A leitura pela CLI é estrita: arquivo regular de até
+64 KiB, UTF-8 válido, sem chave JSON duplicada em nenhum objeto e sem
+constante não JSON (``NaN``/``Infinity``) — outro parser não pode ler
+um valor diferente do validado.
 
 Uso: ``python scripts/validar_ambiente_nuvem.py [caminho] [--perfil PERFIL]``
 """
@@ -20,6 +24,8 @@ import sys
 from pathlib import Path
 
 SCHEMA_OFICIAL = "https://www.cursor.com/schemas/environment.schema.json"
+TAMANHO_MAXIMO_BYTES = 64 * 1024
+_TAMANHO_MAXIMO_COMANDO = 4096
 CAMPOS_PERMITIDOS = frozenset(
     {
         "$schema",
@@ -103,8 +109,12 @@ _PROIBIDOS = (
 
 
 def _erros_comando(campo: str, valor: object) -> list[str]:
-    if not isinstance(valor, str) or not valor.strip():
+    # Tipo exato: subclasse de str com igualdade forjada não passa, e
+    # comando gigante é recusado antes de qualquer varredura por padrão.
+    if type(valor) is not str or not valor.strip():
         return [f"{campo}: deve ser texto não vazio"]
+    if len(valor) > _TAMANHO_MAXIMO_COMANDO:
+        return [f"{campo}: comando acima do tamanho da política"]
     return [
         f"{campo}: {motivo} recusado"
         for padrao, motivo in _PROIBIDOS
@@ -112,35 +122,46 @@ def _erros_comando(campo: str, valor: object) -> list[str]:
     ]
 
 
+def _texto_exato(dados: dict, campo: str, esperado: str) -> bool:
+    valor = dados.get(campo)
+    return type(valor) is str and valor == esperado
+
+
 def validar_ambiente(dados: object, perfil: str = "vtx-core") -> list[str]:
     """Retorna a lista de erros; vazia significa ambiente aceito."""
-    if perfil not in PERFIS:
+    if type(perfil) is not str or perfil not in PERFIS:
         return ["perfil desconhecido (use vtx-core, web-next ou med-hub)"]
     politica = PERFIS[perfil]
-    if not isinstance(dados, dict):
+    # Tipo exato: subclasse de dict com get divergente não troca o valor
+    # entre a validação e o uso; JSON válido sempre produz dict exato.
+    if type(dados) is not dict:
         return ["environment.json: raiz deve ser um objeto JSON"]
     erros: list[str] = []
-    desconhecidos = set(dados) - CAMPOS_PERMITIDOS
+    desconhecidos = {
+        chave
+        for chave in dados
+        if type(chave) is not str or chave not in CAMPOS_PERMITIDOS
+    }
     if desconhecidos:
         # Nomes de campo recusados não são ecoados (podem carregar segredo).
         erros.append(
             f"campos fora da política: {len(desconhecidos)} campo(s) recusado(s)"
         )
-    if dados.get("$schema") != SCHEMA_OFICIAL:
+    if not _texto_exato(dados, "$schema", SCHEMA_OFICIAL):
         erros.append("$schema: deve apontar para o schema oficial do Cursor")
-    if dados.get("name") != politica["name"]:
+    if not _texto_exato(dados, "name", politica["name"]):
         erros.append(f"name: deve ser {politica['name']} (perfil {perfil})")
-    if dados.get("platform") != "ubuntu":
+    if not _texto_exato(dados, "platform", "ubuntu"):
         erros.append("platform: somente ubuntu neste repositório")
     for campo in _COMANDOS:
         if campo in dados:
             erros.extend(_erros_comando(campo, dados[campo]))
-    if dados.get("baseInstall") != politica["baseInstall"]:
+    if not _texto_exato(dados, "baseInstall", politica["baseInstall"]):
         erros.append(
             f"baseInstall: deve ser exatamente {politica['rotulo_base']}, "
             "sem pacote ou índice extra"
         )
-    if dados.get("install") != politica["install"]:
+    if not _texto_exato(dados, "install", politica["install"]):
         erros.append(
             f"install: deve ser exatamente {politica['rotulo_install']}, "
             "sem sufixo arbitrário"
@@ -149,26 +170,64 @@ def validar_ambiente(dados: object, perfil: str = "vtx-core") -> list[str]:
         erros.append("start: ausente; nenhum perfil mantém processo longo")
     if dados.get("disableAllMcpServers") is not True:
         erros.append("disableAllMcpServers: deve ser true (MCP vazio, VTX-282)")
-    if dados.get("egressMode") != "network_settings_only":
+    if not _texto_exato(dados, "egressMode", "network_settings_only"):
         erros.append("egressMode: deve ser network_settings_only")
     egress = dados.get("egressAllowlist")
-    if not isinstance(egress, list) or not egress:
+    if (
+        type(egress) is not list
+        or not egress
+        or any(type(dominio) is not str for dominio in egress)
+    ):
         erros.append("egressAllowlist: lista não vazia obrigatória")
     else:
-        if len(set(map(str, egress))) != len(egress):
+        if len(set(egress)) != len(egress):
             erros.append("egressAllowlist: domínio duplicado")
-        if set(map(str, egress)) != politica["egress"]:
+        if set(egress) != politica["egress"]:
             erros.append(f"egressAllowlist: {politica['rotulo_egress']}")
     if dados.get("enable_testing") is not False:
         erros.append("enable_testing: deve ser false (sem computer use)")
     terminais = dados.get("terminals", [])
-    if terminais != []:
+    if type(terminais) is not list or terminais != []:
         erros.append("terminals: nenhum perfil mantém processo longo; deve ficar vazio")
     return erros
 
 
+def _objeto_sem_duplicadas(pares: list) -> dict:
+    objeto: dict = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ValueError("chave JSON duplicada")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_invalida(_valor: str) -> object:
+    raise ValueError("constante não JSON")
+
+
+def _ler_ambiente(caminho: Path) -> object:
+    """Lê o arquivo com teto de tamanho e JSON estrito, sem ecoar nada."""
+    if not caminho.is_file():
+        raise OSError("não é arquivo regular")
+    with caminho.open("rb") as arquivo:
+        conteudo = arquivo.read(TAMANHO_MAXIMO_BYTES + 1)
+    if len(conteudo) > TAMANHO_MAXIMO_BYTES:
+        raise ValueError("arquivo acima do tamanho da política")
+    return json.loads(
+        conteudo.decode("utf-8"),
+        object_pairs_hook=_objeto_sem_duplicadas,
+        parse_constant=_constante_invalida,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is not None and type(argv) not in (list, tuple):
+        print("ambiente de nuvem inválido: uso [caminho] [--perfil PERFIL]")
+        return 2
     args = list(argv if argv is not None else sys.argv[1:])
+    if any(type(argumento) is not str for argumento in args):
+        print("ambiente de nuvem inválido: uso [caminho] [--perfil PERFIL]")
+        return 2
     perfil = "vtx-core"
     if args.count("--perfil") > 1:
         print("ambiente de nuvem inválido: --perfil repetido")
@@ -186,9 +245,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     caminho = Path(args[0]) if args else Path(".cursor/environment.json")
     try:
-        dados = json.loads(caminho.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        print(f"ambiente de nuvem inválido: não foi possível ler {caminho}")
+        dados = _ler_ambiente(caminho)
+    except (OSError, ValueError, RecursionError):
+        # Sem ecoar o caminho: ele pode carregar valor sensível.
+        print("ambiente de nuvem inválido: não foi possível ler o arquivo")
         return 2
     erros = validar_ambiente(dados, perfil)
     if erros:
