@@ -182,6 +182,11 @@ Ressincronização em união sem reversão sobre a main
 durante a revisão, arquivos do #775 preservados; CI integral
 regateado na HEAD final exata.
 
+Ressincronização em união sem reversão sobre a main
+`967a5304e3c35b45dd52334d79ce662476b9d0d1` (merge do PR #781)
+durante a revisão, arquivos do #781 preservados; CI integral
+regateado na HEAD final exata.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
