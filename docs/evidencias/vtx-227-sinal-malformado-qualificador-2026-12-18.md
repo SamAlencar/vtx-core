@@ -454,6 +454,37 @@ anteriores (`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`,
 mestre/diário, esta evidência e o registro de frequência),
 úteis; nenhuma lacuna nova de reuso.
 
+## Revisão independente — rodada 12:05 (PR #763)
+
+HEAD despachada `1412e905b72cf8eb5b8a90cc7a51e9aeec84d2f9` sobre a
+base `52143742a758e62215da86b4c5b40d55e3471b6c` (merge do #790),
+CI 22/22 verde nessa HEAD, etiqueta `precisa do Samuel` presente,
+branch atrás da main atual (merge do #795) e mergeable dirty.
+Oito comentários e zero reviews reconciliados sem duplicar
+veredito: achado de lint 7833522830 já corrigido, aprovações do
+revisor dedicado em HEADs antigas 7835457620, 7838323701 e
+7839185310 e triagens/mudanças necessárias 7836385949,
+7839777949, 7840417108 e 7841422761 — nenhum estendido à HEAD
+final sem novo veredito. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu dispensa do aval com
+etiqueta em homóglifo latino/IPA restante (p/r/e/c/i/s/a/d/o/m/
+u/l com traço, gancho, virado ou forma epigráfica/cherokee s).
+Correção no mesmo mapa de normalização da etiqueta do portão
+fail-closed, sem sobrebloquear etiqueta distinta negada nem
+`Samuelzinho`. Regressões sintéticas no mesmo teste (escapes
+Unicode, sem RUF001/RUF003); teste da etiqueta local em árvore
+simulada, ruff indisponível local declarado, lint e CI integral
+na HEAD final exata. Sincronização em união sem reversão sobre a
+main atual (mestre só a linha VTX-227, diário uma entrada
+`em andamento`, frequência em união com ids únicos, arquivos e
+modos da main preservados, `scripts/mesclar_pr.sh` 100755,
+ROADMAP fora do diff/paridade no gate qualidade). Declaração de
+reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna
+nova de reuso.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
