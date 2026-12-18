@@ -701,3 +701,55 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
         self.assertEqual(
             auditor.contar_padroes("contato 11987654321")["telefone"], 0
         )
+
+    def test_variantes_atribuicao_e_prosa_followup_766(self) -> None:
+        # Revisor do PR #766: o follow-up era só documental (plano de
+        # sondagem); a sondagem sintética executada achou escapes do
+        # mesmo mecanismo e sobrebloqueio de metadado/placeholder.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key \u2192 {valor}",
+            f"api_key \u2014 {valor}",
+            f"api_key - {valor}",
+            f"api/key = {valor}",
+            "api\\key = " + valor,
+            f"Authorization: ApiKey {valor}",
+            f'$env:API_KEY = "{valor}"',
+            f'os.environ["API_KEY"] = "{valor}"',
+            f'os.getenv("API_KEY", "{valor}")',
+            "api_key = 'valor-' + 'sintetico-123456'",
+            f"api_key = `{valor}`",
+            "password = Abc123!",
+            # Marca de placeholder embutida não mascara valor maior.
+            f'api_key = "your-api-key-here-{valor}"',
+            f'api_key = "[redacted]{valor}"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            "o cabeçalho Authorization descreve o mecanismo",
+            "a senha é redefinida pelo usuário",
+            "senha - redefinida pelo usuario",
+            "token_expiry: 2027-01-01",
+            "password_changed_at: 2026-12-01",
+            "secret_version: versao-dois",
+            "token_rotation: semanalmente",
+            "token_issuer: servico-central",
+            "password_algorithm: argon2id",
+            "secret_scope: leitura-apenas",
+            'api_key = "your-api-key-here"',
+            'api_key = "[redacted]"',
+            'api_key = "(masked)"',
+            'api_key = "<insert api key>"',
+            'api_key = "{{secrets.API_KEY}}"',
+            'api_key = "insert-token-here"',
+            'api_key = "undefined"',
+            'senha = "sua-senha-aqui"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
