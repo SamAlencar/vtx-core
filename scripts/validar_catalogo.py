@@ -65,6 +65,9 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "sessionid", "chave", "chaveacesso", "chaveprivada",
     "encryptionkey", "signingkey", "masterkey", "sshkey",
     "consumerkey", "pgpkey", "gpgkey", "clientkey",
+    # Revisão do lote 71: "key" sozinho, "db_pass" e
+    # "access_key_id" nomeiam o mesmo valor/identificador.
+    "key", "accesskeyid",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -77,10 +80,11 @@ PARTES_CREDENCIAL = {
     "credential", "credentials", "segredo", "segredos", "secreta", "secreto",
     "cookie",
     "cookies", "authorization", "pwd", "passphrase", "bearer",
-    "chave",
+    "chave", "pass",
 }
 CAMPOS_METADADO_CREDENCIAL = {
-    "tokencount", "secretcount", "keycount",
+    "tokencount", "secretcount", "keycount", "passcount",
+    "chavecount", "sessioncount",
     # Chave pública, palavra-chave e chave de banco não são valor
     # de credencial; sem a exceção, a parte "chave" as recusaria.
     "publickey", "chavepublica", "palavrachave", "palavraschave",
@@ -142,7 +146,11 @@ PADROES_SENSIVEIS = [
         r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}",
         # Formatos conhecidos sem hífen ou de outro provedor: o
         # prefixo já nomeia o segredo, sem depender de atribuição.
-        r"(?:sk|rk)_live_[A-Za-z0-9]{16,}",
+        r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
+        r"dop_v1_[A-Za-z0-9]{32,}",
+        r"shpat_[A-Za-z0-9]{16,}",
+        r"SK[0-9a-f]{32}",
+        r"key-[0-9a-f]{32}",
         r"whsec_[A-Za-z0-9]{16,}",
         r"glpat-[A-Za-z0-9_-]{16,}",
         r"hf_[A-Za-z0-9]{20,}",
@@ -173,7 +181,7 @@ PADROES_SENSIVEIS = [
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
         r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
-        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?(?![<{*$])"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(]?(?![<{*$])"
         r"[A-Za-z0-9._~+/=-]{4,}",
         r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
         r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
@@ -188,26 +196,34 @@ PADROES_SENSIVEIS = [
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
-        r"(?i)\b(?:pin|otp|totp)\s*[:=]\s*\d{4,8}\b",
+        r"(?i)\b(?:pin|otp|totp)\s*[:=]\s*"
+        r"(?:\d{4,8}|\d{3}[- ]\d{3}|\d{4}[- ]\d{4})\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
         # sem dígito no valor, passa.
         r"(?i)\b(?:token|secret|senha|password)\s+"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{12,}",
+        r"(?i)\b(?:token|secret|senha|password)\s+(?:e|eh|is)\s+"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\b(?:token|secret|senha|password)\s*\(\s*"
         r"[A-Za-z0-9._~+/=-]{8,}\s*\)",
         # Segredo em query/fragmento com nome genérico e webhook
         # genérico com segmento opaco misto no caminho.
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)/(?:webhook|hooks)/"
+        r"(?i)/(?:webhooks?|hooks?)/"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
         # parênteses ou código do país, com hífen/espaço.
         r"(?:\+55[\s-]?)?\(\d{2}\)\s*\d{4,5}[-\s]\d{4}\b",
         r"\+55\s*\d{2}\s*9?\d{4}[-\s]\d{4}\b",
+        # Contínuo com código do país ou DDD entre parênteses é o
+        # mesmo telefone, sem hífen/espaço para separar.
+        r"\+55\d{2}9\d{8}\b",
+        r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -223,7 +239,9 @@ PADROES_SENSIVEIS = [
         r"(?i)[A-Za-z0-9._%+-]+\s*"
         r"(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)|"
         r"\{arroba\}|\barroba\b)\s*"
-        r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        r"[A-Za-z0-9.-]+(?:\.|\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
+        r"(?:\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
         # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado.
         r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+"
         r"[A-Za-z]{2,}",
@@ -257,7 +275,7 @@ def _documento_valido(digitos, pesos):
 
 
 def _luhn_valido(digitos):
-    """Cartão de 15/16 dígitos; só número com Luhn válido dispara."""
+    """Cartão de 13/15/16 dígitos; só número com Luhn válido dispara."""
     if len(set(digitos)) == 1:
         return False
     soma = 0
@@ -301,13 +319,15 @@ def _contem_documento(texto):
         (achado.group(), achado.start(), achado.end())
         for achado in re.finditer(r"\d+", texto)
     ]
-    separacao = re.compile(r"[ \t]*(?:[^\w\s]|_){1,2}[ \t]*|[ \t]+")
+    # Separador triplo ou espaçado ("123---456", "123  -  456")
+    # agrupa o mesmo identificador que o separador simples.
+    separacao = re.compile(r"[ \t]*(?:[^\w\s]|_){1,3}[ \t]*|[ \t]+")
     for indice in range(len(grupos)):
         digitos = ""
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
-                if len(vao) > 4 or not separacao.fullmatch(vao):
+                if len(vao) > 6 or not separacao.fullmatch(vao):
                     break
             digitos += grupos[seguinte][0]
             if len(digitos) > 16:
@@ -320,7 +340,7 @@ def _contem_documento(texto):
                 digitos, pesos_cnpj
             ):
                 return True
-            if len(digitos) in (15, 16) and _luhn_valido(digitos):
+            if len(digitos) in (13, 15, 16) and _luhn_valido(digitos):
                 return True
     return False
 
