@@ -93,3 +93,9 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # publico. Fingerprint exato, sem afrouxar regra alguma; a fonte
 # atual cita o SHA curto.
 2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738
+# Falso positivo do PR #804 (VTX-187), commit do redespacho
+# anterior: o SHA publico da HEAD anterior citado apos a palavra
+# API na evidencia; regra generic-api-key. Nao e segredo: e o
+# hash de um commit publico. Fingerprint exato, sem afrouxar regra alguma;
+# a fonte atual cita o SHA curto.
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
