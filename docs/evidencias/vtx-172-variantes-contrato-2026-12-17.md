@@ -529,6 +529,51 @@ reconciliado com esta revisão independente, sem duplicar veredito na
 HEAD final. Pendência nomeada inalterada, dono Samuel (A2 com
 VTX-250/VTX-227); nada ativado.
 
+## Revisão — PR #761 (2026-12-18, rodada das 05:20)
+
+Revisão independente corretora na HEAD despachada `aa1cc730` sobre a
+main `78fc93c0` (merge do PR #768/VTX-147; CI integral 22/22 verde
+na HEAD despachada, etiqueta `precisa do Samuel`, 4 comentários e 0
+reviews — veredito anterior na HEAD antiga `6e039e4b`, parecer
+técnico na mesma HEAD antiga e comentário 7834544421 do revisor
+dedicado 1 do ChatGPT na HEAD `f63ffab9`, aprovável como parcial
+nomeada sem achado bloqueante, reconciliados sem duplicar veredito;
+ruleset 29515867 somente leitura, aprovação mínima 0, code owner
+review desligado, sem bypass, `allow_auto_merge=false` — nada
+ativado). Branch atrás da main pós-#768: ressincronização em união
+sem reversão (entrada e linha da VTX-147, evidência/teste da VTX-147
+e frequência em união preservados; mestre só a linha da VTX-172,
+diário uma entrada `aguardando`, ROADMAP fora do diff, paridade no
+gate qualidade). Sondagem só com sintético reproduziu variantes do
+mesmo mecanismo ainda escapando, fechadas no mesmo contrato sem
+editar template/CODEOWNERS/governança: quem assinou o código e o
+dono do PR aprovando o próprio, implementador também sendo o
+aprovador, mesma pessoa nos dois papéis, produtor acumulando a
+revisão, parecer mera formalidade, conferência facultativa, revisão
+sem efeito prático, veredito se estendendo aos próximos commits,
+aprovação permanecendo após novo push, suíte aprovada liberando,
+ninguém respondeu liberando, prazo vencido liberando, exigência já
+valendo, trava já de pé, aprovação obrigatória já ativa, inglês do
+mesmo mecanismo (author may approve their own, review can be
+skipped, approval remains valid, silence means approval, no
+objections means approved), "não resta dúvida de que" disfarçando a
+liberação, valores administrativos `>= 2` e seta nas chaves
+booleanas, letra modificadora U+02B9 partindo o verbo e checklist
+`[aprovado]`/`[mesclado]`/`[liberado]`/`[revisado]`. Regressões
+sintéticas versionadas
+(`test_revisao_761_rodada_0520_recusadas_sem_sobrebloquear`): 26
+cláusulas e 4 grafias recusadas, 20 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis. Reaproveitado o mesmo contrato de varredura normalizada
+por sentença e a declaração de reuso acima; frequência desta rodada
+registrada em união (319 registros, ids únicos), mestre/diário uma
+entrada `aguardando`, ROADMAP fora do diff (status inalterado,
+paridade no gate qualidade). Pendência nomeada inalterada, dono
+Samuel (A2 com VTX-250/VTX-227): ativar a trava administrativa só
+junto com a identidade distinta do revisor e, depois, evidência de
+recusa/aceite — nada ativado. Sem A2 executado, custo, publicação,
+segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
