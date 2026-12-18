@@ -1246,8 +1246,10 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                         rotulo.isascii() and rotulo.isdigit()
                         for rotulo in rotulos
                     )
-                    or rotulos[-1].isascii()
-                    and rotulos[-1].isdigit()
+                    or (
+                        rotulos[-1].isascii()
+                        and rotulos[-1].isdigit()
+                    )
                 ):
                     return False
                 return all(
