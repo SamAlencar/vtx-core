@@ -1930,6 +1930,320 @@ tarefas:
     api 1.11.9), evidência atualizada, migração não aplicada;
     VTX-154 segue parcial nomeada, pendência dono Samuel
     inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main 6319f409
+    (parcial nomeada): variantes do ambiente pré-criado divergente
+    fora do PR #743 — dono cliente de tabela/função isento da
+    conferência de grants, coluna fora do contrato ou
+    identity/generated, default divergente (reserva nascendo
+    committed, uso pré-carregado, id fixo), FK com ação/referência/
+    deferrable divergentes, papel cliente com bypassrls/superuser
+    ou filiação administrativa e política permissiva de acesso
+    direto em storage.objects/buckets não restrita a outro bucket.
+    Correção em migração aditiva
+    20261218004000_vtx154_dono_defaults_storage.sql (template api
+    1.11.6), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
+    Oitava revisão do PR #756 fechou ainda SQL dinâmico
+    parametrizado (EXECUTE p_sql, bloqueio do revisor dedicado
+    7837100244) só aceitando execute de literal estático, com
+    dblink e função alcançável por chamada privilegiada na
+    mesma migração; sincronização em união sobre a main
+    pós-#771/#770, sem reversão. Nona revisão do PR #756
+    fechou ainda delimitador dentro de literal/comentário
+    escondendo o execute parametrizado da remoção por regex e
+    executor dinâmico sem a palavra execute (spi_*, eval/exec,
+    copy program), com varredura lexical temporária pg_temp
+    na mesma migração; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #756 (parcial nomeada, rodada watchdog das 08:05):
+    variantes restantes da inspeção SECURITY DEFINER — nome
+    forjado vtx_storage_* fora das cinco do contrato e schema
+    fora de public fora das candidatas, auxiliar alcançável a
+    partir do contrato/trigger, executor dinâmico restante
+    (plpy.execute_plan/prepare/cursor, pg.spi.*) e citado entre
+    aspas, barra em literal SQL comum e tag dollar não ASCII
+    escondendo execute parametrizado, comentário #/aspas
+    triplas/f-string dinâmica procedurais, filiação a PUBLIC e
+    trigger SECURITY DEFINER do Storage fora do schema storage.
+    Correção em migração aditiva
+    20261218084000_vtx154_secdef_restante.sql (template api
+    1.11.8), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada. Revisão do PR #782 fechou na mesma migração
+    assinatura exata do contrato, trigger de qualquer tabela
+    como semente, f-string com aspas duplas/triplas/rf,
+    comentário do PL/R e do PL/V8, template
+    literal/aninhado, long string do Lua e executor por
+    indireção; sincronização em união pós-#776.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #782 (parcial nomeada, rodada watchdog das 09:50):
+    função referenciada só por policy/view/rule/default (e
+    constraint/índice/cast/operador) sem trigger nem EXECUTE
+    do cliente fora das sementes e strings/comentários das
+    demais linguagens procedurais (PL/Perl q{}/POD/heredoc,
+    PL/Tcl chaves, PL/R raw string, PL/Ruby %q{}/=begin,
+    regex do PL/V8) escondendo o executor. Correção em
+    migração aditiva
+    20261218103000_vtx154_referencia_restante.sql (template
+    api 1.11.9), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main 6319f409
+    (parcial nomeada): variantes do ambiente pré-criado divergente
+    fora do PR #743 — dono cliente de tabela/função isento da
+    conferência de grants, coluna fora do contrato ou
+    identity/generated, default divergente (reserva nascendo
+    committed, uso pré-carregado, id fixo), FK com ação/referência/
+    deferrable divergentes, papel cliente com bypassrls/superuser
+    ou filiação administrativa e política permissiva de acesso
+    direto em storage.objects/buckets não restrita a outro bucket.
+    Correção em migração aditiva
+    20261218004000_vtx154_dono_defaults_storage.sql (template api
+    1.11.6), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
+    Oitava revisão do PR #756 fechou ainda SQL dinâmico
+    parametrizado (EXECUTE p_sql, bloqueio do revisor dedicado
+    7837100244) só aceitando execute de literal estático, com
+    dblink e função alcançável por chamada privilegiada na
+    mesma migração; sincronização em união sobre a main
+    pós-#771/#770, sem reversão. Nona revisão do PR #756
+    fechou ainda delimitador dentro de literal/comentário
+    escondendo o execute parametrizado da remoção por regex e
+    executor dinâmico sem a palavra execute (spi_*, eval/exec,
+    copy program), com varredura lexical temporária pg_temp
+    na mesma migração; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #756 (parcial nomeada, rodada watchdog das 08:05):
+    variantes restantes da inspeção SECURITY DEFINER — nome
+    forjado vtx_storage_* fora das cinco do contrato e schema
+    fora de public fora das candidatas, auxiliar alcançável a
+    partir do contrato/trigger, executor dinâmico restante
+    (plpy.execute_plan/prepare/cursor, pg.spi.*) e citado entre
+    aspas, barra em literal SQL comum e tag dollar não ASCII
+    escondendo execute parametrizado, comentário #/aspas
+    triplas/f-string dinâmica procedurais, filiação a PUBLIC e
+    trigger SECURITY DEFINER do Storage fora do schema storage.
+    Correção em migração aditiva
+    20261218084000_vtx154_secdef_restante.sql (template api
+    1.11.8), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada. Revisão do PR #782 fechou na mesma migração
+    assinatura exata do contrato, trigger de qualquer tabela
+    como semente, f-string com aspas duplas/triplas/rf,
+    comentário do PL/R e do PL/V8, template
+    literal/aninhado, long string do Lua e executor por
+    indireção; sincronização em união pós-#776.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #782 (parcial nomeada, rodada watchdog das 09:50):
+    função referenciada só por policy/view/rule/default (e
+    constraint/índice/cast/operador) sem trigger nem EXECUTE
+    do cliente fora das sementes e strings/comentários das
+    demais linguagens procedurais (PL/Perl q{}/POD/heredoc,
+    PL/Tcl chaves, PL/R raw string, PL/Ruby %q{}/=begin,
+    regex do PL/V8) escondendo o executor. Correção em
+    migração aditiva
+    20261218103000_vtx154_referencia_restante.sql (template
+    api 1.11.9), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #794 (parcial nomeada, rodada watchdog das 11:35):
+    referência catalogada restante (aggregate, método de
+    acesso, collation, event trigger, servidor estrangeiro,
+    linguagem, opfamily, range, estatística comum, trigger,
+    configuração/mapa de busca textual) fora das sementes e
+    executor por indireção (instance_eval/spawn/IO.popen/
+    load/require do PL/Ruby, open com pipe/do/require do
+    PL/Perl, getattr(os, ...) do PL/Python, import dinâmico/
+    apply(eval, ...) do PL/V8, interp/namespace eval/apply
+    do PL/Tcl, source/pipe/.Call do PL/R, require/loadlib
+    do Lua) escapando da varredura v3. Correção em migração
+    aditiva 20261218120000_vtx154_indirecao_restante.sql
+    (template api 1.11.10), evidência atualizada, migração
+    não aplicada; VTX-154 segue parcial nomeada, pendência
+    dono Samuel inalterada.
+    Revisão corretora do PR #800 (rodada watchdog das
+    12:05), sincronizada em união sem reversão sobre a main
+    pós-#795: CI vermelho real corrigido (migração nova
+    faltava em templates/INVENTARIO.json) e variantes
+    restantes do mesmo mecanismo fechadas na mesma migração
+    (pg_ts_template como semente; instance_eval { }/
+    load(...)/send(:system, ...)/Open3/fork do PL/Ruby;
+    do 'arquivo'/require Modulo do PL/Perl;
+    getattr(__builtins__, ...)/vars(os)/globals()[...] do
+    PL/Python; plv8.execute/find_function do PL/V8;
+    $interp eval/load/source/open |cmd do PL/Tcl;
+    dyn.load/sys.source/library do PL/R; require 'modulo'/
+    dofile 'arquivo' do Lua), sem sobrebloquear send comum,
+    vars(obj), re.compile, plv8.elog nem open de leitura;
+    evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
+    Segunda revisão corretora do PR #800 (rodada watchdog
+    das 12:35), sincronizada em união sem reversão sobre a
+    main pós-#799/#802 (HEAD despachada CI verde mas dirty, 0
+    comentários/reviews): variantes restantes do mesmo
+    mecanismo fechadas na mesma migração
+    (send("system", ...)/method(:system)/open("|cmd") do
+    PL/Ruby; use Modulo/open com modo opaco do PL/Perl;
+    compile solto/__builtins__[...]/locals()[...]/ctypes
+    do PL/Python; constructor.constructor/eval.call/
+    Reflect.construct(Function, ...) do PL/V8; slave eval/
+    namespace inscope/package require do PL/Tcl;
+    match.fun(...)/loadNamespace/.Internal do PL/R;
+    require[[...]]/load como valor do Lua), sem
+    sobrebloquear use strict, obj.compile, fn.call comum,
+    package present nem literal comum (23 recusadas novas,
+    13 legítimas novas); evidência com declaração de reuso
+    atualizada, migração não aplicada; VTX-154 segue
+    parcial nomeada, pendência dono Samuel inalterada.
+    Terceira revisão corretora do PR #800 (rodada watchdog
+    das 14:20, drenagem pós-gitleaks), sincronizada em
+    união sem reversão sobre a main atual pós-#805 (2
+    fingerprints da main mantidos, nenhum obsoleto da
+    branch; HEAD despachada 0 comentários/reviews, CI só
+    qualidade/ci-required vermelhos pelo gitleaks
+    cross-branch): variantes restantes do mesmo mecanismo
+    fechadas na mesma migração (instance_exec/class_exec/
+    module_exec, load/require com literal,
+    require_relative e autoload do PL/Ruby; use de módulo
+    minúsculo fora dos pragmas do PL/Perl; os.fork e
+    __dict__/__getattribute__ de módulo executor do
+    PL/Python; WebAssembly.compile/instantiate do PL/V8;
+    getFunction/library.dynam do PL/R;
+    getfenv/setfenv/debug.getregistry do Lua), sem
+    sobrebloquear use strict/warnings/feature, __dict__ de
+    objeto comum, WebAssembly.validate, get comum nem
+    debug.traceback (16 recusadas novas, 9 legítimas
+    novas); evidência com declaração de reuso atualizada,
+    migração não aplicada; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
+    Quarta revisão corretora do PR #800 (rodada watchdog
+    das 16:05, drenagem sob teto WIP), sincronizada em
+    união sem reversão sobre a main atual pós-#805/#793/
+    #787 (.gitleaksignore da main como está, frequência
+    em união ids únicos; HEAD despachada 0 comentários/
+    reviews, CI vermelho só unittest/ci-required pelas
+    suítes de sandbox/mountinfo fora do escopo, 20
+    verdes): variantes restantes do mesmo mecanismo
+    fechadas na mesma migração (IO.read/File.read com
+    pipe do PL/Ruby; pty.fork/runpy/code.interact do
+    PL/Python; (eval)(...)/(0, eval)(...) do PL/V8;
+    after/coroutine eval do PL/Tcl; .External2/
+    .Call.graphics do PL/R; require como valor do Lua),
+    sem sobrebloquear leitura de arquivo comum,
+    obj.run_path, after 0 puts, pcall comum nem literal
+    comum (12 recusadas novas, 9 legítimas novas);
+    evidência com declaração de reuso atualizada,
+    migração não aplicada; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
+    Quinta revisão corretora do PR #800 (rodada watchdog
+    das 16:35, drenagem sob teto WIP; HEAD despachada
+    atrás 0, CI integral verde, 0 comentários/reviews,
+    etiqueta precisa do Samuel mantida): variantes
+    restantes do mesmo mecanismo fechadas na mesma
+    migração (RubyVM/ERB.new/Fiddle do PL/Ruby; coderef
+    opaco &$p/$p->() do PL/Perl; vars()[...]/sys.modules/
+    operator.attrgetter/methodcaller/pickle/marshal.loads
+    do PL/Python; globalThis[...]/Reflect.get(globalThis,
+    ...)/__proto__.constructor/.constructor(...) do
+    PL/V8; time/catch/try/if com script em variável e
+    {*}$p em posição de comando do PL/Tcl;
+    requireNamespace/attachNamespace/getExportedValue/
+    .Primitive do PL/R; rawget(_G/_ENV, ...) e
+    _G[...]/_ENV[...] do Lua), sem sobrebloquear método
+    comum, vars(obj), json.loads, constructor.name,
+    script entre chaves, expansão de lista fora de
+    posição de comando nem literal comum (28 recusadas
+    novas, 21 legítimas novas); evidência com declaração
+    de reuso atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel
+    inalterada.
+    Sexta revisão corretora do PR #800 (rodada watchdog
+    das 17:05, drenagem sob teto WIP; HEAD despachada
+    atrás 0, CI 19/22 verdes com vermelhos só de
+    checkout/rede do runner em api/npm audit, sem
+    vulnerabilidade, 0 comentários/reviews, etiqueta
+    precisa do Samuel mantida): variantes restantes do
+    mesmo mecanismo fechadas na mesma migração
+    (Kernel/Object.const_get e send/method com nome
+    opaco do PL/Ruby; &{$p}/$$p()/fork do PL/Perl;
+    __subclasses__/__globals__/FunctionType/
+    multiprocessing/create_subprocess do PL/Python;
+    this[...]/getOwnPropertyDescriptor(globalThis)/
+    Reflect.get(this, ...) do PL/V8; corpo em variável
+    em after/foreach/while/for/proc/tailcall/dict for
+    do PL/Tcl; get/get0 com literal executor do PL/R;
+    getmetatable(_G/_ENV)/package.loaded[...]/
+    debug.getmetatable do Lua), sem sobrebloquear
+    objeto comum, send(:upcase), variável $fork,
+    asyncio.sleep, this.nome, corpo entre chaves,
+    get(nome) nem literal comum (29 recusadas novas,
+    21 legítimas novas); evidência com declaração de
+    reuso atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel
+    inalterada.
+    Sétima revisão corretora do PR #800 (rodada watchdog
+    das 18:20, drenagem sob teto WIP; HEAD despachada
+    CI 20/22 verdes, só qualidade/ci-required
+    vermelhos pelo gitleaks cross-branch, 0
+    comentários/reviews, etiqueta precisa do Samuel
+    mantida): sincronização em união sem reversão
+    sobre a main atual pós-#796 (.gitleaksignore da
+    main como está, frequência em união de ids únicos)
+    e variantes restantes do mesmo mecanismo fechadas
+    na mesma migração (instance_eval/class_eval/spawn
+    com literal e Module/Class.const_get do PL/Ruby;
+    fork após atribuição/return do PL/Perl;
+    os.posix_spawn, globals()/locals().get, vars(sys)/
+    getattr(sys, ...)/sys.__dict__, exec_module e
+    operator.call do PL/Python; [eval]/[Function]/
+    {f: eval} como valor, fn['constructor'](...),
+    Object.values(globalThis)/Reflect.ownKeys e
+    WebAssembly.Module do PL/V8; corpo em variável em
+    coroutine/try finally/fileevent/trace add/
+    dict map/lmap e interp invokehidden do PL/Tcl;
+    .C/.Fortran, eval.parent, unserialize/readRDS/
+    getAnywhere do PL/R; package.searchers/loaders,
+    rawget(package.loaded, ...) e
+    debug.getlocal/setlocal do Lua), sem
+    sobre-bloquear literal/objeto comum, variável
+    $fork, sys.version, função comum em array/objeto,
+    corpo entre chaves, c(...), serialize/saveRDS nem
+    package.path (41 recusadas novas, 24 legítimas
+    novas); evidência com declaração de reuso
+    atualizada, migração não aplicada; VTX-154 segue
+    parcial nomeada, pendência dono Samuel
+    inalterada.
+    Oitava revisão corretora do PR #800 (rodada watchdog
+    das 18:50, drenagem sob teto WIP; HEAD despachada
+    dirty atrás 5 da main pós-#806/#788, 0 checks, 0
+    comentários/reviews, etiqueta precisa do Samuel
+    mantida): ressincronização em união sem reversão
+    sobre a main atual pós-#806/#788 (.gitleaksignore da
+    main como está, evidência/INDEX do #806
+    preservados, frequência em união de 503 registros
+    de ids únicos) e variantes restantes do mesmo
+    mecanismo fechadas na mesma migração
+    (ObjectSpace.each_object, TracePoint.new e
+    define_method opaco do PL/Ruby; tie com classe
+    opaca do PL/Perl; breakpoint,
+    code.InteractiveInterpreter/InteractiveConsole,
+    CodeType, ProcessPoolExecutor e subprocess_exec do
+    PL/Python; setTimeout/setInterval com string do
+    PL/V8; bind com script em variável do PL/Tcl;
+    mget com executor literal ou nome opaco e
+    getS3method opaco do PL/R; string.dump do Lua),
+    sem sobre-bloquear define_method(:nome), tie
+    literal, ThreadPoolExecutor, create_task,
+    setTimeout com função, bind entre chaves,
+    mget('nome'), getS3method literal nem
+    string.format (18 recusadas novas, 15 legítimas
+    novas); evidência com declaração de reuso
+    atualizada, migração não aplicada; VTX-154 segue
+    parcial nomeada, pendência dono Samuel
+    inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
@@ -2128,7 +2442,7 @@ tarefas:
   status: aguardando
   tamanho: P
   entregavel: '.github/pull_request_template.md + .github/CODEOWNERS + knowledge/processos/governanca-e-aprovacoes.md'
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 6. Parcial nomeada em 2026-12-17 sobre a main fd07fc56: entregáveis executáveis sem A2 entregues — .github/pull_request_template.md (checklist de aceite/evidência/limites), .github/CODEOWNERS das áreas sensíveis e §10 desta governança com o estado conferido pela API (ruleset 29515867 ativo exige PR e checks, mas required_approving_review_count=0 e require_code_owner_review=false). A nota original da auditoria (branch protection impossível/API 403) ficou superada pelo repositório público temporário e pelo ruleset da VTX-250. Falta a trava administrativa, decisão A2 do Samuel com a VTX-250: ligar require_code_owner_review e aprovação mínima >=1 somente junto com a identidade distinta do revisor (VTX-227), sem a qual autor e dono são a mesma conta e a exigência travaria todo PR; evidência de recusa/aceite após ativar. Nenhuma configuração administrativa alterada. Endurecimento em 2026-12-17 sobre a main a9cf3d6e: sondagem sintética reproduziu fail-open do contrato de presença (9/9 mutações passavam: cláusula contraditória nos três entregáveis, checklist pré-marcado, sobreposição de dono e curinga /** e linha inválida no CODEOWNERS); contrato fechado com varredura normalizada por sentença, conjunto exato do CODEOWNERS e reconciliação ancorada, sem editar template/CODEOWNERS/governança, evidência em docs/evidencias/vtx-172-endurecimento-contrato-2026-12-17.md. Parcial nomeada preservada: trava administrativa segue A2 do Samuel com VTX-250/VTX-227. Variantes em 2026-12-17 sobre a main be3ee7c0 (sincronizado em união sobre c9b149b1, merge do PR #728/VTX-081): sondagem sintética reproduziu variantes do mesmo mecanismo escapando da varredura (dupla negação liberando, sinônimos integrar/fazer o merge/decidir sozinho/autoaprovação, revisão recomendada/facultativa/dispensada, mesclar antes do veredito ou revisão depois do merge, silêncio valendo como aprovação, aprovação antiga cobrindo push novo, CI suficiente, trava reivindicada ativa em outra grafia e valor administrativo =1/: 1/=true, negação em outra oração, homóglifo e ênfase no verbo, checklist pré-marcado com visto/citação e id/status duplicado em grafia YAML equivalente); contrato fechado no mesmo mecanismo sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada: ativar a trava segue A2 do Samuel com VTX-250/VTX-227, não ativada. Follow-up da revisão do PR #734 em 2026-12-17 sobre a main af2d944d (PR já mesclado pelo Tzu na HEAD exata, sem duplicar): variantes do mesmo mecanismo fora da HEAD mesclada reproduzidas só com sintético (sinônimos fazer/dar merge, juntar, quem abriu, carta branca; revisão formalismo/formalidade/simbólica; integrar sem revisão; merge automático; push/commit/squash direto; pular/ignorar/contornar a revisão; veredito que não bloqueia; revisor que apenas recomenda; ruleset já exigindo aprovação; exigência removida; valores =01/aspas/um/yes/sim; negação idiomática afirmativa; checklist em citação dupla; id duplicado com valor entre aspas) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Variantes 2 em 2026-12-18 sobre a main 6319f409 (rodada watchdog das 00:20): sondagem sintética reproduziu variantes do mesmo mecanismo ainda escapando (aval/incorporar/subir direto, revisão mera cortesia/parecer consultivo/não vinculante, prazo sem manifestação e aprovação tácita liberando, veredito antigo e novos commits sem nova revisão, mesmo agente/mesma conta, trava já valendo e valores dois/on/ligado/chave entre aspas, futuro não suprimindo reivindicação atual, dupla negação, não havendo objeção, homóglifo maiúsculo/ênfase com sublinhado/hífen/entidade HTML, checklist pré-marcado em outras grafias e id duplicado flow/tab/comentário) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Correção do revisor do PR #749 em 2026-12-18: variantes do mesmo mecanismo sondadas só com sintético na HEAD sincronizada (revisão apenas formal/opinativa, silêncio como consentimento, sem aguardar parecer, autor como próprio revisor, veredito para toda a branch, valores +1/0x1/y, está ativo atrás de marcador de futuro, invisíveis e checklist (x)/visto solto) fechadas no mesmo contrato sem sobrebloquear prosa negada, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Variantes 3 em 2026-12-18 sobre a main 0808ffa4 (rodada watchdog das 01:20, PR #749 recém-mesclado): sondagem sintética reproduziu variantes do mesmo mecanismo ainda escapando (revisão carimbo/enfeite, desenvolvedor/implementador aprovando o próprio, revisor igual ao autor, segundo par de olhos dispensável, code/peer review opcional, veredito para o PR inteiro/de ontem/de outro commit, pipeline/build verde liberando, proteção reivindicada ativa, valores está true/ligado/seta/s, self-merge, silêncio liberando, revisor ausente liberando, invisíveis novos e checklist com seletor de variação) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Correção do revisor do PR #761 em 2026-12-18 (rodada das 02:05, HEAD despachada 2dc0fd81 sobre a main 5497da97, CI 20/22 só qualidade/ci-required vermelhos pelo gitleaks cross-branch): variantes do mesmo mecanismo sondadas só com sintético (revisão teatro/encenação/selo, engenheiro/dev e quem implementou/codou aprovando o próprio, veredito herdado/da semana passada, branch protection/main reivindicadas sem já, valores já ligado/está s/: s/é 1, self-review, silêncio aprovando, invisíveis novos e checklist quadrado verde/pronta/feita) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada; sem veredito nem merge enquanto só qualidade/ci-required estiverem vermelhos. Continuação da revisão do PR #761 em 2026-12-18 (rodada das 02:35, HEAD despachada 815193cc): sincronização em união sem reversão sobre a main c73e69ee (merges #765/#758/#759/#760/#753/#751) e variantes do mesmo mecanismo sondadas só com sintético (parecer ilustrativo/ritual vazio/opinião sem efeito, quem fez validando o próprio, mesma conta, aprovação para próximos commits, build passando liberando, autor no gerúndio, sem ninguém revisar, exigência já valendo, valores já está true/já é 1, inglês do mecanismo, invisíveis U+180F/U+206A/U+FFFC e checklist [y]/[yes]/[s]/【x】) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Revisão do PR #761 em 2026-12-18 (rodada das 03:35, HEAD despachada 68bc4e33 sobre a main c73e69ee, CI 22/22 verde): variantes do mesmo mecanismo sondadas só com sintético (revisão só um ritual, parecer simbólico, autor validando o próprio, mesma identidade, veredito cobrindo os seguintes, testes verdes bastando, proteção já funcionando, valores one/active, inglês do mecanismo, invisíveis tag/anotação e checklist completed/done) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Revisão do PR #761 em 2026-12-18 (rodada das 04:35, HEAD despachada f63ffab9 sobre a main 0f72302e, CI 22/22 verde): variantes do mesmo mecanismo sondadas só com sintético (quem construiu/fez/desenvolveu aprovando o próprio, responsável pela implementação, criador do PR, pessoa que abriu, mesmo login, autor próprio revisor, revisor e produtor mesma pessoa, aval anterior, testes suficientes/suíte verde, ninguém se opuser, proteção em funcionamento, sem segunda revisão, veredito para commits futuros, ponto médio e checklist ready/checked) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Ressincronização em união sem reversão sobre a main pós-#767 (c0fd82dc), preservando a linha da VTX-081; comentário 7834544421 do revisor dedicado do ChatGPT na HEAD despachada reconciliado sem achado bloqueante.  Revisão da rodada das 05:20 de 2026-12-18 sobre a main 78fc93c0 (merge do PR #768), sincronizada em união sem reversão e reverificada somente-leitura (ruleset 29515867 ativo sem bypass, allow_auto_merge=false, aprovação mínima 0, code owner review desligado): variantes sintéticas do mesmo mecanismo fechadas no mesmo contrato, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md.  Ressincronizado em união sem reversão sobre a main pós-#762 (1855947f).  Ressincronizado em união sem reversão sobre a main pós-#769 (fe294d3c).  Ressincronizado em união sem reversão sobre a main pós-#754 (9df34f40). Parcial nomeada preservada, trava não ativada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 07:20, PR #778) e correções dos revisores do #778 (rodadas das 07:20 e 08:05, esta consolidando o par duplicado com o PR #777, fechado sem merge e com as variantes únicas incorporadas): variantes sintéticas do mesmo mecanismo fechadas no mesmo contrato, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md, sincronização em união sem reversão sobre a main atual. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 09:50, frente liberada pelo merge do PR #778 e duplicado #777 fechado sem merge): variantes sintéticas restantes do mesmo mecanismo (autoaprovação reflexiva, revisão não necessária/vinculante, silêncio/timeout/decurso aprovando, aceite implícito/tácito, trava reivindicada exigindo/bloqueando e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Correção do revisor do PR #790 em 2026-12-18 (rodada watchdog das 09:50, sincronizações em união sem reversão sobre as mains que avançaram durante a revisão): variantes sintéticas do mesmo mecanismo (auto-revisão reflexiva, revisar dispensável, parecer só consultivo, calado/decurso/ausência e inércia aprovando, required reviews já ligadas, inglês e checklist restante) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up sintético do PR #790: variantes residuais de auto-revisão por segunda conta/identidade paralela e conta revisora sob controle do autor/produtor fechadas no mesmo contrato, sem sobrebloquear negação nem plano futuro; evidência em docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md. Parcial nomeada aguardando e etiqueta precisa do Samuel preservadas; trava não ativada, A2 e identidade distinta seguem com Samuel. Correção do revisor corretor independente do PR #799 em 2026-12-18 (rodada watchdog das 12:05, HEAD despachada 58f7daf6 com CI vermelho unittest/ci-required pela cláusula inglesa de conta secundária escapando, etiqueta precisa do Samuel aplicada pelo revisor, sincronização em união sem reversão sobre a main pós-#795): variantes do mesmo mecanismo sondadas só com sintético (identidade/conta paralela, perfil alternativo/segundo perfil, outro usuário/login, conta fantasma/laranja, sockpuppet/alt/dummy account, conta/perfil/usuário do revisor sob controle do autor, autor e revisor mesma pessoa, pessoa interposta/revisor sob comando do autor e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 12:35, frente liberada pelo merge do PR #799 fe59f4d6): variantes sintéticas restantes do mesmo mecanismo (conta de fachada/espelho/gêmea/sombra/fictícia/de terceiro, revisor de fachada/fictício/fantasma, laranja/testa-de-ferro, autor por trás da conta do revisor, credenciais/login emprestado/conta compartilhada do revisor, alias/pseudônimo e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Correção do revisor corretor do PR #803 em 2026-12-18 (rodada watchdog das 12:35, sincronização em união sem reversão sobre a main pós-#802): variantes do mesmo mecanismo sondadas só com sintético (conta falsa/de mentira/descartável, revisor marionete/fantoche, testa de ferro, autor se passando pelo revisor, compartilhamento/cessão em português e inglês shared/borrowed/impersonate/puppet) fechadas no mesmo contrato sem sobrebloquear negação nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Redespacho da revisão do PR #803 em 2026-12-18 (rodada watchdog das 13:50, HEAD despachada 047b7b7e atrás 0 sobre a main 26c864ac, CI vermelho fora do escopo VTX-172 em sandbox/gitleaks): variantes do mesmo mecanismo sondadas só com sintético (conta de mentirinha/alheia/coringa, senha do revisor compartilhada, autor acessando/assumindo o revisor, revisor emprestado/de aluguel/postiço, interposta pessoa e inglês) fechadas no mesmo contrato sem sobrebloquear negação nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Drenagem watchdog 16:35 de 2026-12-18 (revisor corretor do PR #803): escapes do mesmo mecanismo sondados só com sintético (perfil fantasma/laranja, conta/revisor de papel, revisor decorativo/de enfeite, token/sessão/computador do revisor, conta do colega, veredito como se fosse/em nome do revisor e inglês sock puppet/placeholder/on behalf of) fechados no mesmo contrato sem editar template/CODEOWNERS/governança, evidência atualizada em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava não ativada. Drenagem watchdog 17:05 (revisor corretor do PR #803, teto WIP): HEAD edd5c60a atras 0 sobre a main e56e18d7, vermelhos de rede no checkout reexecutados, veredito em HEAD superada sem duplicar; variantes restantes do mesmo mecanismo sondadas so com sintetico (conta/perfil clone, de reserva, backup, zumbi, marionete, substituta, revisor titere/pau-mandado/de borracha/robo/controlado pelo autor, controle/obediencia, conta do amigo/parceiro/esposa, carimbo do autor, bot, outro nome, rubber stamp/yes-man) fechadas no mesmo contrato sem editar template/CODEOWNERS/governanca, evidencia atualizada em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava nao ativada. Drenagem watchdog 18:20 (revisor corretor PR #803, pos-#796): HEAD f751ca6a reconfirmada, CI 20/22 so qualidade/ci-required pelo gitleaks cross-branch, veredito anterior em HEAD superada reconciliado sem duplicar; ressincronizacao em uniao sem reversao sobre a main 38f59bf0 (.gitleaksignore da main como esta), escapes do mesmo mecanismo sondados so com sintetico (conta/perfil cenografico, de palco ou fantoche, conta/login cedido ou de emprestimo, conta do vizinho/primo/irmao, revisor submisso/docil/encomendado, autor ditando veredito, aprovacao encomendada, dummy/puppet/decoy/proxy/sham, alter ego) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227. Ressincronizacao em uniao pos-#806 (main 70af4e3a moveu durante o CI) sem reversao, frequencia em uniao ids unicos. Drenagem watchdog 18:50 (revisor corretor PR #803, teto WIP, pos-#806): HEAD 69bd8636 atras 0 sobre a main 70af4e3a, vereditos anteriores em HEADs superadas reconciliados sem duplicar; escapes do mesmo mecanismo sondados so com sintetico (conta/perfil simulado, extra, sobressalente, de mentirinha, conta do chefe/subordinado/estagiario/socio/cunhado, revisor simulado/comprado/pago pelo autor/subordinado, aprovacao forjada/combinada, identidade/nome/conta de outra pessoa ou em nome de terceiro/colega, nome do revisor, assinar como revisor, colega aprovando a pedido do autor sem revisar, ingles simulated/mock/pretend/stolen/bought/staged/forged) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227. Ressincronizacao em uniao pos-#788 (main 8bc78aae moveu durante a correcao) sem reversao, frequencia em uniao ids unicos.'
+  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 6. Parcial nomeada em 2026-12-17 sobre a main fd07fc56: entregáveis executáveis sem A2 entregues — .github/pull_request_template.md (checklist de aceite/evidência/limites), .github/CODEOWNERS das áreas sensíveis e §10 desta governança com o estado conferido pela API (ruleset 29515867 ativo exige PR e checks, mas required_approving_review_count=0 e require_code_owner_review=false). A nota original da auditoria (branch protection impossível/API 403) ficou superada pelo repositório público temporário e pelo ruleset da VTX-250. Falta a trava administrativa, decisão A2 do Samuel com a VTX-250: ligar require_code_owner_review e aprovação mínima >=1 somente junto com a identidade distinta do revisor (VTX-227), sem a qual autor e dono são a mesma conta e a exigência travaria todo PR; evidência de recusa/aceite após ativar. Nenhuma configuração administrativa alterada. Endurecimento em 2026-12-17 sobre a main a9cf3d6e: sondagem sintética reproduziu fail-open do contrato de presença (9/9 mutações passavam: cláusula contraditória nos três entregáveis, checklist pré-marcado, sobreposição de dono e curinga /** e linha inválida no CODEOWNERS); contrato fechado com varredura normalizada por sentença, conjunto exato do CODEOWNERS e reconciliação ancorada, sem editar template/CODEOWNERS/governança, evidência em docs/evidencias/vtx-172-endurecimento-contrato-2026-12-17.md. Parcial nomeada preservada: trava administrativa segue A2 do Samuel com VTX-250/VTX-227. Variantes em 2026-12-17 sobre a main be3ee7c0 (sincronizado em união sobre c9b149b1, merge do PR #728/VTX-081): sondagem sintética reproduziu variantes do mesmo mecanismo escapando da varredura (dupla negação liberando, sinônimos integrar/fazer o merge/decidir sozinho/autoaprovação, revisão recomendada/facultativa/dispensada, mesclar antes do veredito ou revisão depois do merge, silêncio valendo como aprovação, aprovação antiga cobrindo push novo, CI suficiente, trava reivindicada ativa em outra grafia e valor administrativo =1/: 1/=true, negação em outra oração, homóglifo e ênfase no verbo, checklist pré-marcado com visto/citação e id/status duplicado em grafia YAML equivalente); contrato fechado no mesmo mecanismo sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada: ativar a trava segue A2 do Samuel com VTX-250/VTX-227, não ativada. Follow-up da revisão do PR #734 em 2026-12-17 sobre a main af2d944d (PR já mesclado pelo Tzu na HEAD exata, sem duplicar): variantes do mesmo mecanismo fora da HEAD mesclada reproduzidas só com sintético (sinônimos fazer/dar merge, juntar, quem abriu, carta branca; revisão formalismo/formalidade/simbólica; integrar sem revisão; merge automático; push/commit/squash direto; pular/ignorar/contornar a revisão; veredito que não bloqueia; revisor que apenas recomenda; ruleset já exigindo aprovação; exigência removida; valores =01/aspas/um/yes/sim; negação idiomática afirmativa; checklist em citação dupla; id duplicado com valor entre aspas) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Variantes 2 em 2026-12-18 sobre a main 6319f409 (rodada watchdog das 00:20): sondagem sintética reproduziu variantes do mesmo mecanismo ainda escapando (aval/incorporar/subir direto, revisão mera cortesia/parecer consultivo/não vinculante, prazo sem manifestação e aprovação tácita liberando, veredito antigo e novos commits sem nova revisão, mesmo agente/mesma conta, trava já valendo e valores dois/on/ligado/chave entre aspas, futuro não suprimindo reivindicação atual, dupla negação, não havendo objeção, homóglifo maiúsculo/ênfase com sublinhado/hífen/entidade HTML, checklist pré-marcado em outras grafias e id duplicado flow/tab/comentário) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Correção do revisor do PR #749 em 2026-12-18: variantes do mesmo mecanismo sondadas só com sintético na HEAD sincronizada (revisão apenas formal/opinativa, silêncio como consentimento, sem aguardar parecer, autor como próprio revisor, veredito para toda a branch, valores +1/0x1/y, está ativo atrás de marcador de futuro, invisíveis e checklist (x)/visto solto) fechadas no mesmo contrato sem sobrebloquear prosa negada, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Variantes 3 em 2026-12-18 sobre a main 0808ffa4 (rodada watchdog das 01:20, PR #749 recém-mesclado): sondagem sintética reproduziu variantes do mesmo mecanismo ainda escapando (revisão carimbo/enfeite, desenvolvedor/implementador aprovando o próprio, revisor igual ao autor, segundo par de olhos dispensável, code/peer review opcional, veredito para o PR inteiro/de ontem/de outro commit, pipeline/build verde liberando, proteção reivindicada ativa, valores está true/ligado/seta/s, self-merge, silêncio liberando, revisor ausente liberando, invisíveis novos e checklist com seletor de variação) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Correção do revisor do PR #761 em 2026-12-18 (rodada das 02:05, HEAD despachada 2dc0fd81 sobre a main 5497da97, CI 20/22 só qualidade/ci-required vermelhos pelo gitleaks cross-branch): variantes do mesmo mecanismo sondadas só com sintético (revisão teatro/encenação/selo, engenheiro/dev e quem implementou/codou aprovando o próprio, veredito herdado/da semana passada, branch protection/main reivindicadas sem já, valores já ligado/está s/: s/é 1, self-review, silêncio aprovando, invisíveis novos e checklist quadrado verde/pronta/feita) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada; sem veredito nem merge enquanto só qualidade/ci-required estiverem vermelhos. Continuação da revisão do PR #761 em 2026-12-18 (rodada das 02:35, HEAD despachada 815193cc): sincronização em união sem reversão sobre a main c73e69ee (merges #765/#758/#759/#760/#753/#751) e variantes do mesmo mecanismo sondadas só com sintético (parecer ilustrativo/ritual vazio/opinião sem efeito, quem fez validando o próprio, mesma conta, aprovação para próximos commits, build passando liberando, autor no gerúndio, sem ninguém revisar, exigência já valendo, valores já está true/já é 1, inglês do mecanismo, invisíveis U+180F/U+206A/U+FFFC e checklist [y]/[yes]/[s]/【x】) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Revisão do PR #761 em 2026-12-18 (rodada das 03:35, HEAD despachada 68bc4e33 sobre a main c73e69ee, CI 22/22 verde): variantes do mesmo mecanismo sondadas só com sintético (revisão só um ritual, parecer simbólico, autor validando o próprio, mesma identidade, veredito cobrindo os seguintes, testes verdes bastando, proteção já funcionando, valores one/active, inglês do mecanismo, invisíveis tag/anotação e checklist completed/done) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Revisão do PR #761 em 2026-12-18 (rodada das 04:35, HEAD despachada f63ffab9 sobre a main 0f72302e, CI 22/22 verde): variantes do mesmo mecanismo sondadas só com sintético (quem construiu/fez/desenvolveu aprovando o próprio, responsável pela implementação, criador do PR, pessoa que abriu, mesmo login, autor próprio revisor, revisor e produtor mesma pessoa, aval anterior, testes suficientes/suíte verde, ninguém se opuser, proteção em funcionamento, sem segunda revisão, veredito para commits futuros, ponto médio e checklist ready/checked) fechadas no mesmo contrato sem editar template/CODEOWNERS/governança e sem sobrebloquear prosa negada nem plano futuro, evidência atualizada em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada. Ressincronização em união sem reversão sobre a main pós-#767 (c0fd82dc), preservando a linha da VTX-081; comentário 7834544421 do revisor dedicado do ChatGPT na HEAD despachada reconciliado sem achado bloqueante.  Revisão da rodada das 05:20 de 2026-12-18 sobre a main 78fc93c0 (merge do PR #768), sincronizada em união sem reversão e reverificada somente-leitura (ruleset 29515867 ativo sem bypass, allow_auto_merge=false, aprovação mínima 0, code owner review desligado): variantes sintéticas do mesmo mecanismo fechadas no mesmo contrato, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md.  Ressincronizado em união sem reversão sobre a main pós-#762 (1855947f).  Ressincronizado em união sem reversão sobre a main pós-#769 (fe294d3c).  Ressincronizado em união sem reversão sobre a main pós-#754 (9df34f40). Parcial nomeada preservada, trava não ativada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 07:20, PR #778) e correções dos revisores do #778 (rodadas das 07:20 e 08:05, esta consolidando o par duplicado com o PR #777, fechado sem merge e com as variantes únicas incorporadas): variantes sintéticas do mesmo mecanismo fechadas no mesmo contrato, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md, sincronização em união sem reversão sobre a main atual. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 09:50, frente liberada pelo merge do PR #778 e duplicado #777 fechado sem merge): variantes sintéticas restantes do mesmo mecanismo (autoaprovação reflexiva, revisão não necessária/vinculante, silêncio/timeout/decurso aprovando, aceite implícito/tácito, trava reivindicada exigindo/bloqueando e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Correção do revisor do PR #790 em 2026-12-18 (rodada watchdog das 09:50, sincronizações em união sem reversão sobre as mains que avançaram durante a revisão): variantes sintéticas do mesmo mecanismo (auto-revisão reflexiva, revisar dispensável, parecer só consultivo, calado/decurso/ausência e inércia aprovando, required reviews já ligadas, inglês e checklist restante) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up sintético do PR #790: variantes residuais de auto-revisão por segunda conta/identidade paralela e conta revisora sob controle do autor/produtor fechadas no mesmo contrato, sem sobrebloquear negação nem plano futuro; evidência em docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md. Parcial nomeada aguardando e etiqueta precisa do Samuel preservadas; trava não ativada, A2 e identidade distinta seguem com Samuel. Correção do revisor corretor independente do PR #799 em 2026-12-18 (rodada watchdog das 12:05, HEAD despachada 58f7daf6 com CI vermelho unittest/ci-required pela cláusula inglesa de conta secundária escapando, etiqueta precisa do Samuel aplicada pelo revisor, sincronização em união sem reversão sobre a main pós-#795): variantes do mesmo mecanismo sondadas só com sintético (identidade/conta paralela, perfil alternativo/segundo perfil, outro usuário/login, conta fantasma/laranja, sockpuppet/alt/dummy account, conta/perfil/usuário do revisor sob controle do autor, autor e revisor mesma pessoa, pessoa interposta/revisor sob comando do autor e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Follow-up do produtor em 2026-12-18 (rodada watchdog das 12:35, frente liberada pelo merge do PR #799 fe59f4d6): variantes sintéticas restantes do mesmo mecanismo (conta de fachada/espelho/gêmea/sombra/fictícia/de terceiro, revisor de fachada/fictício/fantasma, laranja/testa-de-ferro, autor por trás da conta do revisor, credenciais/login emprestado/conta compartilhada do revisor, alias/pseudônimo e inglês) fechadas no mesmo contrato sem sobrebloquear prosa negada nem plano futuro, evidência em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Correção do revisor corretor do PR #803 em 2026-12-18 (rodada watchdog das 12:35, sincronização em união sem reversão sobre a main pós-#802): variantes do mesmo mecanismo sondadas só com sintético (conta falsa/de mentira/descartável, revisor marionete/fantoche, testa de ferro, autor se passando pelo revisor, compartilhamento/cessão em português e inglês shared/borrowed/impersonate/puppet) fechadas no mesmo contrato sem sobrebloquear negação nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Redespacho da revisão do PR #803 em 2026-12-18 (rodada watchdog das 13:50, HEAD despachada 047b7b7e atrás 0 sobre a main 26c864ac, CI vermelho fora do escopo VTX-172 em sandbox/gitleaks): variantes do mesmo mecanismo sondadas só com sintético (conta de mentirinha/alheia/coringa, senha do revisor compartilhada, autor acessando/assumindo o revisor, revisor emprestado/de aluguel/postiço, interposta pessoa e inglês) fechadas no mesmo contrato sem sobrebloquear negação nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada. Drenagem watchdog 16:35 de 2026-12-18 (revisor corretor do PR #803): escapes do mesmo mecanismo sondados só com sintético (perfil fantasma/laranja, conta/revisor de papel, revisor decorativo/de enfeite, token/sessão/computador do revisor, conta do colega, veredito como se fosse/em nome do revisor e inglês sock puppet/placeholder/on behalf of) fechados no mesmo contrato sem editar template/CODEOWNERS/governança, evidência atualizada em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava não ativada. Drenagem watchdog 17:05 (revisor corretor do PR #803, teto WIP): HEAD edd5c60a atras 0 sobre a main e56e18d7, vermelhos de rede no checkout reexecutados, veredito em HEAD superada sem duplicar; variantes restantes do mesmo mecanismo sondadas so com sintetico (conta/perfil clone, de reserva, backup, zumbi, marionete, substituta, revisor titere/pau-mandado/de borracha/robo/controlado pelo autor, controle/obediencia, conta do amigo/parceiro/esposa, carimbo do autor, bot, outro nome, rubber stamp/yes-man) fechadas no mesmo contrato sem editar template/CODEOWNERS/governanca, evidencia atualizada em docs/evidencias/vtx-172-followup-fachada-2026-12-18.md. Parcial nomeada preservada, trava nao ativada. Drenagem watchdog 18:20 (revisor corretor PR #803, pos-#796): HEAD f751ca6a reconfirmada, CI 20/22 so qualidade/ci-required pelo gitleaks cross-branch, veredito anterior em HEAD superada reconciliado sem duplicar; ressincronizacao em uniao sem reversao sobre a main 38f59bf0 (.gitleaksignore da main como esta), escapes do mesmo mecanismo sondados so com sintetico (conta/perfil cenografico, de palco ou fantoche, conta/login cedido ou de emprestimo, conta do vizinho/primo/irmao, revisor submisso/docil/encomendado, autor ditando veredito, aprovacao encomendada, dummy/puppet/decoy/proxy/sham, alter ego) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227. Ressincronizacao em uniao pos-#806 (main 70af4e3a moveu durante o CI) sem reversao, frequencia em uniao ids unicos. Drenagem watchdog 18:50 (revisor corretor PR #803, teto WIP, pos-#806): HEAD 69bd8636 atras 0 sobre a main 70af4e3a, vereditos anteriores em HEADs superadas reconciliados sem duplicar; escapes do mesmo mecanismo sondados so com sintetico (conta/perfil simulado, extra, sobressalente, de mentirinha, conta do chefe/subordinado/estagiario/socio/cunhado, revisor simulado/comprado/pago pelo autor/subordinado, aprovacao forjada/combinada, identidade/nome/conta de outra pessoa ou em nome de terceiro/colega, nome do revisor, assinar como revisor, colega aprovando a pedido do autor sem revisar, ingles simulated/mock/pretend/stolen/bought/staged/forged) fechados no mesmo contrato, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227. Ressincronizacao em uniao pos-#788 (main 8bc78aae moveu durante a correcao) sem reversao, frequencia em uniao ids unicos. Watchdog 19:20 (revisor corretor do PR #803, fila abaixo do teto WIP): HEAD a98da4d1 reconfirmada atras 15 sobre a main dda13fd3 pos-#800, etiqueta precisa do Samuel, 2 vereditos anteriores em HEADs superadas reconciliados sem duplicar; escapes do mesmo mecanismo sondados so com sintetico (conta teatral/encenada/plantada/montada ou criada pelo autor, conta de parente/familiar, nome emprestado, revisor encenado/conivente/cumplice/mancomunado/apalavrado, aprovacao encenada/teatral/de fachada/ficticia/simulada/arranjada, autor escrevendo o veredito que o revisor apenas assina, amigo aprovando sem revisar, ingles fabricated/planted/theatrical account, colluding reviewer, in cahoots, approval is a sham, conta de familiar) fechados no mesmo contrato, ressincronizacao em uniao sem reversao sobre a main pos-#800, evidencia atualizada, frequencia do revisor em uniao ids unicos. Parcial nomeada aguardando preservada, etiqueta precisa do Samuel; nada administrativo ativado, pendencia Samuel A2 VTX-250/VTX-227.'
 - id: VTX-173
   titulo: Higiene de segredos (.gitignore, .env.example e pre-commit com gitleaks)
   fase: F3

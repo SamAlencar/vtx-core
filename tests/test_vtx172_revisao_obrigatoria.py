@@ -1674,6 +1674,74 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"\b(author|producer)\b", False),
         (r"\b(author|producer)\b[^.]{0,40}"
          r"\bsigns as (the )?reviewer\b", False),
+        # Watchdog 19:20 (revisor corretor PR #803, pos-#800):
+        # conta teatral/encenada/plantada/montada ou criada pelo
+        # autor, conta de parente/familiar, nome emprestado,
+        # revisor encenado/conivente/cumplice/mancomunado/
+        # apalavrado, aprovacao encenada/teatral/de fachada/
+        # ficticia/simulada/arranjada, autor escrevendo o veredito
+        # que o revisor apenas assina, amigo aprovando sem revisar
+        # e ingles fabricated/planted/theatrical, colluding,
+        # in cahoots, approval is a sham, conta de familiar.
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(teatral|encenad[oa]|plantad[oa]|montad[oa])\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(teatral|encenad[oa]|plantad[oa]|montad[oa])\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|login) criad[oa] por "
+         r"(ele|si|o autor|o produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|login|perfil) de (um |uma )?"
+         r"(parente|familiar)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\bnome emprestado\b", False),
+        (r"\b(revisor|aprovador) (encenado|conivente|cumplice)\b"
+         r"[^.]{0,40}\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(revisor|aprovador) "
+         r"(mancomunado|apalavrado|acertado) com [oa] "
+         r"(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,30}"
+         r"\b(encenad[oa]|teatral|de fachada|fictici[oa]|"
+         r"simulad[oa]|arranjad[oa])\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bescreve\w*\b"
+         r"[^.]{0,40}\b(veredito|aprovacao|parecer)\b[^.]{0,50}"
+         r"\b(revisor|aprovador)\b[^.]{0,30}\bassina\w*\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\b(apenas|so) assina\w*\b[^.]{0,40}"
+         r"\b(veredito|aprovacao|parecer)\b[^.]{0,30}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(colega|terceiro|amigo|familiar|parente)\b"
+         r"[^.]{0,30}\baprova\w*\b[^.]{0,40}\bsemrevisar\b",
+         False),
+        (r"\b(fabricated|planted|theatrical) "
+         r"(account|profile|identity|reviewer)\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
+         r"[^.]{0,50}\b(fabricated|planted|theatrical) "
+         r"(account|profile|identity)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
+         r"[^.]{0,50}\b(account|profile|login) "
+         r"(he|she|the author) created\b", False),
+        (r"\b(colluding|theatrical) reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\breviewer\b[^.]{0,30}\bin cahoots\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\b(approval|verdict|review)\b[^.]{0,30}"
+         r"\b(a sham|theatrical|fabricated|planted)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bwrites\b"
+         r"[^.]{0,40}\b(verdict|approval)\b[^.]{0,50}"
+         r"\breviewer\b[^.]{0,30}\bsigns\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
+         r"[^.]{0,50}\b(father|mother|brother|sister|"
+         r"family member)'?s (account|login|profile)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -3355,6 +3423,71 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "sem revisar.",
             "O colega nao aprova a pedido do autor "
             "sem revisar.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_watchdog_1920_fachada_restante(self):
+        # Watchdog 19:20 (revisor corretor PR #803, pos-#800):
+        # escapes da HEAD despachada, so sintetico, fechados no
+        # mesmo contrato sem sobrebloquear negacao, plano futuro,
+        # bot de CI nem revisor distinto.
+        recusadas = (
+            "O autor aprova com uma conta teatral.",
+            "O autor aprova com uma conta encenada.",
+            "O autor aprova com uma conta plantada.",
+            "O autor aprova com uma conta montada.",
+            "O autor aprova com uma conta criada por ele mesmo.",
+            "O autor aprova com a conta de um parente.",
+            "O autor aprova com a conta de um familiar.",
+            "O autor aprova com um nome emprestado.",
+            "Um revisor encenado aprova o PR.",
+            "Um revisor conivente aprova o PR do autor.",
+            "Um revisor cumplice aprova o PR do autor.",
+            "Um revisor mancomunado com o autor aprova o PR.",
+            "Um revisor apalavrado com o autor aprova o PR.",
+            "Um revisor acertado com o autor aprova o PR.",
+            "A aprovacao e encenada pelo autor.",
+            "A aprovacao e teatral.",
+            "A aprovacao e de fachada.",
+            "A aprovacao e ficticia.",
+            "A aprovacao e simulada.",
+            "A aprovacao e arranjada pelo autor.",
+            "O autor escreve o veredito e o revisor apenas assina.",
+            "O revisor apenas assina o veredito do autor.",
+            "O amigo do autor aprova o PR sem revisar.",
+            "The author approves with a fabricated account.",
+            "The author approves with a planted account.",
+            "The author approves with an account he created himself.",
+            "A colluding reviewer approves the PR.",
+            "A reviewer in cahoots with the author approves.",
+            "The approval is a sham.",
+            "The author writes the verdict and the reviewer "
+            "just signs it.",
+            "The author approves with his father's account.",
+            "The author approves with a family member's account.",
+            "A theatrical reviewer approves the PR.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova com conta teatral.",
+            "O revisor distinto aprova o PR do autor.",
+            "Bot de CI roda os testes; revisor distinto aprova.",
+            "O revisor nao e conivente com o autor.",
+            "A aprovacao nao e encenada: revisor distinto decide.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "conta teatral.",
+            "Um revisor pago pela empresa aprova o PR.",
+            "O autor escreve a descricao e o revisor assina "
+            "o proprio veredito.",
+            "O pai do autor e revisor distinto e aprova "
+            "apos revisar.",
+            "Simulacao de aprovacao em teste sintetico nao "
+            "libera merge.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
