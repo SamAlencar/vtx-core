@@ -162,7 +162,7 @@ contraditórias novas recusadas e 15 legítimas novas
 aceitas, contrato 9/9 local em árvore simulada,
 `py_compile` válido, ruff indisponível local declarado,
 lint no CI. Frequência em união com o registro do revisor
-corretor (419 registros, ids únicos). Parcial nomeada
+corretor (421 registros, ids únicos). Parcial nomeada
 preservada; nenhuma configuração administrativa foi
 alterada e a pendência A2 do Samuel segue inalterada.
 
