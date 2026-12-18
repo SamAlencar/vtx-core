@@ -152,12 +152,13 @@ redespacho após revisores interrompidos): HEAD despachada
 `9708afb4` sobre a `main` `26c864ac` (atrás 0), 0
 comentários/reviews e etiqueta `precisa do Samuel`
 reconciliados sem duplicar veredito/merge; CI 20 verdes e
-`qualidade`/`ci-required` vermelhos só no Gitleaks (2 achados):
-a linha longa da nota da rodada 12:35 com o SHA completo da
-`main` juntada na correção MD018, nos dois documentos, é falso
-positivo sem segredo; fingerprints exatos dessa linha no
-commit despachado registrados no `.gitleaksignore`, sem
-afrouxar regra alguma. Sondagem limitada só sintética (40
+`qualidade`/`ci-required` vermelhos só no Gitleaks (2 achados,
+gate global: varre todas as refs e derrubava também os PRs
+800/801/803/804): falso positivo da evidência do PR #804,
+SHA público da `main` na mesma linha da palavra
+`sourcegraph`; união exata dos fingerprints já registrados
+pelo revisor do #804 no `.gitleaksignore`, sem afrouxar regra
+alguma e sem fingerprint sem achado correspondente. Sondagem limitada só sintética (40
 casos no contrato) reproduziu escapes restantes do mesmo
 mecanismo e fechou no mesmo auditor sem duplicar achado:
 rotação cor/ordinal/canary/shadow/direção e ano com letra

@@ -87,11 +87,19 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
 # regra alguma; a fonte do PR dono deve montar o valor em tempo de
 # execucao.
-
-# Falso positivo do PR #798 (VTX-302), commit 9708afb4 do revisor
-# da rodada 12:35: linha longa da nota com o SHA completo da main
-# juntada na correcao MD018, nos dois documentos; nenhum segredo,
-# regra generic-api-key. Fingerprint exato, sem afrouxar regra
-# alguma.
-9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
-9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124
+# Falso positivo do PR #804 (uniao exata neste PR #798:
+# o gate qualidade varre todas as refs e o vermelho era global) (VTX-187), commit do produtor: o SHA
+# publico da main (merge do PR #802) citado na evidencia; regra
+# sourcegraph-access-token. Nao e segredo: e o hash de um commit
+# publico. Fingerprint exato, sem afrouxar regra alguma; a fonte
+# atual cita o SHA curto.
+2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738
+# Falso positivo do PR #804 (uniao exata neste PR #798:
+# o gate qualidade varre todas as refs e o vermelho era global) (VTX-187), commit do redespacho
+# anterior: o SHA publico da HEAD anterior citado apos a palavra
+# API na evidencia; regras generic-api-key e
+# sourcegraph-access-token. Nao e segredo: e o hash de um commit
+# publico. Fingerprint exato, sem afrouxar regra alguma;
+# a fonte atual cita o SHA curto.
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:750

@@ -3921,9 +3921,10 @@ tarefas:
     redespacho): HEAD despachada 9708afb4 sobre a main 26c864ac
     (atrás 0), 0 comentários/reviews e etiqueta precisa do Samuel
     reconciliados sem duplicar; CI vermelho só no Gitleaks (2
-    achados, linha longa da nota 12:35 com SHA completo juntada no
-    MD018, falso positivo sem segredo), fingerprints exatos no
-    .gitleaksignore sem afrouxar regra. Sondagem limitada só
+    achados, gate global que varre todas as refs; falso positivo
+    da evidência do PR #804, SHA público da main na mesma linha
+    da palavra sourcegraph), união exata dos fingerprints do
+    revisor do #804 no .gitleaksignore sem afrouxar regra. Sondagem limitada só
     sintética fechou no mesmo auditor sem duplicar: rotação
     cor/ordinal/canary/shadow/direção e ano com letra, plural
     totps/otps, Digest com separador _/-/= e colchete/parêntese,
