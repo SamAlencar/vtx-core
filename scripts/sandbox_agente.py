@@ -18,6 +18,7 @@ o resultado é o exit code e os arquivos alterados na cópia descartável.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import os
 import re
 import stat
@@ -1192,6 +1193,34 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             for parte in partes
             if "=" in parte
         }
+        def endereco_valido(valor: str) -> bool:
+            # NFS aceita IP (v4/v6) ou nome DNS pontuado. A regex
+            # anterior aceitava octetos IPv4 >255 e pseudo-IPv6;
+            # valida IP pela biblioteca padrão e mantém DNS com
+            # rótulos ASCII válidos, sem aceitar IP numérico inválido
+            # como se fosse nome de host.
+            if "%" in valor:
+                return False
+            try:
+                ipaddress.ip_address(valor)
+                return True
+            except ValueError:
+                rotulos = valor.split(".")
+                if (
+                    len(valor) > 253
+                    or len(rotulos) < 2
+                    or all(rotulo.isascii() and rotulo.isdigit() for rotulo in rotulos)
+                ):
+                    return False
+                return all(
+                    1 <= len(rotulo) <= 63
+                    and re.fullmatch(
+                        r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                        rotulo,
+                    )
+                    for rotulo in rotulos
+                )
+
         return (
             not any(
                 "=" in parte
@@ -1313,12 +1342,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # ou nome pontuado, nunca nome solto (addr=x).
             and all(
                 chave not in {"addr", "clientaddr", "mountaddr"}
-                or re.fullmatch(
-                    r"(\d{1,3}\.){3}\d{1,3}"
-                    r"|[0-9a-fA-F:]*:[0-9a-fA-F:]+"
-                    r"|[a-z0-9-]+(\.[a-z0-9-]+)+",
-                    valor,
-                )
+                or endereco_valido(valor)
                 for chave, valor in valores.items()
             )
             and not (
