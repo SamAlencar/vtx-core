@@ -353,3 +353,21 @@ continuar/pivotar antes de cliente ou repositório real. Sem
 A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético. Parcial
 nomeada preservada, não concluída.
+
+A main avançou de novo durante o veredito da HEAD
+`e899815edb53599ed4f1267775a025248ba55ee3` (CI integral 22/22
+verde nessa HEAD; comentário 7835359076 do revisor dedicado era
+só triagem aguardando esse CI): merge do PR #762 (VTX-152)
+levou a main a `1855947f47317d4145220477b2f956ea22c420f8` e o
+merge guardado foi recusado por conflito (405), sem merge
+duplicado e sem bypass; o veredito anterior fica supersedido.
+Ressincronização em união sem reversão sobre a main pós-#762:
+mestre só a nota da VTX-097 sobre a main nova, diário uma
+entrada `em andamento` ao lado da VTX-152, INDEX inalterado
+pelo #762, frequência em união (327 registros, ids únicos,
+linhas da main preservadas) e arquivos da main pós-#762 sem
+reversão; ROADMAP fora do diff/paridade no gate qualidade.
+Aguardando CI integral verde na nova HEAD final exata,
+veredito citando a HEAD e merge com `merged=true`. Reuso e
+pendência VTX-094 (Samuel) inalterados; só sintético, parcial
+nomeada preservada, não concluída.

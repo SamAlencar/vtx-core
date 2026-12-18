@@ -19,7 +19,10 @@ nem codificável em UTF-8, então aceitá-lo só adiaria a falha para depois do
 diff. Referência de snapshot completo exige `nome` (como `extrair` produz;
 omitir o nome não é edição) e `grupos` compara como conjunto, porque a
 relação de grupo não tem ordem — reordenar a lista não é mudança nem deve
-destacar o elemento no diff visual. Criação e exclusão de
+destacar o elemento no diff visual. Erro não ecoa entrada inválida
+(GlobalId ou nome de campo não armazenável vira ausência/contagem e
+controle/ANSI/quebra de linha/invisível ecoado é neutralizado), porque
+o erro também é gravado na camada. Criação e exclusão de
 elemento aparecem como adicionados/removidos, mas não são aplicadas por
 esta camada: criar continua pelas funções de domínio.
 """
@@ -27,6 +30,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 
 CAMPOS = ("globalid", "classe", "nome", "tipo", "psets", "qtos", "materiais", "andar", "grupos")
 
@@ -37,8 +41,51 @@ _GLOBALID = re.compile(r"^[0-9A-Za-z_$]+$")
 _CLASSE = re.compile(r"^Ifc[A-Za-z0-9]+$")
 
 
+def _sanitizar_erro(texto) -> str:
+    # Controle C0/C1/DEL, surrogate, separador de linha/parágrafo, bidi,
+    # marca invisível (zero-width, word joiner, BOM, soft hyphen, filler
+    # hangul/braille), seletor de variação e tag não vão para a
+    # camada/log: além de não armazenável (NUL/surrogate), quebra de
+    # linha (inclusive NEL)/ANSI ecoado forja linha de log, bidi inverte
+    # a leitura da mensagem e invisível esconde o que foi ecoado. Texto
+    # comum (acento, pontuação) passa intacto. Formato (categoria
+    # Cf inteira: árabe/siríaco/egípcio/shorthand/musical além dos
+    # já listados) e especiais/não-caracteres também não passam.
+    return "".join(
+        "?" if (unicodedata.category(c) == "Cf"
+                or ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
+                or 0xFFF0 <= ord(c) <= 0xFFF8
+                or ord(c) in (0xFFFE, 0xFFFF)
+                or 0xD800 <= ord(c) <= 0xDFFF
+                or ord(c) in (0x00AD, 0x034F, 0x061C, 0x115F, 0x1160,
+                              0x17B4, 0x17B5, 0x180E, 0x2028, 0x2029,
+                              0x2065, 0x2800, 0x3164, 0xFEFF, 0xFFA0,
+                              0xFFFC)
+                or 0x180B <= ord(c) <= 0x180D
+                or 0x206A <= ord(c) <= 0x206F
+                or 0xFFF9 <= ord(c) <= 0xFFFB
+                or 0x200B <= ord(c) <= 0x200F
+                or 0x202A <= ord(c) <= 0x202E
+                or 0x2060 <= ord(c) <= 0x2064
+                or 0x2066 <= ord(c) <= 0x2069
+                or 0xFE00 <= ord(c) <= 0xFE0F
+                or 0xE0000 <= ord(c) <= 0xE007F
+                or 0xE0100 <= ord(c) <= 0xE01EF)
+        else c
+        for c in str(texto))
+
+
 def _erro(gid, codigo, msg):
-    return {"globalid": gid, "codigo": codigo, "mensagem": msg}
+    # O erro também vai para a camada (jsonb/log): GlobalId inválido não é
+    # ecoado se não for texto armazenável, curto e sem controle — um
+    # surrogate isolado ou um valor gigante no snapshot não pode quebrar
+    # o próprio erro. A mensagem passa pelo mesmo crivo: exceção da API
+    # IFC ecoada pode trazer nome/valor não armazenável ou gigante.
+    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)
+            and _sanitizar_erro(gid) == gid):
+        gid = None
+    return {"globalid": gid, "codigo": codigo,
+            "mensagem": _sanitizar_erro(msg)[:500]}
 
 
 def texto_json_valido(valor) -> bool:
@@ -179,7 +226,10 @@ def _indexar(objetos, rotulo):
             continue
         desconhecidos = set(obj) - set(CAMPOS)
         if desconhecidos:
-            erros.append(_erro(gid, "campo_desconhecido", f"campos não reconhecidos: {', '.join(sorted(map(str, desconhecidos)))}"))
+            # Sem ecoar os nomes: chave com NUL/surrogate não é armazenável
+            # e quebraria o erro que deveria só recusar o snapshot.
+            erros.append(_erro(gid, "campo_desconhecido",
+                               f"{len(desconhecidos)} campo(s) não reconhecido(s) no snapshot {rotulo}"))
         ausentes = [c for c in CAMPOS if c not in obj]
         if ausentes:
             erros.append(_erro(gid, "campo_ausente", f"snapshot incompleto, faltam: {', '.join(ausentes)}"))
