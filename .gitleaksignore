@@ -109,3 +109,16 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # PR #804, sem afrouxar regra alguma.
 9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
 9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124
+# Falsos positivos cross-branch (VTX-081/VTX-227), commits
+# 6e4593de e a57a786f: SHAs publicos/valores sinteticos apos
+# palavra de credencial em nota, evidencia e sincronizacao;
+# regra generic-api-key. O gitleaks varre todas as refs e
+# derrubava o gate qualidade dos PRs abertos. Fingerprints
+# exatos em uniao, sem afrouxar regra alguma.
+6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:996
+6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:1011
+6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:311
+6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:324
+6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:381
+a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:564
+a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:591

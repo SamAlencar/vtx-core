@@ -950,7 +950,9 @@ tarefas:
       achados, gate global que varre todas as refs; falso positivo
       da evidência do PR #804, SHA público da main na mesma linha
       da palavra sourcegraph), fingerprints exatos dessa nota e união
-      dos do revisor do #804 no .gitleaksignore sem afrouxar regra. Sondagem limitada só
+      dos do revisor do #804 (inclusive
+      cross-branch VTX-081/VTX-227) (inclusive
+    cross-branch VTX-081/VTX-227) no .gitleaksignore sem afrouxar regra. Sondagem limitada só
       sintética fechou no mesmo auditor sem duplicar: rotação
       cor/ordinal/canary/shadow/direção e ano com letra, plural
       totps/otps, Digest com separador _/-/= e colchete/parêntese,

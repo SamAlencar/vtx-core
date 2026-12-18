@@ -157,7 +157,8 @@ gate global: varre todas as refs e derrubava também os PRs
 800/801/803/804): falso positivo da evidência do PR #804,
 SHA público da `main` na mesma linha da palavra
 `sourcegraph`; fingerprints exatos dessa nota e união
-dos já registrados pelo revisor do #804 no `.gitleaksignore`, sem afrouxar regra
+dos já registrados pelo revisor do #804
+(inclusive cross-branch VTX-081/VTX-227) no `.gitleaksignore`, sem afrouxar regra
 alguma e sem fingerprint sem achado correspondente. Sondagem limitada só sintética (40
 casos no contrato) reproduziu escapes restantes do mesmo
 mecanismo e fechou no mesmo auditor sem duplicar achado:
