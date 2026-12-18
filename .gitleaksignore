@@ -87,85 +87,13 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
 # regra alguma; a fonte do PR dono deve montar o valor em tempo de
 # execucao.
-
-# Falsos positivos cross-ref identificados pelas frentes donas em
-# 2026-12-18 (gate qualidade vermelho em todos os PRs; gitleaks
-# varre todas as refs): SHA publico citado na evidencia do PR #804
-# (commits do produtor e do redespacho anterior, regra
-# sourcegraph-access-token) e nota longa com o SHA completo da main
-# no PR #798 (regra generic-api-key). Nenhum segredo: hashes de
-# commits publicos. Fingerprints exatos, sem afrouxar regra alguma.
+# Falsos positivos cross-branch de 2026-12-18 (gate qualidade
+# vermelho nos 11 PRs abertos; gitleaks varre todas as refs):
+# SHAs publicos de commit citados em evidencia, regra
+# sourcegraph-access-token (hex de 40). Commit 2687a27f do PR #804
+# cita o SHA da main (merge do PR #802); commit eed92035 do PR #788
+# cita o SHA do commit do produtor do PR #804. Hash de commit
+# publico nao e segredo; fingerprints exatos, sem afrouxar regra
+# alguma. Isolados por varredura local das linhas adicionadas.
 2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738
-5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:750
-9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
-9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124
-5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
-
-# Uniao cross-branch dos fingerprints exatos ja identificados
-# pelas frentes donas (VTX-081/VTX-227/VTX-187/VTX-300), sem
-# afrouxar regra alguma; valores sinteticos ou hashes publicos.
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:542
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:544
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:329
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:345
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:1046
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:1168
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:1170
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:1178
-6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:311
-6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:324
-6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:381
-6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:996
-6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:1011
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-3c082c3e30d66e751457a4c37102d87dacebe2f7:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-fba602711673be56dd4eb05553f554c4fa7471f4:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-fb968a5151d1dc1e937586f133de7ed289089bc9:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-d957ffc461762af9a572539a85feb4c5c871f21e:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-1f6d72993c98bf3794e51b851f4bdbccabe76281:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-a3b30bc903bc4096f45b9d24558fb93aed22f992:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-a97f8510fc45232a0cf41e041ee873b9ae2d8882:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:813
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:814
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:816
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:817
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:818
-6e4593de539748191492f546f5f097b897043b58:tests/test_vtx081_skills_arsenal.py:generic-api-key:819
-a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:564
-a57a786fa3905fc9ce3d886949098cb57cbb4bc6:tests/test_vtx187_migracao.py:generic-api-key:591
+eed920353c659334c6b988e27e9aa863142a3f56:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:685
