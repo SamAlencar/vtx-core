@@ -161,3 +161,35 @@ entregável inalterados), paridade no gate de qualidade. VTX-300
 segue parcial/em andamento, 10 bloqueados e A2-2026-003
 intactos. Produtor deste follow-up não revisa nem mescla o
 próprio PR.
+
+## Lote 73 — follow-up da revisão independente (2026-12-18)
+
+O PR #750 (lote 72) foi aprovado e mesclado por este revisor
+independente na HEAD `cce378c1`, CI 22/22 verde nessa HEAD exata,
+veredito comentário 7829876921, merge `aecbdd9c`, `merged=true`
+confirmado; nenhuma sincronização, veredito ou merge duplicado.
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+fora da HEAD mesclada: identificador válido com separador
+quádruplo ou espaçado em trio, cartão de 12/14/17/18/19 dígitos
+com Luhn válido, telefone fixo contínuo com código do país,
+campo `keys`/`key_id`/`private_key_id`/`apikey_id`, webhook com
+segmento de versão (`webhook/v1/...`, `webhooks/api/v2/...`),
+formato de provedor `shpca`/`shpss`/`whsec` de teste, e-mail
+ofuscado com espaços (`[at]` com ponto espaçado, `@` espaçado com
+`[.]`), atribuição com valor entre colchetes e PIN/OTP agrupado
+em pares ou sem separador de atribuição. Fechadas no mesmo
+validador, sem sobrebloquear versão, data, cartão sem Luhn
+(prefixo de agrupamento maior não dispara sozinho; cartão de
+15/16 seguido de grupo curto, como CVV, dispara), prosa de
+senha/token no cofre, contagem (`key_count`/`keys_count`), pin
+de versão fixada nem webhook de configuração com versão;
+regressões sintéticas no mesmo teste, valores montados em tempo
+de execução. Local: 2/2 testes de grafias/formatos dos lotes
+67/70/71/72/73; ruff indisponível local (declarado), suíte
+completa e ruff no CI da HEAD deste follow-up. Reaproveitados o
+mesmo validador, teste coringa, evidência, INDEX e registro de
+frequência; nenhum validador paralelo. ROADMAP sem diff esperado
+(status, título e entregável inalterados), paridade no gate de
+qualidade. VTX-300 segue parcial/em andamento, 10 bloqueados e
+A2-2026-003 intactos. Produtor deste follow-up não revisa nem
+mescla o próprio PR.

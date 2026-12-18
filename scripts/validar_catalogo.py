@@ -67,7 +67,10 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "consumerkey", "pgpkey", "gpgkey", "clientkey",
     # Revisão do lote 71: "key" sozinho, "db_pass" e
     # "access_key_id" nomeiam o mesmo valor/identificador.
-    "key", "accesskeyid",
+    # Revisão do lote 72: plural e "_id" idem ("keys", "key_id",
+    # "private_key_id", "apikey_id").
+    "key", "keys", "keyid", "accesskeyid", "privatekeyid",
+    "apikeyid",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -148,10 +151,10 @@ PADROES_SENSIVEIS = [
         # prefixo já nomeia o segredo, sem depender de atribuição.
         r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
         r"dop_v1_[A-Za-z0-9]{32,}",
-        r"shpat_[A-Za-z0-9]{16,}",
+        r"shp(?:at|ca|ss)_[A-Za-z0-9]{16,}",
         r"SK[0-9a-f]{32}",
         r"key-[0-9a-f]{32}",
-        r"whsec_[A-Za-z0-9]{16,}",
+        r"whsec_(?:test_)?[A-Za-z0-9]{16,}",
         r"glpat-[A-Za-z0-9_-]{16,}",
         r"hf_[A-Za-z0-9]{20,}",
         r"npm_[A-Za-z0-9]{20,}",
@@ -181,7 +184,7 @@ PADROES_SENSIVEIS = [
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
         r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
-        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(]?(?![<{*$])"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]?(?![<{*$])"
         r"[A-Za-z0-9._~+/=-]{4,}",
         r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
         r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
@@ -196,8 +199,11 @@ PADROES_SENSIVEIS = [
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
-        r"(?i)\b(?:pin|otp|totp)\s*[:=]\s*"
-        r"(?:\d{4,8}|\d{3}[- ]\d{3}|\d{4}[- ]\d{4})\b",
+        # PIN/OTP agrupado em pares/trios, com ponto, ou sem
+        # separador de atribuição, é o mesmo código; versão
+        # fixada ("pin 1.2.3", grupos de um dígito) passa.
+        r"(?i)\b(?:pin|otp|totp)(?:\s*[:=]\s*|\s+)"
+        r"(?:\d{4,8}|\d{2,4}[- .]\d{2,4}(?:[- .]\d{2,4})?)\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
         # sem dígito no valor, passa.
@@ -213,7 +219,9 @@ PADROES_SENSIVEIS = [
         # genérico com segmento opaco misto no caminho.
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)/(?:webhooks?|hooks?)/"
+        # Segmento de versão antes do opaco ("webhook/v1/...")
+        # não muda o webhook com segredo no caminho.
+        r"(?i)/(?:webhooks?|hooks?)/(?:api/)?(?:v\d+/)?"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
@@ -223,6 +231,8 @@ PADROES_SENSIVEIS = [
         # Contínuo com código do país ou DDD entre parênteses é o
         # mesmo telefone, sem hífen/espaço para separar.
         r"\+55\d{2}9\d{8}\b",
+        # Fixo contínuo com código do país idem.
+        r"\+55\d{2}[2-9]\d{7}\b",
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
@@ -239,9 +249,10 @@ PADROES_SENSIVEIS = [
         r"(?i)[A-Za-z0-9._%+-]+\s*"
         r"(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)|"
         r"\{arroba\}|\barroba\b)\s*"
-        r"[A-Za-z0-9.-]+(?:\.|\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
-        r"(?:\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
+        r"[A-Za-z0-9.-]+?\s*(?:\.|\[\.\]|\(\.\)|\{\.\})\s*"
+        r"[A-Za-z]{2,}",
+        r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+\s*"
+        r"(?:\[\.\]|\(\.\)|\{\.\})\s*[A-Za-z]{2,}",
         # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado.
         r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+"
         r"[A-Za-z]{2,}",
@@ -275,7 +286,7 @@ def _documento_valido(digitos, pesos):
 
 
 def _luhn_valido(digitos):
-    """Cartão de 13/15/16 dígitos; só número com Luhn válido dispara."""
+    """Cartão de 12 a 19 dígitos; só número com Luhn válido dispara."""
     if len(set(digitos)) == 1:
         return False
     soma = 0
@@ -299,7 +310,7 @@ def _contem_documento(texto):
     conferia os agrupamentos nomeados. A varredura acumula grupos
     de dígitos vizinhos separados só por pontuação/espaço curto e
     confere cada total de 11 (CPF), 14 (CNPJ) ou 15/16 (cartão)
-    dígitos; o dígito verificador/Luhn continua sendo o portão,
+    dígitos (cartão de 12 a 19); o dígito verificador/Luhn é o portão,
     então versão, data ou número agrupado sem dígito verificador
     passa. Notação científica textual do identificador idem.
     """
@@ -319,18 +330,20 @@ def _contem_documento(texto):
         (achado.group(), achado.start(), achado.end())
         for achado in re.finditer(r"\d+", texto)
     ]
-    # Separador triplo ou espaçado ("123---456", "123  -  456")
-    # agrupa o mesmo identificador que o separador simples.
-    separacao = re.compile(r"[ \t]*(?:[^\w\s]|_){1,3}[ \t]*|[ \t]+")
+    # Separador quádruplo ou espaçado ("123----456",
+    # "123 - - - 456") agrupa o mesmo identificador que o simples.
+    separacao = re.compile(
+        r"(?:[ \t]*(?:[^\w\s]|_)){1,4}[ \t]*|[ \t]+"
+    )
     for indice in range(len(grupos)):
         digitos = ""
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
-                if len(vao) > 6 or not separacao.fullmatch(vao):
+                if len(vao) > 10 or not separacao.fullmatch(vao):
                     break
             digitos += grupos[seguinte][0]
-            if len(digitos) > 16:
+            if len(digitos) > 19:
                 break
             if len(digitos) == 11 and _documento_valido(
                 digitos, pesos_cpf
@@ -340,8 +353,29 @@ def _contem_documento(texto):
                 digitos, pesos_cnpj
             ):
                 return True
-            if len(digitos) in (13, 15, 16) and _luhn_valido(digitos):
-                return True
+            if 12 <= len(digitos) <= 19 and _luhn_valido(digitos):
+                # Prefixo de agrupamento maior (até 19 dígitos)
+                # não é cartão sozinho: o total maior é conferido
+                # na acumulação seguinte, sem sobrebloquear número
+                # agrupado cujo prefixo fecha Luhn por acaso.
+                continua = False
+                if seguinte + 1 < len(grupos):
+                    vao = texto[
+                        grupos[seguinte][2]:grupos[seguinte + 1][1]
+                    ]
+                    continua = (
+                        len(vao) <= 10
+                        and bool(separacao.fullmatch(vao))
+                        and len(digitos)
+                        + len(grupos[seguinte + 1][0]) <= 19
+                    )
+                # Cartão de 15/16 seguido de grupo curto (CVV)
+                # continua sendo cartão, mesmo agrupado.
+                if not continua or (
+                    len(digitos) in (15, 16)
+                    and len(grupos[seguinte + 1][0]) <= 4
+                ):
+                    return True
     return False
 
 

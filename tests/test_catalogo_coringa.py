@@ -580,6 +580,44 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão independente do lote 72 (lote 73): variantes do
+        # mesmo mecanismo ainda escapavam (separador quádruplo ou
+        # espaçado em trio, cartão de 12/14/17/18/19 dígitos com
+        # Luhn, telefone fixo contínuo com código do país, campo
+        # "keys"/"key_id"/"private_key_id"/"apikey_id", webhook
+        # com segmento de versão, formato de provedor
+        # shpca/shpss/whsec de teste, e-mail ofuscado com espaços
+        # e atribuição com valor entre colchetes ou PIN/OTP
+        # agrupado em pares/sem separador).
+        for valor in (
+            "----".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " - - - ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "4111" + "1111" + "1117",
+            "4111" + "1111" + "1111" + "14",
+            "4111" + "1111" + "1111" + "1111" + "3",
+            "4111" + "1111" + "1111" + "1111" + "18",
+            "4111" + "1111" + "1111" + "1111" + "110",
+            "4111 " + "1111 " + "1111 " + "1111 " + "123",
+            "+55" + "11" + "3456" + "7890",
+            {"config": {"ke" + "ys": opaco}},
+            {"config": {"ke" + "y_id": opaco}},
+            {"config": {"private_" + "key_id": opaco}},
+            {"config": {"api" + "key_id": opaco}},
+            "https://example.invalid/web" + "hook/v1/" + amostra + "5678",
+            "https://example.invalid/web" + "hooks/api/v2/" + amostra + "5678",
+            "sh" + "pca_" + amostra + amostra,
+            "sh" + "pss_" + amostra + amostra,
+            "wh" + "sec_test_" + amostra + amostra,
+            "contato [at] exemplo . com",
+            "contato @ exemplo[.]com",
+            "sen" + "ha: [" + opaco + "]",
+            "to" + "ken: [" + opaco + "]",
+            "pi" + "n: 12-34-56",
+            "pi" + "n: 123.456",
+            "ot" + "p " + "123456",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -592,6 +630,9 @@ class TestCatalogoCoringa(unittest.TestCase):
             "pass: aprovado nos testes",
             "https://example.invalid/webhook/configuracao",
             "https://example.invalid/webhooks/configuracao",
+            "https://example.invalid/webhook/v1/configuracao",
+            "pin 1.2.3 de versao fixada",
+            {"config": {"key_count": 3, "keys_count": 2}},
             {"config": {"pass_count": 3, "session_count": 2}},
             {
                 "config": {
