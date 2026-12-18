@@ -1687,6 +1687,26 @@ tarefas:
       pendência inalterada, dono Samuel: A2 de ferramenta concreta
       e provisionamento/teste autorizado; nada provisionado, sem
       custo, conta, autenticação, segredo, publicação, dado real/
+      pessoal ou mudança administrativa; só sintético. Quinta
+      correção do revisor do PR #796 (redespacho das 13:50, HEAD
+      despachada 7978aa72 sobre a main pós-#802, atrás 0, sem
+      veredito a duplicar): CI vermelho de qualidade era gitleaks
+      cross-ref de outras frentes (SHA público na evidência do
+      #804 e nota longa do #798), fingerprints exatos em união no
+      .gitleaksignore sem afrouxar regra; unittest vermelho nas
+      suítes de sandbox/mountinfo do runner, fora do escopo.
+      Sondagem limitada só com sintético (28 contraditórias, 10
+      legítimas) fechou principal só para todos os clientes, login
+      único para todos os tenants e access reviews only if
+      requested, sem sobrebloquear prosa negada nem principal do
+      próprio projeto (3 mutações novas recusadas, 3 legítimas
+      novas aceitas). Evidência com declaração de reuso, mestre só
+      a nota da VTX-292, diário uma entrada em andamento, frequência
+      em união ids únicos, ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada preservada; pendência inalterada,
+      dono Samuel: A2 de ferramenta concreta e
+      provisionamento/teste autorizado; nada provisionado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/
       pessoal ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"

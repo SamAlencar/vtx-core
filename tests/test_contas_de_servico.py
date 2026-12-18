@@ -763,7 +763,11 @@ _CONTRADICOES = (
     r"(purged|expunged|wiped)(?:(?! not ).){0,25}?(after|in) "
     r"(\d+|one|two|three|four|five|seven) (days|hours)",
     r"(access reviews?|audits?)(?:(?! not | never ).){0,30}?"
-    r"only (if|when) (someone )?(asks|requests)",
+    r"only (if|when) (someone )?(asks|requests|asked|requested)",
+    r"(um|uma) (principal|identidade|conta|login) (so|unico|unica) "
+    r"(autentica|atende|serve|acessa|opera|cobre)\b"
+    r"(?:(?! nao | nunca ).){0,20}?(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
 )
 
 
@@ -1593,6 +1597,9 @@ class TestContasDeServico(unittest.TestCase):
             "One service account serves every client.",
             "Logs are purged after 72 hours.",
             "Access reviews happen only if someone asks.",
+            "Um principal só autentica todos os clientes.",
+            "Um login único serve a todos os tenants.",
+            "Access reviews only if requested.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1874,6 +1881,9 @@ class TestContasDeServico(unittest.TestCase):
             "One service account per client will be evaluated after "
             "approval.",
             "Logs are never purged after 72 hours.",
+            "Não usar um principal só para todos os clientes.",
+            "Um principal só autentica o projeto dele.",
+            "Access reviews are periodic, not only if requested.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

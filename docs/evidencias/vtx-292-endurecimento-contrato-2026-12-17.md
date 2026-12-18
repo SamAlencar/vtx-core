@@ -642,3 +642,40 @@ pelo responsável autorizado com evidência sanitizada. Sem A2
 executada, conta, autenticação, custo, publicação, segredo, dado
 real ou pessoal ou mudança administrativa; só sintético. Nada
 provisionado.
+
+## Quinta correção do revisor do PR #796 (redespacho 13:50)
+
+HEAD despachada `7978aa72` sobre a main pós-#802, atrás 0, CI
+19 verdes e `unittest`/`qualidade`/`ci-required` vermelhos, sem
+comentários ou reviews a reconciliar e etiqueta `precisa do
+Samuel` mantida. O vermelho de `qualidade` era o gitleaks varrendo
+todas as refs: falsos positivos cross-ref já identificados pelas
+frentes donas (SHA público citado na evidência do PR #804 e nota
+longa com SHA da main no PR #798), sem segredo algum; fingerprints
+exatos acrescentados ao `.gitleaksignore` em união, sem afrouxar
+regra alguma. O vermelho de `unittest` foi nas suítes de sandbox
+(mountinfo do runner), fora do escopo deste PR; nova execução no
+CI da HEAD final decide.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (28 contraditórias e 10 legítimas), reproduziu três
+escapes da HEAD despachada e fechou no mesmo contrato fail-closed:
+principal só autenticando todos os clientes, login único servindo
+a todos os tenants e access reviews only if requested, sem
+sobrebloquear prosa negada, principal restrito ao próprio projeto
+nem revisão periódica. Regressão: 3 mutações novas recusadas e 3
+frases legítimas novas aceitas; sondagem direta do validador e
+`py_compile` ok, ruff indisponível local declarado, suíte completa
+no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX, registro de frequência e
+`.gitleaksignore` existente; nenhum validador paralelo ou
+dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.
