@@ -235,9 +235,9 @@ aguardando revisão independente de outro revisor, sem toque neste
 PR.
 
 Sincronização em união sem reversão sobre a main atual
-`0f72302e63d652527e9a1fc08fb3ffa131bbf3d2` (merges dos PRs
-#764 e #755; a main avançou durante o CI da sincronização
-anterior, que ficou 22/22 verde na HEAD `14aa7f1a`):
+`0f72302e63d652527e9a1fc08fb3ffa131bbf3d2` (merges dos PRs #764
+e #755; a main avançou durante o CI da sincronização anterior,
+que ficou 22/22 verde na HEAD `14aa7f1a`):
 mestre só a nota da VTX-097 sobre a main nova (nota da VTX-250 da
 main preservada), diário uma entrada `em andamento` da VTX-097 ao
 lado da entrada da VTX-250, frequência em união com ids únicos
