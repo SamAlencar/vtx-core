@@ -68,6 +68,38 @@ campos; suíte do arquivo 16/16 local em árvore simulada e
 `py_compile` ok; `ruff` indisponível local declarado (lint
 pelo CI) e suíte completa não rodou local.
 
+## Correção do revisor independente (rodada das 07:20)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu na HEAD despachada escapes nos dois
+campos e fechou no mesmo `opcoes_validas()` fail-closed:
+domínio de valor das demais chaves enumeradas do kernel
+(`data=x`/`data=ORDERED`, `errors=x`, `compress=x`,
+`proto=TCP`, `sec=x`, `dax=x`, `space_cache=V2`, `uuid=ON`,
+`barrier=2`, `trans=x`, `redirect_dir=x`, `vers=x` e afins,
+com `compress=`/`compress-force=` levando algoritmo com
+nível opcional e `vers=`/`nfsvers=` versão numérica ou
+`default`), sinônimo valor/flag (`cache=` com
+`loose`/`fscache`/`fsc` e `rescue=` com a flag de mesmo nome,
+ex.: `rescue=usebackuproot,usebackuproot`) e chave que o
+kernel só emite com valor em forma de flag (`cache`,
+`rescue`, `data`, `proto` sem valor). Sem sobrebloqueio:
+valor legítimo dos domínios novos
+(`data=journal`, `errors=panic`, `compress-force=zstd:3`,
+`proto=udp`, `sec=krb5p`, `uuid=off`,
+`redirect_dir=nofollow`, domínios do F2FS), flag legítima de
+chave de valor (`fsync`, `compress`, `discard`, `dax`) e o
+mountinfo real do ambiente (77 pontos, com
+`errors=continue`, `dax=always`, `space_cache=v2`,
+`uuid=on`, `metacopy=on`, `redirect_dir=on`, `xino=on`,
+`compress-force=zstd:3`) seguem aceitos. Regressões
+sintéticas novas: 20 linhas forjadas recusadas e 6 legítimas
+aceitas, nos dois campos; suíte do arquivo 16/16 local em
+árvore simulada, `py_compile` ok, `ruff` indisponível local
+declarado (lint pelo CI), suíte completa não rodou local.
+Registro de frequência do revisor em união (361 registros,
+IDs únicos).
+
 ## Reconciliação de estado
 
 - Mestre `backlog/projeto.yaml`: VTX-147 preservada como
@@ -122,10 +154,13 @@ Samuel: imagem aprovada para o host; agente real (não
 sintético) em worktree descartável com essa imagem; imposição
 no runtime Cursor/VS Code, vinculada à VTX-279. Follow-up
 nomeado fora desta HEAD, sem esconder montagem: domínio de
-valor de outras chaves enumeradas com valor livre
-(ex.: `data=x`, `errors=x`, `compress=x`) e sinônimo de
-valor de eixo ainda não enumerado — opções não decidem o
-ponto de montagem. Esta rodada não executou A2, publicação,
+valor ainda livre de chaves sem catálogo fechado conferido
+(ex.: `cache_strategy=`, `threads=`, `type=`, `hash=`),
+forma de flag de chave de valor com flag legítima conhecida
+em outro sistema (`dax`, `space_cache`, `compress`,
+`barrier`) e coexistência incerta `fsync=volatile` com a
+flag `volatile` do overlay, preservada sem sobrebloqueio —
+opções não decidem o ponto de montagem. Esta rodada não executou A2, publicação,
 custo, pull, uso de segredo, dados reais/pessoais, agente
 real ou mudança administrativa. Produtor não revisa nem
 mescla o próprio PR; correção, veredito e merge são do

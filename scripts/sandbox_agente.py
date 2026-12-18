@@ -953,6 +953,12 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"directio", "strictcache"},
             {"forcedirectio", "strictcache"},
             {"allow_other", "allow_root"},
+            # Revisão independente rodada das 07:20: cache= do
+            # 9p/CIFS também nunca coexiste com a flag do mesmo
+            # estado (loose/fscache do 9p, fsc do cachefiles).
+            {"cache", "loose"},
+            {"cache", "fscache"},
+            {"cache", "fsc"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -1041,6 +1047,72 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 "usebackuproot", "nologreplay", "ignorebadroots",
                 "ignoredatacsums", "ignoreqgroups",
             },
+            # Revisão independente rodada das 07:20: o mesmo
+            # domínio fechado vale para as demais chaves
+            # enumeradas do kernel (data=x, errors=x,
+            # compress=x e caixa alta no valor passavam).
+            # Valor legítimo de cada domínio segue aceito,
+            # inclusive o do mountinfo real (errors=continue,
+            # dax=always, space_cache=v2, uuid=on,
+            # metacopy=on, redirect_dir=on, xino=on).
+            "data": {"ordered", "writeback", "journal"},
+            "data_err": {"abort", "ignore"},
+            "errors": {"continue", "remount-ro", "panic"},
+            "proto": {"tcp", "udp", "rdma"},
+            "mountproto": {"tcp", "udp"},
+            "sec": {
+                "none", "sys", "krb5", "krb5i", "krb5p", "lkey",
+                "lkeyi", "lkeyp", "spkm", "spkmi", "spkmp",
+            },
+            "lookupcache": {"all", "none", "pos"},
+            "local_lock": {"all", "none", "flock", "posix"},
+            "dax": {"always", "inode", "never"},
+            "space_cache": {"v1", "v2"},
+            "uuid": {"on", "off"},
+            "barrier": {"0", "1"},
+            "discard": {"async", "sync"},
+            "trans": {"virtio", "unix", "tcp", "fd", "rdma"},
+            "access": {"client", "user", "any"},
+            "redirect_dir": {"on", "off", "follow", "nofollow"},
+            "metacopy": {"on", "off"},
+            "index": {"on", "off"},
+            "xino": {"on", "off", "auto"},
+            "nfs_export": {"on", "off"},
+            "check": {"r", "n", "s", "relaxed", "normal", "strict"},
+            "shortname": {"lower", "win95", "winnt", "mixed"},
+            "hidepid": {"0", "1", "2", "invisible", "noaccess"},
+            "huge": {
+                "always", "never", "within_size", "advise",
+                "deny", "force",
+            },
+            "mpol": {
+                "default", "prefer", "bind", "interleave",
+                "local", "prefer-many", "weighted-interleave",
+            },
+            "background_gc": {"on", "off", "sync"},
+            "alloc_mode": {"default", "reuse"},
+            "fsync_mode": {"posix", "nobarrier"},
+            "checkpoint": {"enable", "disable"},
+            "compress_algorithm": {"lzo", "lz4", "zstd", "lzo-rle"},
+            "memory": {"normal", "low"},
+            "discard_unit": {"block", "segment", "section"},
+            "subset": {"pid"},
+            "jqfmt": {"vfsv0", "vfsv1"},
+        }
+        # Chave que o kernel só emite com valor: a forma de
+        # flag sem valor (cache, rescue, data, errors, proto,
+        # vers, sec, trans...) é forjada. Flag legítima de
+        # outro sistema com o mesmo nome de chave de valor
+        # (fsync, case, compress, discard, dax, space_cache,
+        # barrier) segue aceita sem valor.
+        chaves_so_com_valor = {
+            "cache", "rescue", "data", "data_err", "errors",
+            "proto", "mountproto", "vers", "nfsvers", "sec",
+            "lookupcache", "local_lock", "trans", "access",
+            "alloc_mode", "fsync_mode", "compress_algorithm",
+            "discard_unit", "background_gc", "subset",
+            "hidepid", "shortname", "redirect_dir", "metacopy",
+            "xino", "nfs_export", "uuid", "jqfmt",
         }
         conjunto = set(chaves)
         valores = {
@@ -1080,16 +1152,41 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             # rescue=nologreplay é o sinônimo em valor da flag
             # nologreplay do btrfs: os dois no mesmo campo é a
-            # mesma forma duplicada. Outro rescue= com a flag
+            # mesma forma duplicada, e o mesmo vale para os
+            # demais valores de rescue= ao lado da flag de
+            # mesmo nome (rescue=usebackuproot,usebackuproot).
+            # Outro rescue= com a flag
             # (rescue=usebackuproot,nologreplay) coexiste
             # legitimamente e segue aceito.
             and not (
-                valores.get("rescue") == "nologreplay"
-                and "nologreplay" in conjunto
+                valores.get("rescue") in dominios_valor["rescue"]
+                and valores.get("rescue") in conjunto
+            )
+            and not any(
+                chave in chaves_so_com_valor and chave not in valores
+                for chave in chaves
             )
             and all(
                 chave not in dominios_valor
                 or valor in dominios_valor[chave]
+                for chave, valor in valores.items()
+            )
+            # compress=/compress-force= do btrfs levam
+            # algoritmo do domínio fechado com nível opcional
+            # (compress=zstd:3 do mountinfo real);
+            # vers=/nfsvers= levam versão numérica (vers=4.2,
+            # vers=3.1.1) ou o default do CIFS.
+            and all(
+                chave not in {"compress", "compress-force"}
+                or re.fullmatch(
+                    r"(zlib|lzo|zstd|no)(:-?\d+)?", valor,
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"vers", "nfsvers"}
+                or valor == "default"
+                or re.fullmatch(r"\d+(\.\d+)*", valor)
                 for chave, valor in valores.items()
             )
             and not (

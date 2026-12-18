@@ -1070,6 +1070,52 @@ class TestSandboxAgente(unittest.TestCase):
             b" - vfat /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
             b" rw,rescue=NOLOGREPLAY\n",
+            # Revisão independente rodada das 07:20: domínio
+            # de valor das demais chaves enumeradas (data=x,
+            # errors=x, compress=x, caixa alta no valor),
+            # sinônimo valor/flag (cache= com loose/fscache/fsc,
+            # rescue= com a flag de mesmo nome) e chave só com
+            # valor em forma de flag, em opções e super-opções.
+            b"2 1 0:1 / /tmp/copia rw,data=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,errors=x\n",
+            b"2 1 0:1 / /tmp/copia rw,compress=x"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,compress-force=ZSTD\n",
+            b"2 1 0:1 / /tmp/copia rw,proto=TCP"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,sec=x\n",
+            b"2 1 0:1 / /tmp/copia rw,dax=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,space_cache=V2\n",
+            b"2 1 0:1 / /tmp/copia rw,uuid=ON"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,barrier=2\n",
+            b"2 1 0:1 / /tmp/copia rw,trans=x"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,redirect_dir=x\n",
+            b"2 1 0:1 / /tmp/copia rw,vers=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - 9p hostshare"
+            b" rw,cache=loose,loose\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=fscache,fscache"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=usebackuproot,usebackuproot\n",
+            b"2 1 0:1 / /tmp/copia rw,cache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,data\n",
+            b"2 1 0:1 / /tmp/copia rw,proto"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1257,6 +1303,28 @@ class TestSandboxAgente(unittest.TestCase):
             b" rw,lowerdir=/a,upperdir=/c,workdir=/d,fsync=volatile\n"
             + b"58 1 0:5 / /tmp/9p-cache rw,relatime - 9p hostshare"
             b" rw,trans=virtio,cache=mmap\n"
+            # Revisão rodada das 07:20 sem sobrebloqueio: valor
+            # legítimo dos domínios novos (inclusive
+            # compress-force=zstd:3 e errors=continue do
+            # mountinfo real) e flag legítima de chave de valor
+            # (fsync, compress, discard) seguem aceitos.
+            + b"59 1 0:5 / /tmp/ext4-dominio rw,relatime - ext4"
+            b" /dev/sintetico rw,data=journal,errors=panic,barrier=0\n"
+            + b"60 1 0:5 / /tmp/btrfs-dominio rw,relatime - btrfs"
+            b" /dev/sintetico rw,compress-force=zstd:3,space_cache=v1\n"
+            + b"61 1 0:5 / /tmp/nfs-dominio rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,proto=udp,sec=krb5p,"
+            b"lookupcache=pos,local_lock=flock\n"
+            + b"62 1 0:5 / /tmp/overlay-dominio rw,relatime"
+            b" - overlay overlay rw,uuid=off,metacopy=off,"
+            b"redirect_dir=nofollow,xino=off,nfs_export=off\n"
+            + b"63 1 0:5 / /tmp/f2fs-dominio rw,relatime - f2fs"
+            b" /dev/sintetico rw,background_gc=sync,alloc_mode=reuse,"
+            b"fsync_mode=nobarrier,checkpoint=disable,"
+            b"compress_algorithm=zstd,memory=low,"
+            b"discard_unit=segment\n"
+            + b"64 1 0:5 / /tmp/flag-valor rw,relatime - xfs"
+            b" /dev/sintetico rw,fsync,compress,discard,dax\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
