@@ -14,76 +14,56 @@
 -- concorrente do vínculo não era serializada com a autorização); e
 -- as tabelas não tinham constraint de teto de tamanho, padrão de
 -- chave, content-type MIME nem teto de validade da reserva, então
--- escrita direta do backend contornava as RPCs.
+-- escrita direta do backend contornava as RPCs. Correção do revisor
+-- independente (PR #735): constraint homônima com definição fraca ou
+-- não validada era aceita pelo nome, a chave de objeto podia apontar
+-- para outro projeto e RLS/políticas/grants de tabela divergentes
+-- não eram reafirmados; tudo isso fecha abaixo sem aplicar a
+-- migração nem tocar dado real.
 
 -- Constraints de tabela: a última linha de defesa vale também para
 -- escrita direta, não só para quem passa pelas RPCs. Adicionar a
 -- constraint valida as linhas existentes; linha fora do padrão
 -- aborta a migração em vez de ser aceita em silêncio.
-do $$
-begin
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_reservations_size_teto'
-      and conrelid = 'public.vtx_storage_upload_reservations'::regclass
- ) then
-   alter table public.vtx_storage_upload_reservations
-     add constraint vtx_storage_reservations_size_teto
-     check (size_bytes between 1 and 50000000);
- end if;
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_reservations_validade_teto'
-      and conrelid = 'public.vtx_storage_upload_reservations'::regclass
- ) then
-   alter table public.vtx_storage_upload_reservations
-     add constraint vtx_storage_reservations_validade_teto
-     check (expires_at <= created_at + interval '2 hours 15 minutes');
- end if;
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_reservations_conclusao_cronologia'
-      and conrelid = 'public.vtx_storage_upload_reservations'::regclass
- ) then
-   alter table public.vtx_storage_upload_reservations
-     add constraint vtx_storage_reservations_conclusao_cronologia
-     check (completed_at is null or completed_at >= created_at);
- end if;
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_objects_size_teto'
-      and conrelid = 'public.vtx_storage_objects'::regclass
- ) then
-   alter table public.vtx_storage_objects
-     add constraint vtx_storage_objects_size_teto
-     check (size_bytes between 1 and 50000000);
- end if;
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_objects_content_type_mime'
-      and conrelid = 'public.vtx_storage_objects'::regclass
- ) then
-   alter table public.vtx_storage_objects
-     add constraint vtx_storage_objects_content_type_mime
-     check (
-       char_length(content_type) between 1 and 160
-       and content_type !~ '[[:cntrl:]]'
-       and content_type ~ '^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(; ?[A-Za-z0-9!#$&^_.+-]+=(?:[A-Za-z0-9!#$&^_.+-]+|"[^"\\]{1,64}"))*$'
-     );
- end if;
- if not exists (
-   select 1 from pg_catalog.pg_constraint
-    where conname = 'vtx_storage_objects_object_key_padrao'
-      and conrelid = 'public.vtx_storage_objects'::regclass
- ) then
-   alter table public.vtx_storage_objects
-     add constraint vtx_storage_objects_object_key_padrao
-     check (
-       object_key ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
-     );
- end if;
-end;
-$$;
+-- Constraint homônima fraca/não validada não vale pelo nome: cada
+-- constraint é removida se existir e recriada com a definição
+-- exata, validando as linhas existentes na mesma transação.
+alter table public.vtx_storage_upload_reservations
+  drop constraint if exists vtx_storage_reservations_size_teto;
+alter table public.vtx_storage_upload_reservations
+  add constraint vtx_storage_reservations_size_teto
+  check (size_bytes between 1 and 50000000);
+alter table public.vtx_storage_upload_reservations
+  drop constraint if exists vtx_storage_reservations_validade_teto;
+alter table public.vtx_storage_upload_reservations
+  add constraint vtx_storage_reservations_validade_teto
+  check (expires_at <= created_at + interval '2 hours 15 minutes');
+alter table public.vtx_storage_upload_reservations
+  drop constraint if exists vtx_storage_reservations_conclusao_cronologia;
+alter table public.vtx_storage_upload_reservations
+  add constraint vtx_storage_reservations_conclusao_cronologia
+  check (completed_at is null or completed_at >= created_at);
+alter table public.vtx_storage_objects
+  drop constraint if exists vtx_storage_objects_size_teto;
+alter table public.vtx_storage_objects
+  add constraint vtx_storage_objects_size_teto
+  check (size_bytes between 1 and 50000000);
+alter table public.vtx_storage_objects
+  drop constraint if exists vtx_storage_objects_content_type_mime;
+alter table public.vtx_storage_objects
+  add constraint vtx_storage_objects_content_type_mime
+  check (
+    char_length(content_type) between 1 and 160
+    and content_type !~ '[[:cntrl:]]'
+    and content_type ~ '^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(; ?[A-Za-z0-9!#$&^_.+-]+=(?:[A-Za-z0-9!#$&^_.+-]+|"[^"\\]{1,64}"))*$'
+  );
+alter table public.vtx_storage_objects
+  drop constraint if exists vtx_storage_objects_object_key_padrao;
+alter table public.vtx_storage_objects
+  add constraint vtx_storage_objects_object_key_padrao
+  check (
+    object_key ~ ('^' || project_id::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
+  );
 
 -- Bucket continua privado e com teto por arquivo; se o ambiente
 -- divergir, a migração aborta em vez de seguir sobre bucket frouxo.
@@ -91,12 +71,76 @@ do $$
 begin
  if not exists (
    select 1 from storage.buckets where id = 'vtx-project-files'
-     and public = false and file_size_limit is not null and file_size_limit <= 50000000
+     and public = false and file_size_limit between 1 and 50000000
  ) then
    raise exception 'bucket vtx-project-files precisa ser privado e limitar cada arquivo a no máximo 50 MB';
  end if;
 end;
 $$;
+
+-- RLS, grants e políticas reafirmados (mesmo contrato de
+-- 20261215010000): ambiente divergente com RLS desligado, grant de
+-- escrita para papel cliente ou política homônima enfraquecida não
+-- passa; política inesperada nestas tabelas aborta a migração.
+do $$
+begin
+ if exists (
+   select 1 from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename in (
+        'vtx_storage_projects', 'vtx_storage_project_members',
+        'vtx_storage_upload_reservations', 'vtx_storage_objects'
+      )
+      and policyname not in (
+        'vtx_storage_projects_member_select',
+        'vtx_storage_members_self_select',
+        'vtx_storage_reservations_requester_select',
+        'vtx_storage_objects_member_select'
+      )
+ ) then
+   raise exception 'política inesperada nas tabelas vtx_storage; revisar antes de aplicar';
+ end if;
+end;
+$$;
+alter table public.vtx_storage_projects enable row level security;
+alter table public.vtx_storage_projects force row level security;
+alter table public.vtx_storage_project_members enable row level security;
+alter table public.vtx_storage_project_members force row level security;
+alter table public.vtx_storage_upload_reservations enable row level security;
+alter table public.vtx_storage_upload_reservations force row level security;
+alter table public.vtx_storage_objects enable row level security;
+alter table public.vtx_storage_objects force row level security;
+revoke all on table public.vtx_storage_projects from public, anon, authenticated;
+revoke all on table public.vtx_storage_project_members from public, anon, authenticated;
+revoke all on table public.vtx_storage_upload_reservations from public, anon, authenticated;
+revoke all on table public.vtx_storage_objects from public, anon, authenticated;
+grant select on table public.vtx_storage_projects to authenticated;
+grant select on table public.vtx_storage_project_members to authenticated;
+grant select on table public.vtx_storage_upload_reservations to authenticated;
+grant select on table public.vtx_storage_objects to authenticated;
+drop policy if exists vtx_storage_projects_member_select on public.vtx_storage_projects;
+create policy vtx_storage_projects_member_select on public.vtx_storage_projects
+ for select to authenticated using (exists (
+   select 1 from public.vtx_storage_project_members m
+   where m.project_id = id and m.user_id = (select auth.uid())
+ ));
+drop policy if exists vtx_storage_members_self_select on public.vtx_storage_project_members;
+create policy vtx_storage_members_self_select on public.vtx_storage_project_members
+ for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists vtx_storage_reservations_requester_select on public.vtx_storage_upload_reservations;
+create policy vtx_storage_reservations_requester_select on public.vtx_storage_upload_reservations
+ for select to authenticated using (
+   requested_by = (select auth.uid()) and exists (
+     select 1 from public.vtx_storage_project_members m
+     where m.project_id = vtx_storage_upload_reservations.project_id and m.user_id = (select auth.uid())
+   )
+ );
+drop policy if exists vtx_storage_objects_member_select on public.vtx_storage_objects;
+create policy vtx_storage_objects_member_select on public.vtx_storage_objects
+ for select to authenticated using (exists (
+   select 1 from public.vtx_storage_project_members m
+   where m.project_id = vtx_storage_objects.project_id and m.user_id = (select auth.uid())
+ ));
 
 -- Reserva: mesmo contrato de 20261215040000 (2h15, serialização por
 -- projeto, soma das reservas vivas), mais teto de tamanho do bucket,

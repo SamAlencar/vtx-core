@@ -41,12 +41,31 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "for share;",
             "vtx_storage_objects_object_key_padrao",
             "vtx_storage_objects_content_type_mime",
+            # Correção do revisor: constraint homônima fraca não vale
+            # pelo nome; chave presa ao próprio projeto; RLS, grants
+            # e políticas reafirmados; bucket com limite positivo.
+            "drop constraint if exists vtx_storage_reservations_size_teto",
+            "drop constraint if exists vtx_storage_objects_object_key_padrao",
+            "object_key ~ ('^' || project_id::text || '/",
+            "file_size_limit between 1 and 50000000",
+            "force row level security",
+            "revoke all on table public.vtx_storage_objects",
+            "drop policy if exists vtx_storage_objects_member_select",
+            "política inesperada nas tabelas vtx_storage",
         ):
             self.assertIn(trecho, baixo)
         # Cinco funções SECURITY DEFINER, todas com search_path fechado.
         self.assertEqual(baixo.count("security definer"), 5)
         self.assertEqual(baixo.count("set search_path = pg_catalog"), 5)
         self.assertNotIn("set search_path = pg_catalog, public", baixo)
+        # Sem confiar em constraint homônima nem abrir escrita cliente.
+        self.assertNotIn("pg_catalog.pg_constraint", baixo)
+        self.assertEqual(baixo.count("drop constraint if exists"), 6)
+        self.assertEqual(baixo.count("force row level security"), 4)
+        self.assertEqual(baixo.count("drop policy if exists"), 4)
+        self.assertIsNone(
+            re.search(r"grant (insert|update|delete|all)[^;]*to authenticated", baixo)
+        )
         # Sem destruição nem abertura para papel cliente.
         self.assertNotIn("drop table", baixo)
         self.assertNotIn("delete from", baixo)

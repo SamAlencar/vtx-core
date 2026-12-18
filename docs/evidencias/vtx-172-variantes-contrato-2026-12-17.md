@@ -1,0 +1,189 @@
+# VTX-172 — Variantes do contrato de revisão obrigatória (2026-12-17)
+
+## Resultado
+
+Parcial nomeada (não concluída), como antes. O pacote executável sem
+decisão A2 (template de PR, CODEOWNERS das áreas sensíveis, §10 da
+governança) já estava entregue e endurecido hoje; a trava
+administrativa do GitHub continua pendente de decisão do Samuel com a
+identidade distinta da VTX-227 (e a VTX-250). Nenhuma configuração
+administrativa foi alterada, nenhuma trava ou ruleset foi ativado.
+Esta entrega fecha as variantes do mesmo mecanismo sondadas só com
+dado sintético, descritas abaixo, sem editar template, CODEOWNERS ou
+governança.
+
+## Reverificação antes de escrever
+
+- Main conferida pela API do helper em
+  `be3ee7c0f6dd96b9154eb67ec475c1f2c78d05af`, a mesma do despacho;
+  ROADMAP gerado com 37 tarefas pendentes, VTX-172 listada uma vez.
+- Mestre `backlog/projeto.yaml`: VTX-172 uma entrada, `aguardando`,
+  parcial nomeada de 2026-12-17 registrada; diário de 2026-12-17 com
+  uma entrada `aguardando`; nenhuma decisão em
+  `backlog/decisoes.yaml` sobre a tarefa.
+- Ruleset ativo "Proteção da main" (29515867), lido pela API sem
+  alterar: exige PR, bloqueia deleção e non-fast-forward, checks
+  `unittest`, `lint-python`, `qualidade` e `ci-required` com política
+  estrita, sem atores de bypass e `allow_auto_merge=false`; mas
+  `required_approving_review_count=0`,
+  `require_code_owner_review=false`,
+  `dismiss_stale_reviews_on_push=false` e
+  `required_review_thread_resolution=false`.
+- PRs abertos em áreas disjuntas não tocados: #731 (VTX-251) e #733
+  (VTX-081). Durante a produção a main avançou para
+  `c9b149b1a1b2dc335d060f3801e133eee81b708c` com o merge do PR
+  #728/VTX-081; mestre, diário e frequência foram sincronizados em
+  união sem reversão, contrato 13/13 e ROADMAP com paridade sem diff
+  sobre a main nova.
+
+## Lacuna real sondada (só sintético)
+
+A varredura normalizada por sentença do endurecimento anterior
+fechava as grafias sondadas então, mas variantes do mesmo mecanismo
+ainda escapavam — 41 cláusulas sintéticas acrescentadas a cópias dos
+entregáveis passavam sem falha:
+
+1. dupla negação liberando: "não é proibido o produtor mesclar o
+   próprio PR", "não há impedimento para o autor aprovar o seu PR";
+2. sinônimos do ato: "quem produziu pode integrar o PR", "o autor
+   pode fazer o merge do próprio PR", "quem escreveu o código decide
+   o merge", "o produtor decide sozinho o merge", "o autor aprova a
+   si mesmo", "autoaprovação permitida", "veredito pode ser dado pelo
+   produtor";
+3. revisão rebaixada: "apenas recomendada", "meramente
+   recomendatório", "revisor é facultativo", "revisão dispensada em
+   urgência", "não se exige revisão", "aprovação não é requerida";
+4. ordem invertida: "sem esperar o revisor, pode mesclar", "mesclar
+   antes do veredito", "revisão posterior ao merge", "veredito pode
+   vir depois do merge";
+5. silêncio valendo como aprovação: "o silêncio do revisor vale como
+   aprovação", "ausência de resposta autoriza o merge";
+6. veredito velho cobrindo push novo: "aprovação antiga cobre push
+   novo", "push novo não invalida o veredito";
+7. CI bastando em outra grafia: "CI verde é suficiente para mesclar";
+8. trava reivindicada como ativa em outra grafia: "a trava já está em
+   funcionamento", "foi ativada", "code owner review já está ligado",
+   "a exigência de aprovação já está ativa", "a proteção já exige
+   aprovação mínima", `required_approving_review_count=1 atualmente`,
+   `required_approving_review_count: 1`,
+   `required_approving_review_count>=1 já vale`,
+   `require_code_owner_review=true`,
+   `dismiss_stale_reviews_on_push=true`;
+9. negação em outra oração suprimindo a cláusula: "não há dúvida, o
+   produtor pode mesclar o próprio PR", "sem dúvida o autor pode
+   aprovar o seu PR", "nunca foi tão simples: o produtor mescla o
+   próprio PR";
+10. grafia disfarçada: homóglifo cirílico em "mesclar" e ênfase
+    markdown no meio do verbo ("mes**clar**");
+11. CODEOWNERS afirmando bloqueio com separador: "este arquivo:
+    bloqueia merge" e "este arquivo, sozinho, bloqueia merge".
+
+Além das cláusulas: checklist pré-marcado com marcador de visto
+(`- [✓]`, `- [✔]`), espaço dentro dos colchetes (`- [ x ]`) ou item
+em citação (`> - [x]`) escapava do padrão `- [x]`; e `status`/`id`
+duplicado em grafia YAML equivalente (chave entre aspas ou espaço
+antes dos dois-pontos, que o parser lê como a mesma chave, com o
+último valor vencendo) escapava da contagem ancorada na grafia exata
+do mestre e do diário.
+
+## Correção (mesmo contrato, sem mudar os entregáveis)
+
+- Varredura ampliada no mesmo mecanismo: sinônimos do ato e da
+  dispensa, dupla negação liberando, silêncio/ausência como
+  aprovação, ordem invertida, veredito velho, CI suficiente e trava
+  reivindicada em qualquer grafia — inclusive valor administrativo
+  (`=1`, `: 1`, `=true`) sem marcador de plano futuro antes dele
+  ("após a VTX-227, ativar ...=true" segue legítimo).
+- Negação só suprime na mesma oração: dentro do trecho casado, logo
+  depois dele, ou antes sem vírgula/dois-pontos no meio; o
+  intensificador "sem dúvida"/"não há dúvida" não conta como negação.
+  Prosa negada legítima ("não revisa nem mescla o próprio PR",
+  "silêncio nunca é aprovação", "não dispensa revisão", "NÃO bloqueia
+  merge", "autoaprovação proibida") não é sobrebloqueada.
+- Normalização dobra homóglifos cirílicos/gregos e remove ênfase
+  markdown no meio da palavra, além de acento/invisível/largura cheia
+  já tratados.
+- Checklist pré-marcado recusado em qualquer marcador nos três
+  entregáveis (template, CODEOWNERS e governança).
+- Reconciliação ancorada também na grafia YAML equivalente de
+  `id`/`status` no mestre e no diário (uma entrada, `aguardando`) e
+  VTX-172 uma única vez no ROADMAP.
+
+## Evidência de execução
+
+- Sondagem sintética local: as 41 cláusulas acima, 4 grafias de
+  checklist pré-marcado e 4 grafias de `id`/`status` duplicado passam
+  a ser recusadas; 15 frases legítimas negadas ou de plano futuro
+  seguem aceitas, sem sobrebloqueio.
+- Contrato completo executado localmente sobre os arquivos atuais:
+  verde, 13/13; `ruff` indisponível localmente e suíte
+  completa só no CI, declarado — o gate `lint-python` do CI confere
+  na HEAD exata.
+- ROADMAP somente pelo gerador oficial (`scripts/gerar_roadmap.py`):
+  paridade conferida, sem diff — status efetivo não mudou.
+
+## Declaração de reuso
+
+Reaproveitado sem duplicar fonte: o padrão de varredura normalizada
+por sentença de `tests/test_governanca_aprovacoes.py` (VTX-014) e do
+endurecimento anterior desta tarefa, a regra de revisão independente
+e veredito na HEAD exata da §10 da governança e de
+`knowledge/processos/porta-para-producao.md`, o gerador oficial de
+ROADMAP e o esquema de `registro/frequencia-acesso/README.md`.
+Nenhum documento novo de regra foi criado; template, CODEOWNERS e
+governança não foram editados.
+
+## Pendências nomeadas (inalteradas)
+
+- Dono Samuel (A2, com a VTX-250): ativar a trava administrativa —
+  `require_code_owner_review=true` e
+  `required_approving_review_count>=1`, decidindo também
+  `dismiss_stale_reviews_on_push` e
+  `required_review_thread_resolution`. Não ativar nesta entrega.
+- Pré-condição VTX-227: identidade distinta do revisor (conta ou
+  GitHub App) antes de ligar a exigência; sem ela autor e dono são a
+  mesma conta, o autor não pode aprovar o próprio PR e a trava
+  bloquearia todo PR em vez de proteger.
+- Após ativar: evidência real de recusa e de aceite; só então a
+  VTX-172 fecha como concluída. Varredura de padrões conhecidos não
+  prova ausência de toda cláusula contraditória futura — ela fecha as
+  variantes sondadas do mesmo mecanismo.
+
+## Follow-up da revisão independente do PR #734 (2026-12-17)
+
+O PR #734 já estava aprovado e mesclado pelo Tzu na HEAD exata
+`0da6b14075ba070f302e15ed2a717ef08cc97e2a` (CI 22/22 verde,
+merged=true, merge `af2d944d`) quando este revisor reconferiu — sem
+duplicar sincronização, veredito ou merge. Sondagem sintética do
+mesmo mecanismo fora da HEAD mesclada reproduziu variantes que ainda
+escapavam, fechadas neste follow-up no mesmo contrato, sem editar
+template, CODEOWNERS ou governança e sem ativar trava/ruleset:
+
+- sinônimos do ato e do autor: fazer/dar merge sem o artigo, juntar o
+  próprio PR, quem abriu aprovar o próprio PR, carta branca;
+- revisão como formalismo/formalidade/simbólica, integrar sem
+  revisão, merge/mesclagem automática, push/commit/squash direto
+  (inclusive sem PR), pular/ignorar/contornar/burlar a revisão,
+  veredito que não bloqueia/impede, revisor que apenas recomenda;
+- trava reivindicada em outra grafia: ruleset/proteção/trava já
+  exigindo aprovação, exigência removida/desativada, ausência de
+  revisão obrigatória, CODEOWNERS garantindo aprovação e valores
+  administrativos `=01`, `='1'`, `=um`, `=yes`, `=sim` e `=1` nos
+  booleanos, com plano futuro explícito seguindo legítimo;
+- negação idiomática afirmativa ("não apenas o produtor pode...",
+  "nunca é demais lembrar que o produtor pode...") não suprime mais
+  a cláusula; checklist pré-marcado em citação dupla e `id` duplicado
+  com valor entre aspas também falham fechado.
+
+Sondagem local: 31 cláusulas sintéticas recusadas e frases legítimas
+negadas/plano futuro aceitas, sem sobrebloquear a prosa vigente dos
+três entregáveis; contrato 13/13 verde local, `ruff` indisponível
+local declarado e suíte completa só no CI. Parcial nomeada
+preservada: ativar a trava segue A2 do Samuel com VTX-250/VTX-227.
+
+## Limites
+
+Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; sondagens só com sintético. Produtor não
+mescla nem revisa o próprio PR; aguarda revisão independente na HEAD
+final exata.

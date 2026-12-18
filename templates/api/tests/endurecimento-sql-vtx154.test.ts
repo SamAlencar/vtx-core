@@ -33,6 +33,10 @@ describe("endurecimento SQL VTX-154", () => {
       "expires_at <= created_at + interval '2 hours 15 minutes'",
       "content_type !~ '[[:cntrl:]]'",
       "add constraint",
+      "drop constraint if exists vtx_storage_reservations_size_teto",
+      "drop constraint if exists vtx_storage_objects_object_key_padrao",
+      "object_key ~ ('^' || project_id::text || '/",
+      "file_size_limit between 1 and 50000000",
     ]) {
       expect(sql).toContain(trecho);
     }
@@ -79,5 +83,14 @@ describe("endurecimento SQL VTX-154", () => {
     expect(sql).toContain("bucket vtx-project-files precisa ser privado");
     expect(sql).not.toContain("delete from");
     expect(sql).not.toContain("drop table");
+    // Correção do revisor: sem confiar em constraint homônima e com
+    // RLS/grants/políticas reafirmados sem escrita para o cliente.
+    expect(sql).not.toContain("pg_catalog.pg_constraint");
+    expect(sql.match(/drop constraint if exists/g)).toHaveLength(6);
+    expect(sql.match(/force row level security/g)).toHaveLength(4);
+    expect(sql.match(/drop policy if exists/g)).toHaveLength(4);
+    expect(sql).toContain("revoke all on table public.vtx_storage_objects");
+    expect(sql).toContain("política inesperada nas tabelas vtx_storage");
+    expect(sql).not.toMatch(/grant (insert|update|delete|all)[^;]*to authenticated/);
   });
 });

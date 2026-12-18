@@ -100,6 +100,35 @@ confiável endurecida em 2026-12-17 e a disciplina de migração aditiva
 da VTX-154. Nada foi duplicado: nenhum cliente, bucket, conta ou
 agendamento novo.
 
+## Correção do revisor independente (PR #735)
+
+Veredito do Tzu na HEAD `ecab9983` (comentário 7827933437): restaurar
+`decisoes_a2: [A2-2026-002]` da VTX-143 no mestre, encurtar
+`lacunas[0].descricao` do registro de frequência do produtor para o
+teto de 240 caracteres e sincronizar em união sem reversão sobre a
+`main` atual (preservando VTX-147/VTX-172). Os três pontos foram
+corrigidos pelo revisor; frequência em união com o registro do
+revisor (259 registros, ids únicos).
+
+Sondagem sintética adicional do revisor sobre a migração do produtor
+reproduziu variantes do mesmo mecanismo, fechadas na mesma migração
+sem aplicar nada: constraint homônima com definição fraca ou não
+validada era aceita só pelo nome (`if not exists` sobre
+`pg_constraint`) — agora cada constraint é removida se existir e
+recriada com a definição exata, validando as linhas existentes; a
+chave de objeto aceitava UUID/UUID de outro projeto em escrita direta
+— o padrão da constraint agora prende a chave ao `project_id` da
+linha; RLS desligado, grant de escrita para papel cliente ou
+política homônima enfraquecida não eram reafirmados — RLS
+habilitado/forçado, grants de tabela revogados com só `select` para
+`authenticated`, as quatro políticas recriadas com a definição de
+`20261215010000` e política inesperada abortando a migração; e o
+bucket aceitava `file_size_limit` zero/negativo — agora exige limite
+entre 1 e 50.000.000. Regressões estruturais nos mesmos testes
+Python/Vitest; PostgreSQL real, pgTAP e RLS comportamental seguem
+não executados (pendência nomeada abaixo), CI integral na HEAD final
+exata é o gate.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

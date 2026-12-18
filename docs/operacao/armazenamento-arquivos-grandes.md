@@ -190,7 +190,12 @@ sem editar as anteriores: constraints de tabela (tamanho, validade
 2h15, cronologia, content-type MIME sem controle, chave UUID/UUID),
 `search_path = pg_catalog` nas cinco funções, teto de tamanho na
 reserva e na confirmação, `metadata.size` com 1 a 8 dígitos e trava
-compartilhada no vínculo. A migração não foi aplicada. Ver
+compartilhada no vínculo. Correção do revisor independente no
+PR #735: constraint homônima fraca/não validada não vale pelo nome
+(recriada com a definição exata), chave de objeto presa ao
+`project_id` da linha, RLS/grants/políticas de tabela reafirmados
+com política inesperada abortando a migração e bucket com limite
+positivo. A migração não foi aplicada. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).

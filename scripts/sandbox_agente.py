@@ -542,13 +542,26 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
     )
 
 
-def _pontos_de_montagem() -> set[Path]:
+def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     """Pontos de montagem do processo (Linux), sem ecoar caminho algum."""
-    mountinfo = Path("/proc/self/mountinfo")
+    if mountinfo is None:
+        mountinfo = Path("/proc/self/mountinfo")
     if not mountinfo.exists():
         return set()
+    try:
+        bruto_bytes = mountinfo.read_bytes()
+    except OSError as erro:
+        # Mountinfo presente mas ilegível não pode virar "sem montagem":
+        # bind mount do mesmo dispositivo escaparia sem detecção.
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        ) from erro
     pontos = set()
-    for linha in mountinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+    # surrogateescape: nome de ponto de montagem com bytes não UTF-8
+    # precisa casar com o caminho da raiz como o sistema de arquivos o
+    # devolve; "replace" trocaria o byte por U+FFFD e o bind mount do
+    # mesmo dispositivo passaria atrás do nome ilegível.
+    for linha in bruto_bytes.decode("utf-8", errors="surrogateescape").splitlines():
         campos = linha.split()
         if len(campos) < 5:
             continue
@@ -563,6 +576,12 @@ def _pontos_de_montagem() -> set[Path]:
         ):
             bruto = bruto.replace(escape, caractere)
         pontos.add(Path(bruto))
+    if Path("/") not in pontos:
+        # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
+        # raiz) não prova ausência de montagem: recusa fail-closed.
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
     return pontos
 
 
@@ -602,15 +621,33 @@ def validar_worktree(worktree: Path) -> Path:
     # exporia conteúdo de fora dela (gravável) atrás de nome inocente:
     # a cópia descartável é uma árvore só, no mesmo dispositivo da raiz.
     # Bind mount do mesmo sistema de arquivos tem o mesmo st_dev, então
-    # o ponto de montagem estritamente dentro da raiz também recusa.
+    # o ponto de montagem estritamente dentro da raiz também recusa. A
+    # raiz ela própria como ponto de montagem recusa pelo mesmo motivo:
+    # bind mount de diretório do host (ou outro sistema de arquivos
+    # montado nela) atrás de nome inocente não é cópia descartável, e a
+    # escrita do agente iria para fora dela.
     if any(
-        ponto != raiz and raiz in ponto.parents
+        ponto == raiz or raiz in ponto.parents
         for ponto in _pontos_de_montagem()
     ):
         raise SandboxError(
             "ponto de montagem ou outro sistema de arquivos na cópia"
         )
     dispositivo_raiz = os.lstat(raiz).st_dev
+    # Sem mountinfo (fora do Linux), raiz em dispositivo diferente do
+    # pai também é ponto de montagem; cópia comum dentro de um ponto de
+    # montagem (ex.: subdiretório de /tmp) tem o mesmo dispositivo do pai
+    # e continua permitida.
+    try:
+        dispositivo_pai = os.lstat(raiz.parent).st_dev
+    except OSError as erro:
+        raise SandboxError(
+            "cópia descartável ilegível durante a validação"
+        ) from erro
+    if dispositivo_pai != dispositivo_raiz:
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
     arquivos = 0
     diretorios = 0
     bytes_total = 0

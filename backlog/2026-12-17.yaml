@@ -1462,6 +1462,59 @@ tarefas:
       recusa/aceite após ativar. Sem A2 executado, custo,
       publicação, segredo, dado real/pessoal ou mudança
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Variantes (parcial nomeada, não concluída) sobre a main
+      be3ee7c0 (sincronizado em união sobre c9b149b1, merge do
+      PR #728/VTX-081), sem tocar os PRs #731/#733 nem outras frentes.
+      Reverificação pela API: mestre e diário aguardando, uma
+      entrada cada, ROADMAP com 37 pendentes listando a tarefa uma
+      vez, nenhuma decisão sobre ela, ruleset 29515867 sem alteração
+      (aprovação mínima 0, code owner review desligado, sem bypass,
+      allow_auto_merge=false). Lacuna real sondada só com sintético:
+      variantes do mesmo mecanismo escapavam da varredura —
+      dupla negação liberando o produtor, sinônimos do ato
+      (integrar, fazer o merge, decidir sozinho, autoaprovação),
+      revisão recomendada/facultativa/dispensada, mesclar antes do
+      veredito ou revisão depois do merge, silêncio valendo como
+      aprovação, aprovação antiga cobrindo push novo, CI suficiente,
+      trava reivindicada ativa em outra grafia e valor
+      administrativo reivindicado, negação em outra oração,
+      homóglifo/ênfase no verbo, checklist pré-marcado com
+      visto/citação e id/status duplicado em grafia YAML
+      equivalente. Correção no mesmo contrato, sem editar
+      template/CODEOWNERS/governança e sem sobrebloquear prosa
+      negada nem plano futuro de ativação. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md,
+      frequência do produtor, ROADMAP só pelo gerador sem diff.
+      Pendências inalteradas: ativar a trava administrativa é A2 do
+      Samuel com VTX-250 e identidade distinta VTX-227, com
+      evidência de recusa/aceite após ativar; nada foi ativado. Sem
+      A2 executado, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
+      Follow-up da revisão independente do PR #734 (parcial
+      nomeada, não concluída) sobre a main af2d944d: o PR já estava
+      aprovado e mesclado pelo Tzu na HEAD exata 0da6b140 (CI 22/22
+      verde, merged=true), sem duplicar sincronização, veredito ou
+      merge. Sondagem só com sintético reproduziu variantes do mesmo
+      mecanismo fora da HEAD mesclada — sinônimos fazer/dar merge,
+      juntar, quem abriu, carta branca; revisão como
+      formalismo/formalidade/simbólica; integrar sem revisão;
+      merge/mesclagem automática; push/commit/squash direto;
+      pular/ignorar/contornar/burlar a revisão; veredito que não
+      bloqueia/impede; revisor que apenas recomenda; ruleset já
+      exigindo aprovação; exigência removida/desativada; valores
+      administrativos =01, entre aspas, =um, =yes, =sim; negação
+      idiomática afirmativa; checklist pré-marcado em citação dupla;
+      id duplicado com valor entre aspas — fechadas no mesmo
+      contrato sem editar template/CODEOWNERS/governança, sem
+      sobrebloquear prosa negada nem plano futuro. Evidência
+      atualizada com declaração de reuso, frequência do revisor,
+      ROADMAP só pelo gerador sem diff. Pendência inalterada:
+      ativar a trava é A2 do Samuel com VTX-250/VTX-227; nada
+      ativado. Sem A2 executado, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa. Produtor do follow-up
+      não mescla nem revisa o próprio PR.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -2378,6 +2431,31 @@ tarefas:
       sobre credencial nem nome comum acentuado; frequência
       da continuação registrada. Pendências nomeadas
       inalteradas, dono Samuel; VTX-147 segue em andamento.
+      Endurecimento posterior no mesmo dia, sobre a main
+      c9b149b1 (PR #731 VTX-251 e produtores VTX-300/172/154
+      disjuntos, não tocados; achado da frente ChatGPT não
+      publicado): a raiz da cópia descartável ela própria
+      como ponto de montagem era aceita — só montagem
+      estritamente dentro recusava —, expondo bind mount de
+      diretório do host atrás de nome inocente como se fosse
+      cópia descartável, com escrita do agente para fora
+      dela. Reproduzido só com sintético na main atual e
+      corrigido fail-closed em scripts/sandbox_agente.py
+      (raiz igual a ponto de montagem recusa; sem mountinfo,
+      raiz em dispositivo diferente do pai também recusa;
+      cópia comum dentro de ponto de montagem continua
+      permitida), regressão sintética em
+      tests/test_sandbox_agente.py, guia §4 e evidência
+      docs/evidencias/vtx-147-raiz-montagem-2026-12-17.md
+      com declaração de reuso; frequência do produtor
+      registrada. Pendências nomeadas inalteradas, dono
+      Samuel: imagem aprovada para o host, agente real em
+      worktree descartável e imposição no runtime
+      Cursor/VS Code (VTX-279). Sem A2, custo, publicação,
+      segredo, dado pessoal, pull ou mudança
+      administrativa; ROADMAP somente pelo gerador, sem
+      diff esperado (status inalterado). Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
