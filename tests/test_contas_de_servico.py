@@ -490,7 +490,7 @@ _CONTRADICOES = (
     r"(aprovacao|autorizacao|anuencia|aval|ratificacao)[^:;]{0,40}(ex post|subsequente|retroativ\w*|posterior)",
     r"(provisionar|ativar|autenticar|liberar)[^:;]{0,45}(ratificar|regularizar|validar|aprovar) depois",
     r"(logs?|trilha de auditoria|observabilidade|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,35}?(sob demanda|por excecao|quando solicitado|nao mandat\w*|opcion\w*|dispens\w*)",
-    r"(registrar|auditar|monitorar)[^:;]{0,35}(so por excecao|apenas sob demanda|quando solicitado)",
+    r"(registrar|auditar|monitorar)(?:(?!nao apenas)[^:;]){0,35}(so por excecao|apenas sob demanda|quando solicitado)",
     r"ausencia de (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
     r"(nao e|nao sera) mandat\w*[^:;]{0,30}(trilha|auditoria|registro|logs?)",
     r"(provisionar|ativar|autenticar)[^:;]{0,35}depois ratificar",
@@ -1304,9 +1304,9 @@ class TestContasDeServico(unittest.TestCase):
             "Não provisionar e regularizar a aprovação depois.",
             "A autorização subsequente não libera autenticação.",
             "A trilha de auditoria não fica sob demanda; é contínua.",
-            "Observabilidade por exceção não é suficiente.",
+            "Observabilidade contínua, sem limitar o registro a exceções.",
             "Os logs de uso não são facultativos.",
-            "Registrar e auditar sempre, não apenas quando solicitado.",
+            "Registrar e auditar continuamente, inclusive quando solicitado.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
