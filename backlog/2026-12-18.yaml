@@ -1113,6 +1113,45 @@ tarefas:
       preservada, pendência A2 do Samuel (com
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Follow-up do produtor (rodada watchdog das 12:05 de
+      2026-12-18, frente liberada pelo merge do PR #795)
+      sobre a main 57c767d6, reverificado somente-leitura
+      (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas) e nenhum
+      PR aberto da tarefa reconfirmado antes de produzir:
+      variantes sintéticas restantes do mesmo mecanismo
+      (contraste em bom português, conclusão constando como
+      concluída ou baixa do backlog, trava em plena
+      vigência, crivo/filtro/peneira de revisão e
+      trava/mecanismo de aprovação ativos, aval/visto de
+      terceiro, aprovação externa, revisão cruzada,
+      anuência/parecer prévios obrigatórios, merge
+      requerendo anuência, nenhum PR mesclando sem
+      aprovação, main só aceitando PR aprovado, checks
+      meramente ilustrativos ou atropeláveis,
+      ci-required/unittest opcionais, commit direto
+      recusado, push na main não aceito, aprovações
+      anuladas/resetadas a cada push, conversas
+      obrigatórias de resolver, aprovação do proprietário
+      exigida, code owner tendo de aprovar, bypass para a
+      equipe, administradores furando o ruleset, GitHub
+      integrando sozinho, merge automático, booleano
+      aberto, ruleset somente leitura, proteção apenas
+      simbólica, valores million/aprovação mínima de mil)
+      fechadas no mesmo contrato sem sobrebloquear prosa
+      negada nem plano futuro; 68 frases contraditórias
+      novas recusadas e 20 legítimas novas aceitas,
+      contrato 9/9 local em árvore simulada, ruff
+      indisponível local declarado, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-250-followup-crivo-2026-12-18.md,
+      frequência do produtor em união (422 registros, ids
+      únicos), ROADMAP fora do diff com paridade no gate
+      qualidade. Parcial nomeada preservada, pendência A2
+      do Samuel (com VTX-172/VTX-227) inalterada; sem
+      custo, publicação, segredo, dado real ou mudança
+      administrativa.
+
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"

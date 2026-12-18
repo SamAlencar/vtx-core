@@ -231,7 +231,31 @@ nenhuma alteração administrativa:
   review dado como obrigatório sem verbo e aprovação da
   última versão dada como exigida também recusam no mesmo
   contrato, sem sobrebloquear prosa negada nem plano
-  futuro.
+  futuro. Follow-up do produtor na rodada das 12:05:
+  contraste sem vírgula em bom português legitimando a
+  afirmação seguinte, conclusão dada como constando como
+  concluída ou como baixa do backlog, trava dada como em
+  plena vigência, crivo, filtro e peneira de revisão e
+  trava e mecanismo de aprovação dados como ativos, aval e
+  visto de terceiro, aprovação externa, revisão cruzada,
+  anuência e parecer prévios dados como obrigatórios,
+  merge dado como requerendo anuência, nenhum PR dado como
+  mesclando sem aprovação, main dada como só aceitando PR
+  aprovado, checks dados como meramente ilustrativos ou
+  como podendo ser atropelados, ci-required e unittest
+  dados como opcionais, commit direto dado como recusado,
+  push na main dado como não aceito, aprovações dadas como
+  anuladas ou resetadas a cada push, conversas dadas como
+  obrigatórias de resolver, aprovação do proprietário dada
+  como exigida, code owner dado como tendo de aprovar,
+  bypass dado como existente para a equipe,
+  administradores dados como furando o ruleset, GitHub
+  dado como integrando sozinho, merge dado como
+  automático, booleano dado como aberto, ruleset dado como
+  em modo somente leitura, proteção dada como apenas
+  simbólica e valores million e aprovação mínima de mil
+  sem qualificador também recusam no mesmo contrato, sem
+  sobrebloquear prosa negada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
