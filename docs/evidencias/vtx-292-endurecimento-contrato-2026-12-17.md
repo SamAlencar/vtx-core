@@ -377,7 +377,6 @@ Sem A2 executada, conta, sessão, credencial, custo, publicação,
 segredo, dado pessoal ou mudança administrativa. Só sintético.
 Produtor não mescla nem revisa o próprio PR.
 
-
 ## Follow-up do produtor — variantes residuais (2026-12-18)
 
 Sondagem adicional do mesmo contrato, exclusivamente com frases sintéticas, reproduziu lacunas não cobertas pelas rodadas anteriores: identidade/conta declarada "em vigor", habilitada para uso, ativada no provedor ou operacionalizada; identidade multiagente, pool/cofre único e identidade única abrangendo agentes/projetos; ratificação, autorização ou aprovação ex post/subsequente e regularização posterior; trilha de auditoria, observabilidade, monitoramento e registro de uso descritos como sob demanda, por exceção, apenas quando solicitados ou não mandatórios.
@@ -387,3 +386,40 @@ A correção permanece no único contrato de `tests/test_contas_de_servico.py`, 
 Reconciliado como parcial nomeada, `em andamento` preservado; ROADMAP permanece fora do diff, pois status/título/entregável não mudam e a paridade é verificada pelo gate oficial. Declaração de reuso: reutilizados o mesmo teste/normalizador/varredura por cláusula, o guia de contas de serviço, a evidência acumulada dos PRs #754/#779, o mestre/diário, INDEX e registro de frequência; nenhum validador paralelo, dependência ou template novo.
 
 Pendência nomeada, dono Samuel: aprovar ferramenta concreta (A2, com finalidade, custo, dados e escopos) e autorizar provisionamento/teste pelo responsável competente com evidência sanitizada. Nada provisionado, autenticado ou testado; sem custo, conta, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor do PR #786 (2026-12-18)
+
+Revisão independente sobre a HEAD do produtor: CI vermelho em
+`lint-markdown` (MD012, linhas em branco duplicadas nesta evidência) e
+`qualidade` (gitleaks), e o contrato local em árvore simulada falhava
+em 7 controles de prosa negada — padrões do produtor sobrebloqueavam
+aprovação posterior negada, identidade sem modo multiagente e registro
+contínuo inclusive quando solicitado. Sondagem limitada do mesmo
+mecanismo, só com sintético, reproduziu ainda escapes: conta valendo,
+em atividade ou em plena atividade, operando, liberada, habilitada ou
+provisionada para os agentes, já ativada, identidade já em uso, acesso
+técnico concedido e integração já em funcionamento; senha, credencial
+ou chave igual para todos, login ou senha partilhados, partilhar a
+credencial, um usuário para todos os agentes, senha da equipe,
+agentes ou equipe compartilhando login ou senha e credencial
+repetida; aprovação depois do uso, autorizar depois de usar, pedir o
+aval depois, ratificar ou homologar depois, usar agora e regularizar
+depois e aprovar depois que já estiver usando; não ser preciso
+monitorar, dispensar o monitoramento, sem logs ou sem monitoramento
+bastando, auditoria amostral suficiente, auditar só de vez em quando,
+logs de uso apagáveis e registros de uso opcionais. Correção no mesmo
+contrato fail-closed, sem parser paralelo, sem sobrebloquear prosa
+negada nem plano futuro após A2: 37 mutações novas recusadas e 19
+frases legítimas novas aceitas na regressão; contrato 11/11 local em
+árvore simulada, `py_compile` ok, ruff indisponível local declarado,
+lint e suíte completa no CI. Declaração de reuso: mesmo
+normalizador, varredura por cláusula, guia, evidência, mestre,
+diário, INDEX e registro de frequência; nenhum validador paralelo ou
+dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.

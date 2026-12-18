@@ -1244,6 +1244,32 @@ tarefas:
       para ferramenta concreta e provisionamento/teste autorizado com
       evidência sanitizada. Sem A2, conta, autenticação, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa; só sintético.
+      Correção do revisor do PR #786 em 2026-12-18, parcial nomeada e
+      em andamento preservado, somente sintético: CI vermelho do
+      produtor (lint-markdown MD012 e qualidade) e sobrebloqueio de
+      prosa negada corrigidos no mesmo contrato; variantes restantes
+      (conta valendo, em atividade, operando, liberada, habilitada ou
+      provisionada, já ativada ou em uso, acesso concedido, integração
+      em funcionamento, senha igual para todos, partilha, um usuário
+      para todos, senha da equipe, compartilhando, credencial
+      repetida, aprovação depois do uso, ratificar ou homologar
+      depois, usar agora e regularizar depois, monitoramento
+      dispensado, sem logs bastando, auditoria amostral, auditar de
+      vez em quando, logs apagáveis e registros opcionais) reproduzidas
+      e fechadas sem sobrebloquear prosa negada; 37 mutações novas
+      recusadas e 19 frases legítimas novas aceitas, contrato 11/11
+      local em árvore simulada, ruff indisponível local declarado.
+      Evidência e INDEX atualizados; frequência do revisor registrada
+      em união, ids únicos. ROADMAP fora do diff, status, título e
+      entregável inalterados, paridade pelo gate qualidade. Declaração
+      de reuso: mesmo normalizador, varredura por cláusula, guia,
+      testes, evidência, mestre e diário, INDEX e registro de
+      frequência; nenhum parser paralelo ou dependência nova.
+      Pendência nomeada inalterada, dono Samuel: A2 para ferramenta
+      concreta e provisionamento ou teste autorizado com evidência
+      sanitizada. Sem A2, conta, autenticação, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
