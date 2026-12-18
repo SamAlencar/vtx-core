@@ -6,8 +6,8 @@ Parcial nomeada, não concluída (`em andamento` preservado no mestre
 e no diário de 2026-12-18, uma entrada em cada). Entregável
 `knowledge/seguranca/sandbox-codigo-ia.md`. Reverificação pela API
 sobre a `main` `c362200b` (reverificada em `6319f409` e
-sincronizada em união sem reversão após os merges do #746 e do
-#745): mestre
+sincronizada em união sem reversão após os merges dos PRs
+746 e 745): mestre
 e diário de 2026-12-17 `em andamento`, uma entrada em cada,
 ROADMAP (37 pendentes) listando a VTX-147 uma vez na linha do
 entregável, nenhum PR da VTX-147 aberto (abertos de outras
