@@ -192,7 +192,7 @@ bloquear ``profile:first_name``, ``Cache-Control``,
 da rodada das 16:35 (drenagem) fechou ainda separador
 tipográfico/de largura total entre tokens
 (``nome·image``, ``nome•image``, ``nome—image``,
-``og：image``, crase e ``<``/``>``), ``http-equiv``
+dois-pontos de largura total, crase e ``<``/``>``), ``http-equiv``
 ``Onion-Location``/``Feature-Policy``/
 ``Strict-Transport-Security``/``X-Frame-Options``/
 ``Access-Control-Allow-*``/``Origin-Trial``, instrução
@@ -493,7 +493,7 @@ _LINK_HTML = re.compile(
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|return|reply|recipient|route|channel|queue|topic|stream|socket|connection|listener|consumer|checkout|payment|login|account|[a-z]*schema)\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
@@ -516,7 +516,7 @@ _LINK_HTML = re.compile(
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
+    r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
@@ -538,7 +538,7 @@ _LINK_HTML = re.compile(
     r"[a-z0-9-]*)\b"
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
@@ -559,7 +559,7 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:value|datetime)\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—–：／｜]+)*"
+    r"\b(?:property|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$`<>·•—\u2013\uff1a\uff0f\uff5c]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
