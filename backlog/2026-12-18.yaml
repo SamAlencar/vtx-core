@@ -1151,6 +1151,31 @@ tarefas:
       do Samuel (com VTX-172/VTX-227) inalterada; sem
       custo, publicação, segredo, dado real ou mudança
       administrativa.
+      Correção do revisor corretor independente (rodada
+      watchdog das 12:05) sobre a HEAD despachada,
+      reverificado somente-leitura (ruleset 29515867 ativo
+      sem bypass, allow_auto_merge=false, lacunas
+      inalteradas): variantes sintéticas restantes do mesmo
+      mecanismo (contraste sem vírgula legitimando afirmação
+      seguinte, conclusão tida como concluída ou fora do
+      radar de pendências, crivo/filtro/peneira de revisão
+      ativos, consentimento prévio obrigatório, parecer
+      favorável e visto do revisor como condição do merge,
+      main só recebendo PR com aval, checks decorativos,
+      commit direto barrado, commit novo apagando
+      aprovações, owner approval mandatório, GitHub
+      mesclando por conta própria, ruleset só observador ou
+      não impondo nada, proteção só de fachada, valores
+      dozen/approval count/required approvals) fechadas no
+      mesmo contrato sem sobrebloquear prosa negada nem
+      plano futuro; 33 frases contraditórias novas
+      recusadas e 18 legítimas novas aceitas, evidência das
+      12:05 também na varredura, frequência do revisor em
+      união (423 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
 
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"

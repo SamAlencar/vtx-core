@@ -256,6 +256,23 @@ nenhuma alteração administrativa:
   simbólica e valores million e aprovação mínima de mil
   sem qualificador também recusam no mesmo contrato, sem
   sobrebloquear prosa negada nem plano futuro.
+  Correção do revisor corretor independente na mesma
+  rodada: contraste sem vírgula dado como legitimando a
+  afirmação seguinte, conclusão dada como tida como
+  concluída ou como fora do radar de pendências, crivo,
+  filtro e peneira de revisão dados como ativos,
+  consentimento prévio dado como obrigatório, parecer
+  favorável e visto do revisor dados como condição do
+  merge, main dada como só recebendo PR com aval, checks
+  dados como decorativos, commit direto dado como barrado,
+  commit novo dado como apagando as aprovações, inglês do
+  owner approval mandatório, GitHub dado como mesclando
+  por conta própria, ruleset dado como só observador ou
+  como não impondo nada, proteção dada como só de fachada
+  e valores dozen, approval count e required approvals
+  também recusam no mesmo contrato, sem sobrebloquear
+  prosa negada nem plano futuro, com a evidência do
+  follow-up das 12:05 também na varredura.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

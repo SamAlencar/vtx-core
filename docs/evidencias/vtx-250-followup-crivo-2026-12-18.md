@@ -49,8 +49,8 @@ mesmo mecanismo escapando da varredura do contrato:
   riscada do backlog ou como fora da pauta de pendências
   passava;
 - trava dada como em plena vigência, crivo administrativo,
-  filtro e peneira de revisão, trava e mecanismo de
-  aprovação e exigência de aval dados como ativos, e trava
+  filtro e peneira de revisão, trava e mecanismo dados
+  como ativos, exigência de aval dada como ativa, e trava
   dada como barrando ou impedindo merge sem aprovação
   passavam;
 - aval e visto de terceiro, aprovação externa, revisão
@@ -99,6 +99,44 @@ simulada, `py_compile` válido, ruff indisponível
 localmente, declarado, e suíte completa não executada
 localmente — CI integral na HEAD exata a conferir na
 revisão.
+
+Correção do revisor corretor independente na mesma
+rodada: sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato — contraste sem vírgula dado como
+legitimando a afirmação seguinte, conclusão dada como tida
+como concluída, como não constando mais entre as
+pendências, como dispensada de acompanhamento ou como fora
+do radar de pendências, crivo, filtro e peneira de revisão
+dados como ativos ou em vigor, consentimento prévio dado
+como obrigatório, parecer favorável e visto do revisor
+dados como condição do merge, exigência de visto dada como
+ativa, sem consentimento dado como não havendo merge, main
+dada como só recebendo PR com aval, checks dados como
+decorativos ou como não travando nada, commit direto dado
+como barrado, ninguém dado como subindo código direto,
+commit novo dado como apagando as aprovações, inglês do
+owner approval mandatório, GitHub dado como mesclando por
+conta própria, ruleset dado como só observador ou como não
+impondo nada, proteção dada como só de fachada e valores
+dozen, approval count e required approvals — sem
+sobreblquear prosa negada nem plano futuro (33 frases
+contraditórias novas recusadas, 18 legítimas novas
+aceitas). Esta evidência passa a entrar também na
+varredura de reivindicações do contrato, como já
+declarado acima, com a frase do produtor ajustada para a
+forma dada como. Frequência do revisor registrada em
+união (423 registros, ids únicos). Declaração de reuso do
+revisor: skill `github_official_change`, documento de
+pontos de aprovação, evidências anteriores da tarefa,
+contrato existente ampliado no mesmo arquivo e helper da
+API do conector `custom.github-vtx`, todos úteis; nenhum
+template novo; lacuna procurada e não encontrada:
+mecanismo reaproveitável fora do contrato existente para a
+varredura. Contrato local em árvore simulada e
+`py_compile` conferidos na revisão, ruff indisponível
+localmente, declarado; CI integral na HEAD final exata a
+conferir antes do veredito e do merge.
 
 ## Declaração de reuso
 

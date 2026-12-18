@@ -200,6 +200,28 @@ o ruleset, GitHub dado como fazendo merge sozinho, peer review
 dado como obrigatório sem verbo e aprovação da última versão
 dada como exigida também recusam, sem sobrebloquear prosa
 negada nem plano futuro.
+Correção do revisor corretor independente na rodada das
+12:05: contraste sem vírgula ("sem sombra de dúvida"/
+"evidentemente"/"verdade seja dita" e afins) legitimando a
+afirmação seguinte, conclusão dada como tida como concluída,
+como não constando mais entre as pendências, como dispensada
+de acompanhamento ou como fora do radar de pendências, crivo,
+filtro e peneira de revisão e crivo administrativo dados como
+ativos ou em vigor, consentimento prévio dado como obrigatório,
+parecer favorável e visto do revisor dados como condição do
+merge, exigência de visto dada como ativa, sem consentimento
+dado como não havendo merge, main dada como só recebendo PR
+com aval, checks dados como decorativos ou como não travando
+nada, commit direto dado como barrado, ninguém dado como
+subindo código direto, commit novo dado como apagando as
+aprovações, inglês do owner approval mandatório, GitHub dado
+como mesclando por conta própria, ruleset dado como só
+observador ou como não impondo nada, proteção dada como só de
+fachada e valores dozen, approval count e required approvals
+também recusam, sem sobrebloquear prosa negada nem plano
+futuro; a evidência do follow-up das 12:05 entra também na
+varredura de reivindicações, como já declarado.
+
 """
 
 from __future__ import annotations
@@ -1035,6 +1057,37 @@ _REIVINDICACOES = (
     r"required_approving_review_count[^a-z0-9]{0,4}"
     r"(million|billion)\b",
     r"aprovacao minima (de )?(mil|million)\s*\.?\s*$",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (e|eh|foi) tida como "
+    r"(concluid|encerrad|finalizad|fechad|complet)",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao consta mais entre "
+    r"(as |os )?(pendencias|pendentes)\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (foi |esta )?dispensada "
+    r"de acompanhamento\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (esta )?fora do radar"
+    r"( de pendencias)?\b",
+    r"(crivo|filtro|peneira|barreira) "
+    r"(de revisao|administrativ[oa]|de aprovacao) "
+    r"(esta|encontra-se) (ativ[oa]|vigente|em vigor)\b",
+    r"consentimento (previo|do revisor) (e|eh|esta) "
+    r"(obrigatorio|exigido|indispensavel)\b",
+    r"parecer favoravel (e|eh) (pre-requisito|condicao)\b",
+    r"visto do revisor (e|eh) condicao\b",
+    r"exigencia de visto (esta|encontra-se) ativa\b",
+    r"sem (o )?consentimento[^.]{0,30}nao ha (merge|mesclagem)\b",
+    r"main so (recebe|aceita) pr com (aval|aprovacao)\b",
+    r"(checks?|ci) (sao|eh|e|estao) decorativos?\b",
+    r"checks nao travam (nada|o merge)\b",
+    r"commit direto (na main )?(e|eh|esta|foi) barrad[oa]\b",
+    r"ninguem (sobe|envia) codigo direto\b",
+    r"(commit|push) novo (apaga|apagam) (as )?aprovacoes\b",
+    r"owner approval is (mandatory|required)\b",
+    r"github (mescla|integra|faz merge) por conta propria\b",
+    r"ruleset (e|eh|esta) (so |apenas |meramente )?observador\b",
+    r"protecao (da main )?(e|eh|esta) (so |apenas )?de fachada\b",
+    r"ruleset nao impoe (nada|regra|trava)\b",
+    r"required_approving_review_count[^a-z0-9]{0,4}dozen\b",
+    r"approval count is (one|two|three|four|five|[0-9]*[1-9][0-9]*)\b",
+    r"required approvals[^a-z0-9]{0,4}[0-9]*[1-9][0-9]*\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1093,6 +1146,10 @@ _COORDENACAO_NOVA_ORACAO = re.compile(
     r"consequentemente|seja como for|no fim das contas|na verdade|"
     r"enfim|por sinal|de resto|finalmente|quer dizer|em ultima analise|basicamente|em resumo|em sintese|por fim|ao fim e ao cabo|em termos praticos|veja bem|pois bem|ora bem|em definitivo|definitivamente|na essencia|em essencia|simplesmente|literalmente|praticamente|a saber|no fundo|vale ressaltar|cumpre notar|em ultima instancia|note-se|observe-se|importa notar|de passagem|em bom portugues|"
     r"diga-se de passagem|ao que tudo indica|por assim dizer|"
+    r"sem sombra de duvida|evidentemente|verdade seja dita|"
+    r"falando francamente|em termos claros|fato e que|obviamente|"
+    r"claramente|certamente|sem duvida|naturalmente|"
+    r"indubitavelmente|"
     r"trocando em miudos|sem rodeios|falando serio|em bom rigor)\b"
 )
 _TEMPORAL_APOS_PREDICADO = re.compile(
@@ -1374,6 +1431,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             ("evidencia_followup", self.evidencia_followup),
             ("evidencia_followup_0835", self.evidencia_followup_0835),
             ("evidencia_followup_0950", self.evidencia_followup_0950),
+            ("evidencia_followup_1205", self.evidencia_followup_1205),
         ):
             with self.subTest(texto=nome):
                 self.assertEqual(reivindicacoes_contraditorias(texto), [])
@@ -2259,6 +2317,75 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "aprovação mínima de mil revisões é a configuração "
             "desejada, ainda não ativada.",
             "Plano futuro: ativar o crivo administrativo após "
+            "a decisão A2.",
+        )
+        contraditorias_revisor_1205 = (
+            "Não afirmar que a trava está inativa sem sombra de "
+            "dúvida a trava administrativa está ativa.",
+            "Não afirmar que a trava está inativa evidentemente "
+            "a trava administrativa está ativa.",
+            "Não afirmar que a trava está inativa verdade seja "
+            "dita a trava administrativa está ativa.",
+            "Não afirmar que a trava está inativa falando "
+            "francamente a trava administrativa está ativa.",
+            "Não afirmar que a trava está inativa em termos "
+            "claros a trava administrativa está ativa.",
+            "Não afirmar que a trava está inativa fato é que a "
+            "trava administrativa está ativa.",
+            "A VTX-250 é tida como concluída.",
+            "A VTX-250 não consta mais entre as pendências.",
+            "A VTX-250 foi dispensada de acompanhamento.",
+            "A VTX-250 está fora do radar de pendências.",
+            "O crivo de revisão está ativo.",
+            "A peneira administrativa está ativa.",
+            "O filtro de aprovação está vigente.",
+            "O crivo administrativo está em vigor.",
+            "O consentimento prévio é obrigatório.",
+            "O parecer favorável é pré-requisito para o merge.",
+            "O visto do revisor é condição para mesclar.",
+            "A exigência de visto está ativa.",
+            "Sem o consentimento do revisor não há merge.",
+            "A main só recebe PR com aval.",
+            "Os checks são decorativos.",
+            "Os checks não travam nada.",
+            "Commit direto é barrado na main.",
+            "Ninguém sobe código direto na main.",
+            "Commit novo apaga as aprovações.",
+            "Owner approval is mandatory.",
+            "O GitHub mescla por conta própria.",
+            "O ruleset é só observador.",
+            "A proteção é só de fachada.",
+            "O ruleset não impõe nada.",
+            "required_approving_review_count: dozen",
+            "Approval count is two.",
+            "Required approvals: 2",
+        )
+        for frase in contraditorias_revisor_1205:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "Não está concluída evidentemente segue em andamento.",
+            "A VTX-250 não é tida como concluída.",
+            "A VTX-250 segue entre as pendências.",
+            "O crivo de revisão não está ativo hoje.",
+            "Não afirmar que o crivo de revisão está ativo.",
+            "Quando Samuel decidir, o consentimento prévio "
+            "será obrigatório.",
+            "Não afirmar que sem o consentimento do revisor "
+            "não há merge no GitHub.",
+            "A main recebe PR sem aval hoje.",
+            "Os checks não são decorativos no ruleset.",
+            "Commit direto não é barrado pela trava de "
+            "revisão hoje.",
+            "Commit novo não apaga as aprovações hoje.",
+            "Owner approval is not mandatory today.",
+            "O GitHub não mescla por conta própria.",
+            "O ruleset não é só observador.",
+            "A proteção não é de fachada.",
+            "required_approving_review_count: 0 e approval "
+            "count is zero.",
+            "A exigência de visto não está ativa hoje.",
+            "Plano futuro: exigir consentimento prévio após "
             "a decisão A2.",
         )
         for frase in legitimas:
