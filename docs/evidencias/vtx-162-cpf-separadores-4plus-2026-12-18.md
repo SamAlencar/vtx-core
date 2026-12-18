@@ -63,6 +63,8 @@ com vírgula decimal, dimensão), sem sobrebloquear. Sincronização em
 união sem reversão sobre a main atual (merge do PR #764): mestre só a
 linha VTX-162, diário uma entrada `aguardando`, frequência em união
 com ids únicos, ROADMAP fora do diff com paridade no gate qualidade.
+Ressincronização em união sobre a main do merge do PR #755 durante a
+revisão (mestre/diário/frequência), sem reversão.
 
 ## Limites contra sobrebloqueio
 

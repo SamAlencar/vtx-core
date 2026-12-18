@@ -199,8 +199,9 @@ tarefas:
       dimensão, versão, arquivo nem tipo_projeto/tipo_obra;
       sincronização em união sem reversão sobre a main do merge do
       PR #764 (mestre/diário/frequência), ROADMAP fora do diff com
-      paridade no gate qualidade. Parcial nomeada e donos
-      inalterados.
+      paridade no gate qualidade. Ressincronização em união sobre
+      a main do merge do PR #755 durante a revisão. Parcial
+      nomeada e donos inalterados.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
