@@ -231,7 +231,77 @@ nenhuma alteração administrativa:
   review dado como obrigatório sem verbo e aprovação da
   última versão dada como exigida também recusam no mesmo
   contrato, sem sobrebloquear prosa negada nem plano
-  futuro.
+  futuro. Follow-up do produtor na rodada das 12:05:
+  contraste sem vírgula em bom português legitimando a
+  afirmação seguinte, conclusão dada como constando como
+  concluída ou como baixa do backlog, trava dada como em
+  plena vigência, crivo, filtro e peneira de revisão e
+  trava e mecanismo de aprovação dados como ativos, aval e
+  visto de terceiro, aprovação externa, revisão cruzada,
+  anuência e parecer prévios dados como obrigatórios,
+  merge dado como requerendo anuência, nenhum PR dado como
+  mesclando sem aprovação, main dada como só aceitando PR
+  aprovado, checks dados como meramente ilustrativos ou
+  como podendo ser atropelados, ci-required e unittest
+  dados como opcionais, commit direto dado como recusado,
+  push na main dado como não aceito, aprovações dadas como
+  anuladas ou resetadas a cada push, conversas dadas como
+  obrigatórias de resolver, aprovação do proprietário dada
+  como exigida, code owner dado como tendo de aprovar,
+  bypass dado como existente para a equipe,
+  administradores dados como furando o ruleset, GitHub
+  dado como integrando sozinho, merge dado como
+  automático, booleano dado como aberto, ruleset dado como
+  em modo somente leitura, proteção dada como apenas
+  simbólica e valores million e aprovação mínima de mil
+  sem qualificador também recusam no mesmo contrato, sem
+  sobrebloquear prosa negada nem plano futuro.
+  Correção do revisor corretor independente na mesma
+  rodada: contraste sem vírgula dado como legitimando a
+  afirmação seguinte, conclusão dada como tida como
+  concluída ou como fora do radar de pendências, crivo,
+  filtro e peneira de revisão dados como ativos,
+  consentimento prévio dado como obrigatório, parecer
+  favorável e visto do revisor dados como condição do
+  merge, main dada como só recebendo PR com aval, checks
+  dados como decorativos, commit direto dado como barrado,
+  commit novo dado como apagando as aprovações, inglês do
+  owner approval mandatório, GitHub dado como mesclando
+  por conta própria, ruleset dado como só observador ou
+  como não impondo nada, proteção dada como só de fachada
+  e valores dozen, approval count e required approvals
+  também recusam no mesmo contrato, sem sobrebloquear
+  prosa negada nem plano futuro, com a evidência do
+  follow-up das 12:05 também na varredura.
+  Redespacho da revisão na rodada das 12:35, sincronizado em
+   união sem reversão sobre a main pós-#802: crivo de aprovação
+   dado como valendo, anuência prévia dada como condição do
+   merge, main dada como só recebendo código aprovado, checks
+   dados como só enfeite e checks verdes dados como
+   facultativos, aprovação antiga dada como sumindo a cada
+   commit, conversas dadas como tendo de estar fechadas, owner
+   dado como tendo de dar o ok, GitHub dado como fazendo merge
+   automático, ruleset dado como só observação e o inglês
+   read-only e only symbolic, required approvals com valor em
+   inglês, PR dado como só entrando com visto do revisor e sem
+   visto dado como não entrando, trava de aprovação dada como
+   de pé e conclusão dada como saída do radar de pendências
+   também recusam no mesmo contrato, sem sobrebloquear prosa
+   negada nem plano futuro.
+  Redespacho da revisão na rodada das 13:50, sobre a HEAD já
+  sincronizada em união sobre a main pós-#802: crivo de revisão
+  e filtro de aprovação dados como de pé, crivo administrativo
+  dado como valendo, sem anuência prévia ou parecer favorável
+  dado como não havendo merge, merge dado como só saindo com
+  anuência ou parecer, PR dado como só entrando com anuência e
+  sem parecer dado como não entrando, main dada como só
+  recebendo código com aval, checks verdes dados como só
+  enfeite, threads dadas como tendo de estar fechadas, dono do
+  código dado como tendo de dar o ok, required approvals e
+  approval count com valor em inglês depois de dois-pontos,
+  exigência de anuência dada como ativa e consentimento prévio
+  dado como condição do merge também recusam no mesmo contrato,
+  sem sobrebloquear prosa negada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

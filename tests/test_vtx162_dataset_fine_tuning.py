@@ -851,6 +851,212 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_162_mistura_palavra_e_reagrupamento(self):
+        # Follow-up sintético: IP com um separador espaçado não-x em
+        # contexto de rede, palavras entre grupos e CPF/CNPJ reagrupados.
+        for texto in (
+            "Servidor 192 x 168 a 10 x 25 da rede.",
+            "Servidor 192 a 168 x 10 x 25 da rede.",
+            "Documento 123 de 456 de 789 de 00 pediu parede.",
+            "Documento 123 mm 456 mm 789 mm 00 pediu parede.",
+            "Documento 12.3456.789.00 pediu parede.",
+            "Documento 12-345-6789-00 pediu parede.",
+            "Empresa 1.234.5678.9012.34 pediu parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros, texto)
+            junto = " ".join(erros)
+            self.assertNotIn("123 de 456", junto)
+            self.assertNotIn("192 x 168", junto)
+
+        # Controles: faixa de dimensões, dimensões com x, lista, medida
+        # e trecho comum não podem ser sobrebloqueados.
+        for texto in (
+            "Parede 100 x 200 a 300 x 400 mm.",
+            "Parede 100x200x300x400 mm.",
+            "Item 123 de 456 pecas.",
+            "Medida 12345.678 mm e 01310,100 mm.",
+            "Trecho 10 a 20 metros de parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_palavra_octeto_reagrupamento(self):
+        # Correcao do revisor: palavra com pontuacao em volta, palavra
+        # em cartao/telefone/IP, mistura um nao-x por octeto valido
+        # sem unidade e reagrupamento de qualquer tamanho de grupo.
+        for texto in (
+            "192 x 168 a 10 x 25",
+            "192 palavra 168 palavra 10 palavra 25",
+            "192 x 168 ponto 10 x 25 da rede.",
+            "Documento 123 (mm) 456 (mm) 789 (mm) 00 pediu.",
+            "Documento 123 mm. 456 mm. 789 mm. 00 pediu.",
+            "Documento 123 m_m 456 m_m 789 m_m 00 pediu.",
+            "Cartao 4111 mm 1111 mm 1111 mm 1111 pediu.",
+            "Cartao 4111 de 1111 de 1111 de 1111 pediu.",
+            "Documento 1234567.8901 pediu.",
+            "Documento 12,3456,789,00 pediu.",
+            "Documento 12 (mm) 3456 (mm) 789 (mm) 00 pediu.",
+            "a12.3456.789.00 pediu.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Parede 100 x 200 a 300 x 400 mm.",
+            "Parede 100 x 20 a 30 x 40 mm.",
+            "Medidas 1234 x 567 x 8901 mm.",
+            "Dimensao 10 por 20 por 30 por 40 cm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+            "Data 18/12/2026 hora 09:05:30.",
+            "Versao 1.2.3 do modelo.",
+            "Prosa 12 salas e 34 quartos.",
+            "Medida 12345,678901 mm.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_frase_repetida(self):
+        # Correcao do revisor (rodada 11:35): frase de duas palavras
+        # repetida identica entre grupos e palavra com virgula
+        # espacada repetida tambem sao separador disfarcado.
+        for texto in (
+            "192 foo bar 168 foo bar 10 foo bar 25",
+            "Documento 123 foo bar 456 foo bar 789 foo bar 01 pediu.",
+            "Cartao 4111 foo bar 1111 foo bar 1111 foo bar 1111 pediu.",
+            "Telefone 11 foo bar 98765 foo bar 4321 pediu.",
+            "Documento 1234 foo bar 5678 foo bar 901 pediu.",
+            "Documento 1234 foo, 5678 foo, 901 pediu.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Dimensao 10 por 20 por 30 por 40 cm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+            "Prosa 12 salas e 34 quartos.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_frase_pontuacao_alfanumerico(self):
+        # Correcao do revisor (rodada 12:05): frase repetida com
+        # pontuacao interna entre as palavras, token alfanumerico
+        # repetido e frase curta numa fronteira so de reagrupamento
+        # em dois grupos tambem sao separador disfarcado.
+        for texto in (
+            "Documento 123 foo/bar 456 foo/bar 789 foo/bar 01 pediu.",
+            "Documento 123 foo, bar 456 foo, bar 789 foo, bar 01 pediu.",
+            "Documento 123 foo.bar 456 foo.bar 789 foo.bar 01 pediu.",
+            "Documento 1234 foo1 5678 foo1 901 pediu.",
+            "Documento 1234 1foo 5678 1foo 901 pediu.",
+            "Documento 123 foo_1 456 foo_1 789 foo_1 01 pediu.",
+            "Documento 1234567 foo bar 8901 pediu.",
+            "Empresa 1234567 foo bar 8901234 pediu.",
+            "Cartao 41111111 foo bar 11111111 pediu.",
+            "192 foo/bar 168 foo/bar 10 foo/bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens, pecas 5678 caixas, portas 901 da parede.",
+            "Prosa 1234567 itens da parede nova e 8901 pecas soltas.",
+            "Lista 1234567 itens, 8901 pecas no patio.",
+            "Dimensao 10 mm 20 mm 30 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_frase_acento_divergente(self):
+        # Correcao do revisor (rodada 12:35): frase repetida com
+        # acento divergente numa fronteira tambem e separador
+        # disfarcado; a comparacao ignora diacriticos.
+        for texto in (
+            "Documento 123 foo b\u00e1r 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 f\u00f3o bar 456 foo bar 789 foo bar 01 pediu.",
+            "Empresa 12 foo b\u00e1r 345 foo bar 678 foo bar 9012 foo bar 34 pediu.",
+            "Cartao 1234 foo b\u00e1r 5678 foo bar 9012 foo bar 3456 pediu.",
+            "192 foo b\u00e1r 168 foo bar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 pe\u00e7as e 5678 caixas e 901 itens no patio.",
+            "Prosa 1234567 itens da parede nova e 8901 pecas soltas.",
+            "Dimensao 1200 x 800 mm.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_frase_fronteira_divergente(self):
+        # Correcao do revisor (rodada 13:50): frase repetida com uma
+        # fronteira divergente proxima da maioria (ordem trocada,
+        # plural, letra dobrada, palavra extra/ausente ou frase
+        # colada) tambem e separador disfarcado.
+        for texto in (
+            "Documento 123 foo bar 456 bar foo 789 foo bar 01 pediu.",
+            "Documento 123 foo bars 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo barr 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo bar baz 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foobar 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 foo_bar 456 foo-bar 789 foo bar 01 pediu.",
+            "Documento 1234 foo bar 5678 bar foo 901 pediu.",
+            "Telefone 11 foo bar 98765 bar foo 4321 pediu.",
+            "192 foo bar baz 168 foo bar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Foram 1234 caixas grandes 5678 caixas pequenas 901 pecas.",
+            "Foram 1234 itens da parede 5678 pecas da parede 901 caixas.",
+            "Lotes 1234 lote1 5678 lote2 901 caixas no patio.",
+            "Dimensao 1200 x 800 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_followup_787_revisor_duas_fronteiras_divergentes(self):
+        # Correcao do revisor (rodada 14:20, drenagem pos-gitleaks):
+        # duas fronteiras divergentes de formas distintas, cada uma
+        # proxima da frase de referencia, tambem sao separador.
+        for texto in (
+            "Documento 123 foo barr 456 foo baar 789 foo bar 01 pediu.",
+            "Documento 123 foobar 456 foobar 789 foo bar 01 pediu.",
+            "Documento 123 foo bar baz 456 foo bar qux 789 foo bar 01 pediu.",
+            "Documento 123 foo 456 bar 789 foo bar 01 pediu.",
+            "Cartao 1234 foo barr 5678 foo baar 9012 foo bar 3456 pediu.",
+            "192 foo barr 168 foo baar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Foram 1234 caixas grandes 5678 caixas pequenas 901 pecas.",
+            "Foram 1234 itens da parede 5678 pecas da parede 901 caixas.",
+            "Dimensao 1200 x 800 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

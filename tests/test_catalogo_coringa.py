@@ -1077,6 +1077,39 @@ class TestCatalogoCoringa(unittest.TestCase):
             "answer for security " + "question: alfa beta",
             "resposta a pergunta de seguranca: alfa beta",
             "resposta \u00e0 pergunta de seguran\u00e7a: alfa",
+            # Revisao 16:05 lote 75 (drenagem): telefone com
+            # separador tipografico restante ou DDD/assinante
+            # entre aspas e resposta com separador restante ou
+            # rotulo "resposta para pergunta" escapavam.
+            "11`98765`" + "4321",
+            "11\u00b098765\u00b0" + "4321",
+            "11\u00a798765\u00a7" + "4321",
+            "11\u00b698765\u00b6" + "4321",
+            "11\u202098765\u2020" + "4321",
+            "11\u201298765\u2012" + "4321",
+            "11\u201598765\u2015" + "4321",
+            "11\u221298765\u2212" + "4321",
+            "11\u00a198765\u00a1" + "4321",
+            "11\u00bf3456\u00bf" + "7890",
+            "11\u203098765\u2030" + "4321",
+            "11\u203298765\u2032" + "4321",
+            "11 98765`" + "4321",
+            "11 98765\u2212" + "4321",
+            "\u00ab11\u00bb 98765-" + "4321",
+            "\u201c11\u201d 98765-" + "4321",
+            "'11' 98765-" + "4321",
+            '"11" 98765-' + "4321",
+            "`11` 98765-" + "4321",
+            "11 \u00ab98765\u00bb " + "4321",
+            "11 \u201c98765\u201d " + "4321",
+            "security " + "answer ` alfa beta",
+            "security " + "answer \u00b0 alfa beta",
+            "security " + "answer \u00a7 alfa beta",
+            "security " + "answer \u2020 alfa beta",
+            "security " + "answer \u2011 alfa beta",
+            "security " + "answer \u2212 alfa beta",
+            "security " + "answer \u2032 alfa beta",
+            "resposta para pergunta de seguranca: alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1222,6 +1255,16 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer ^ pendente de configuracao",
             "resposta a pergunta de seguranca: documentada",
             "answer for security " + "question: required",
+            # Revisao 16:05 sem sobrebloqueio: versao/contagem
+            # com separador tipografico ou aspas e prosa de
+            # resposta sem valor passam.
+            "versao 11`2`0 do documento",
+            "versao 11\u22122\u22120 do documento",
+            "contagem \u00ab11\u00bb registros do lote",
+            "contagem `11` registros do lote",
+            "security " + "answer ` documentada no cofre",
+            "security " + "answer \u00a7 pendente de configuracao",
+            "resposta para pergunta de seguranca: documentada",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

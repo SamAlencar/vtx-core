@@ -869,3 +869,42 @@ do `.gitleaksignore`, mantidos os da main, arquivos do
 merge preservados, frequência em união com ids únicos,
 ROADMAP fora do diff/paridade no gate qualidade.
 VTX-300 segue parcial nomeada/em andamento.
+
+Revisão corretora independente (rodada watchdog das 16:05,
+drenagem sob teto WIP de Samuel): HEAD despachada
+`06f2473d` com CI integral 22/22 verde, 0
+comentários/reviews, etiqueta `precisa do Samuel` mantida,
+atrás da main pós-#793/#787/#801. Sondagem sintética limitada
+(35 casos) reproduziu escapes e fechou fail-closed no
+mesmo validador: telefone com separador tipográfico
+restante (crase, grau, seção, parágrafo, adaga, figura,
+barra longa, menos, invertidos, permil, primo) após o DDD
+ou no assinante, DDD/assinante entre aspas angulares,
+tipográficas, simples, duplas ou crase, e resposta de
+segurança sem aspas com separador restante (inclusive
+hífen inquebrável) ou rótulo `resposta para pergunta de`,
+sem sobrebloquear versão/contagem com separador ou aspas
+nem prosa sem valor (28 recusadas/7 legítimas novas na
+regressão, 2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Ressincronização em união sem reversão sobre a main atual
+pós-#793/#787/#801: arquivos dos merges preservados,
+`.gitleaksignore` da main como está sem fingerprint
+obsoleto da branch, frequência em união com 459 registros
+e ids únicos, mestre só a nota da VTX-300, diário uma
+entrada `em andamento`. Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template
+além das variantes do mesmo mecanismo. ROADMAP fora do
+diff/paridade no gate qualidade, sem edição manual.
+VTX-300 segue parcial nomeada/em andamento (não
+concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não
+executada; VTX-251/VTX-147/VTX-292/VTX-285). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
