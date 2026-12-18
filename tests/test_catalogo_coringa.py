@@ -203,6 +203,85 @@ class TestCatalogoCoringa(unittest.TestCase):
             fundo = [fundo]
         self.assertTrue(contem_sensivel_recursivo(fundo))
 
+    def test_inteiro_aninhado_com_identificador_valido_recusado(self):
+        # Lote 69: identificador sintético válido sem aspas vira
+        # inteiro no YAML e escapava da varredura recursiva, que só
+        # olhava texto/bytes. Montado em tempo de execução.
+        cpf = int("".join(map(str, [5, 2, 9, 9, 8, 2, 2, 4, 7, 2, 5])))
+        cnpj = int(
+            "".join(
+                map(str, [1, 1, 2, 2, 2, 3, 3, 3, 0, 0, 0, 1, 8, 1])
+            )
+        )
+        # Zero à esquerda perdido na conversão para número.
+        cpf_zero = int(
+            "".join(map(str, [0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 8]))
+        )
+        # Dois zeros à esquerda perdidos (9/12 dígitos) também.
+        cpf_dois_zeros = int(
+            "".join(map(str, [0, 0, 1, 2, 3, 4, 5, 6, 7, 9, 7]))
+        )
+        cnpj_dois_zeros = int(
+            "".join(
+                map(str, [0, 0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 1, 4, 9])
+            )
+        )
+        for valor in (
+            cpf,
+            {"extra": [cpf]},
+            {"extra": {"aninhado": cnpj}},
+            {cpf: "chave sintética"},
+            {cnpj},
+            -cpf,
+            float(cpf),
+            cpf_zero,
+            cpf_dois_zeros,
+            {"extra": [cnpj_dois_zeros]},
+            -cnpj_dois_zeros,
+            float(cpf_dois_zeros),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Sem sobrebloqueio: número comum, pequeno, booleano, decimal
+        # não integral, 11 dígitos sem dígito verificador, identificador
+        # embutido em número maior e inteiro gigante passam.
+        for valor in (
+            {"revisar_em_dias": 365, "contagem": 42},
+            True,
+            1.5,
+            int("".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1]))),
+            int("".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9]))),
+            int(
+                "".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2]))
+            ),
+            int("1" + str(cpf)),
+            10**5000,
+        ):
+            self.assertFalse(contem_sensivel_recursivo(valor), valor)
+
+        # No recurso, campo opcional aninhado com o inteiro é achado
+        # nomeado sem ecoar o valor; número legítimo passa.
+        recurso = {
+            "id": "sintetico",
+            "nome": "sintético",
+            "link": "https://example.invalid",
+            "licenca": "MIT",
+            "status": "em avaliação",
+            "uso_agentes": "sintético",
+            "riscos": "sintético",
+            "responsavel": "equipe",
+            "revisado_em": "2026-12-17",
+            "extra": {"aninhado": [cpf]},
+        }
+        erros = validar([recurso])
+        self.assertTrue(
+            any("extra contém dado sensível" in erro for erro in erros),
+            erros,
+        )
+        self.assertNotIn(str(cpf), "\n".join(erros))
+        recurso["extra"] = {"contagem": 42}
+        self.assertEqual(validar([recurso]), [])
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
