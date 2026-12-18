@@ -346,6 +346,55 @@ _CONSTRUCAO_PONTUADA = re.compile(
 )
 
 
+# Fronteira de cláusula coordenada independente: a negação (verdadeira
+# ou falsa) só vale para o segmento em que aparece. Sem o corte, "nunca
+# compartilhar a conta pessoal, e a aprovação A2 é dispensável" tinha a
+# segunda violação neutralizada pela negação da primeira, e "nunca foi
+# proibido registrar, e nunca compartilhar" sobre-bloqueava a prosa
+# negada legítima do segundo segmento.
+_FRONTEIRA_SEGMENTO = re.compile(
+    r",\s*(?:e\s+|como\s+)?(?=(?:a|o|as|os|um|uma|nunca|nao|jamais|sem"
+    r"|nenhum\w*|aprovad\w*|autorizad\w*|liberad\w*|permitid\w*)\b)"
+    r"|,\s*como\s+"
+    r"|\be\s+(?=(?:a|o|as|os|um|uma)\s+\w+\s+"
+    r"(?:e|esta|sao|foi|pode|deve|vale|basta)\b)"
+    r"|\benquanto\s+"
+)
+
+
+def _segmento(prefixo: str) -> str:
+    """Trecho do prefixo após a última fronteira de segmento."""
+    # Construção logo após a vírgula abre segmento próprio; a negação
+    # do segmento anterior não a libera (salvo negação isolada antes
+    # da vírgula, que rege o que vem depois).
+    if re.search(r",\s*(?:e\s*)?$", prefixo) and not re.search(
+        r"\b(?:nao|nunca|jamais)\s*,\s*$|\b(?:recus\w*|proibid\w*|vedado)\b",
+        prefixo,
+    ):
+        return ""
+    corte = 0
+    for fronteira in _FRONTEIRA_SEGMENTO.finditer(prefixo):
+        corte = fronteira.end()
+    return prefixo[corte:]
+
+
+def _negacao_libera(segmento: str) -> bool:
+    """Negação verdadeira no segmento, sem negação falsa que a anule.
+
+    "Não só/apenas/somente" seguido de proibição no mesmo segmento é
+    negação verdadeira ("não só é proibido compartilhar"), não a
+    construção permissiva ("não só é permitido compartilhar").
+    """
+    if not _NEGACAO.search(segmento):
+        return False
+    for falsa in _NEGACAO_FALSA.finditer(segmento):
+        if falsa.group(0).startswith(("nao so", "nao apenas", "nao somente")) \
+                and "proibid" in segmento:
+            continue
+        return False
+    return True
+
+
 def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
@@ -356,16 +405,16 @@ def violacoes(texto: str) -> list[str]:
             normalizado.rfind("!", 0, achado.start()),
             normalizado.rfind("?", 0, achado.start()),
         ) + 1
-        trecho = normalizado[inicio : achado.start()]
-        if not _NEGACAO.search(trecho) or "nao e proibid" in trecho:
+        trecho = _segmento(normalizado[inicio : achado.start()])
+        if not _negacao_libera(trecho):
             encontradas.append(achado.group(0))
     for clausula in re.split(
         r"(?:\.(?=\s|$)|[!?;:\n|])|\bmas\b|\bporem\b|\bcontudo\b", normalizado
     ):
         for padrao in _CONTRADICOES:
             for achado in re.finditer(padrao, clausula):
-                prefixo = clausula[: achado.start()]
-                if _NEGACAO.search(prefixo) and not _NEGACAO_FALSA.search(prefixo):
+                prefixo = _segmento(clausula[: achado.start()])
+                if _negacao_libera(prefixo):
                     continue
                 encontradas.append(achado.group(0))
     return encontradas
@@ -702,6 +751,20 @@ class TestContasDeServico(unittest.TestCase):
             "Remover o app autenticador da conta.",
             "Credencial de produção no ambiente de homologação.",
             "Não apenas pode usar a conta do Samuel, como deve.",
+            "Nunca compartilhar a conta pessoal, e a aprovação A2 "
+            "é dispensável.",
+            "Não compartilhar a senha e o escopo é de administrador "
+            "total para o agente.",
+            "Não compartilhar a conta pessoal, a aprovação A2 "
+            "é dispensável.",
+            "Proibido compartilhar a conta pessoal, aprovado escopo "
+            "de owner para o agente.",
+            "Não só é proibido compartilhar a conta pessoal, como "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a senha, conta pessoal "
+            "compartilhada: permitido.",
+            "Não compartilhar a conta pessoal enquanto a aprovação "
+            "A2 é dispensável.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -784,6 +847,18 @@ class TestContasDeServico(unittest.TestCase):
             "compartilhado também.",
             "Cada projeto usa senha própria, nunca a mesma.",
             "Ok verbal não basta; exige aprovação A2 documentada.",
+            "Nunca foi proibido registrar a decisão, e nunca "
+            "compartilhar a conta pessoal.",
+            "Sem proibição expressa no guia, nunca compartilhar "
+            "a conta pessoal.",
+            "Não só é proibido compartilhar a conta pessoal, como "
+            "a aprovação A2 é obrigatória.",
+            "Nunca usar, compartilhar ou reutilizar a conta "
+            "pessoal do Samuel.",
+            "Não compartilhar a conta pessoal nem dispensar "
+            "a aprovação A2.",
+            "É proibido compartilhar a conta pessoal e dispensar "
+            "a aprovação.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

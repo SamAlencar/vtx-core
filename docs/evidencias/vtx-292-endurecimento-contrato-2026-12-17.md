@@ -175,6 +175,29 @@ suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
 aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
 com evidência sanitizada — nada executado.
 
+Quarta correção do revisor independente (2026-12-18, rodada watchdog
+das 03:35, PR #754, só sintético, bloqueio do revisor dedicado
+ChatGPT no comentário 7832785944 sobre a HEAD `bfad82cf` e
+sincronização em união sem reversão sobre a `main` `c73e69ee`): a
+negação, verdadeira ou falsa, vazava para o segmento coordenado
+seguinte da mesma cláusula — neutralizava violação independente
+(«nunca compartilhar a conta pessoal, e a aprovação A2 é
+dispensável" passava) e sobre-bloqueava prosa negada legítima
+(«nunca foi proibido registrar a decisão, e nunca compartilhar a
+conta pessoal" era recusada). A negação agora é delimitada ao
+segmento em que aparece (fronteira em vírgula com novo sujeito,
+"e" com sujeito e verbo, "como" e "enquanto"), "não só" com
+proibição no mesmo segmento conta como negação verdadeira, e a
+construção pontuada usa o mesmo corte — sem sobre-bloquear prosa
+negada (7 mutações novas recusadas, 6 frases legítimas novas
+aceitas; contrato 11/11 local em árvore simulada, ruff indisponível
+local declarado, suíte completa no CI). O registro de frequência
+do revisor foi corrigido de `aprovado` para `pr_aberto`: não
+antecipa veredito que ainda não existia. Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
