@@ -450,7 +450,7 @@ na HEAD despachada, etiqueta `precisa do Samuel`). Sincronização em
 união sem reversão sobre a main atual: mestre só a linha da VTX-172
 sobre a main nova (linha da VTX-250 preservada), diário uma entrada
 `aguardando` da VTX-172 ao lado da VTX-250, frequência em união
-(305 registros, ids únicos, registro desta rodada incluído) e
+(310 registros após ressincronização em união sobre a main pós-#755, ids únicos, registro desta rodada incluído) e
 arquivos da main do #764 trazidos sem reversão; ROADMAP fora do
 diff (status inalterado, paridade no gate qualidade). Sondagem só
 com sintético reproduziu variantes do mesmo mecanismo ainda
