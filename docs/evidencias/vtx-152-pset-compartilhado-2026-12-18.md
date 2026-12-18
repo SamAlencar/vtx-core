@@ -172,24 +172,27 @@ inalterada, com donos acima; parcial nomeada preservada.
 
 ## Continuação do revisor corretor (PR #762, sincronização pós-#764)
 
-CI da HEAD anterior vermelha só em `unittest`/`ci-required` (3 testes):
-o conjunto de definições era montado com tupla em
+CI da HEAD anterior vermelha só em `unittest`/`ci-required` (3 testes,
+achado bloqueante do revisor do ChatGPT no comentário 7833522345,
+reconciliado): o conjunto de definições era montado com tupla em
 `RelatingPropertyDefinition`, que o setter do IfcOpenShell recusa
-(`Attribute not set`; a leitura devolve tupla, a escrita pede lista), e
-remover Pset com o próprio elemento duplicado em `RelatedObjects`
-revertia na pós-condição, porque o `remove_pset` tira uma ocorrência
-só e o Pset seguia definindo o elemento. Correções neste PR: conjunto
-restante atribuído como lista; elemento duplicado sai de todas as
-ocorrências pelo descompartilhamento, removendo a relação que só
-definia aquele Pset para ele em vez de deixar `RelatedObjects` vazio
-órfão. Variantes do mesmo mecanismo fechadas: editar com elemento
+(`Attribute not set`, também com lista), e remover Pset com o próprio
+elemento duplicado em `RelatedObjects` revertia na pós-condição,
+porque o `remove_pset` tira uma ocorrência só e o Pset seguia
+definindo o elemento. Correções neste PR: a fixture válida do
+conjunto (`IfcPropertySetDefinitionSet`) é montada no STEP e relida,
+como um arquivo de ferramenta BIM chega, e o descompartilhamento
+desfaz o conjunto em relações de definição única (o setter não aceita
+atribuir o conjunto de volta); elemento duplicado sem outro elemento
+nem conjunto é normalizado (deduplicado) e segue o caminho normal de
+editar/remover, sem relação vazia órfã. Variantes do mesmo mecanismo fechadas: editar com elemento
 duplicado, conjunto com três definições (restam duas ao sair, nos
 caminhos compartilhado e solo) e invisível de formato restante no erro
 (U+034F, U+17B4/17B5, U+180B–180D, U+206A–206F, U+FFF9–FFFB, U+FFFC)
 sem sobrebloquear acento combinante legítimo. Sincronização em união
 sem reversão sobre a main do merge do PR #764 (VTX-250): mestre e
 diário com as entradas VTX-250 da main e VTX-152 deste PR, frequência
-em união (305 registros, ids únicos, incluindo o deste revisor) e
+em união (310 registros, ids únicos, incluindo o deste revisor) e
 arquivos da main trazidos sem reversão. Identidade do
 `objetos-ifc.md` reconciliada no manifesto VTX-187 e na allowlist
 exata, sem mudar classificação nem copiar, remover ou publicar
@@ -199,6 +202,6 @@ em árvore simulada; integração ganha editar com duplicado e conjunto
 solo e passa a três definições (IfcOpenShell e ruff indisponíveis
 local, declarados; gate é o CI integral na HEAD final exata).
 Declaração de reuso: mesmo contrato, fixture e descompartilhamento
-deste PR; novo só o tratamento do duplicado, a lista no conjunto e os
-invisíveis restantes, sem dependência nova. Pendência nomeada
+deste PR; novo só o tratamento do duplicado, o desfazimento do
+conjunto e os invisíveis restantes, sem dependência nova. Pendência nomeada
 inalterada, com donos acima; parcial nomeada preservada.

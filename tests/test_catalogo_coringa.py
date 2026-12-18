@@ -580,6 +580,173 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão independente do lote 72 (lote 73): variantes do
+        # mesmo mecanismo ainda escapavam (separador quádruplo ou
+        # espaçado em trio, cartão de 12/14/17/18/19 dígitos com
+        # Luhn, telefone fixo contínuo com código do país, campo
+        # "keys"/"key_id"/"private_key_id"/"apikey_id", webhook
+        # com segmento de versão, formato de provedor
+        # shpca/shpss/whsec de teste, e-mail ofuscado com espaços
+        # e atribuição com valor entre colchetes ou PIN/OTP
+        # agrupado em pares/sem separador).
+        for valor in (
+            "----".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " - - - ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "4111" + "1111" + "1117",
+            "4111" + "1111" + "1111" + "14",
+            "4111" + "1111" + "1111" + "1111" + "3",
+            "4111" + "1111" + "1111" + "1111" + "18",
+            "4111" + "1111" + "1111" + "1111" + "110",
+            "4111 " + "1111 " + "1111 " + "1111 " + "123",
+            "+55" + "11" + "3456" + "7890",
+            {"config": {"ke" + "ys": opaco}},
+            {"config": {"ke" + "y_id": opaco}},
+            {"config": {"private_" + "key_id": opaco}},
+            {"config": {"api" + "key_id": opaco}},
+            "https://example.invalid/web" + "hook/v1/" + amostra + "5678",
+            "https://example.invalid/web" + "hooks/api/v2/" + amostra + "5678",
+            "sh" + "pca_" + amostra + amostra,
+            "sh" + "pss_" + amostra + amostra,
+            "wh" + "sec_test_" + amostra + amostra,
+            "contato [at] exemplo . com",
+            "contato @ exemplo[.]com",
+            "sen" + "ha: [" + opaco + "]",
+            "to" + "ken: [" + opaco + "]",
+            "pi" + "n: 12-34-56",
+            "pi" + "n: 123.456",
+            "ot" + "p " + "123456",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Correção do revisor do lote 73: variantes do mesmo
+        # mecanismo ainda escapavam (separador repetido além do
+        # quádruplo, e-mail "at" com ponto literal, campo
+        # "key_ids"/"private_keys"/"api_keys"/"keys_id", webhook
+        # com segmento intermediário qualquer, formato
+        # "whsec_live"/"shpca_test", telefone contínuo sem "+" ou
+        # com "00", cartão de 12/13/14 seguido de CVV e
+        # PIN/valor entre colchetes, parênteses ou chaves).
+        for valor in (
+            "-----".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " - - - - - ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "contato at exemplo . com",
+            "contato at exemplo[.]com",
+            {"config": {"ke" + "y_ids": opaco}},
+            {"config": {"private_" + "keys": opaco}},
+            {"config": {"api_" + "keys": opaco}},
+            {"config": {"ke" + "ys_id": opaco}},
+            "https://example.invalid/web" + "hook/v1/api/"
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/beta/"
+            + amostra + "5678",
+            "wh" + "sec_live_" + amostra + amostra,
+            "sh" + "pca_test_" + amostra + amostra,
+            "55" + "11" + "3456" + "7890",
+            "0055" + "11" + "3456" + "7890",
+            "55" + "11" + "98765" + "4321",
+            "4222 2222 2222 2 123",
+            "4111 1111 1111 14 123",
+            "4111 1111 1117 123",
+            "pi" + "n: [123456]",
+            "ot" + "p: (123456)",
+            "sen" + "ha: {" + opaco + "}",
+            "sen" + "ha: [ " + opaco + " ]",
+            "to" + "ken: [\"" + opaco + "\"]",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Continuação pós-gitleaks do lote 73: variantes do mesmo
+        # mecanismo ainda escapavam (campo composto plural com
+        # "_id(s)"/"_value" ou sufixo numérico, atribuição com
+        # sinônimo composto de chave/"session", webhook com mais
+        # segmentos intermediários, e-mail "at" com "(dot)"/"[dot]",
+        # telefone formatado sem "+" ou com "00", valor opaco
+        # entre "{[ ]}"/"< >" e identificador com separador "x").
+        for valor in (
+            {"config": {"auth_" + "keys": opaco}},
+            {"config": {"session_" + "key": opaco}},
+            {"config": {"private_" + "key_ids": opaco}},
+            {"config": {"api_" + "key_ids": opaco}},
+            {"config": {"ke" + "ys_ids": opaco}},
+            {"config": {"client_" + "key_id": opaco}},
+            {"config": {"auth_" + "keys_id": opaco}},
+            {"config": {"ke" + "y_value": opaco}},
+            {"config": {"ke" + "y2": opaco}},
+            {"config": {"session_" + "id2": opaco}},
+            "encryption_" + "key=" + amostra,
+            "signing_" + "key=" + amostra,
+            "auth_" + "key=" + amostra,
+            "client_" + "key=" + amostra,
+            "session=" + amostra,
+            "https://example.invalid/web" + "hook/v1/api/beta/"
+            + amostra + "5678",
+            "contato at exemplo (dot) com",
+            "contato at exemplo [dot] com",
+            "55 11 98765-" + "4321",
+            "0055 11 98765-" + "4321",
+            "(+55) 11 98765-" + "4321",
+            "sen" + "ha: {[" + opaco + "]}",
+            "to" + "ken: <" + amostra + ">",
+            "x".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Revisão pós-#751 do lote 73: variantes do mesmo
+        # mecanismo ainda escapavam (campo composto com
+        # "_value(s)"/"_code", atribuição no plural, webhook com
+        # mais de quatro segmentos intermediários, e-mail "<at>"/
+        # "at ... ponto", telefone com ponto, valor entre "<< >>",
+        # PIN/OTP entre aspas, formato "whsec_prod"/"xoxe-" e
+        # identificador com separador "y").
+        for valor in (
+            {"config": {"encryption_" + "key_value": opaco}},
+            {"config": {"session_" + "key_value": opaco}},
+            {"config": {"ke" + "y_values": opaco}},
+            {"config": {"api_" + "key_code": opaco}},
+            "to" + "kens=" + amostra,
+            "api_" + "keys=" + amostra,
+            "private_" + "keys=" + amostra,
+            "pass" + "words=" + amostra,
+            "sec" + "rets=" + amostra,
+            "sen" + "has=" + amostra,
+            "https://example.invalid/web" + "hook/a/b/c/d/e/"
+            + amostra + "5678",
+            "contato <at> exemplo.com",
+            "contato at exemplo ponto com",
+            "contato at exemplo (ponto) com",
+            "(11) 98765." + "4321",
+            "to" + "ken: <<" + amostra + ">>",
+            "pi" + 'n: "123456"',
+            "ot" + "p: '123456'",
+            "wh" + "sec_prod_" + amostra + amostra,
+            "xo" + "xe-" + amostra + amostra,
+            "y".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Revisão pós-#764 do lote 73: campo composto com
+        # "_codes"/"_codigo"/"_number" e "session_code"/"auth_code"/
+        # "otp_code"/"pin_code", webhook com mais de oito segmentos
+        # intermediários e telefone com o 9 separado escapavam.
+        for valor in (
+            {"config": {"auth_" + "key_codes": opaco}},
+            {"config": {"session_" + "key_codes": opaco}},
+            {"config": {"api_" + "key_codigo": opaco}},
+            {"config": {"api_" + "key_number": opaco}},
+            {"config": {"session_" + "code": opaco}},
+            {"config": {"auth_" + "code": opaco}},
+            {"config": {"otp_" + "code": opaco}},
+            {"config": {"pin_" + "code": opaco}},
+            "auth_" + "key_codes=" + amostra,
+            "https://example.invalid/web" + "hook/"
+            + "/".join("seg" + str(i) for i in range(12))
+            + "/" + amostra + "5678",
+            "+55 (11) 9 " + "8765-4321",
+            "55 11 9 " + "8765 4321",
+            "(11) 9." + "8765.4321",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -592,7 +759,33 @@ class TestCatalogoCoringa(unittest.TestCase):
             "pass: aprovado nos testes",
             "https://example.invalid/webhook/configuracao",
             "https://example.invalid/webhooks/configuracao",
+            "https://example.invalid/webhook/v1/configuracao",
+            "https://example.invalid/webhook/beta/configuracao",
+            "versao 1-----2-----3 do documento",
+            "4111 1111 1117 1111",
+            "sen" + "ha: {senha}",
+            "pin 1.2.3 de versao fixada",
+            "pin 7498767 de commit fixado",
+            {"config": {"key_count": 3, "keys_count": 2}},
+            {"config": {"key_count2": 3, "token_count2": 2}},
+            {"config": {"public_keys": "exemplo", "key_name": "id"}},
+            "encryption_" + "key: algoritmo aes",
+            "session: ativa",
+            "https://example.invalid/webhook/v1/api/beta/configuracao",
+            "versao 1x2x3 do documento",
+            "sen" + "ha: <senha>",
             {"config": {"pass_count": 3, "session_count": 2}},
+            {"config": {"public_key_value": "exemplo"}},
+            {"config": {"api_keys_count": 2}},
+            "to" + "kens de acesso ficam no cofre",
+            "https://example.invalid/webhook/a/b/c/d/e/configuracao",
+            "sen" + "ha: <<senha>>",
+            "versao 1y2y3 do documento",
+            {"config": {"key_code": 13, "key_number": 2}},
+            {"config": {"public_key_code": "exemplo"}},
+            "https://example.invalid/webhook/"
+            + "/".join("seg" + str(i) for i in range(12))
+            + "/configuracao",
             {
                 "config": {
                     "pin": "1.2.3",

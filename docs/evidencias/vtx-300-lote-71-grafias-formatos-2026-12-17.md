@@ -161,3 +161,127 @@ entregável inalterados), paridade no gate de qualidade. VTX-300
 segue parcial/em andamento, 10 bloqueados e A2-2026-003
 intactos. Produtor deste follow-up não revisa nem mescla o
 próprio PR.
+
+## Lote 73 — follow-up da revisão independente (2026-12-18)
+
+O PR #750 (lote 72) foi aprovado e mesclado por este revisor
+independente na HEAD `cce378c1`, CI 22/22 verde nessa HEAD exata,
+veredito comentário 7829876921, merge `aecbdd9c`, `merged=true`
+confirmado; nenhuma sincronização, veredito ou merge duplicado.
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+fora da HEAD mesclada: identificador válido com separador
+quádruplo ou espaçado em trio, cartão de 12/14/17/18/19 dígitos
+com Luhn válido, telefone fixo contínuo com código do país,
+campo `keys`/`key_id`/`private_key_id`/`apikey_id`, webhook com
+segmento de versão (`webhook/v1/...`, `webhooks/api/v2/...`),
+formato de provedor `shpca`/`shpss`/`whsec` de teste, e-mail
+ofuscado com espaços (`[at]` com ponto espaçado, `@` espaçado com
+`[.]`), atribuição com valor entre colchetes e PIN/OTP agrupado
+em pares ou sem separador de atribuição. Fechadas no mesmo
+validador, sem sobrebloquear versão, data, cartão sem Luhn
+(prefixo de agrupamento maior não dispara sozinho; cartão de
+15/16 seguido de grupo curto, como CVV, dispara), prosa de
+senha/token no cofre, contagem (`key_count`/`keys_count`), pin
+de versão/commit fixado (sem separador, como no catálogo vigente)
+nem webhook de configuração com versão;
+regressões sintéticas no mesmo teste, valores montados em tempo
+de execução. Local: 2/2 testes de grafias/formatos dos lotes
+67/70/71/72/73; ruff indisponível local (declarado), suíte
+completa e ruff no CI da HEAD deste follow-up. Reaproveitados o
+mesmo validador, teste coringa, evidência, INDEX e registro de
+frequência; nenhum validador paralelo. ROADMAP sem diff esperado
+(status, título e entregável inalterados), paridade no gate de
+qualidade. VTX-300 segue parcial/em andamento, 10 bloqueados e
+A2-2026-003 intactos. Produtor deste follow-up não revisa nem
+mescla o próprio PR.
+
+Correção do revisor independente do lote 73 (2026-12-18):
+sondagem só com sintético reproduziu variantes do mesmo
+mecanismo ainda escapando — identificador válido com separador
+repetido além do quádruplo, e-mail `at` com ponto literal
+espaçado ou `[.]`, campo `key_ids`/`private_keys`/`api_keys`/
+`keys_id`, webhook com segmento intermediário qualquer antes do
+opaco, formato `whsec_live`/`shpca_test`, telefone contínuo sem
+`+` ou com prefixo `00`, cartão de 12/13/14 dígitos seguido de
+grupo de CVV e PIN/valor entre colchetes, parênteses ou chaves.
+Fechadas fail-closed no mesmo validador, sem sobrebloquear
+versão com separador repetido, prefixo de agrupamento maior com
+grupo de 4, placeholder de template, contagem nem webhook de
+configuração com segmento intermediário; regressões sintéticas
+no mesmo teste, valores montados em tempo de execução. Local:
+2/2 testes de grafias/formatos; ruff indisponível local
+(declarado), suíte completa e ruff no CI da HEAD corrigida.
+Reaproveitados o mesmo validador, teste coringa, evidência,
+INDEX e registro de frequência; nenhum validador paralelo.
+ROADMAP sem diff esperado (status, título e entregável
+inalterados), paridade no gate de qualidade, não editado
+manualmente. VTX-300 segue parcial/em andamento, 10 bloqueados
+e A2-2026-003 intactos.
+
+Correção do revisor na continuação pós-gitleaks do lote 73
+(2026-12-18): sincronização em união sem reversão sobre a main
+atual (fingerprints do PR #765 e merges seguintes preservados,
+gitleaks não enfraquecido) e sondagem só com sintético reproduziu
+variantes do mesmo mecanismo ainda escapando — campo composto
+plural com `_id(s)`/`_value` ou sufixo numérico
+(`auth_keys`, `session_key`, `private_key_ids`, `key_value`,
+`key2`, `session_id2`), atribuição com sinônimo composto de
+chave/`session` com valor opaco misto (`encryption_key=`,
+`auth_key=`, `session=`), webhook com mais segmentos
+intermediários antes do opaco, e-mail `at` com `(dot)`/`[dot]`,
+telefone formatado sem `+` ou com `00`/parênteses no código do
+país, valor opaco entre `{[ ]}`/`< >` e identificador válido com
+separador `x`. Fechadas fail-closed no mesmo validador, sem
+sobrebloquear contagem (inclusive `token_count2`), chave
+pública/nome de chave, prosa de algoritmo/sessão ativa, versão
+com `x`, placeholder de template nem webhook de configuração;
+regressões sintéticas no mesmo teste, valores montados em tempo
+de execução. Local: 2/2 testes de grafias/formatos; ruff
+indisponível local (declarado), suíte completa e ruff no CI da
+HEAD corrigida. Reaproveitados o mesmo validador, teste coringa,
+evidência, INDEX e registro de frequência; nenhum validador
+paralelo. ROADMAP sem diff esperado (status, título e
+entregável inalterados), paridade no gate de qualidade, não
+editado manualmente. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos e A2-2026-003 não executada.
+
+Revisão pós-#751 do lote 73 (2026-12-18): sincronização em
+união sem reversão sobre a main atual (merge do PR #751
+preservado; mestre/diário/frequência em união, ids únicos) e
+sondagem só com sintético reproduziu variantes do mesmo
+mecanismo ainda escapando — campo composto com
+`_value(s)`/`_code`, atribuição no plural, webhook com mais
+de quatro segmentos intermediários, e-mail `<at>` e
+`at ... ponto`, telefone formatado com ponto, valor opaco
+entre `<< >>`, PIN/OTP entre aspas, formato `whsec_prod`/
+`xoxe-` e identificador válido com separador `y`. Fechadas
+fail-closed no mesmo validador, sem sobrebloquear contagem
+(inclusive `api_keys_count`), chave pública com `_value`,
+prosa de tokens no cofre, placeholder de template, versão
+com `y` nem webhook de configuração; regressões sintéticas
+no mesmo teste, valores montados em tempo de execução.
+Local: 2/2 testes de grafias/formatos; ruff indisponível
+local (declarado), suíte completa e ruff no CI da HEAD
+corrigida. Reaproveitados o mesmo validador, teste coringa,
+evidência, INDEX e registro de frequência; nenhum validador
+paralelo. ROADMAP sem diff esperado (status, título e
+entregável inalterados), paridade no gate de qualidade, não
+editado manualmente. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos e A2-2026-003 não executada.
+
+Revisão pós-#764 do lote 73 (18/12/2026): sincronização em união sem
+reversão sobre a main atual (merge do PR #764 preservado;
+mestre/diário/frequência em união, ids únicos) e variantes do mesmo
+mecanismo ainda escapando — campo composto com
+`_codes`/`_codigo`/`_number` e
+`session_code`/`auth_code`/`otp_code`/`pin_code`, webhook com mais de
+oito segmentos intermediários e telefone com o 9 separado do restante —
+fechadas fail-closed no mesmo validador, sem sobrebloquear
+`key_code`/`key_number` sozinhos, chave pública com `_code`, contagem,
+pin de versão nem webhook de configuração; regressão sintética no teste
+coringa (2/2 testes de grafias/formatos locais, ruff indisponível local
+declarado), evidência com declaração de reuso, INDEX e frequência do
+revisor atualizados. ROADMAP sem diff esperado, paridade no gate de
+qualidade, não editado manualmente. Sem A2, custo, publicação, segredo,
+dado real/pessoal ou mudança administrativa. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada.

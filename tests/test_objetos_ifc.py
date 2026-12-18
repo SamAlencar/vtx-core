@@ -470,12 +470,14 @@ class TestObjetos(unittest.TestCase):
             self.assertTrue(list(relacao.RelatedObjects or []))
 
     def _conjunto_de_definicoes_compartilhado_com_p2(self, compartilhado=True):
-        # Pset_WallCommon dentro de um conjunto de definições junto de
-        # Pset_Extra e Pset_Extra2 (três definições: ao sair restam
-        # duas, e o conjunto restante é atribuído de volta), definindo
-        # p1 e p2: editar/remover o primeiro não pode mutar p2 nem
-        # levar os demais Psets de p1 junto. Lista, não tupla: o
-        # setter do IfcOpenShell recusa tupla neste select.
+        # Pset_WallCommon dentro de um conjunto de definições
+        # (IfcPropertySetDefinitionSet) junto de Pset_Extra e
+        # Pset_Extra2 (três definições: ao sair restam duas),
+        # definindo p1 e p2: editar/remover o primeiro não pode mutar
+        # p2 nem levar os demais Psets de p1 junto. O setter do
+        # IfcOpenShell não aceita atribuir o conjunto (Attribute not
+        # set com lista ou tupla), então a fixture válida é montada
+        # no STEP e relida, como um arquivo de ferramenta BIM chega.
         api = ifcopenshell.api
         extras = []
         for nome, codigo in (("Pset_Extra", "E1"), ("Pset_Extra2", "E2")):
@@ -490,12 +492,30 @@ class TestObjetos(unittest.TestCase):
             for extra in extras]
         rel_wall = self._relacoes_pset(self.p1)[0]
         wall = rel_wall.RelatingPropertyDefinition
-        rel_wall.RelatingPropertyDefinition = [wall, *extras]
+        objetos = f"(#{self.p1.id()}"
         if compartilhado:
-            rel_wall.RelatedObjects = [
-                *list(rel_wall.RelatedObjects), self.p2]
-        for rel_extra in rels_extra:
-            self.f.remove(rel_extra)
+            objetos += f",#{self.p2.id()}"
+        objetos += ")"
+        definicoes = ",".join(
+            f"#{d.id()}" for d in [wall, *extras])
+        linhas = []
+        for linha in self.f.to_string().splitlines():
+            if any(linha.startswith(f"#{r.id()}=") for r in rels_extra):
+                continue
+            if linha.startswith(f"#{rel_wall.id()}="):
+                linha = linha.replace(
+                    f",(#{self.p1.id()}),#{wall.id()});",
+                    f",{objetos},({definicoes}));")
+                self.assertIn(f"({definicoes})", linha)
+            linhas.append(linha)
+        gid_p1, gid_p2 = self.p1.GlobalId, self.p2.GlobalId
+        with tempfile.TemporaryDirectory() as d:
+            caminho = f"{d}/conjunto.ifc"
+            pathlib.Path(caminho).write_text(
+                "\n".join(linhas) + "\n", encoding="utf-8")
+            self.f = ifcopenshell.open(caminho)
+        self.p1 = self.f.by_guid(gid_p1)
+        self.p2 = self.f.by_guid(gid_p2)
         objs = self.por_id(self.o.extrair(self.f))
         self.assertEqual(
             objs[self.p1.GlobalId]["psets"]["Pset_Extra"], {"Codigo": "E1"})

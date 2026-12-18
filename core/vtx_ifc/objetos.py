@@ -251,43 +251,79 @@ def _descompartilhar_pset(f, e, pset) -> bool:
     # como compartilhado deixaria relação vazia órfã ao sair dela. Já
     # conjunto de definições exige sair mesmo solo: `remove_pset` na
     # entidade levaria junto as demais definições do conjunto.
-    compartilhado = any(x != e for rel in rels
-                        for x in list(rel.RelatedObjects or []))
-    # Elemento duplicado em RelatedObjects (mesma ocorrência repetida,
-    # sem outro elemento) também exige sair por aqui: o remove_pset
-    # tira uma ocorrência só e o Pset seguiria definindo `e` — a
-    # pós-condição divergia e o lote inteiro revertia.
-    duplicado = any(list(rel.RelatedObjects or []).count(e) > 1
-                    for rel in rels)
-    if not compartilhado and not duplicado and not any(
-            len(_definicoes(rel)) > 1 for rel in rels):
+    def unicos(entidades):
+        vistos, saida = set(), []
+        for entidade in entidades:
+            if entidade.id() not in vistos:
+                vistos.add(entidade.id())
+                saida.append(entidade)
+        return saida
+
+    todos_outros = unicos(x for rel in rels
+                          for x in list(rel.RelatedObjects or [])
+                          if x != e)
+    compartilhado = bool(todos_outros)
+    conjunto = any(len(_definicoes(rel)) > 1 for rel in rels)
+    if not compartilhado and not conjunto:
+        # Elemento duplicado em RelatedObjects (mesma ocorrência
+        # repetida, sem outro elemento e sem conjunto) não é
+        # compartilhamento: normaliza a duplicidade e o caminho
+        # normal (edit_pset/remove_pset) segue — sem normalizar, o
+        # remove_pset tira uma ocorrência só, o Pset segue definindo
+        # `e` e o lote revertia na pós-condição.
+        for rel in rels:
+            deduplicados = unicos(rel.RelatedObjects or [])
+            if len(deduplicados) != len(list(rel.RelatedObjects or [])):
+                rel.RelatedObjects = deduplicados
         return False
     # Compartilhado em alguma relação: `e` sai de todas as que definem
     # este Pset, inclusive uma solo — senão a solo manteria o Pset velho
     # definindo `e` ao lado do novo (editar) ou após a remoção. As
-    # demais definições de um conjunto seguem definindo `e`.
+    # demais definições de um conjunto seguem definindo `e` e os outros,
+    # cada uma na sua relação: o setter do IfcOpenShell não aceita
+    # atribuir o conjunto de definições de volta (Attribute not set com
+    # lista ou tupla), então o conjunto é desfeito em relações de
+    # definição única, válidas em qualquer esquema.
+    def nova_relacao(objetos, definicao):
+        nova = ifcopenshell.api.root.create_entity(
+            f, ifc_class="IfcRelDefinesByProperties")
+        nova.RelatedObjects = objetos
+        nova.RelatingPropertyDefinition = definicao
+        return nova
+
     for rel in rels:
-        restantes = [d for d in _definicoes(rel) if d != pset]
-        outros = [x for x in list(rel.RelatedObjects or []) if x != e]
-        if outros:
+        restantes = unicos(d for d in _definicoes(rel) if d != pset)
+        outros = unicos(x for x in list(rel.RelatedObjects or [])
+                        if x != e)
+        if outros and not restantes:
+            # Definição única compartilhada: só `e` sai da relação.
             rel.RelatedObjects = outros
-            if restantes:
-                nova = ifcopenshell.api.root.create_entity(
-                    f, ifc_class="IfcRelDefinesByProperties")
-                nova.RelatedObjects = [e]
-                # Lista, não tupla: o setter do IfcOpenShell recusa
-                # tupla no select de conjunto de definições
-                # (Attribute not set); a leitura devolve tupla.
-                nova.RelatingPropertyDefinition = (
-                    restantes[0] if len(restantes) == 1
-                    else list(restantes))
+        elif outros:
+            # Conjunto compartilhado: a relação original fica com os
+            # outros e a primeira definição restante; as demais ganham
+            # relação própria para os outros e todas definem `e` em
+            # relações próprias.
+            rel.RelatedObjects = outros
+            rel.RelatingPropertyDefinition = restantes[0]
+            for definicao in restantes[1:]:
+                nova_relacao(outros, definicao)
+            for definicao in restantes:
+                nova_relacao([e], definicao)
         elif restantes:
-            rel.RelatingPropertyDefinition = (
-                restantes[0] if len(restantes) == 1 else list(restantes))
+            # Conjunto solo: a relação original fica com `e` (sem
+            # duplicidade) e a primeira restante; as demais ganham
+            # relação própria para `e`.
+            rel.RelatedObjects = [e]
+            rel.RelatingPropertyDefinition = restantes[0]
+            for definicao in restantes[1:]:
+                nova_relacao([e], definicao)
         else:
-            # Relação só definia este Pset para `e`: removê-la em vez
-            # de deixar RelatedObjects vazio órfão (SET [1:?]).
-            f.remove(rel)
+            # Relação solo do mesmo Pset quando outra relação é
+            # compartilhada: `e` sai dela também (senão o Pset velho
+            # seguiria definindo `e`), sem deixar RelatedObjects
+            # vazio — a relação passa a definir os outros, como a
+            # compartilhada já define.
+            rel.RelatedObjects = todos_outros or [e]
     return True
 
 
