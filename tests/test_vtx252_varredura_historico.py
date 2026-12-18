@@ -168,6 +168,17 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
             self.texto.index('rm -f "$relatorio" "$log_bruto"'),
             self.texto.index('exit "$codigo_resumo"'),
         )
+        # Variantes do mesmo mecanismo (revisao do PR #807):
+        # mkdir do Gitleaks sem guarda sairia com codigo 1 sem
+        # linha sanitizada, como os demais passos de preparacao
+        # ele sai com erro nomeado 2; e a limpeza sem guarda
+        # abortaria sob bash -e mascarando o codigo do
+        # sanitizador (0 ou 2 virariam 1) antes do exit final.
+        self.assertIn('mkdir -p "$RUNNER_TEMP/gitleaks" || exit 2', self.texto)
+        self.assertIn('if ! rm -f "$relatorio" "$log_bruto"', self.texto)
+        self.assertIn(
+            "limpeza dos arquivos brutos falhou", self.texto
+        )
         bash = shutil.which("bash")
         if bash is None:
             self.skipTest("bash indisponivel para simular o passo")
@@ -194,6 +205,37 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
                 f"codigo_resumo={codigo}",
                 resultado.stdout,
             )
+        with tempfile.TemporaryDirectory() as tmp:
+            # rm -f sobre diretorio falha: simula a limpeza
+            # falhando sem tocar em arquivo real algum.
+            alvo_rm = Path(tmp) / "bruto"
+            alvo_rm.mkdir()
+            for codigo, esperado in ((0, 2), (1, 1), (2, 2)):
+                script = (
+                    "set -uo pipefail\n"
+                    f"codigo_resumo={codigo}\n"
+                    f'if ! rm -f "{alvo_rm}" 2>/dev/null; then\n'
+                    '  echo "erro da varredura: limpeza dos '
+                    'arquivos brutos falhou (sem log bruto)"\n'
+                    '  if [ "$codigo_resumo" -eq 0 ]; then\n'
+                    "    codigo_resumo=2\n"
+                    "  fi\n"
+                    "fi\n"
+                    'exit "$codigo_resumo"\n'
+                )
+                resultado = subprocess.run(
+                    [bash, "-e", "-c", script],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    resultado.returncode, esperado, resultado.stdout
+                )
+                self.assertIn(
+                    "limpeza dos arquivos brutos falhou",
+                    resultado.stdout,
+                )
 
     def test_parcial_nomeada_sem_resultado_reivindicado(self) -> None:
         for termo in (

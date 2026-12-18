@@ -103,6 +103,29 @@ sem mudança de status/contagem, só pelo gerador (paridade no gate
 de CI). Produtor não mescla nem revisa o próprio PR; branch
 congelada após abrir.
 
+## Revisão independente (PR #807)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, sem ler relatório/log bruto algum: redirecionamento do
+scanner falhando já cai na captura `||` e no erro nomeado do
+sanitizador, e código de scanner fora de 0/1 (inclusive sinal)
+segue erro nomeado saída 2 com limpeza. Duas variantes reais
+foram corrigidas no mesmo PR: o `mkdir` do diretório do Gitleaks
+era o único passo de preparação sem guarda (falha sairia com
+código 1 sem linha sanitizada; agora `|| exit 2`, como os
+demais) e a limpeza `rm -f` sem guarda abortaria sob `bash -e`
+mascarando o código do sanitizador (0 ou 2 virariam 1) antes do
+`exit` final — agora falha da limpeza imprime erro sanitizado
+nomeado, promove 0 para 2 e preserva 1/2. Regressão estendida
+no mesmo teste (contrato textual e simulação executável da
+limpeza falhando para os códigos 0, 1 e 2, só sintético).
+Reuso do revisor: workflow, sanitizador, teste e evidência deste
+pacote, sem duplicar; lacuna procurada e não encontrada: nenhum
+outro comando do passo capaz de abortar antes da saída
+sanitizada ou da limpeza. Ruff indisponível localmente
+(declarado); lint no CI integral da HEAD final exata. Parcial
+nomeada preservada, pendências inalteradas.
+
 ## Declaração de reuso
 
 Reaproveitados sem duplicar: o workflow somente-leitura e o
