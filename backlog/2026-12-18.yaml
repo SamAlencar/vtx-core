@@ -100,4 +100,4 @@ tarefas:
       sem caminho, NUL, truncamento, super-opções forjadas,
       rw+ro e opcional repetido fechados no mesmo validador;
       sincronização em união sem reversão sobre a main
-      d3b58b81.
+      0808ffa4.

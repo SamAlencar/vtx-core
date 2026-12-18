@@ -71,8 +71,8 @@ qualquer outro caractere do nome. Reproduzido só com sintético na
   paridade no gate de qualidade.
 
 Correção do revisor independente (rodada watchdog das 00:50,
-sincronização em união sem reversão sobre a `main` `d3b58b81` do
-merges dos PRs 747/VTX-251 e 750/VTX-300 e 748/VTX-154): variantes do mesmo mecanismo
+sincronização em união sem reversão sobre a `main` `0808ffa4` do
+merges dos PRs 747/VTX-251 e 750/VTX-300 e 748/VTX-154 e 749/VTX-172): variantes do mesmo mecanismo
 reproduzidas só com sintético ainda passavam — sufixo
 `//deleted` sem caminho virava `/` e satisfazia a montagem da
 raiz sem ela existir, byte NUL no ponto de montagem, última
@@ -82,7 +82,7 @@ e campo opcional repetido do mesmo tipo. Fechadas no mesmo
 validador fail-closed, com regressões sintéticas nos mesmos
 testes e o mountinfo real do ambiente seguindo aceito; ruff
 indisponível local declarado, suíte completa no CI. Frequência
-do revisor registrada em união (277 registros, ids únicos).
+do revisor registrada em união (279 registros, ids únicos).
 
 ## Declaração de reuso
 
