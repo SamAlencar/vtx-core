@@ -79,6 +79,32 @@ nenhuma alteração administrativa:
   em modo evaluate e negação antes de travessão/barra/parêntese
   também recusam no mesmo contrato, com o lote contraditório
   inteiro conferido por asserção.
+  Follow-up na rodada watchdog das 06:50 do mesmo dia, sobre a
+  `main` `5b9dd48a`, reverificado somente-leitura com as mesmas
+  lacunas: coordenação com "ou"/"porque"/"ora"/"pois" e temporal
+  depois de predicado completo legitimando a afirmação seguinte,
+  identificador com dois-pontos/barra vertical/cerquilha/sinal
+  de mais, conclusão dada como pronta/entregue, trava dada como
+  ativada/em vigor/seguindo ativa, merge dado como apenas com
+  aprovação ou dependente dela, valores por extenso além de
+  três e em inglês, hexadecimal/octal com zero, booleano dado
+  como enabled/ativado, dupla negação com "é falso que" e
+  estado oposto dado como fato (isentos do ruleset, ruleset
+  dado como suspenso, main dada como desprotegida, checks
+  dados como opcionais) também
+  recusam no mesmo contrato, sem sobrebloquear meta-negação
+  com "ou que", prosa negada nem plano futuro, com evidência em
+  `docs/evidencias/vtx-250-followup-coordenacao-2026-12-18.md`.
+  Continuidade da revisão na rodada das 08:05, sincronizada em
+  união sobre a `main` atual e reverificada somente-leitura com
+  as mesmas lacunas: contraste sem vírgula legitimando a
+  afirmação seguinte, conclusão com verbo no passado, trava
+  dada como acionada ou habilitada, exigência de revisão dada
+  como ativa, merge dado como só entrando com aprovação,
+  valores "trinta"/"eleven", checks ou PR dados como
+  dispensáveis e revisão dada como opcional também recusam no
+  mesmo contrato, sem sobrebloquear meta-negação, prosa negada
+  nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
