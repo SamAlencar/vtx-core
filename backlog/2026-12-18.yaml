@@ -415,6 +415,23 @@ tarefas:
       fora do diff/paridade no gate qualidade. Parcial
       nomeada, pendências com Samuel inalteradas: imagem
       aprovada, agente real e runtime VTX-279.
+      Revisão independente rodada das 08:05: domínio das
+      chaves enumeradas restantes (xprtsec=x,
+      minorversion=9, recover_session=x,
+      write_from_replica=x), valor numérico/octal forjado
+      (uid=x, port=x, mode=999, umask=888), sinônimo
+      trans=tcp com a flag tcp e chave só com valor em
+      forma de flag fechados no mesmo validador, sem
+      sobrebloquear valor legítimo (size=50%, mode=1777,
+      threads=percpu) nem o mountinfo real (regressões
+      sintéticas 14 forjadas/4 legítimas novas; suíte
+      16/16 local em árvore simulada, ruff indisponível
+      local declarado). Sincronização em união sem
+      reversão sobre a main 552aa35e pós-#756; frequência
+      em união 372 registros IDs únicos; ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279.
 
 
   - id: VTX-162

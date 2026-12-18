@@ -1116,6 +1116,38 @@ class TestSandboxAgente(unittest.TestCase):
             b" - nfs4 servidor:/export rw\n",
             b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
             b" rw,rescue\n",
+            # Revisão rodada das 08:05: domínio das chaves
+            # enumeradas restantes, valor numérico/octal
+            # forjado, sinônimo trans=/flag e chave só com
+            # valor em forma de flag, nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,xprtsec=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,minorversion=9\n",
+            b"2 1 0:1 / /tmp/copia rw,recover_session=x"
+            b" - ceph servidor:/ rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ceph servidor:/"
+            b" rw,write_from_replica=x\n",
+            b"2 1 0:1 / /tmp/copia rw,uid=x"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,gid=x\n",
+            b"2 1 0:1 / /tmp/copia rw,mode=999"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,umask=888\n",
+            b"2 1 0:1 / /tmp/copia rw,port=x"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,rsize=x\n",
+            b"2 1 0:1 / /tmp/copia rw,commit=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - 9p hostshare"
+            b" rw,trans=tcp,tcp\n",
+            b"2 1 0:1 / /tmp/copia rw,xprtsec"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,mode\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1325,6 +1357,20 @@ class TestSandboxAgente(unittest.TestCase):
             b"discard_unit=segment\n"
             + b"64 1 0:5 / /tmp/flag-valor rw,relatime - xfs"
             b" /dev/sintetico rw,fsync,compress,discard,dax\n"
+            # Revisão rodada das 08:05 sem sobrebloqueio:
+            # valor legítimo dos domínios novos, numérico com
+            # sufixo/percentual e octal seguem aceitos.
+            + b"65 1 0:5 / /tmp/nfs-dominio2 rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,vers=4.2,minorversion=2,xprtsec=tls,port=2049\n"
+            + b"66 1 0:5 / /tmp/ceph-dominio rw,relatime"
+            b" - ceph servidor:/"
+            b" rw,recover_session=clean,write_from_replica=balance\n"
+            + b"67 1 0:5 / /tmp/tmpfs-dominio rw,relatime"
+            b" - tmpfs tmpfs"
+            b" rw,size=50%,nr_inodes=50%,mode=1777,uid=1000,gid=1000\n"
+            + b"68 1 0:5 / /tmp/vfat-dominio rw,relatime"
+            b" - vfat /dev/sintetico rw,umask=022,codepage=437\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

@@ -1098,6 +1098,43 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "discard_unit": {"block", "segment", "section"},
             "subset": {"pid"},
             "jqfmt": {"vfsv0", "vfsv1"},
+            # Revisão rodada das 08:05: domínio fechado das
+            # chaves enumeradas restantes (xprtsec do NFS,
+            # minorversion, recover_session e
+            # write_from_replica do Ceph).
+            "xprtsec": {"none", "tls", "mtls"},
+            "minorversion": {"0", "1", "2"},
+            "recover_session": {"no", "clean"},
+            "write_from_replica": {
+                "false", "no", "balance", "localize", "read",
+            },
+        }
+        # Chave de valor numérico ou octal: uid=x, port=x,
+        # rsize=x, mode=999 e umask=888 são forma que o kernel
+        # nunca emite. Valor legítimo segue aceito, inclusive
+        # com sufixo de tamanho (size=1024k, logbsize=32k) e
+        # percentual (size=50%, nr_inodes=50%); threads=
+        # fica fora (threads=percpu do mountinfo real).
+        chaves_valor_numerico = {
+            "rsize", "wsize", "timeo", "retrans", "actimeo",
+            "acregmin", "acregmax", "acdirmin", "acdirmax",
+            "namlen", "port", "mountport", "nconnect",
+            "max_connect", "commit", "journal_ioprio", "stripe",
+            "sunit", "swidth", "subvolid", "thread_pool",
+            "active_logs", "check_int_print_mask",
+            "compress_log_size", "msize", "dfltuid", "dfltgid",
+            "backupuid", "backupgid", "echo_interval", "rasize",
+            "bsize", "osd_idle_ttl", "fd", "pgrp", "timeout",
+            "minproto", "maxproto", "codepage", "time_offset",
+            "max_read", "blksize", "user_id", "group_id", "uid",
+            "gid", "init_itable", "max_batch_time",
+            "min_batch_time", "logbufs", "allocsize", "rtextsize",
+            "max_inline", "alloc_start", "fragment", "logbsize",
+            "size", "nr_inodes", "pagesize", "min_size",
+        }
+        chaves_valor_octal = {
+            "mode", "umask", "fmask", "dmask", "file_mode",
+            "dir_mode", "ptmxmode", "rootmode",
         }
         # Chave que o kernel só emite com valor: a forma de
         # flag sem valor (cache, rescue, data, errors, proto,
@@ -1112,8 +1149,10 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "alloc_mode", "fsync_mode", "compress_algorithm",
             "discard_unit", "background_gc", "subset",
             "hidepid", "shortname", "redirect_dir", "metacopy",
-            "xino", "nfs_export", "uuid", "jqfmt",
-        }
+            "xino", "nfs_export", "uuid", "jqfmt", "xprtsec",
+            "minorversion", "recover_session",
+            "write_from_replica",
+        } | chaves_valor_numerico | chaves_valor_octal
         conjunto = set(chaves)
         valores = {
             parte.split("=", 1)[0]: parte.split("=", 1)[1]
@@ -1187,6 +1226,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 chave not in {"vers", "nfsvers"}
                 or valor == "default"
                 or re.fullmatch(r"\d+(\.\d+)*", valor)
+                for chave, valor in valores.items()
+            )
+            and not (
+                "trans" in valores
+                and conjunto & {"tcp", "udp", "rdma"}
+            )
+            and all(
+                chave not in chaves_valor_numerico
+                or re.fullmatch(r"\d+([kKmMgG]|%)?", valor)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in chaves_valor_octal
+                or re.fullmatch(r"[0-7]{1,4}", valor)
                 for chave, valor in valores.items()
             )
             and not (

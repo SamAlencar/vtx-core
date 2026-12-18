@@ -100,6 +100,36 @@ declarado (lint pelo CI), suíte completa não rodou local.
 Registro de frequência do revisor em união (361 registros,
 IDs únicos).
 
+## Correção do revisor independente (rodada das 08:05)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu na HEAD despachada escapes nos dois
+campos e fechou no mesmo `opcoes_validas()` fail-closed:
+domínio fechado das chaves enumeradas restantes
+(`xprtsec=x`/`xprtsec=TLS`, `minorversion=9`,
+`recover_session=x`, `write_from_replica=x`), valor
+numérico ou octal forjado (`uid=x`, `gid=x`, `port=x`,
+`rsize=x`, `commit=x`, `mode=999`, `umask=888`), sinônimo
+`trans=tcp` com a flag `tcp` e chave só com valor em forma
+de flag (`xprtsec`, `mode` sem valor). Sem sobrebloqueio:
+valor legítimo dos domínios novos (`xprtsec=tls`,
+`minorversion=2`, `recover_session=clean`,
+`write_from_replica=balance`), numérico com sufixo ou
+percentual (`size=1024k`, `size=50%`, `nr_inodes=50%`,
+`logbsize=32k`), octal (`mode=1777`, `umask=022`,
+`ptmxmode=000`) e o mountinfo real do ambiente (com
+`threads=percpu` e `cache_strategy=readaround`, fora dos
+domínios por não terem catálogo fechado conferido) seguem
+aceitos. Regressões sintéticas novas: 14 linhas forjadas
+recusadas e 4 legítimas aceitas, nos dois campos; suíte do
+arquivo 16/16 local em árvore simulada, `py_compile` ok,
+`ruff` indisponível local declarado (lint pelo CI), suíte
+completa não rodou local. Sincronização em união sem
+reversão sobre a main `552aa35e` pós-#756 (INDEX, mestre e
+frequência preservando o #756; frequência em união com
+372 registros, IDs únicos, incluindo o registro deste
+revisor). ROADMAP fora do diff/paridade no gate qualidade.
+
 ## Reconciliação de estado
 
 - Mestre `backlog/projeto.yaml`: VTX-147 preservada como
