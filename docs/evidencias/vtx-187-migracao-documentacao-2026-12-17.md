@@ -479,3 +479,32 @@ administrativa; só sintético.
 contratual, evidência, fingerprints exatos e registros anteriores;
 só a referência da base, os padrões da nota e as regressões
 sintéticas são novos.
+
+## Reverificação watchdog — 2026-12-18
+
+Main consultada pela API: 5497da9786eec1424d5cffffa85ef08f44321c64. O mestre mantém VTX-187 em
+em andamento; o diário de 2026-12-17 registra uma entrada também em
+em andamento; o ROADMAP atual continua listando VTX-187. Os PRs
+#619, #645, #664, #680 e #696 estão integrados. O PR #696 é o pacote
+executável mais recente, com HEAD
+dc3a3f76d4417a011df49e7b725d6c06f97a15c1, CI histórico 22/22 jobs
+verdes (workflow testes 21/21 e supply-chain 1/1), e teste contratual
+14/14 local reportado em sua descrição.
+
+A API confirmou novamente que SamAlencar/4medco-med-hub (branch
+main) e SamAlencar/plataforma-projetos (branch master) seguem
+públicos. Portanto, continuam sem autorização os atos de copiar os 23
+documentos internos (12 med-hub e 11 plataforma-projetos), remover o
+legado e trocar links/testes. Bloqueio nomeado — dono Samuel: tornar
+privados os dois destinos ou autorizar expressamente a publicação.
+Nenhuma visibilidade foi alterada e nenhum conteúdo interno foi
+copiado, removido ou publicado. A tarefa permanece parcial nomeada.
+
+**Reuso nesta rodada:** consultados e reutilizados o manifesto,
+allowlist, teste contratual, evidência, ponteiros, índices, política
+VTX-175, histórico dos PRs e ROADMAP. Nenhuma implementação ou teste
+foi duplicado; não houve reclassificação nem cópia de conteúdo.
+**Frequência:** esta consulta à API GitHub está registrada no
+registro/frequencia-acesso/2026-12.jsonl; acessos listados são
+arquivos e metadados efetivamente consultados, sem estimativa de
+tempo, chamadas ou volume não fornecido pela API.
