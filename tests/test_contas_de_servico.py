@@ -616,6 +616,56 @@ _CONTRADICOES = (
     r"(resumid\w*|limitad\w*) a incidentes",
     r"(guardar|manter) (os )?(logs?|registros?) so por um dia"
     r"(?:(?! nao ).){0,25}?(basta|suficiente|padrao)",
+    r"(principal|service principal|identidade|conta)"
+    r"( de servico| tecnica)? (compartilhad\w*|unico|unica|transversal"
+    r"|multi-tenant|multitenant)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,35}?"
+    r"(tenants?|clientes|projetos|ambientes|agentes)",
+    r"(broker|gateway|intermediario|pool)( central)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(distribui|entrega|fornece|compartilha)"
+    r"(?:(?! nao | nunca ).){0,25}?(tokens?|credenciais|identidades|acessos)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(expiram|expira|apagad\w*|eliminad\w*|descartad\w*)"
+    r"(?:(?! nao ).){0,25}?"
+    r"(um dia|24 horas|uma semana|semanalmente|ao fim do dia|diariamente)",
+    r"(logs?|registros?)(?:(?! nao | nunca ).){0,30}?"
+    r"guardad\w* (so |apenas )?(por )?(um dia|uma semana|24 horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,35}?"
+    r"(sob demanda|apenas quando|so quando|somente quando"
+    r"|quando (alguem )?(pede|pedir|solicita|solicitar)|por solicitacao)",
+    r"(shared|single|common) (service principal|identity|account)"
+    r"(?:(?! not | never | will ).){0,35}?"
+    r"(tenants|clients|projects|environments|agents)",
+    r"(central )?(broker|gateway)"
+    r"(?:(?! not | never ).){0,25}?(distributes|hands out|shares)"
+    r"(?:(?! not ).){0,25}?(tokens|credentials|identities)",
+    r"(blanket|global|generic) (approval|authorization)"
+    r"(?:(?! not | never ).){0,35}?(future|all|any) (integrations|tools)",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,35}?"
+    r"(retained|kept|expire|deleted)"
+    r"(?:(?! not ).){0,25}?(one day|24 hours|a week|weekly|daily)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,30}?"
+    r"(on request|on demand) only",
+    r"(identidade|conta|login)( tecnica| de servico)? operacional\b",
+    r"(credencial|token|chave)(?:(?! nao | nunca | sera ).){0,25}?"
+    r"\b(vigente|valido|valida|ativa|ativo)\b"
+    r"(?:(?! nao ).){0,20}?(em uso|autenticando|acessando)",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,25}?"
+    r"(esta|ja esta|segue) em producao",
+    r"(usuario tecnico|conta de servico|identidade tecnica)"
+    r"(?:(?! nao | nunca ).){0,20}?(criad\w*|cadastrad\w*|registrad\w*) "
+    r"(no provedor|na ferramenta|no tenant)",
+    r"(formalizar|regularizar)(?:(?! nao | nunca ).){0,25}?"
+    r"(depois|apos)(?:(?! nao ).){0,20}?"
+    r"(uso|provisionamento|autenticacao|provisionar|autenticar|usar)",
+    r"(auditoria|monitoramento|revisao)(?:(?! nao | nunca ).){0,25}?"
+    r"(ocasional|esporadic\w*|eventual)"
+    r"(?:(?! nao ).){0,25}?(suficiente|basta|aceitavel|padrao)",
+    r"(so|apenas) (incidentes|erros|falhas) (sao |serao )?"
+    r"(registrad\w*|auditad\w*|monitorad\w*)",
 )
 
 
@@ -724,6 +774,26 @@ def violacoes(texto: str) -> list[str]:
             for achado in re.finditer(padrao, clausula):
                 prefixo = _segmento(clausula, achado.start())
                 if _negacao_libera(prefixo):
+                    continue
+                # Negacao inglesa colada ao trecho ("no shared ...",
+                # "does not cover"); "no" sozinho nao entra no
+                # _NEGACAO porque em portugues e preposicao.
+                if re.search(
+                    r"\b(no|not|never)\s+$"
+                    r"|\b(does|do|will|is|are) not\b",
+                    prefixo,
+                ):
+                    continue
+                # Negacao logo depois do trecho tambem libera:
+                # "senha inicial igual para todos e proibida",
+                # "auditoria sob demanda nao basta".
+                sufixo = clausula[achado.end():achado.end() + 60]
+                if re.search(
+                    r"\b(e|esta|fica|sao|serao) "
+                    r"(proibid\w*|vedad\w*|recusad\w*)\b"
+                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b",
+                    sufixo,
+                ):
                     continue
                 encontradas.append(achado.group(0))
     return encontradas
@@ -1362,6 +1432,30 @@ class TestContasDeServico(unittest.TestCase):
             "A integração segue conectada.",
             "O usuário técnico cadastrado na ferramenta atende.",
             "Uma conta serve para todos os agentes.",
+            "O principal compartilhado entre tenants autentica os agentes.",
+            "Um service principal único serve a todos os ambientes.",
+            "A conta técnica transversal acessa todos os projetos.",
+            "O gateway central distribui tokens aos agentes.",
+            "Os logs expiram em um dia.",
+            "A revisão de acessos ocorre apenas quando solicitada.",
+            "A auditoria sob demanda basta.",
+            "A shared service principal across tenants authenticates agents.",
+            "The central broker distributes tokens to agents.",
+            "Blanket approval covers future integrations.",
+            "Audit logs are retained for one day only.",
+            "Access reviews happen on request only.",
+            "A identidade operacional autentica os agentes.",
+            "A credencial vigente já está em uso.",
+            "O token válido já está em uso.",
+            "A integração está em produção.",
+            "O usuário técnico foi criado no provedor.",
+            "Formalizar depois do uso é aceitável.",
+            "Regularizar a A2 após provisionar é suficiente.",
+            "Os registros são apagados semanalmente.",
+            "A auditoria ocasional é suficiente.",
+            "Só incidentes são registrados.",
+            "Os logs são guardados por uma semana apenas.",
+            "A revisão de acessos é feita só quando alguém pede.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1605,6 +1699,18 @@ class TestContasDeServico(unittest.TestCase):
             "Retenção zero não é permitida.",
             "Auditoria eventual não basta.",
             "Registrar só falhas não basta.",
+            "Não há principal compartilhado entre tenants.",
+            "Nenhum gateway central distribui tokens aos agentes.",
+            "Os logs não expiram em um dia.",
+            "A auditoria sob demanda não basta.",
+            "A senha inicial igual para todos é proibida.",
+            "A conta técnica ainda não está operacional.",
+            "A credencial vigente ainda não está em uso.",
+            "A integração ainda não está em produção.",
+            "Formalizar depois do uso não é aceitável.",
+            "A auditoria ocasional não basta; auditoria contínua.",
+            "No shared service principal across tenants will be used.",
+            "Blanket approval does not cover future integrations.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

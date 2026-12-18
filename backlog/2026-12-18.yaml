@@ -1573,6 +1573,26 @@ tarefas:
       provisionamento/teste autorizado; nada executado, sem custo,
       conta, autenticação, segredo, publicação, dado real/pessoal ou
       mudança administrativa.
+      Segunda correção do revisor do PR #796, parcial nomeada e em
+      andamento preservado, somente sintético: sondagem adicional
+      reproduziu escapes da HEAD corrigida (principal compartilhado
+      entre tenants, conta transversal, gateway distribuindo tokens,
+      logs expirando em um dia, revisão só quando solicitada,
+      auditoria sob demanda ou ocasional, identidade operacional,
+      credencial vigente em uso, integração em produção, formalizar
+      depois do uso e inglês do mecanismo), fechados no mesmo
+      contrato sem sobrebloquear prosa negada nem plano futuro após
+      A2, inclusive negação logo depois do trecho; 24 mutações novas
+      recusadas e 12 legítimas novas aceitas, contrato local em
+      árvore simulada, py_compile ok, ruff indisponível local
+      declarado. Frequência em união ids únicos, ROADMAP fora do
+      diff/paridade no gate qualidade. Declaração de reuso: mesmo
+      normalizador, varredura por cláusula, guia, evidência,
+      mestre/diário, INDEX e frequência; sem validador paralelo ou
+      dependência nova. Pendência inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado; nada
+      executado, sem custo, conta, autenticação, segredo,
+      publicação, dado real/pessoal ou mudança administrativa.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

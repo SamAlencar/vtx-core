@@ -519,3 +519,43 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou
 pessoal ou mudança administrativa; só sintético.
+
+## Segunda correção do revisor do PR #796 (2026-12-18)
+
+Sondagem limitada adicional do revisor corretor independente, só
+com sintético, sobre a HEAD já corrigida e sincronizada: escapavam
+principal compartilhado entre tenants, service principal único para
+todos os ambientes, conta técnica transversal, gateway central
+distribuindo tokens, logs expirando em um dia ou guardados por uma
+semana, registros apagados semanalmente, revisão de acessos apenas
+quando solicitada ou só quando alguém pede, auditoria sob demanda
+ou ocasional bastando, só incidentes registrados, identidade
+operacional, credencial vigente ou token válido já em uso,
+integração em produção, usuário técnico criado no provedor,
+formalizar depois do uso, regularizar a A2 após provisionar e o
+inglês do mecanismo (shared service principal across tenants,
+central broker distributes tokens, blanket approval covers future
+integrations, audit logs retained for one day only, access reviews
+on request only), fechados no mesmo contrato fail-closed sem
+sobrebloquear prosa negada nem plano futuro após A2, inclusive
+corrigido sobrebloqueio de negação logo depois do trecho (senha
+inicial igual para todos é proibida; auditoria sob demanda não
+basta). Regressão: 24 mutações novas recusadas e 12 frases
+legítimas novas aceitas; contrato local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Frequência em união com o registro desta
+correção, ids únicos, ROADMAP fora do diff/paridade no gate
+qualidade, mestre só a nota da VTX-292, diário uma entrada
+`em andamento`.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
