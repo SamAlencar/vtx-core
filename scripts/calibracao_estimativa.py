@@ -20,10 +20,18 @@ incremento é o registro da retrospectiva, não a conclusão da última históri
 Com `--aceite`, as três histórias precisam estar `concluído` no backlog:
 aceite registrado antes disso não calibra nada e é recusado. Datas só no
 formato canônico AAAA-MM-DD; entrada inválida falha fechado sem ecoar o valor.
+O início também é congelado (2026-12-11): diário posterior não move o
+`respondido_em` para ajustar o relógio ao aceite, e aceite anterior à
+conclusão registrada das histórias (ou com história reaberta na data do
+aceite) é recusado, mesmo que o status final seja `concluído`. A data do
+diário precisa ser a do nome do arquivo e id variante (caixa, invisível ou
+separador) de tarefa relevante é recusado: nenhum dos dois esconde uma
+reabertura nem retrodata uma conclusão registrada.
 """
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import math
 import os
@@ -35,9 +43,10 @@ from fractions import Fraction
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from backlog_lib import carregar
+from backlog_lib import PADRAO_DIA, carregar, ler_yaml
 
 ESTIMADO_DIAS = 16
+INICIO_A2_CONGELADO = date(2026, 12, 11)  # respondido_em do A2 da VTX-197
 TOLERANCIA = 0.30
 TAREFA_A2 = "VTX-197"
 HISTORIAS_INCREMENTO = ("VTX-245", "VTX-246", "VTX-247")
@@ -159,6 +168,63 @@ def avaliar(
     return resultado
 
 
+def _id_normalizado(valor: object) -> str:
+    """Id sem caixa, separadores nem invisíveis, para reconhecer variantes."""
+    if not isinstance(valor, str):
+        return ""
+    return "".join(c for c in valor.casefold() if c.isalnum())
+
+
+def _conferir_registro_bruto(dir_backlog: str) -> None:
+    """Mestre e diários crus, antes da mescla do `carregar`.
+
+    A mescla escondia três variantes do mesmo mecanismo: id variante
+    (``vtx-245``, invisível, outro separador) com a história reaberta era
+    ignorado pela cronologia; diário com ``data`` divergente do nome do
+    arquivo retrodatava a conclusão registrada; e ``respondido_em``
+    divergente no mestre era mascarado por diário posterior correto.
+    """
+    relevantes = {TAREFA_A2, *HISTORIAS_INCREMENTO}
+    normalizados = {_id_normalizado(tid) for tid in relevantes}
+
+    def conferir_entradas(entradas: object, onde: str) -> None:
+        if not isinstance(entradas, list):
+            return
+        for entrada in entradas:
+            if not isinstance(entrada, dict):
+                continue
+            tid = entrada.get("id")
+            if _id_normalizado(tid) in normalizados and tid not in relevantes:
+                raise ValueError(f"id variante de tarefa relevante no {onde} do backlog")
+            if onde == "mestre" and tid == TAREFA_A2 and "aprovacao" in entrada:
+                bloco = entrada["aprovacao"]
+                if isinstance(bloco, dict) and "respondido_em" in bloco:
+                    respondido = _parse_data_canonica(
+                        bloco["respondido_em"], f"{TAREFA_A2} aprovacao.respondido_em"
+                    )
+                    if respondido != INICIO_A2_CONGELADO:
+                        raise ValueError(
+                            f"início (A2) congelado em {INICIO_A2_CONGELADO.isoformat()}: "
+                            "divergência no mestre não é mascarada por diário posterior"
+                        )
+
+    mestre = os.path.join(dir_backlog, "projeto.yaml")
+    if os.path.exists(mestre):
+        with open(mestre, encoding="utf-8") as f:
+            doc = ler_yaml(f) or {}
+        if isinstance(doc, dict):
+            conferir_entradas(doc.get("tarefas"), "mestre")
+    for caminho in sorted(glob.glob(os.path.join(dir_backlog, PADRAO_DIA))):
+        with open(caminho, encoding="utf-8") as f:
+            doc = ler_yaml(f) or {}
+        if not isinstance(doc, dict):
+            continue
+        if "data" in doc and doc["data"] is not None:
+            if str(doc["data"]) != os.path.basename(caminho)[:10]:
+                raise ValueError("data do diário divergente do nome do arquivo do backlog")
+        conferir_entradas(doc.get("tarefas"), "diário")
+
+
 def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimado: int) -> dict:
     """Conferência sobre o backlog real, com a estimativa congelada imposta."""
     if type(estimado) is not int or estimado != ESTIMADO_DIAS:
@@ -171,6 +237,10 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
         aceite = _validar_data(aceite, "aceite")
     if not isinstance(dir_backlog, str) or not dir_backlog.strip():
         raise ValueError("diretório do backlog vazio")
+    try:
+        _conferir_registro_bruto(dir_backlog)
+    except (OSError, KeyError, TypeError, AttributeError, yaml.YAMLError):
+        raise ValueError("backlog ilegível ou inválido") from None
     try:
         projeto, dias = carregar(dir_backlog)
     except (OSError, KeyError, TypeError, AttributeError, ValueError, yaml.YAMLError):
@@ -193,6 +263,11 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
     # inclusive movendo o `respondido_em` da VTX-197. Uma entrada por
     # tarefa relevante por dia, como no mestre.
     relevantes = {TAREFA_A2, *HISTORIAS_INCREMENTO}
+    # Cronologia registrada das histórias e do A2: o `carregar` mescla os
+    # diários em ordem e o mais recente prevalece, então um diário posterior
+    # movia o `respondido_em` (relógio ajustado ao aceite) e um aceite
+    # anterior à conclusão só aparecia como `concluído` no status final.
+    historico: dict[str, list[tuple[date, str]]] = {tid: [] for tid in HISTORIAS_INCREMENTO}
     for dia in dias:
         vistos: set[str] = set()
         for entrada in dia.get("tarefas") or []:
@@ -200,6 +275,26 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
                 if entrada["id"] in vistos:
                     raise ValueError("id de tarefa duplicado no diário do backlog")
                 vistos.add(entrada["id"])
+                data_dia = _parse_data_canonica(dia.get("data"), "data do diário do backlog")
+                if entrada["id"] == TAREFA_A2 and "aprovacao" in entrada:
+                    bloco = entrada["aprovacao"]
+                    if not isinstance(bloco, dict):
+                        raise ValueError(f"{TAREFA_A2} com aprovacao inválida no diário")
+                    if "respondido_em" in bloco:
+                        respondido = _parse_data_canonica(
+                            bloco["respondido_em"], f"{TAREFA_A2} aprovacao.respondido_em"
+                        )
+                        if respondido != INICIO_A2_CONGELADO:
+                            raise ValueError(
+                                "início (A2) congelado em "
+                                f"{INICIO_A2_CONGELADO.isoformat()}: diário não move o relógio "
+                                "da conferência da VTX-030"
+                            )
+                if entrada["id"] in historico:
+                    status = entrada.get("status")
+                    historico[entrada["id"]].append(
+                        (data_dia, status.strip().lower() if isinstance(status, str) else "")
+                    )
     tarefa_a2 = por_id.get(TAREFA_A2)
     if tarefa_a2 is None:
         raise ValueError(f"{TAREFA_A2} não encontrada no backlog")
@@ -207,6 +302,11 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
     if not isinstance(aprovacao, dict) or not aprovacao.get("respondido_em"):
         raise ValueError(f"{TAREFA_A2} sem aprovacao.respondido_em: o relógio da estimativa não começou")
     inicio = _parse_data_canonica(aprovacao["respondido_em"], f"{TAREFA_A2} aprovacao.respondido_em")
+    if inicio != INICIO_A2_CONGELADO:
+        raise ValueError(
+            f"início (A2) congelado em {INICIO_A2_CONGELADO.isoformat()}: "
+            "mover o relógio destruiria a conferência da VTX-030"
+        )
     historias = {}
     for tid in HISTORIAS_INCREMENTO:
         if tid not in por_id:
@@ -219,6 +319,30 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
             raise ValueError(
                 "aceite sem histórias do incremento concluídas: " + ", ".join(abertas)
             )
+        # Aceite não antecede a conclusão registrada nem cai em reabertura:
+        # o status final `concluído` não prova que estava concluída no aceite.
+        for tid, registros in historico.items():
+            if not registros:
+                continue
+            por_data: dict[date, set[str]] = {}
+            for data_dia, status in registros:
+                por_data.setdefault(data_dia, set()).add(status)
+            if any(len(statuses) > 1 for statuses in por_data.values()):
+                raise ValueError(
+                    "cronologia ambígua das histórias do incremento: "
+                    f"status conflitantes no mesmo dia para {tid}"
+                )
+            na_data = [status for data_dia, status in registros if data_dia <= aceite]
+            primeira_conclusao = next(
+                (data_dia for data_dia, status in registros if status == "concluído"), None
+            )
+            if (na_data and na_data[-1] != "concluído") or (
+                primeira_conclusao is not None and primeira_conclusao > aceite
+            ):
+                raise ValueError(
+                    "aceite anterior à conclusão registrada das histórias "
+                    f"do incremento: {tid}"
+                )
     resultado = avaliar(estimado, inicio, hoje, aceite)
     resultado["historias_incremento"] = historias
     resultado["incremento_aceito"] = aceite is not None

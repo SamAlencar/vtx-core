@@ -1255,6 +1255,31 @@ tarefas:
       responsabilidade de scripts/gerar_roadmap.py. Sem A2, custo,
       deploy, publicação, segredo ou dado real. Produtor não
       mescla nem revisa o próprio PR.
+      Rodada watchdog das 21:20 (produtor subagente, área estimativas):
+      parcial nomeada segue aguardando, aceite e retrospectiva de Samuel
+      não executados nem inferidos. Sondagem adversarial só sintética
+      encontrou restante executável real no calibrador: um único diário
+      posterior movia o respondido_em de 11/12 para 20/12 e aceite em
+      05/01 devolvia calibrada com erro zero; e aceite em 24/12 com
+      histórias concluídas só no diário de 30/12 também calibrava pelo
+      status final. Correção no mesmo script: início congelado em
+      2026-12-11 (divergência em mestre ou diário recusada, inclusive
+      mover e restaurar) e aceite anterior à conclusão registrada ou com
+      história reaberta na data recusado; regressões sintéticas em
+      tests/test_calibracao_estimativa.py (29/29 locais; ruff indisponível
+      local declarado, suíte completa no CI), §3.2 do entregável alinhado,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-030-cronologia-calibrador-2026-12-17.md,
+      frequência do produtor registrada, ROADMAP só pelo gerador sem
+      mudança de status. Sem A2 executada, custo, publicação, segredo ou
+      dado real; produtor não revisa nem mescla o próprio PR.
+      Revisor independente: variantes do mesmo mecanismo fechadas
+      (id variante escondendo reabertura, data do diário divergente do
+      arquivo retrodatando conclusão, divergência no mestre mascarada
+      por diário posterior, status conflitantes no mesmo dia), com
+      regressão sintética; sincronização em união sem reversão sobre a
+      main do merge do PR #722/VTX-062. Parcial nomeada segue
+      aguardando aceite e retrospectiva de Samuel.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
