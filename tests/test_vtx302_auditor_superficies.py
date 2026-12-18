@@ -1065,3 +1065,101 @@ class TestRevisao766Rodada0720(unittest.TestCase):
                 any(contagens[p] for p in auditor.PADROES_ACHADO),
                 texto[:40],
             )
+
+
+class TestFollowupProdutorRodada0805(unittest.TestCase):
+    def test_variantes_esquema_referencia_metadado_produtor(self):
+        valor = "synthetic12345"
+        for texto in [
+            # Esquema Authorization generico e parametro hash/response.
+            f"Authorization: X-Token {valor}",
+            f"Authorization: Signed {valor}",
+            f"Authorization: Secret {valor}",
+            f'Authorization: Hawk id="x1", hash="{valor}"',
+            f'Authorization: MAC id="x1", hash="{valor}"',
+            f'Authorization: Digest username="u", response="{valor}"',
+            # Chaves frase/seed/material/assinatura/codigo/qualificadas.
+            f"seed_phrase = {valor}",
+            f"recovery_phrase = {valor}",
+            f"pass_phrase = {valor}",
+            f"mnemonic = {valor}",
+            f"private_seed = {valor}",
+            f"key_material = {valor}",
+            f"secret_material = {valor}",
+            f"vault_key = {valor}",
+            f"kms_key = {valor}",
+            f"root_key = {valor}",
+            f"backup_key = {valor}",
+            f"recovery_key = {valor}",
+            f"activation_code = {valor}",
+            f"license_code = {valor}",
+            f"invite_code = {valor}",
+            f"one_time_code = {valor}",
+            f"two_factor_code = {valor}",
+            f"2fa_code = {valor}",
+            f"X-Signature: {valor}",
+            f"hmac_signature = {valor}",
+            f"client_assertion = {valor}",
+            # Separador simbolo fraco e concatenacao restante.
+            f"api_key \u00ab {valor}",
+            f"api_key \u2b95 {valor}",
+            f"api_key \u2605 {valor}",
+            f"api_key \u25c6 {valor}",
+            f"api_key \u2245 {valor}",
+            "api_key = '-'.join(['abc123', 'def456'])",
+            'api_key = "abc123" \\\n    "def456"',
+            # Fallback/padrao de referencia generica.
+            f"api_key = Deno.env.get('API_KEY') ?? '{valor}'",
+            f"api_key = import.meta.env.API_KEY || '{valor}'",
+            f"api_key = settings.get('API_KEY') or '{valor}'",
+            f"api_key = getSecret('api_key', '{valor}')",
+            f"api_key = config.get('api_key', '{valor}')",
+            # Metadado mascarando valor longo letra+digito.
+            f"token_version = {valor}",
+            f"secret_file = {valor}",
+            f"api_key_hint = {valor}",
+            f"password_hash = {valor}",
+            f"secret_data = {valor}",
+            f"key_data = {valor}",
+            f"private_key_data = {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:48]
+            )
+        for texto in [
+            "Authorization: Signed authentication",
+            "Authorization: X-Token authentication",
+            "Authorization: Secret authentication described",
+            "api_key = Deno.env.get('API_KEY')",
+            "api_key = Bun.env.API_KEY",
+            "api_key = import.meta.env.API_KEY",
+            "api_key = ENV.fetch('API_KEY')",
+            "api_key = System.getenv('API_KEY')",
+            "api_key = config.get('api_key')",
+            "api_key = settings.API_KEY",
+            "api_key = vault.get('api_key')",
+            "api_key = getSecret('api_key')",
+            "api_key = environ['API_KEY']",
+            "api_key \u2605 definida no cofre",
+            "token \u25cf rotacionado ontem",
+            f"seed = {valor}",
+            f"phrase = {valor}",
+            f"material = {valor}",
+            f"cache_key = {valor}",
+            f"sort_key = {valor}",
+            f"access_key_id = {valor}",
+            f"token_id = {valor}",
+            f"token_fingerprint = {valor}",
+            "token_version = v2026.01",
+            "secret_file = /run/secrets/db123",
+            "api_key_file = /etc/api123.key",
+            "password_hash = argon2id123",
+            "process.env.HOST || process.env.PORT"
+            ' || "localhost123"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:48],
+            )

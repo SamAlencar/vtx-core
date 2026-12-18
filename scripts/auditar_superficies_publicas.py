@@ -141,11 +141,12 @@ ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
     (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
-          |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
+          |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|]
+          |[\u00ab\u00bb\u2190-\u2bff\u2200-\u22ff])\s*
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:[ \t]*(?:\+|\|\||\.)?\s*
+      (?:[ \t]*\\?\s*(?:\+|\|\||\.)?\s*
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -163,7 +164,10 @@ _SEGMENTOS_SEGREDO = frozenset(
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
      "segredo", "segredos", "secreto", "secreta", "credenciais",
-     "autenticacao", "bearer", "basic", "auth"}
+     "autenticacao", "bearer", "basic", "auth",
+     # Assinatura/assertion e mnemonico sao a propria credencial
+     # (x-signature, hmac_signature, client_assertion; produtor).
+     "signature", "assinatura", "assertion", "mnemonic", "mnemonico"}
 )
 # ``key`` sozinho é genérico (primary_key de banco); só conta com
 # qualificador de credencial (api/access/encryption/signing/...).
@@ -179,7 +183,11 @@ _QUALIFICADORES_KEY = frozenset(
      # Assinatura/webhook/banco e a mesma credencial qualificada
      # (hmac_key, jwt_key, webhook_key, database_key; revisor 07:20).
      "hmac", "jwt", "webhook", "database", "db", "tenant", "customer",
-     "partner", "system", "server", "device", "project", "integration"}
+     "partner", "system", "server", "device", "project", "integration",
+     # Cofre/KMS/raiz/admin/backup e a mesma chave qualificada
+     # (vault_key, kms_key, root_key, backup_key; produtor).
+     "vault", "kms", "data", "dados", "root", "raiz", "admin", "user",
+     "usuario", "backup", "recovery", "recuperacao"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -292,6 +300,26 @@ _REFERENCIA_ENV = re.compile(
 _REFERENCIA_TEMPLATE = re.compile(
     r"^\$?\{\{\s*secrets\.[A-Z_][A-Z0-9_]*\s*\}\}$"
 )
+# Referencia por chamada/indice/atributo sem literal nao e o valor
+# (Deno.env.get("API_KEY"), Bun.env.API_KEY, import.meta.env.API_KEY,
+# System.getenv("API_KEY"), ENV.fetch("API_KEY"), config.get("api_key"),
+# settings.API_KEY, environ["API_KEY"], getSecret("api_key")): contar
+# sobrebloqueava config legitima. O argumento precisa parecer nome de
+# chave; decode("valor") com literal opaco nao mascara (produtor).
+_NOME_CHAVE_REF = (
+    r"(?:[A-Z][A-Z0-9_]{2,}"
+    r"|(?:[a-z0-9]+[_.-])*(?:api[_.-]?key|secret|token|password"
+    r"|senha|credential|auth)(?:[_.-][a-z0-9]+)*)"
+)
+_REFERENCIA_CHAMADA = re.compile(
+    r"^[A-Za-z_][A-Za-z0-9_.]*\([\"']" + _NOME_CHAVE_REF + r"[\"']?,?$"
+    r"|^[A-Za-z_][A-Za-z0-9_.]*\([\"']" + _NOME_CHAVE_REF + r"[\"']\)$"
+    r"|^[A-Za-z_][A-Za-z0-9_.]*\[[\"']" + _NOME_CHAVE_REF + r"[\"']\]$"
+    r"|^(?:[A-Za-z][A-Za-z0-9]*\.)+(?:[A-Z][A-Z0-9_]{2,}"
+    r"|[a-z][a-z0-9_]*"
+    r"(?:api_key|secret|token|password|senha|credential|auth)"
+    r"[a-z0-9_]*)$"
+)
 PROFUNDIDADE_MAXIMA = 3
 
 
@@ -321,7 +349,30 @@ def _chave_de_segredo(chave: str) -> bool:
     # Copula da prosa ("api_key e valor") nao e parte da chave.
     if segmentos and segmentos[-1] in {"\u00e9", "e", "eh", "is"}:
         segmentos = segmentos[:-1]
-    if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
+    if not segmentos:
+        return False
+    # Frase/seed/material e o proprio valor, nao metadado
+    # (seed_phrase, recovery_phrase, pass_phrase, private_seed,
+    # key_material, secret_material; produtor). Seed/frase/material
+    # sozinhos seguem genericos (prosa/contagem).
+    if segmentos[-1] in {"phrase", "frase"} and any(
+        seg in {"seed", "recovery", "recuperacao", "pass", "backup",
+                "mnemonic", "mnemonico"}
+        for seg in segmentos[:-1]
+    ):
+        return True
+    if "seed" in segmentos and any(
+        seg in {"private", "privada", "recovery", "recuperacao",
+                "backup", "master", "mnemonic", "mnemonico"}
+        for seg in segmentos
+    ):
+        return True
+    if segmentos[-1] == "material" and any(
+        seg in _SEGMENTOS_SEGREDO or seg == "key"
+        for seg in segmentos[:-1]
+    ):
+        return True
+    if segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
         return False
     if any(s in {"public", "publica", "publico"} for s in segmentos):
         return False
@@ -347,7 +398,10 @@ def _chave_de_segredo(chave: str) -> bool:
         seg in {"auth", "verification", "verificacao", "access",
                 "acesso", "mfa", "otp", "totp", "security", "seguranca",
                 "recovery", "recuperacao", "backup", "login", "pin",
-                "sms", "confirmation", "confirmacao", "reset"}
+                "sms", "confirmation", "confirmacao", "reset",
+                "activation", "ativacao", "license", "licenca",
+                "invite", "convite", "factor", "fator", "one", "2fa",
+                "time"}
         for seg in segmentos[:-1]
     ):
         return True
@@ -375,6 +429,8 @@ def _chave_metadado_de_segredo(chave: str) -> bool:
     if len(segmentos) < 2 or segmentos[-1] not in _SEGMENTOS_NAO_SEGREDO:
         return False
     anteriores = segmentos[:-1]
+    if anteriores == ["key"]:
+        return True
     return any(seg in _SEGMENTOS_SEGREDO for seg in anteriores) or any(
         anteriores[i + 1] == "key"
         and anteriores[i] in _QUALIFICADORES_KEY
@@ -404,6 +460,7 @@ def _valor_mascarado(limpo: str) -> bool:
         or _PLACEHOLDER_PREFIXO.match(baixo)
         or _PLACEHOLDER_INSTRUCAO.match(baixo)
         or _REFERENCIA_ENV.match(limpo)
+        or _REFERENCIA_CHAMADA.match(limpo)
         or _REFERENCIA.match(limpo)
         or (
             limpo.startswith("<")
@@ -584,7 +641,15 @@ def contar_padroes(texto: str) -> dict[str, int]:
         # com valor que parece credencial, para prosa não virar
         # achado (revisor).
         if (
-            separador.strip()
+            not (
+                len(separador.strip()) == 1
+                and (
+                    0x2190 <= ord(separador.strip()) <= 0x2BFF
+                    or 0x2200 <= ord(separador.strip()) <= 0x22FF
+                    or separador.strip() in "\u00ab\u00bb"
+                )
+            )
+            and separador.strip()
             not in ("|", ";", "-", "--", "<-", "\u2192", "\u21d2", "\u27f6",
                     "\u279c", "\u21a6", "\u2014", "\u2013", "\u2022",
                     "\u00b7", "\u25b8", "\u27f9", "\u2794", "\u27f8",
@@ -611,21 +676,24 @@ def contar_padroes(texto: str) -> dict[str, int]:
             texto,
         )
     ]
+    # Padrao literal como segundo argumento de leitura generica
+    # (getenv/environ.get/setenv/.get/.fetch/getSecret/config.get).
     atribuicoes += re.findall(
-        r"(?i)(?:getenv|environ\.get|environ\.setdefault|setenv"
-        r"|[A-Za-z_][A-Za-z0-9_]*\.(?:get|fetch))"
+        r"(?i)[A-Za-z_][A-Za-z0-9_.]*"
         r"\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
         r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
         texto,
     )
+    # Esquema generico: Authorization: <esquema> <valor> com valor
+    # que parece credencial e a mesma atribuicao qualquer que seja o
+    # nome do esquema (X-Token, Signed, Secret, futuro); esquema
+    # descrito em prosa (valor sem cara de credencial) nao conta.
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth2?|ssws"
-            r"|bot|client|digest|auth|ntlm|saml|jwt|private|basic"
-            r"|dpop|gnap|mac|hawk|negotiate|sharedkey)"
+            r"[A-Za-z][A-Za-z0-9_-]*"
             r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
             texto,
         )
@@ -636,59 +704,81 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
-            r"(?i)\bauthorization\s*:\s*(?:mac|hawk)\b[^\n]*?"
-            r"\bmac\s*=\s*\"?([^\"\s,]+)",
+            r"(?i)\bauthorization\s*:\s*"
+            r"(?:mac|hawk)\b[^\n]*?"
+            r"\b(?:mac|hash)\s*=\s*"
+            r"\"?([^\"\s,]+)",
             texto,
         )
         if _parece_credencial(valor)
     ]
-    # Cadeia de fallback de ambiente (env A || env B || "valor") e a
-    # mesma atribuicao: a referencia intermediaria nao mascara o
-    # literal final (revisor 07:20).
+    # Digest com parametros antes de response= (username=..., o
+    # generico acima so alcanca response= logo apos o esquema).
     atribuicoes += [
-        ((g1 or g2), valor)
-        for g1, g2, valor in re.findall(
-            r"(?i)(?:(?:process\.env|os\.environ)\."
-            r"([A-Za-z][A-Za-z0-9_.-]*)"
-            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
-            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
-            r"(?:\s*(?:\|\||\?\?|\bor\b)\s*"
-            r"(?:(?:process\.env|os\.environ)\.[A-Za-z][A-Za-z0-9_.-]*"
-            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
-            r"[A-Za-z][A-Za-z0-9_.-]*[\"']\s*\)))+"
-            r"\s*(?:\|\||\?\?|\bor\b)\s*"
-            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        ("authorization", valor)
+        for valor in re.findall(
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?,\s*"
+            r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
+        if _parece_credencial(valor)
     ]
-    # Padrao literal apos leitura de ambiente (getenv(...) or "valor",
-    # process.env.CHAVE ?? "valor") e parametro de query (?api_key=)
-    # sao a mesma atribuicao sem a forma chave=valor.
-    atribuicoes += [
-        (grupo1 or grupo2 or grupo3, valor)
-        for grupo1, grupo2, grupo3, valor in re.findall(
-            r"(?i)(?:(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
-            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-            r"|(?:process\.env|os\.environ)\.([A-Za-z][A-Za-z0-9_.-]*)"
-            r"|(?:process\.env|os\.environ)\[\s*[\"']"
-            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\])"
-            r"\s*(?:\|\||\?\?|\bor\b)\s*"
-            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
-            texto,
-        )
-    ]
-    atribuicoes += re.findall(
-        r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
-    )
-    # Fallback por indice/ternario e a mesma atribuicao
-    # (config['api_key'] or "valor", getenv(...) if x else "valor",
-    # System.getenv(...) ?: "valor"; revisor 06:50).
-    atribuicoes += re.findall(
-        r"(?i)\[\s*[\"']([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+    # Padrao literal apos leitura de referencia (getenv(...) or
+    # "valor", process.env.CHAVE ?? "valor", Deno.env.get("CHAVE") ??
+    # "valor", import.meta.env.CHAVE || "valor", config["api_key"] or
+    # "valor", cadeia env A || env B || "valor" pelo ultimo elo) e a
+    # mesma atribuicao: a referencia nao mascara o literal final, e o
+    # nome referenciado classifica (HOST/PORT nao contam; produtor).
+    _fallback_vistos = set()
+    for _m in re.finditer(
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+        r"|[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        r"([A-Za-z][A-Za-z0-9_.-]*))"
         r"\s*(?:\|\||\?\?|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
         texto,
+    ):
+        _nome = _m.group(1) or _m.group(2) or _m.group(3)
+        if _nome.lower().endswith(("_key", "-key", ".key")):
+            _nome = "api_key"
+        _fallback_vistos.add((_m.end(), _m.group(4)))
+        atribuicoes.append((_nome, _m.group(4)))
+    # Cadeia env A || env B || "valor": classifica pelo primeiro elo
+    # (o ultimo pode ser nome generico); mesmo literal final do
+    # generico acima nao duplica (produtor).
+    for _m in re.finditer(
+        r"(?i)(?:(?:process\.env|os\.environ)\."
+        r"([A-Za-z][A-Za-z0-9_.-]*)"
+        r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
+        r"(?:\s*(?:\|\||\?\?|\bor\b)\s*"
+        r"(?:(?:process\.env|os\.environ)\.[A-Za-z][A-Za-z0-9_.-]*"
+        r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+        r"[A-Za-z][A-Za-z0-9_.-]*[\"']\s*\)))+"
+        r"\s*(?:\|\||\?\?|\bor\b)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
+    ):
+        if (_m.end(), _m.group(3)) in _fallback_vistos and (
+            _chave_de_segredo(_m.group(1) or _m.group(2))
+        ):
+            # Generico ja contou pelo ultimo elo; so acrescenta se
+            # ele nao classificava (nome generico) e o primeiro sim.
+            _ultimo = [
+                nome
+                for nome, valor in atribuicoes
+                if valor == _m.group(3)
+            ]
+            if any(_chave_de_segredo(nome) for nome in _ultimo):
+                continue
+        atribuicoes.append((_m.group(1) or _m.group(2), _m.group(3)))
+    atribuicoes += re.findall(
+        r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
     )
+    # Fallback ternario e a mesma atribuicao
     atribuicoes += re.findall(
         r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
@@ -696,9 +786,16 @@ def contar_padroes(texto: str) -> dict[str, int]:
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
         texto,
     )
+    # Chave comecando por digito (2fa_code) nao casa a atribuicao
+    # comum, cuja chave comeca por letra para numero de linha nao
+    # engolir a chave seguinte (produtor).
+    atribuicoes += re.findall(
+        r"(?i)\b(\d+[a-z]+(?:[_-][a-z]+)+)\s*[:=]\s*(\S+)", texto
+    )
     # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05).
     atribuicoes += re.findall(
-        r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(?:''|\"\")\.join"
+        r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
+        r"(?:''|\"\"|'[^'\n]{0,3}'|\"[^\"\n]{0,3}\")\.join"
         r"\(\s*\[([^\]]*)\]\)",
         texto,
     )
@@ -723,7 +820,21 @@ def contar_padroes(texto: str) -> dict[str, int]:
                 and len(limpo) >= 12
                 and any(c.isdigit() for c in limpo)
                 and (
-                    any(c in "-_" for c in limpo)
+                    # Valor longo letra+digito sem separador tambem
+                    # tem cara de credencial (token_version/secret_
+                    # file com valor opaco); data/versao curta,
+                    # caminho sem digito e hash curto seguem livres.
+                    # Fingerprint/digest sao identificador publico:
+                    # fora desta regra nova (produtor).
+                    (
+                        len(limpo) >= 14
+                        and any(c.isalpha() for c in limpo)
+                        and "/" not in limpo
+                        and not chave.lower().endswith(
+                            ("fingerprint", "digest", "_id", "-id", ".id")
+                        )
+                    )
+                    or any(c in "-_" for c in limpo)
                     or (
                         any(c.isupper() for c in limpo)
                         and any(c.islower() for c in limpo)
