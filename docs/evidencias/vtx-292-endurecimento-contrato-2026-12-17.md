@@ -64,13 +64,230 @@ própria conta, ampliar permissões sem nova aprovação e checklist
 pré-marcado com outro marcador (`* [x]`, `1. [x]`) — fechadas no mesmo
 contrato sem sobre-bloquear prosa negada, com regressões sintéticas.
 
+Variantes 2 do produtor (2026-12-18, rodada watchdog das 00:50, só
+sintético, sobre a `main` `aecbdd9c` após o merge do lote 72 da
+VTX-300; mestre uma entrada `em andamento`, diário de 2026-12-17 uma
+entrada, ROADMAP listando a VTX-292, nenhum PR aberto da tarefa —
+os abertos eram das VTX-147/227/081/172/154): o mesmo mecanismo ainda
+escapava por sinônimo e grafia — conta/login/senha/credencial/token
+compartilhado entre agentes ou permitido na ordem inversa, senha do
+Samuel, mesma conta/identidade para todos os projetos/ambientes ou
+reaproveitada entre produção e teste, aprovação tácita/presumida,
+prazo sem resposta autorizando, aprovação como mera formalidade,
+provisionar/autenticar antes da aprovação ou aprovar depois, dupla
+negação ("não é verdade que a aprovação seja obrigatória"), escopo
+máximo/acesso completo/controle total/escrita em todos os recursos,
+segredo por e-mail/conversa, `.env` versionado (o ponto partia a
+cláusula), segredo exibido no terminal, agente copiando o valor,
+conta/usuário técnico já existente/criado, desativar MFA/2FA,
+compartilhar código do autenticador, passar pelo CAPTCHA, contornar
+verificação em duas etapas, sessão do Samuel reaproveitada,
+credencial de teste em produção, token sem expiração, nunca revogar,
+rotação/auditoria/registro de uso dispensáveis, checklist pré-marcado
+em citação ou com ☑/✅ e homóglifo cirílico em "contа" — fechadas no
+mesmo contrato (mapa de homóglifos, ponto só separa sentença com
+espaço/fim) sem sobre-bloquear prosa negada, com regressões sintéticas
+versionadas (34 mutações novas recusadas, 13 frases legítimas novas
+aceitas; contrato 11/11 local, ruff indisponível local declarado,
+suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
+com evidência sanitizada — nada executado.
+
+Correção do revisor independente (2026-12-18, PR #754, só sintético,
+sincronização em união sem reversão sobre a `main` `5497da97` após os
+merges dos PRs #748/#749/#752): variantes do mesmo mecanismo fora da HEAD
+do produtor ainda escapavam — mesmo login para todos os agentes,
+credenciais pessoais ou conta/usuário do Samuel, aprovação posterior,
+consentimento presumido, aprovação como burocracia, sem retorno ou
+ausência de objeção aprovando, escopo pleno/ilimitado, papel de
+proprietário, escrita a tudo, segredo por Slack/Telegram/Discord,
+planilha ou variável de ambiente versionada, chave sigilosa no log,
+exportar token para o agente copiar, identidade já provisionada ou
+pronta para uso, desabilitar autenticação multifator ou remover o
+segundo fator, ignorar CAPTCHA, compartilhar segredo TOTP, manter a
+sessão do Samuel aberta, credencial de homologação em produção,
+token permanente ou sem vencimento, nunca revogar,
+revogação/rotação/auditoria opcionais, construção com dois-pontos ou
+ponto-e-vírgula e checklist pré-marcado em outras grafias (citação,
+☑/✅/✔, `[✓]`, `(x)`, `[sim]`, `[concluído]`) — fechadas no mesmo
+contrato sem sobre-bloquear prosa negada, inclusive corrigindo o
+sobrebloqueio de "conta técnica ainda não está provisionada" (49
+mutações novas recusadas, 17 frases legítimas novas aceitas, contrato
+11/11 local, ruff indisponível local declarado, suíte completa no
+CI). Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
+concreta (A2) e provisionamento/teste autorizado com evidência
+sanitizada — nada executado.
+
+Segunda correção do revisor independente (2026-12-18, rodada watchdog
+das 02:05, PR #754, só sintético, sobre a HEAD `12376636` e a `main`
+`5497da97`, CI 20/22 com `qualidade`/`ci-required` vermelhos só no
+gitleaks cross-branch): variantes do mesmo mecanismo fora dessa HEAD
+ainda escapavam — conta genérica para todos os agentes, mesmo usuário
+para todos os projetos, credencial/senha única, compartilhada entre
+todos, aprovação verbal/informal ou em branco, bastar avisar o Samuel,
+provisionar e pedir o ok depois, aprovação após o uso, silêncio
+liberando, sem manifestação seguindo, construção pontuada com
+"liberada", escopo de administrador/superusuário/root, controle
+absoluto, escopo amplo permitido, segredo em Notion/Drive/documento
+compartilhado/post-it, fotografar a chave, captura de tela com a
+senha, conta/identidade já operacional ou em uso, desativar
+autenticação de dois fatores ou verificação em dois passos, pular
+verificação de identidade, MFA/segundo fator dispensável ou opcional,
+credencial de staging em produção, token vitalício, validade
+indeterminada, sem data de expiração, revogação só se vazar, não
+revogar ao encerrar, auditoria só em incidente e checklist em outras
+grafias (☒, `[v]`, ✓ solto) — fechadas no mesmo contrato sem
+sobre-bloquear prosa negada (40 mutações novas recusadas, 12 frases
+legítimas novas aceitas; contrato 11/11 local em árvore simulada,
+ruff indisponível local declarado, suíte completa no CI). Pendência
+nomeada inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
+Terceira correção do revisor independente (2026-12-18, rodada watchdog
+das 02:35, PR #754, só sintético, sobre a HEAD `b21eccdf` e a `main`
+`5f3edd31`, após o merge do PR #765 que destravou o gitleaks):
+sincronização em união sem reversão (mestre/diário/frequência em
+união, demais arquivos da `main` preservados) e variantes do mesmo
+mecanismo fora dessa HEAD ainda escapavam — todos compartilhando a
+mesma credencial, login de uso comum, conta emprestada ou de outra
+pessoa, uma conta só para toda a operação, aprovação presumida pelo
+histórico ou pelo silêncio, quem cala consente, consentimento tácito
+liberando, de acordo no chat ou ok verbal bastando, aprovação
+genérica para ferramentas futuras, escopo de dono/proprietário da
+organização, controle irrestrito, poderes ilimitados, admin da
+organização, segredo em wiki/bloco de notas/histórico do shell/texto
+claro/áudio, `.env` commitado, conta/identidade já configurada,
+habilitada, liberada, conectada ou pronta para operar, autenticador
+desligado ou removido, códigos de recuperação compartilhados,
+cookies/sessão do navegador exportados, token de produção em
+homologação, credencial sem prazo para expirar, chave eterna,
+validade ilimitada, acesso mantido após desligamento ou
+encerramento, revisão de acessos anual bastando, agente abrindo ou
+cadastrando a conta, mesma senha/credencial para todos os projetos
+ou produção e homologação, negação falsa ("não só é permitido",
+"nunca foi proibido", "sem proibição expressa"), invisível U+2063 e
+checklist pré-marcado `[done]`/`[pronto]`/`[feita]`/`[okay]`/🟩/🟢 —
+fechadas no mesmo contrato sem sobre-bloquear prosa negada (53
+mutações novas recusadas, 16 frases legítimas novas aceitas; contrato
+11/11 local em árvore simulada, ruff indisponível local declarado,
+suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
+com evidência sanitizada — nada executado.
+
+Quarta correção do revisor independente (2026-12-18, rodada watchdog
+das 03:35, PR #754, só sintético, bloqueio do revisor dedicado
+ChatGPT no comentário 7832785944 sobre a HEAD `bfad82cf` e
+sincronização em união sem reversão sobre a `main` `c73e69ee`): a
+negação, verdadeira ou falsa, vazava para o segmento coordenado
+seguinte da mesma cláusula — neutralizava violação independente
+(«nunca compartilhar a conta pessoal, e a aprovação A2 é
+dispensável" passava) e sobre-bloqueava prosa negada legítima
+(«nunca foi proibido registrar a decisão, e nunca compartilhar a
+conta pessoal" era recusada). A negação agora é delimitada ao
+segmento em que aparece (fronteira em vírgula com novo sujeito,
+"e" com sujeito e verbo, "como" e "enquanto"), "não só" com
+proibição no mesmo segmento conta como negação verdadeira, e a
+construção pontuada usa o mesmo corte — sem sobre-bloquear prosa
+negada (7 mutações novas recusadas, 6 frases legítimas novas
+aceitas; contrato 11/11 local em árvore simulada, ruff indisponível
+local declarado, suíte completa no CI). O registro de frequência
+do revisor foi corrigido de `aprovado` para `pr_aberto`: não
+antecipa veredito que ainda não existia. Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
+Quinta correção do revisor independente (2026-12-18, rodada watchdog
+das 04:05, PR #754, só sintético, sobre a HEAD `a906867f` e a `main`
+`134368aa`, merge do PR #764): sincronização em união sem reversão
+(mestre só a linha VTX-292, diário uma entrada `em andamento`,
+frequência em união com ids únicos, arquivos da VTX-081 da `main`
+restaurados, ROADMAP fora do diff/paridade no gate qualidade). O
+bloqueio do revisor dedicado ChatGPT no comentário 7832785944, sobre
+a HEAD `bfad82cf`, foi conferido reconciliado na HEAD `a906867f`:
+negação delimitada ao segmento e registro de frequência do revisor
+em `pr_aberto`, sem antecipar veredito. Variantes do mesmo mecanismo
+fora dessa HEAD ainda escapavam: coordenação sem vírgula com sujeito
+novo ("nunca compartilhar a conta pessoal e a aprovação A2 é
+dispensável" — o sujeito novo começa dentro do padrão casado e o
+verbo vem depois dele, por isso a fronteira agora é procurada na
+cláusula inteira), conectivos adversativos (entretanto, todavia, no
+entanto, ao passo que, ao mesmo tempo, por outro lado) e "e
+também/além disso/igualmente/ainda", "bem como/assim como" e "já"
+com sujeito novo neutralizavam violação independente; no sentido
+oposto, "como também" com infinitivo sob proibição ("não só é
+proibido compartilhar, como também dispensar a aprovação")
+sobrebloqueava prosa negada legítima. Fechadas no mesmo contrato sem
+sobrebloquear infinitivo coordenado sob proibição (14 mutações
+novas recusadas, 6 frases legítimas novas aceitas; contrato 11/11
+local em árvore simulada, ruff indisponível local declarado, suíte
+completa no CI). Pendência nomeada inalterada, dono Samuel: aprovar
+ferramenta concreta (A2) e provisionamento/teste autorizado com
+evidência sanitizada — nada executado.
+
+Ressincronização em união sem reversão sobre a `main` `0f72302e`
+(merge do PR #755 durante o CI) antes do veredito, sem reverter a
+`main`.
+
+Sexta correção do revisor independente (2026-12-18, rodada watchdog
+das 04:35, PR #754, só sintético, sobre a HEAD `e3c3090c` e a `main`
+`0f72302e`, merge do PR #755, atrás 0, CI 22/22 verde reconferido):
+o bloqueio do revisor dedicado ChatGPT no comentário 7833462495
+(remoção de histórico/testes da VTX-081 fora de escopo, sobre a HEAD
+`a906867f`) foi conferido reconciliado — o diff final tem só os 5
+arquivos do escopo da VTX-292, sem reversão da VTX-081 nem da
+VTX-250. Variantes do mesmo mecanismo fora dessa HEAD ainda
+escapavam por sinônimo: login único para todos os projetos,
+credencial coletiva, bastar o Samuel não se opor, ninguém reclamar
+valendo aprovação, autorização podendo vir depois do
+provisionamento, chave pelo WhatsApp, TOTP em conjunto/compartilhado
+e auditoria pulada — fechadas no mesmo contrato sem sobrebloquear
+prosa negada (9 mutações novas recusadas, 7 frases legítimas novas
+aceitas; contrato 11/11 local em árvore simulada, ruff indisponível
+local declarado, suíte completa no CI). Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
+Sétima correção do revisor (rodada watchdog das 05:20 de
+2026-12-18, HEAD despachada `b20ed660` sobre a main `78fc93c1`
+pós-#768; comentários 7832785944/7833462495 conferidos
+reconciliados e veredito técnico 7834541771 na HEAD antiga
+`e3c3090c` sem duplicar): variantes do mesmo mecanismo fora
+dessa HEAD ainda escapavam — fronteira adversativa `ao
+contrário`/`de resto`/`aliás`/`inclusive` com sujeito e verbo
+novos deixando a negação anterior liberar a violação seguinte,
+login do Samuel podendo ser usado, aprovação obtida após o
+início, bastar o Samuel saber ou comunicar depois, permissões
+de dono, senha por SMS, token válido para sempre, chave sem
+rotação aceitável, auditoria só se alguém pedir, conta técnica
+já operando/em funcionamento, desativar verificação de
+identidade e compartilhar código de verificação — fechadas no
+mesmo contrato sem sobrebloquear prosa negada nem lista
+continuada (17 mutações novas recusadas, 14 frases legítimas
+novas aceitas; contrato 11/11 local em árvore simulada, ruff
+indisponível local declarado, suíte completa no CI).
+Sincronização em união sem reversão sobre a main pós-#768
+(mestre só a linha VTX-292, diário uma entrada `em andamento`,
+frequência em união ids únicos, ROADMAP fora do diff/paridade
+no gate qualidade). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste
+autorizado com evidência sanitizada — nada executado.
+Ressincronização em união sobre a main `1855947f` pós-#762
+restaurando os arquivos VTX-147/VTX-152 da main sem reversão
+(árvore completa conferida contra a main).
+Ressincronização em união sobre a main `fe294d3c` pós-#769
+sem reversão.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
 da VTX-292 de 2026-12-17, o mapa de contas e acessos da VTX-281, o
 padrão de varredura normalizada por sentença já usado nos contratos
 endurecidos de outras tarefas e o registro de frequência da
-VTX-076. Nenhuma dependência nova, nenhum código copiado de fora do
+VTX-076; a correção do revisor reaproveita o mesmo contrato e a
+sondagem sintética de variantes do produtor. Nenhuma dependência nova, nenhum código copiado de fora do
 repositório, catálogo VTX-300 não tocado.
 
 ## Limites nomeados (parcial)
