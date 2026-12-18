@@ -156,10 +156,53 @@ PROMOVIDOS_LOTE65 = {
 }
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from validar_catalogo import validar, validar_documentos
+from validar_catalogo import (
+    contem_sensivel_recursivo,
+    validar,
+    validar_documentos,
+)
 
 
 class TestCatalogoCoringa(unittest.TestCase):
+    def test_contem_sensivel_recursivo_encerra_yaml_autorreferente(self):
+        # Equivalente sintético a um alias YAML que aponta para o próprio mapa.
+        ciclo = {}
+        ciclo["self"] = ciclo
+        self.assertFalse(contem_sensivel_recursivo(ciclo))
+
+        # O ramo repetido não pode mascarar texto sensível em outro campo.
+        ciclo["amostra"] = "ghp_" + ("A" * 24)
+        self.assertTrue(contem_sensivel_recursivo(ciclo))
+
+        lista = []
+        lista.append(lista)
+        self.assertFalse(contem_sensivel_recursivo(lista))
+
+        compartilhado = {"texto": "documentação sintética"}
+        arvore = [compartilhado, compartilhado]
+        self.assertFalse(contem_sensivel_recursivo(arvore))
+
+        # Tipos YAML reais: !!set vira set e !!binary vira bytes; nenhum
+        # dos dois pode esconder texto sensível da varredura.
+        amostra = "ghp_" + ("B" * 24)
+        self.assertTrue(contem_sensivel_recursivo({amostra}))
+        self.assertTrue(
+            contem_sensivel_recursivo(frozenset([amostra]))
+        )
+        self.assertTrue(
+            contem_sensivel_recursivo({"extra": amostra.encode()})
+        )
+        self.assertFalse(
+            contem_sensivel_recursivo({"extra": b"texto sintetico"})
+        )
+
+        # Aninhamento profundo sem ciclo não derruba com RecursionError
+        # nem mascara o conteúdo sensível no fundo.
+        fundo = amostra
+        for _ in range(3000):
+            fundo = [fundo]
+        self.assertTrue(contem_sensivel_recursivo(fundo))
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
