@@ -1352,6 +1352,19 @@ tarefas:
       pendência inalteradas: receitas VTX-078/079/080
       somente após a coleta da VTX-076, até 2027-01-13; só
       sintético.
+      Drenagem pós-gitleaks da revisão do PR #788 (PR #805
+      mesclado, main 0eee229e): sincronização em união sem
+      reversão, .gitleaksignore igual ao da main
+      (fingerprints obsoletos da branch fora, 2 da main
+      mantidos), sondagem sintética fechou PI com
+      return/reply/recipient e identificador
+      fb:profile_id/twitter:site:id/creator:id sem
+      sobrebloquear profile:first_name, Cache-Control,
+      Referrer-Policy nem twitter:card; regressões novas,
+      evidência com declaração de reuso e frequência em
+      união. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"

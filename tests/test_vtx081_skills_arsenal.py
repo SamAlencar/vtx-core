@@ -183,7 +183,12 @@ ainda separador restante entre tokens (``nome^image``,
 ``fb:pages``/``fb:admins``/``al:ios:app_store_id``, sem
 bloquear ``nome^descricao``, ``Content-Language``,
 ``X-UA-Compatible``, avaliação, patrocinador nem
-``twitter:card``.
+``twitter:card``. A drenagem pós-gitleaks (PR #805
+mesclado) fechou ainda instrução de processamento com
+``return``/``reply``/``recipient`` e identificador
+``fb:profile_id``/``twitter:site:id``/``creator:id``, sem
+bloquear ``profile:first_name``, ``Cache-Control``,
+``Referrer-Policy`` nem ``twitter:card``.
 """
 from __future__ import annotations
 
@@ -423,6 +428,8 @@ _LINK_REFERENCIA = re.compile(
 # e prefixo, ``http-equiv`` de política/origem restante, PI
 # com ``domain``/``site`` e afins, relação de tradução e
 # ``fb:pages``/``fb:admins``/``al:ios:app_store_id``.
+# A drenagem pós-gitleaks fecha PI ``return``/``reply``/
+# ``recipient`` e ``fb:profile_id``/``twitter:site:id``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -463,7 +470,7 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|[a-z]*schema)\s*="
+    r"\b(?:href|src|srcset|imagesrcset|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|destination|endpoint|resource|data|action|formaction|manifest|profile|icon|poster|cite|background|longdesc|codebase|archive|classid|code|usemap|dynsrc|lowsrc|ping|handler|object|pluginspage|pluginurl|attributionsrc|definitionurl|altimg|webhook|callback|redirect|catalog|stylesheet|host|origin|server|feed|service|remote|proxy|mirror|upstream|address|domain|site|portal|gateway|notify|issuer|audience|subscriber|return|reply|recipient|[a-z]*schema)\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop|rel|rev)\s*=\s*[\"']?[\s,;|/.+#~*=@%!?()\[\]{}\^&$]*(?:[a-z0-9:_.-]+[\s,;|/.+#~*=@%!?()\[\]{}\^&$]+)*"
     r"(?::?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+[a-z:_-]*"
@@ -472,7 +479,7 @@ _LINK_HTML = re.compile(
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
-    r"|seealso|isdefinedby|site|creator|package|domain|app_id|pages|admins|app_store_id)\b"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -495,7 +502,7 @@ _LINK_HTML = re.compile(
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
-    r"|seealso|isdefinedby|site|creator|package|domain|app_id|pages|admins|app_store_id)\b"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -517,7 +524,7 @@ _LINK_HTML = re.compile(
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
-    r"|seealso|isdefinedby|site|creator|package|domain|app_id|pages|admins|app_store_id)\b"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -538,7 +545,7 @@ _LINK_HTML = re.compile(
     r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series|media|screenshot|mainentity|subjectof|citation|isbasedon|archivedat|exampleofwork|workexample|mentions|parentitem|nextitem|previousitem|monetization|thumbnail|photo|encoding|partof|memberof|inalbum|webhook|callback|redirect|endpoint|destination|target|potentialaction|img|isrelatedto|issimilarto|additionaltype|parentorganization|suborganization|successorof|predecessorof|translationofwork|worktranslation)[a-z:_-]*"
     r"|:?(?:[a-z]+(?::|&#0*58;|&#x0*3a;|&colon;))+(?:[a-z]*homepage|page|about|coverage|depiction"
-    r"|seealso|isdefinedby|site|creator|package|domain|app_id|pages|admins|app_store_id)\b"
+    r"|seealso|isdefinedby|site:id|creator:id|site|creator|package|domain|app_id|pages|admins|app_store_id|profile_id)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -1504,6 +1511,12 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta name="fb:pages" content="123">',
             '<meta name="fb:admins" content="123">',
             '<meta property="al:ios:app_store_id" content="123">',
+            '<?qualquer return="../fora"?>',
+            '<?qualquer reply="../fora"?>',
+            '<?qualquer recipient="../fora"?>',
+            '<meta name="fb:profile_id" content="123">',
+            '<meta name="twitter:site:id" content="123">',
+            '<meta name="twitter:creator:id" content="123">',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)

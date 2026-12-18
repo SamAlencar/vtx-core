@@ -794,3 +794,47 @@ após a coleta da VTX-076, até 2027-01-13. Somente
 sintético; sem A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa. ROADMAP fora do diff,
 paridade pelo gate de qualidade.
+
+## Drenagem pós-gitleaks — revisor corretor
+
+Reconfirmação pela API: HEAD `8dc5d17f` sobre a main
+`26c864ac`, etiqueta `precisa do Samuel`, status
+`aguardando` preservado, 1 veredito anterior em HEAD
+superada e 1 review antiga reconciliados sem duplicar.
+O PR #805 mesclou o conserto do gitleaks cross-branch
+(main `0eee229e`, só os 2 fingerprints exatos dos falsos
+positivos sobre SHA público de commit). Sincronização em
+união sem reversão sobre essa main: `.gitleaksignore`
+igual ao da main (fingerprints obsoletos da branch fora,
+os 2 da main mantidos, sem afrouxar regra), evidência e
+`knowledge/INDEX.md` da main preservados, frequência em
+união ids únicos.
+
+Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético (cerca de 40 casos), reproduziu escapes e
+os fechou no mesmo validador fail-closed: instrução de
+processamento com `return`/`reply`/`recipient` e
+identificador `fb:profile_id`/`twitter:site:id`/
+`twitter:creator:id`, sem sobrebloquear
+`profile:first_name`, `Cache-Control`, `Referrer-Policy`
+(controles estabelecidos), `Content-Type` nem
+`twitter:card`. Regressões sintéticas novas (6
+recusadas; controles já existentes cobrem o
+não-sobreloqueio); sondagem direta do validador e
+`py_compile`/YAML/JSONL locais, ruff indisponível local
+declarado (lint no CI).
+
+Declaração de reuso desta drenagem: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml`,
+`.gitleaksignore` da main e
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema; nenhuma skill, script ou template novo, e a
+lacuna segue a pendência nomeada. Frequência deste
+revisor registrada em união, ids únicos. VTX-081
+permanece `aguardando`/parcial nomeada, etiqueta
+`precisa do Samuel`; receitas VTX-078/079/080 somente
+após a coleta da VTX-076, até 2027-01-13. Somente
+sintético; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa. ROADMAP fora do diff,
+paridade pelo gate de qualidade.
