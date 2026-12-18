@@ -235,11 +235,13 @@ aguardando revisão independente de outro revisor, sem toque neste
 PR.
 
 Sincronização em união sem reversão sobre a main atual
-`134368aadbb5f48c788e1dca3baee7e7f85a1935` (merge do PR #764):
+`0f72302e63d652527e9a1fc08fb3ffa131bbf3d2` (merges dos PRs
+#764 e #755; a main avançou durante o CI da sincronização
+anterior, que ficou 22/22 verde na HEAD `14aa7f1a`):
 mestre só a nota da VTX-097 sobre a main nova (nota da VTX-250 da
 main preservada), diário uma entrada `em andamento` da VTX-097 ao
 lado da entrada da VTX-250, frequência em união com ids únicos
-(incluindo registro deste revisor) e arquivos da main pós-#764 sem
+(incluindo registro deste revisor) e arquivos da main pós-#764/#755 sem
 reversão; ROADMAP fora do diff (status e dependência não mudam,
 paridade no gate qualidade). Aguardando CI integral verde na HEAD
 final exata, veredito citando a HEAD e merge com `merged=true`, sem

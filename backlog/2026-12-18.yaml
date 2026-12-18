@@ -426,10 +426,10 @@ tarefas:
       HEAD 3b1c3761 (CI 22/22 verde nessa HEAD, 0 comentários e
       0 reviews, etiqueta precisa do Samuel, sem veredito prévio
       para duplicar): sincronização em união sem reversão sobre
-      a main 134368aa (merge do PR #764; mestre só a nota da
+      a main 0f72302e (merges dos PRs #764 e #755; mestre só a nota da
       VTX-097 sobre a main nova, diário uma entrada em
       andamento, frequência em união com ids únicos e arquivos
-      da main pós-#764 sem reversão), aguardando CI integral
+      da main pós-#764/#755 sem reversão), aguardando CI integral
       verde na HEAD final exata, veredito citando a HEAD e merge
       com merged=true. Follow-up nomeado do vtx-acompanhamento
       PR #30 segue aguardando revisão independente de outro
