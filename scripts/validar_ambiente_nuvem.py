@@ -207,7 +207,9 @@ def _constante_invalida(_valor: str) -> object:
 
 def _ler_ambiente(caminho: Path) -> object:
     """Lê o arquivo com teto de tamanho e JSON estrito, sem ecoar nada."""
-    if not caminho.is_file():
+    # Link simbólico não é arquivo regular: o conteúdo validado pode
+    # divergir do arquivo que o provedor lê no repositório.
+    if caminho.is_symlink() or not caminho.is_file():
         raise OSError("não é arquivo regular")
     with caminho.open("rb") as arquivo:
         conteudo = arquivo.read(TAMANHO_MAXIMO_BYTES + 1)

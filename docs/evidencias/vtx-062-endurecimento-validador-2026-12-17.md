@@ -81,6 +81,16 @@ mesma; só a leitura e a validação ficaram fail-closed.
   ausência de todo segredo, e nada aqui prova o ambiente real do
   Cursor — essa é exatamente a pendência nomeada de Samuel.
 
+Correção do revisor independente (mesmo contrato, só sintético):
+variantes do mesmo mecanismo ainda escapavam — sinônimos de conclusão,
+MCP ativo/habilitado, segredo embutido aceitável, egress sem restrição,
+mesclar o próprio PR, commit direto e mudar visibilidade, negação em
+outra oração ("não é proibido:", "não há dúvida de que") suprimindo a
+cláusula, checklist pré-marcado indentado e link simbólico aceito como
+arquivo regular. Varredura ampliada sem sobrebloquear a prosa negada,
+checklist em qualquer marcador/indentação e leitura recusando link
+simbólico, com regressões no mesmo teste.
+
 Sem A2 executada, custo, conta, publicação, segredo, dado real ou
 pessoal nem mudança administrativa; só dado sintético. Produtor não
 revisa nem mescla o próprio PR.
