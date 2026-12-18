@@ -120,3 +120,81 @@ e ficam como follow-up nomeado se a superfície mudar.
 Sondagem local sintética e `py_compile` ok; Ruff
 indisponível no ambiente local, declarado — lint no CI.
 Parcial nomeada e pendência inalteradas.
+
+## Follow-up do produtor da rodada das 05:20
+
+Produtor da rodada watchdog das 05:20 de 2026-12-18, sobre a
+main `78fc93c01f72d161b3c360f7e704241ddb957d06` (merge do
+PR #768, posterior ao #767), sincronizado em união sobre
+a main `1855947f47317d4145220477b2f956ea22c420f8` (merge
+do PR #762) durante a produção, reavaliou o follow-up nomeado
+`cross-fade`/`element`/`paint` com identificador puro, só
+com dados sintéticos, contra o contrato dessa main:
+
+1. Identificador puro não busca destino externo e segue
+   permitido, sem sobrebloquear: `cross-fade` de gradientes,
+   `element(#exemplo)`, `-moz-element(#exemplo)`,
+   `paint(exemplo)`, `-webkit-canvas(exemplo)`, apresentação
+   SVG `fill="paint(exemplo)"`/`fill="element(#exemplo)"` e
+   SMIL com `values="paint(exemplo)"`. Identificador puro é
+   inválido em `cross-fade`; `element`/`paint` referenciam
+   elemento do documento ou worklet registrado por script,
+   que o contrato já bloqueia. `cross-fade(url(...))` já
+   falhava fechado.
+2. Variantes do mesmo mecanismo que passavam e foram
+   fechadas neste PR no mesmo validador fail-closed:
+   `attr()` tipado como destino (`attr(data-x url)`,
+   `attr(data-x type(<url>))`, `attr(data-x type(<image>))`)
+   em atributo `style`, em `<style>`, em apresentação SVG e
+   em valores SMIL, inclusive dentro de `cross-fade(...)` e
+   `paint(...)` e com comentário/escape entre os tokens
+   (`attr(data-x/**/url)`, `a/**/ttr(...)`, `\75rl`);
+   `target-counter`/`target-text`/`target-content` de
+   impressão com `attr(data-x)`; `expression()` e
+   `AlphaImageLoader(src=...)` legados em atributo e em
+   `<style>`; atributo `resource` (XForms) e
+   `backgroundImage` (SMIL), inclusive SMIL mirando os dois
+   em `attributeName`; e DTD/entidade/notação externa
+   ancorada (`DOCTYPE`/`ENTITY`/`NOTATION` com
+   `SYSTEM`/`PUBLIC` no início, após `>` ou em subconjunto
+   interno), que um parser XML buscaria.
+3. Controles legítimos preservados: `content:attr(title)`,
+   `attr(data-x)` como texto e com reserva entre aspas,
+   citação de `attr(data-x url)`/`expression(...)`/doctype
+   externo em `title`/`data-` e em código inline,
+   `data-resource`, `title="resource=exemplo"`,
+   `<!DOCTYPE html>` sem identificador externo, entidade
+   interna sem `SYSTEM`, meta `default-style` e referência
+   `itemid`/`vocab` sem busca.
+
+Regressões sintéticas dos itens fechados e dos controles
+foram acrescentadas ao mesmo contrato. Contrato 8/8 local
+em árvore simulada com os arquivos reais da main (receitas,
+índice, backlog mestre/diário e arquivos ligados pelas
+receitas; scripts citados como presença); Ruff indisponível
+no ambiente local do produtor, declarado — o lint e a
+suíte completa rodam no CI na HEAD exata. Não rodaram
+localmente: Ruff, suíte completa do repositório e gerador
+do ROADMAP (status, título e entregável inalterados, sem
+edição manual; paridade pelo gate de qualidade do CI).
+
+Reconciliação e reuso: VTX-081 permanece
+`aguardando`/parcial nomeada, etiqueta `precisa do Samuel`;
+mestre e diário de 2026-12-18 reconciliados com uma entrada
+`aguardando`, sem apagar histórico. Pendência intacta:
+receitas das VTX-078, VTX-079 e VTX-080 somente depois da
+coleta da VTX-076, até 2027-01-13; VTX-077 cancelada não
+gera receita. Foram consultados/reaproveitados
+`tests/test_vtx081_skills_arsenal.py`,
+`docs/evidencias/vtx-081-followup-superficies-2026-12-18.md`,
+`skills/README.md` e as quatro receitas, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml`, `backlog/2026-12-17.yaml`,
+`scripts/arsenal/INVENTARIO.md`, os documentos ligados pelas
+receitas e `registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema. Nenhuma skill, script ou template novo foi criado;
+a lacuna registrada é a pendência das receitas
+VTX-078/079/080. Frequência de acesso do produtor
+registrada em `registro/frequencia-acesso/2026-12.jsonl`.
+Somente dados sintéticos; sem custo, publicação externa,
+segredos, dados reais/pessoais ou mudanças administrativas.
+Produtor não revisa nem mescla o próprio PR.

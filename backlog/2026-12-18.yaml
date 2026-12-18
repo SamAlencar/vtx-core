@@ -381,6 +381,20 @@ tarefas:
       VTX-078/079/080 somente após coleta VTX-076, até
       2027-01-13. Sem custo, publicação externa, segredos, dados
       reais/pessoais ou mudança administrativa; só sintético.
+      Follow-up do produtor da rodada das 05:20 sobre a main
+      78fc93c0, sincronizado em união sobre a main 1855947f
+      (merge do PR #762) durante a produção:
+      cross-fade/element/paint com identificador puro sem
+      destino externo e sem sobrebloqueio; variantes do
+      mesmo mecanismo fechadas no mesmo validador (attr()
+      tipado inclusive em cross-fade/paint,
+      target-counter/text/content, expression()/
+      AlphaImageLoader() legados, resource/backgroundImage
+      e SMIL mirando os dois, DTD/entidade/notação externa
+      ancorada), regressões sintéticas e controles de
+      citação. Contrato 8/8 local em árvore simulada, ruff
+      indisponível local declarado. Parcial nomeada e
+      pendência inalteradas; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
