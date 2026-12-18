@@ -9,7 +9,7 @@ aceite completo sem essa evidência.
 
 import re
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,9 +57,7 @@ def validar_atos(atos, produtor):
         except ValueError as erro:
             raise ValueError("quando não é instante ISO 8601") from erro
         deslocamento = instante.utcoffset()
-        if instante.tzinfo is None or deslocamento != timezone.utc.utcoffset(
-            instante
-        ):
+        if instante.tzinfo is None or deslocamento != UTC.utcoffset(instante):
             raise ValueError("quando precisa estar em UTC")
         instantes.append(instante)
     if instantes != sorted(instantes):
