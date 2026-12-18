@@ -59,3 +59,16 @@ ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:gen
 # regra generic-api-key, commit 55ae7bc5. O teste atual monta os
 # valores em tempo de execucao; fingerprint exato, sem afrouxar regra
 # alguma e sem gitleaks:allow.
+
+# Falso positivo do PR #759 (VTX-187), commit eb74496f: o SHA publico
+# da main (merge do PR #752) citado apos a palavra API na evidencia;
+# regra generic-api-key. Nao e segredo: e o hash de um commit publico.
+# O gitleaks varre todas as refs e derrubava o gate qualidade de todos
+# os PRs abertos. Fingerprint exato, sem afrouxar regra alguma.
+eb74496faf9a29fa5eef9958065823fe25524d2e:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:485
+# Falso positivo do PR #759 (VTX-187), commit 5574bcf3 do revisor:
+# valor sintetico de teste apos palavra de credencial em mutacao do
+# contrato do manifesto; regra generic-api-key. O mesmo valor ja esta
+# na main sob outro prefixo. Fingerprint exato, sem afrouxar regra
+# alguma; a fonte do PR dono deve montar o valor em tempo de execucao.
+5574bcf31cfefe656332dfc610b5efe36fa275d2:tests/test_vtx187_migracao.py:generic-api-key:481

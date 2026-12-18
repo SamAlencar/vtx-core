@@ -143,3 +143,46 @@ Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
 real e decisão continuar/pivotar. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa; só sintético.
+
+## Revisão corretora de continuação do PR #757 (2026-12-18)
+
+Revisor corretor independente na HEAD
+`ba88924fe6c4ba002a1f9c14981ba055979c6c0d` sobre a main `5497da97`:
+0 comentários e 0 reviews prévios (sem veredito para duplicar),
+diff só nos 5 arquivos do escopo, parcial nomeada `em andamento`
+preservada e CI 20/22 nessa HEAD, vermelho só
+`qualidade`/`ci-required` no gitleaks cross-branch já destravado
+na main pelo PR #765 (fingerprints exatos, sem afrouxar regra).
+
+O follow-up nomeado do `vtx-acompanhamento` PR #29 já foi revisado
+e mesclado por revisor independente: HEAD final
+`1a20a97726955a6062b4344af249a52dfd903a5c`, CI integral 2/2 verde
+nessa HEAD exata (`Cloudflare Pages` +
+`preview-and-generator-tests`), merge
+`5f432bea4e5b8d9067b5b605eae1eb52b10d58f9`, `merged=true`
+confirmado. Além das variantes do follow-up (operador bullet,
+vírgula ideográfica/fullwidth, elipse, contato
+`{at}`/`<at>`/`[a t]`/`℀` de rótulo único e small caps duplicando
+apelido), o revisor do PR #29 fechou variantes adicionais do mesmo
+mecanismo só com sintético: domínio com vírgula árabe (U+060C),
+baixa (U+201A), armênia (U+055D), invertida (U+2E41/U+2E32) e
+ponto acima (U+02D9) entre letras; contato ofuscado `at`/`a t`/
+`-at-`/`_at_`/`℁` (U+2101) e `[at]` em colchetes `【】`/`⟦⟧`/`«»`/
+`‹›` de rótulo único; e apelido em small caps X (U+AB53)
+duplicando o comum — sem sobrebloquear vírgula espaçada
+(`Aurora, Sul`), apelido com versão nem `Projeto Arroba`.
+
+Este PR sincronizado em união sem reversão sobre a main
+`e5f643527dd86a111e8278536b5b535461825deb` (merges dos PRs #765,
+#758, #759 e #760): mestre, diário, INDEX e frequência em união
+(292 registros, ids únicos), sem reverter VTX-162,
+VTX-187 nem VTX-302; ROADMAP fora do diff (status e dependência
+não mudam, paridade no gate qualidade). Reuso: mesmo gerador do
+`vtx-acompanhamento`, fixture sintética, biblioteca canônica
+`backlog_lib`, evidência/INDEX e workflows existentes; nenhum
+serviço, dependência ou dado novo. Ruff indisponível local
+declarado; o CI integral na HEAD final exata é a evidência.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente ou repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético.
