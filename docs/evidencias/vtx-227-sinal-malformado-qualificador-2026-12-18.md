@@ -707,3 +707,35 @@ mesmos arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
 evidência e o registro de frequência), úteis, mais o
 `.gitleaksignore` em união das frentes vizinhas; nenhuma lacuna
 nova de reuso.
+
+## Revisão independente — watchdog 22:50 (PR #763)
+
+HEAD despachada `5cca21a5c2f417cf54518298d214c3256f0ae086` sobre a
+main `3ce1e336ea1632ac2171c4630b5c12f37f98538b` pós-#811 (atrás 0),
+CI 22/22 verde nessa HEAD, etiqueta `precisa do Samuel`, 10
+comentários e 0 reviews reconciliados sem duplicar (nenhum veredito
+nesta HEAD). Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético: valores de bloqueio em formato de veredito e em
+prosa com separador fraco seguiram bloqueando sem sobrebloquear
+prosa legítima, mas etiqueta semanticamente idêntica com preposição
+variante ou omitida (`precisa de Samuel`, `precisa Samuel`),
+advérbio ou título interposto (`precisa muito do Samuel`,
+`precisa do sr Samuel`), `needs Samuel` e omissão de letra
+(`precsa`, `Samul`) dispensava o aval delegado. Correção no mesmo
+portão fail-closed: o padrão da etiqueta aceita essas variantes,
+espelhado na negação, sem sobrebloquear etiqueta distinta
+(diminutivo, outro nome, advérbio) nem negação. Regressão sintética
+nova `test_revisao_763_watchdog_2250_etiqueta_preposicao_e_interposto`
+(11 etiquetas que exigem o aval e 7 distintas/negadas), verde
+localmente em árvore simulada junto das regressões 21:35/22:20;
+ruff indisponível local declarado, lint e CI integral na HEAD
+final exata. Mestre só a nota da VTX-227, diário uma entrada
+`em andamento`, frequência em união com ids únicos, ROADMAP fora
+do diff/paridade no gate qualidade. Parcial nomeada preservada;
+pendência de Samuel inalterada (identidade distinta do revisor e
+trava administrativa, A2 não executada). Declaração de reuso:
+mesmos arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
+`tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.

@@ -2307,5 +2307,54 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertTrue((d / "merged").exists())
 
 
+    def test_revisao_763_watchdog_2250_etiqueta_preposicao_e_interposto(self) -> None:
+        # Revisao watchdog 22:50: etiqueta semanticamente identica
+        # com preposicao variante/omitida, adverbio ou titulo
+        # interposto, "needs Samuel" e omissao de letra dispensava
+        # o aval delegado. Fecha no mesmo portao fail-closed,
+        # espelhado na negacao, sem sobrebloquear etiqueta distinta.
+        for etiqueta in (
+            "precisa de Samuel",
+            "precisa Samuel",
+            "precisa muito do Samuel",
+            "precisa urgentemente do Samuel",
+            "precisa ja do Samuel",
+            "precisa do sr Samuel",
+            "precisa de senhor Samuel",
+            "needs Samuel",
+            "need Samuel",
+            "precsa do Samuel",
+            "precisa do Samul",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa de Samuel",
+            "n\u00e3o precisa muito do Samuel",
+            "precisa de Samuelzinho",
+            "precisa muito do Samuelzinho",
+            "needs Samuelzinho",
+            "precisa de Maria",
+            "precisamente do Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

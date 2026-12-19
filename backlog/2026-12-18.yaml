@@ -257,6 +257,15 @@ tarefas:
       repetidas, com regressão nova, sem sobrebloquear etiqueta
       distinta nem negação; parcial nomeada preservada, pendência
       do Samuel (A2/identidade) inalterada.
+      Revisão watchdog 22:50 do PR #763 sobre a main pós-#811
+      (atrás 0, CI 22/22 verde na HEAD despachada): sondagem só
+      com sintético reproduziu dispensa do aval com etiqueta de
+      preposição variante/omitida, advérbio/título interposto,
+      needs Samuel e omissão de letra; padrão da etiqueta
+      ampliado fail-closed, espelhado na negação, com regressão
+      nova, sem sobrebloquear distinta nem negação; parcial
+      nomeada preservada, pendência do Samuel (A2/identidade)
+      inalterada.
 
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
