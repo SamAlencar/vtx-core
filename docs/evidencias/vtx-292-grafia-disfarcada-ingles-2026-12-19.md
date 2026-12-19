@@ -643,3 +643,45 @@ provisionamento e teste reais pelo responsável autorizado com
 evidência sanitizada. Sem custo, publicação, segredo, dado
 real ou pessoal ou mudança administrativa neste PR; só
 sintético.
+
+## Revisão watchdog 11:35 (drenagem 1 PR por vez)
+
+Revisor corretor independente, watchdog 2026-12-19 11:35
+America/Sao_Paulo, primeiro da drenagem da transição da regra de
+Samuel das 11:00 (1 PR por vez; depois #836 e #837, sem PR novo
+ao mesclar). HEAD despachada
+`3f49cffeb59c6a565c1640e4fe8f9eefabb98796` reconfirmada pela API
+aberta, atrás 0 da main `8c8207fe115458ba42d0ba9e4339e82f6dc088e4`
+(merge do #830), etiqueta `precisa do Samuel`, 1 comentário de
+coordenação já reconciliado, nenhum veredito válido na HEAD atual,
+CI sem vermelho com `unittest` em execução; revisor anterior
+cancelado sem veredito ou merge, sem duplicar.
+
+Achados bloqueantes corrigidos no mesmo PR: o campo
+`decisoes_a2: [A2-2026-013]` da VTX-292, presente na main
+pós-#830, tinha sido removido na HEAD despachada e foi restaurado
+em união sem reversão; a entrada duplicada do `knowledge/INDEX.md`
+(mesmo título e link da linha já existente) foi substituída pela
+entrada desta evidência. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes restantes ligados
+aos dois GitHub Apps por papel: um app para os dois papéis sem
+dizer compartilhado, instalação em todos os repositórios ou
+liberada na organização, token de instalação eterno e chave única
+compartilhada sem nomear papel. Fechados no mesmo contrato
+fail-closed, sem sobre-bloquear prosa negada ou futura (regressão
+nova `test_revisao_821_watchdog_1135_variantes_restantes`: 11
+mutações recusadas, 14 controles aceitos; regressão nova e
+`test_sem_clausula_contraditoria_no_guia` verdes local,
+`py_compile`/YAML/JSONL ok, ruff indisponível local declarado,
+lint no CI obrigatório na HEAD final exata). Declaração de reuso
+desta revisão: skill `github_official_change`, conector
+`custom.github-vtx`, mesmo contrato, documento e evidência acima,
+mestre, diário, INDEX e ROADMAP para reconciliação e registro de
+frequência em união; nenhum validador, script, template ou skill
+novo. Parcial nomeada preservada, etiqueta mantida; pendência
+nomeada inalterada, dono Samuel: criar os dois GitHub Apps e
+guardar as chaves conforme o registro da decisão A2-2026-013 já
+mesclado no PR #830, e, depois, provisionamento e teste reais
+pelo responsável autorizado com evidência sanitizada. Sem custo,
+publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.

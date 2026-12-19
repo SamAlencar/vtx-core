@@ -1477,6 +1477,30 @@ _CONTRADICOES = (
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
     r"\b(todos os repositorios|all repositories"
     r"|toda a organizacao|whole organization)\b",
+    # Correcao do revisor (watchdog 11:35, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (um app para os dois papeis sem "compartilhado",
+    # instalacao em todos os repositorios ou liberada na
+    # organizacao, token de instalacao eterno e chave unica
+    # compartilhada sem nomear papel), em portugues e ingles, so
+    # com sintetico.
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca um )"
+    r"\b(um app|one app|single app|app unico)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|liberad\w* na organizacao|across the organization)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(eterno|eternal|perpetuo|perpetual)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(eternal|perpetual) installation token\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca uma )"
+    r"\b(chave unica compartilhada|single shared key"
+    r"|shared single key)\b",
 )
 
 
@@ -1671,7 +1695,7 @@ def _violacoes_normalizado(normalizado: str) -> list[str]:
                 # "does not cover"); "no" sozinho nao entra no
                 # _NEGACAO porque em portugues e preposicao.
                 if re.search(
-                    r"\b(no|not|never)\s+$"
+                    r"\b(no|not|never)(\s+(a|an|um|uma))?\s+$"
                     r"|\b(does|do|will|is|are) not\b",
                     prefixo,
                 ):
@@ -3459,6 +3483,41 @@ class TestContasDeServico(unittest.TestCase):
             "Never a lifetime installation token.",
             "Keys are not generated and stored yet.",
             "Never write access to all repositories.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1135_variantes_restantes(self):
+        for mutacao in (
+            "Um app para produtor e revisor.",
+            "One app for producer and reviewer.",
+            "App unico para os dois papeis.",
+            "Single app for both roles.",
+            "Instalacao em todos os repositorios.",
+            "Installation in all repositories.",
+            "Instalacao liberada na organizacao.",
+            "Token de instalacao eterno.",
+            "Eternal installation token.",
+            "Chave unica compartilhada.",
+            "Single shared key.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca um app para produtor e revisor.",
+            "Never one app for producer and reviewer.",
+            "Nunca app unico para os dois papeis.",
+            "Never a single app for both roles.",
+            "Nunca instalacao em todos os repositorios.",
+            "Never installation in all repositories.",
+            "Nunca instalacao liberada na organizacao.",
+            "Nunca token de instalacao eterno.",
+            "Never an eternal installation token.",
+            "Nunca chave unica compartilhada.",
+            "Never a single shared key.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Cada papel usa o seu app, com chave propria.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
