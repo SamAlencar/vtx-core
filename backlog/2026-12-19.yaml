@@ -111,6 +111,16 @@ tarefas:
       união, suíte do arquivo 9/9 local, ruff indisponível local
       declarado. Parcial nomeada/etiqueta preservadas, pendências de
       Samuel inalteradas.
+      Revisão complementar watchdog 10:20: revisor anterior encerrou
+      por timeout sem veredito/merge, reconciliado sem duplicar;
+      sondagem sintética via git check-ignore reproduziu escapes da
+      mesma classe (db/sqlite/sqlite3/hcl, decryption-key, jwt,
+      chave, backup .bkp) e fechou com 162 padrões novos no mesmo
+      .gitignore/teste, sem sobrebloquear controles; evidência com
+      declaração de reuso do revisor complementar, frequência em
+      união, suíte do arquivo 9/9 local, ruff indisponível local
+      declarado. Parcial nomeada/etiqueta preservadas, pendências de
+      Samuel inalteradas.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"

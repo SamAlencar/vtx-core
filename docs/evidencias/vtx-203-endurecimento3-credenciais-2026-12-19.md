@@ -126,6 +126,33 @@ formato de evidência das parciais anteriores; lacuna buscada e não
 encontrada: validador genérico de `.gitignore` reutilizável entre
 esqueletos, como já declarado pelo produtor.
 
+## Revisão independente complementar (watchdog 10:20 de 2026-12-19)
+
+Revisor anterior encerrou por timeout após corrigir e sincronizar em
+união pós-#833, sem veredito nem merge; reconciliado sem duplicar
+(HEAD despachada reconfirmada, 0 comentários/reviews, CI integral
+verde, main sem avanço). Sondagem limitada de variantes da mesma
+classe, só com nomes sintéticos via `git check-ignore` sobre o archive
+da HEAD despachada, reproduziu escapes livres e fechou no mesmo
+`.gitignore`/teste, sem mecanismo novo: mesma classe em
+`.db`/`.sqlite`/`.sqlite3`/`.hcl`, `decryption-key`, `jwt` e `chave`
+nas extensões já cobertas e backup `.bkp` (`password.db`,
+`secrets.sqlite`, `credentials.hcl`, `auth.json.bkp`, `chave.json`,
+`jwt.txt`, `decryption-key.json`). São 162 padrões novos com classes
+de caixa. Controles livres depois: `.env.example`,
+`gradle.properties`, `firebase.json`, `data.db`, `app.sqlite`,
+`config.hcl`, `chave.ts`, `jwt.ts`, `token.ts`, `auth.ts`,
+`app.json`, `eas.json`, `package.json` e `README.md`. Suíte do
+arquivo 9/9 local no archive da HEAD após a correção, validadores de
+backlog e INDEX ok, YAML/JSONL ok, ruff indisponível local declarado,
+lint e suíte integrais no CI na HEAD final exata. Declaração de reuso
+do revisor complementar: reaproveitados o `.gitignore`, o teste de
+contrato e o formato de evidência deste PR e a skill
+`github_official_change` e o conector `custom.github-vtx` locais;
+lacuna buscada e não encontrada: validador genérico de `.gitignore`
+reutilizável entre esqueletos, como já declarado. Parcial
+nomeada/etiqueta preservadas; pendências de Samuel inalteradas.
+
 ## Restante nomeado (inalterado)
 
 - Demanda real de cliente de app (Samuel/comercial): sem ela o
