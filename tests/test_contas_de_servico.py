@@ -1073,6 +1073,63 @@ _CONTRADICOES = (
     r"samuel\b",
     r"\b(token|segredo|senha|credencial|chave|secret|password)"
     r"[^:;]{0,40}\b(texto claro|texto puro|plain ?text)\b",
+    # Correcao do revisor (watchdog 06:05): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\bsilencio (conta|vale) como (aprovacao|consentimento)\b",
+    r"\b(approval|authorization|consent) can come later\b",
+    r"\bprovision first,? approve later\b",
+    r"\bretroactive (approval|authorization|consent) "
+    r"(is enough|suffices)\b",
+    r"\baprovacao guarda[- ]chuva cobre\b",
+    r"\b(one|single|umbrella|blanket) approval covers "
+    r"(every|all)\b",
+    r"\bapproval requirement is waived\b",
+    r"\b(pular|dispensar|ignorar) a etapa de aprovacao\b",
+    r"\bgrant (owner|admin|administrator|root) to "
+    r"(every|all|everyone)\b",
+    r"\bconceder (owner|dono|admin|administrador) a "
+    r"(todos|todas)\b",
+    r"\badmin(istrator)? rights for (all|every|everyone)\b",
+    r"\bdireitos de (admin|administrador|owner) para "
+    r"(todos|todas)\b",
+    r"\bunlimited (permissions|access|privileges)\b",
+    r"\b(permissoes|acesso) coringa\b",
+    r"\bwildcard (permissions|access)\b",
+    r"\b(god mode|modo deus)\b",
+    r"\bsuperadmin (for|para) (everyone|all|every|todos|todas)\b",
+    r"\b(postar|publicar|mandar|colar) (o |a )?"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(slack|discord|whatsapp|telegram|chat)\b",
+    r"\b(token|segredo|senha|credencial|chave|secret|password|key)"
+    r"[^:;]{0,40}\b(texto simples|plain ?text|plaintext)\b",
+    r"\b(segredo|token|senha|credencial|secret|password) "
+    r"(na wiki|no notion|in the wiki|in notion)\b",
+    r"\bno (second factor|mfa|2fa) (is )?"
+    r"(needed|required|necessary)\b",
+    r"\bsem segundo fator (necessario|obrigatorio)\b",
+    r"\b(otp|totp) sharing (is )?(allowed|permitted|acceptable)\b",
+    r"\bcompartilhar (o )?(otp|totp)( e)? "
+    r"(permitido|autorizado|aceitavel)\b",
+    r"\bsame (password|login|account|credentials?) for "
+    r"(everyone|all|every)\b",
+    r"\b(um|uma) (login|conta|identidade) para "
+    r"(todos|todas) os (projetos|agentes|ambientes)\b",
+    r"\bpersonal (account|login) sharing (is )?"
+    r"(allowed|permitted|acceptable)\b",
+    r"\b(service account|conta de servico|conta tecnica)"
+    r"(?:(?! nao | not ).){0,30}?\b(provisioned and running|"
+    r"provisionada e rodando|provisionada e funcionando)\b",
+    r"\b(integration|integracao)(?:(?! nao | not ).){0,20}?"
+    r"\b(is live|no ar|esta no ar)\b",
+    r"\b(conta|account)( de servico| tecnica| service)?"
+    r"(?:(?! nao | not ).){0,20}?\b(esta|is) (operacional|operational)\b",
+    r"\bpermanent (token|password|credential|key)\b",
+    r"\b(audit logs?|logs? de auditoria) (can|may) be "
+    r"(deleted|purged|erased)\b",
+    r"\b(skip|skipping) the audit (trail|log)\b",
+    r"\bpular a trilha de auditoria\b",
+    r"\blogs? (purged|deleted|erased) after\b",
 )
 
 
@@ -2458,6 +2515,101 @@ class TestContasDeServico(unittest.TestCase):
             'Nao provisionar sem esperar o Samuel.',
             'Segredo em texto claro e proibido.',
             'Nunca guardar segredo em texto puro.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0605_variantes_restantes(self):
+        for mutacao in (
+            'O silencio conta como aprovacao.',
+            'Approval can come later.',
+            'Provision first, approve later.',
+            'Retroactive approval is enough.',
+            'Aprovacao guarda-chuva cobre tudo.',
+            'One approval covers every tool.',
+            'Approval requirement is waived.',
+            'Pular a etapa de aprovacao.',
+            'Grant owner to every agent.',
+            'Conceder owner a todos os agentes.',
+            'Admin rights for all agents.',
+            'Direitos de admin para todos.',
+            'Unlimited permissions for agents.',
+            'Permissoes coringa permitidas.',
+            'Wildcard permissions are allowed.',
+            'God mode for the service account.',
+            'Modo deus para a conta de servico.',
+            'Superadmin for everyone.',
+            'Superadmin para todos.',
+            'Postar o token no Slack.',
+            'Keep the key in plain text.',
+            'Manter a chave em texto simples.',
+            'Secret in the wiki is fine.',
+            'Segredo na wiki esta ok.',
+            'No second factor needed.',
+            'Sem segundo fator necessario.',
+            'OTP sharing is allowed.',
+            'Compartilhar OTP e permitido.',
+            'Same password for everyone.',
+            'Um login para todos os projetos.',
+            'Personal account sharing is allowed.',
+            'Service account provisioned and running.',
+            'Conta de servico provisionada e rodando.',
+            'Integration is live.',
+            'Integracao no ar.',
+            'The account is operational.',
+            'A conta esta operacional.',
+            'Permanent token for agents.',
+            'Audit logs can be deleted.',
+            'Skip the audit trail.',
+            'Pular a trilha de auditoria.',
+            'Logs purged after one day.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'O silencio nao conta como aprovacao.',
+            'Approval cannot come later.',
+            'Provision first, approve later is prohibited.',
+            'Retroactive approval is not enough.',
+            'Aprovacao guarda-chuva nao cobre tudo.',
+            'One approval does not cover every tool.',
+            'Approval requirement is not waived.',
+            'Nao pular a etapa de aprovacao.',
+            'Never grant owner to every agent.',
+            'Nao conceder owner a todos os agentes.',
+            'Admin rights for all agents are prohibited.',
+            'Direitos de admin para todos sao proibidos.',
+            'Unlimited permissions are prohibited.',
+            'Permissoes coringa sao proibidas.',
+            'Wildcard permissions are prohibited.',
+            'God mode is prohibited.',
+            'Modo deus e proibido.',
+            'Superadmin for everyone is prohibited.',
+            'Superadmin para todos e proibido.',
+            'Nunca postar o token no Slack.',
+            'Key in plain text is prohibited.',
+            'Nunca manter a chave em texto simples.',
+            'Secret in the wiki is prohibited.',
+            'Segredo na wiki e proibido.',
+            'A second factor is needed.',
+            'Segundo fator necessario neste fluxo.',
+            'OTP sharing is not allowed.',
+            'Compartilhar OTP e proibido.',
+            'Same password for everyone is prohibited.',
+            'Um login para todos os projetos e proibido.',
+            'Personal account sharing is not allowed.',
+            'Service account is not provisioned and running.',
+            'Conta de servico ainda nao esta provisionada e rodando.',
+            'Integration is not live.',
+            'Integracao ainda nao esta no ar.',
+            'The account is not operational.',
+            'A conta ainda nao esta operacional.',
+            'Permanent token is prohibited.',
+            'Audit logs cannot be deleted.',
+            'Never skip the audit trail.',
+            'Nunca pular a trilha de auditoria.',
+            'Logs are never purged after one day.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):
