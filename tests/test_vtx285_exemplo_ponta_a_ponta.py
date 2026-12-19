@@ -351,7 +351,7 @@ class TestVTX285(unittest.TestCase):
             [{**veredito, "o_que": "\u00ba"}],
             [{**veredito, "o_que": "\u00b2"}],
             [{**veredito, "o_que": "\u2460"}],
-            # Autoaprovacao disfarcada com hifen final ou duplicado.
+            # Autoaprovacao disfarçada: hifen final/repetido ou newline final.
             [{**veredito, "quem": produtor + "-"}],
             [{**veredito, "quem": produtor + "--"}],
             [{**veredito, "quem": produtor + "\n"}],
