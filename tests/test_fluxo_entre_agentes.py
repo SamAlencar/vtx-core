@@ -90,6 +90,13 @@ class TestContratoEntreFatiasVTX052(unittest.TestCase):
             ROOT
             / "projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md"
         )
+        if not caminho.is_file():
+            ponteiro = (
+                ROOT / "projects/plataforma-projetos/README.md"
+            ).read_text(encoding="utf-8")
+            self.assertIn("2026-12-16-piloto-vtx051.md", ponteiro)
+            self.assertIn("privado", ponteiro)
+            return
         texto = caminho.read_text(encoding="utf-8")
         for trecho in ("VTX-052", "89", "4 produtores e 4 revisores", "VTX-051 segue"):
             self.assertIn(trecho, texto)

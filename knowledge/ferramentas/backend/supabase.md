@@ -2,7 +2,7 @@
 > Backend, BaaS e banco · Status: **adotado** (backend padrão, VTX-023; Free só para dev/demo, Pro e produção dependem do Samuel) · Revisado em 2026-10-28 · VTX-100
 
 ## 1. O que é
-Backend open source (Apache-2.0) sobre Postgres: banco com API automática, Auth, Storage, Realtime e Edge Functions (Deno). É o backend do [stack de referência](../../tecnologia/stack-de-referencia.md) e do med-hub ([ADR-0002](../../../projects/med-hub/docs/adr/0002-supabase-nuvem-gratuito.md)).
+Backend open source (Apache-2.0) sobre Postgres: banco com API automática, Auth, Storage, Realtime e Edge Functions (Deno). É o backend do [stack de referência](../../tecnologia/stack-de-referencia.md) e do med-hub ([ADR-0002](../../../projects/med-hub/README.md)).
 
 ## 2. Quando usar / quando não usar
 - **Usar:** SaaS, apps e APIs com Postgres, login e arquivos; regra de acesso por linha (RLS) em vez de backend próprio.

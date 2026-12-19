@@ -84,7 +84,7 @@ Nada instalado nem executado; detalhes em `recursos.yaml`.
 [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design), MIT, ~60 mil estrelas, pin `7a12007` (`7a12007b5a4246894f342a2e52e78facbc62eca3`). Skill de 45 tipos de diagrama em HTML + SVG autocontido (sem Mermaid), com tema de marca. Sem servidor, sem telemetria (PRIVACY.md); único acesso externo no original é Google Fonts. **Decisão: adaptar** — feita na VTX-141.
 - Skill no Cursor: [`.cursor/skills/diagramas/`](../../.cursor/skills/diagramas/) (SKILL.md em pt-BR, `tema-vtx.css`, 3 templates; atribuição e pin em `NOTICE.md`). Fontes locais (`system-ui` / Segoe UI / Liberation). Sem Google Fonts, sem scripts do repo de origem, sem os 45 `type-*.md`.
 - Tema VTX provisório (petróleo `#0f5c6b` no papel `#f4f1ea`) até haver marca oficial. PNG, se precisar, com o Playwright já adotado.
-- Uso: ADRs, arquitetura e fluxos em `docs/` (primeiro lote: [diagramas dos ADRs do med-hub](../../projects/med-hub/docs/adr/diagramas/)), README e sites.
+- Uso: ADRs, arquitetura e fluxos em `docs/` (primeiro lote: diagramas dos ADRs do med-hub (`docs/adr/diagramas/` no repositório privado `SamAlencar/4medco-med-hub`)), README e sites.
 
 ### 3.8 HyperFrames (HeyGen) — vídeo a partir de HTML (21/10/2026)
 [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes), Apache-2.0, ~69 mil estrelas, pin `4371981`. Agentes escrevem HTML e o CLI renderiza MP4 local (Chrome headless + FFmpeg, Node 22+). **Decisão: adaptar, com cuidado.**

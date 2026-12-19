@@ -698,6 +698,48 @@ tarefas:
       A2-2026-014 em todas as superfícies, sem mudar a
       decisão de Samuel (RPO/RTO de 24 h); parcial nomeada,
       etiqueta e pendências inalteradas.
+  - id: VTX-187
+    titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência. Decisão de Samuel em 2026-12-19 às 06:37
+      America/Sao_Paulo: migrar os 23 documentos e tornar os destinos
+      privados. Cópia com blob_sha e bytes idênticos ao manifesto em
+      23/23: SamAlencar/4medco-med-hub PR #8 mesclado (merge
+      7a86dbae1fc11404d394aeff1872940781f92287) e
+      SamAlencar/plataforma-projetos PR #12 mesclado com CI 3/3 verde
+      na HEAD exata (merge 45e4a1980225f18f600affa5dac159cbd5810422),
+      ambos com revisão independente. Destinos tornados privados pela
+      API e reconferidos private: true. Neste pacote do core: legado
+      removido, pastas só com README-ponteiro e metadados públicos,
+      manifesto reclassificado, links/testes de conteúdo adaptados ao
+      ponteiro/manifesto, evidência em
+      docs/evidencias/vtx-187-migracao-concluida-2026-12-19.md,
+      frequência do produtor registrada e ROADMAP pelo gerador.
+      Cópias/forks do período público não são recolhidos. Sem segredo
+      lido ou movido. Produtor não revisa nem mescla o próprio PR.
+      Revisão independente do PR #832 (watchdog 06:35): evidência
+      reconferida pela API (destinos private: true, PRs de destino
+      mesclados, 23/23 blob_sha e bytes idênticos ao manifesto nas
+      árvores dos destinos), sincronização em união sem reversão
+      com a main pós-#828 e notas do manifesto espelhadas;
+      concluída com evidência preservada.
+      Continuação da revisão independente do PR #832 (watchdog
+      07:50): destinos private: true, PRs de destino mesclados e
+      23/23 blob_sha/bytes idênticos ao manifesto reconferidos
+      pela API por metadados, sincronização em união sem reversão
+      com a main pós-#829 e frequência do revisor em união;
+      concluída com evidência preservada.
+      Continuação da revisão independente do PR #832 (watchdog
+      08:20): destinos private: true, PRs de destino nº 8 e nº 12
+      mesclados nos merges citados, 23/23 blob_sha/bytes idênticos
+      ao manifesto e legado ausente da árvore do core reconferidos
+      pela API só por metadados; ressincronização em união sem
+      reversão com a main pós-#831 (VTX-282 preservada), ROADMAP
+      pelo gerador e frequência do revisor em união; concluída com
+      evidência preservada.
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"
@@ -960,3 +1002,5 @@ tarefas:
       entrada `aguardando`, frequência em união, mestre só nota
       VTX-162), veredito novo na HEAD final exata com CI integral
       verde; parcial nomeada e pendências de Samuel inalteradas.
+      Ressincronização em união pós-#832 sem reversão na mesma
+      revisão watchdog 08:20 (main avançou durante o CI).

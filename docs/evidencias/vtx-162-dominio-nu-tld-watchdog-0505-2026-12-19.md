@@ -349,6 +349,12 @@ template se aplicava, lacuna nenhuma nova além dos limites
 nomeados abaixo. Veredito novo na HEAD final exata com CI
 integral verde, sem duplicar o veredito pré-sincronização.
 
+Ressincronização em união sem reversão após o merge do PR 832
+na mesma revisão (a main avançou durante o CI da HEAD
+anterior); arquivos migrados/removidos da main preservados,
+diário uma entrada `aguardando`, frequência em união, mestre
+só nota VTX-162, INDEX em união.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
