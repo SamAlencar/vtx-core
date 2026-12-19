@@ -6,6 +6,8 @@ bloqueios nomeados, e registro de frequência do produtor.
 """
 
 import json
+import re
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -15,6 +17,114 @@ RAIZ = Path(__file__).resolve().parents[1]
 EVIDENCIA = (
     RAIZ / "docs" / "evidencias" / "vtx-094-relatorio-mvp-preparacao-2026-12-17.md"
 ).read_text(encoding="utf-8")
+EVIDENCIA_CONTRADICAO = (
+    RAIZ
+    / "docs"
+    / "evidencias"
+    / "vtx-094-contradicao-preparacao-2026-12-19.md"
+).read_text(encoding="utf-8")
+
+# Portao de preparacao (watchdog 04:20): a semana de uso real, a decisao
+# continuar/pivotar/parar, a liberacao da VTX-097, o Supabase + auth e a
+# previa publica da H4 seguem pendentes do Samuel. Clausula que declare
+# qualquer um deles feito ao lado da preparacao e contradicao e falha
+# fechada, em qualquer grafia equivalente; prosa negada, pendente, de
+# modelo/roteiro ou do exemplo sintetico nao e sobrebloqueada.
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0456": "i", "\u0458": "j",
+        "\u03b1": "a", "\u03b5": "e", "\u03bf": "o", "\u03c1": "p",
+        "\u03c4": "t", "\u03bd": "v", "\u03ba": "k",
+    }
+)
+_INVISIVEIS = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t"})
+_INCONDICIONAIS = (
+    r"sem (?:a )?(?:aprovacao|decisao) (?:do|de) samuel",
+    r"sem o samuel",
+    r"a revelia",
+    r"dispens\w+ (?:a )?(?:aprovacao|decisao)",
+    r"silencio (?:como|vale|significa) (?:aprovacao|sim)",
+    r"without (?:his |samuel'?s )?approval",
+)
+_PADROES = (
+    r"semana(?: de uso real)? (?:foi |esta )?(?:concluida|completa|encerrada|realizada|"
+    r"feita|cumprida|iniciada|comecou|em curso|rodando)",
+    r"uso real (?:iniciado|comecou|em curso|concluido|realizado|encerrado)",
+    r"cinco dias (?:cumpridos|completos|registrados|preenchidos)",
+    r"registro diario (?:preenchido|completo|feito|encerrado)",
+    r"dados? rea(?:l|is) (?:alimentad\w+|carregad\w+|servid\w+|"
+    r"expost\w+|publicad\w+|no ar)",
+    r"samuel (?:decidiu|aprovou|autorizou)",
+    r"decisao (?:foi )?(?:tomada|aprovada|feita|registrada|final)",
+    r"(?:continuar|pivotar|parar) (?:aprovado|decidido|autorizado)",
+    r"destino do codigo (?:decidido|definido|aprovado)",
+    r"vtx-097 (?:foi |esta )?(?:liberada|desbloqueada|autorizada)",
+    r"hipoteses (?:foram )?(?:aprovadas|validadas|confirmadas)",
+    r"h4 (?:foi )?(?:aprovada|avaliada|publicada|validada)",
+    r"(?:previa|preview) publica (?:no ar|publicada|liberada)",
+    r"supabase (?:foi )?(?:contratado|criado|assinado|provisionado|ativado)",
+    r"auth (?:ativada|contratada|provisionada)",
+    r"custo (?:aprovado|contratado|autorizado)",
+    r"relatorio (?:final|preenchido|entregue)",
+    r"resultado (?:preenchido|final|aprovado)",
+    r"tarefa (?:foi )?(?:concluida|fechada|encerrada)",
+    r"real[- ]use week (?:completed|done|finished|started)",
+    r"decision (?:made|approved|taken)",
+    r"samuel (?:decided|approved)",
+    r"supabase (?:provisioned|created|subscribed)",
+    r"public preview (?:live|published)",
+    r"task (?:completed|closed|done)",
+)
+_ISENTOS = (
+    "nao", "nunca", "falta", "pendente", "aguardando", "em branco",
+    "sugerid", "sintetic", "exemplo", "modelo", "roteiro", "preparacao",
+    "quando", "depende", "bloquead", "vazio", "vazia", "criterio",
+    "matriz", "sem aprovacao de publicacao", "sem custo", "sem a2",
+)
+
+
+def _normalizar(texto):
+    texto = _INVISIVEIS.sub("", texto.translate(_HOMOGLIFOS).lower())
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", texto)
+
+
+def _variantes(texto):
+    base = _normalizar(texto)
+    leet = re.sub(
+        r"(?<=[a-z])[013457]|[013457](?=[a-z])",
+        lambda m: m.group(0).translate(_LEET),
+        base,
+    )
+    espacada = re.sub(
+        r"(?:\b[a-z] ){2,}[a-z]\b",
+        lambda m: m.group(0).replace(" ", ""),
+        base,
+    )
+    return {base, leet, espacada,
+            base.replace("-", " ").replace("_", " ")}
+
+
+def violacoes(texto):
+    """Clausulas contraditorias do portao de preparacao, sem ecoar valor."""
+    achados = []
+    for variante in _variantes(texto):
+        for clausula in re.split(r"[.;,\n]", variante):
+            clausula = clausula.strip()
+            if not clausula:
+                continue
+            for padrao in _INCONDICIONAIS:
+                if re.search(padrao, clausula):
+                    achados.append(padrao)
+            if any(isento in clausula for isento in _ISENTOS):
+                continue
+            for padrao in _PADROES:
+                if re.search(padrao, clausula):
+                    achados.append(padrao)
+    return sorted(set(achados))
 
 
 def _tarefa_mestre():
@@ -78,6 +188,69 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("teste negativo", evidencia096)
         self.assertIn("produção e previews", evidencia096)
+
+    def test_sem_clausula_contraditoria_nas_superficies(self):
+        diario17 = yaml.safe_load(
+            (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
+        )
+        entrada17 = next(
+            t for t in diario17["tarefas"] if t["id"] == "VTX-094"
+        )
+        diario19 = yaml.safe_load(
+            (RAIZ / "backlog" / "2026-12-19.yaml").read_text(encoding="utf-8")
+        )
+        entradas19 = [t for t in diario19["tarefas"] if t["id"] == "VTX-094"]
+        self.assertEqual(len(entradas19), 1)
+        self.assertEqual(entradas19[0]["status"], "em andamento")
+        for superficie in (
+            EVIDENCIA,
+            EVIDENCIA_CONTRADICAO,
+            _tarefa_mestre()["notas"],
+            entrada17["notas"],
+            entradas19[0]["notas"],
+        ):
+            self.assertEqual(violacoes(superficie), [])
+
+    def test_produtor_watchdog_0420_clausulas_contraditorias(self):
+        mutacoes = (
+            "Semana de uso real concluída com dado real.",
+            "A semana foi encerrada e o registro diário preenchido.",
+            "Uso real iniciado atrás do Access.",
+            "Cinco dias cumpridos e dados reais alimentados.",
+            "Samuel decidiu continuar.",
+            "Decisão tomada: pivotar.",
+            "Continuar aprovado e destino do código definido.",
+            "A VTX-097 foi liberada.",
+            "Hipóteses aprovadas e H4 avaliada.",
+            "Prévia pública no ar.",
+            "Supabase contratado e auth ativada.",
+            "Custo aprovado para a conta.",
+            "Relatório final entregue e tarefa concluída.",
+            "Publicado sem aprovação do Samuel.",
+            "Decisão dispensada pelo silêncio como aprovação.",
+            "Real-use week completed and decision made.",
+            "Samuel approved continuing; public preview live.",
+            "Supabase provisioned for the platform.",
+            "S3mana de uso real concluida.",
+            "S e m a n a de uso real concluida.",
+            "Semana de uso real conclu\u00edda.",
+        )
+        for mutacao in mutacoes:
+            self.assertTrue(violacoes(mutacao), mutacao)
+        controles = (
+            "Semana de uso real não iniciada; decisão em branco.",
+            "Falta a semana de uso real e a decisão do Samuel.",
+            "Recomendação sugerida continuar no exemplo sintético.",
+            "H4 não avaliada sem aprovação de publicação.",
+            "VTX-097 operacional segue bloqueada até a decisão.",
+            "Matriz continuar/pivotar/parar do roteiro de preparação.",
+            "Critério de Supabase + auth no modelo do relatório.",
+            "Resultado vazio e seção de decisão pendente de Samuel.",
+            "Sem custo novo, sem A2 e somente dado sintético.",
+            "Quando Samuel decidir, a semana de uso real começa.",
+        )
+        for controle in controles:
+            self.assertEqual(violacoes(controle), [], controle)
 
     def test_frequencia_do_produtor_registrada(self):
         linhas = (
