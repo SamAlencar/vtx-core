@@ -129,6 +129,29 @@ nenhum mecanismo paralelo criado. Lacuna: inventário versionado de
 superfícies MCP por cliente continua sem existir fora do validador —
 a lista de nomes e de arquivos de ajustes ficou nele, nomeada aqui.
 
+Reconciliação do watchdog das 00:35 de 2026-12-19 (revisor anterior
+encerrou por timeout após empurrar a HEAD sincronizada, sem
+veredito/merge; CI integral verde nela): sondagem limitada de variantes
+do mesmo mecanismo, só com sintético, reproduziu escapes restantes —
+chave TOML entre aspas ou com espaços (`[ "mcp_servers" . x ]`,
+`'mcp_servers'.x.command`), chave YAML entre aspas no Continue, chave
+JSONC com escape unicode (`mcp\u0053ervers`, `mcp\u002eservers`),
+declaração inline em `crush.json`, `.amp/settings.json` e
+`.claude/settings.json`/`settings.local.json`, e link de diretório de
+configuração de outro cliente (`.codex`, `.gemini`, `.zed`, `.continue`,
+`.continue/mcpServers`) escondendo a superfície fora do versionado.
+Fechado no mesmo validador, sem sobrebloquear comentário TOML de
+exemplo, `mcpServers: []` entre aspas nem ajuste legítimo dos clientes
+novos; regressão nova `test_revisao_814_0035_grafias_e_links_restantes`
+(10 recusados, 6 controles, 4 links), suíte do arquivo 10/10 local em
+árvore simulada, `py_compile` ok, ruff indisponível local declarado
+(lint no CI), modo 100755 do validador conferido na árvore da branch.
+Declaração de reuso desta reconciliação: reaproveitados o validador, os
+testes, o mapa e a evidência da própria VTX-282 e o instrumento de
+frequência da VTX-076; nenhum mecanismo paralelo. Lacuna inalterada:
+inventário versionado de superfícies MCP por cliente fora do validador
+não existe — a lista segue nele, nomeada aqui.
+
 ## Pendência nomeada
 
 Dono: Samuel. Decidir adotar um servidor MCP somente-leitura concreto

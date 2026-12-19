@@ -17,7 +17,8 @@ porque superfície não registrada é adoção sem portão; e todo
 `.cursor/environment.json` novo precisa manter `disableAllMcpServers:
 true`. Servidor declarado dentro de arquivo de ajustes de outro cliente
 (`.vscode/settings.json`, `.gemini/settings.json`, `.zed/settings.json`,
-`opencode.json`, `.codex/config.toml`, `.continue/config.yaml`) também
+`.claude/settings.json`, `.amp/settings.json`, `opencode.json`,
+`crush.json`, `.codex/config.toml`, `.continue/config.yaml`) também
 reprova, sem reprovar o arquivo de ajustes legítimo sem servidor. A
 leitura é estrita: chave JSON duplicada, constante não JSON
 (`NaN`/`Infinity`), arquivo acima do teto ou link simbólico na superfície
@@ -65,6 +66,16 @@ IGNORAR = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv"})
 TETO_BYTES = 64 * 1024
 # Arquivo de ajustes legítimo pode ser maior que a superfície mínima.
 TETO_AJUSTES_BYTES = 1024 * 1024
+# Diretórios de configuração de cliente: como link, escondem a superfície
+# do versionado; dentro de um link genérico, guardam a declaração inline.
+_DIRETORIOS_CONFIG = frozenset(
+    {".cursor", ".vscode", ".codex", ".gemini", ".zed", ".continue",
+     ".claude", ".amp"}
+)
+_ARQUIVOS_CONFIG = frozenset(
+    {"config.toml", "settings.json", "settings.local.json", "config.yaml",
+     "config.yml", "mcpservers"}
+)
 
 
 def _normalizar(nome: str) -> str:
@@ -148,12 +159,12 @@ def _link_esconde_superficie(caminho: Path) -> bool:
         nome = _normalizar(entrada.name)
         if nome in NOMES_MCP:
             return True
-        if nome in {".cursor", ".vscode"}:
+        if nome in _DIRETORIOS_CONFIG:
             try:
                 filhos = {_normalizar(f.name) for f in entrada.iterdir()}
             except OSError:
                 return True
-            if filhos & NOMES_MCP or (
+            if filhos & NOMES_MCP or filhos & _ARQUIVOS_CONFIG or (
                 nome == ".cursor" and "environment.json" in filhos
             ):
                 return True
@@ -162,10 +173,16 @@ def _link_esconde_superficie(caminho: Path) -> bool:
 
 def _tipo_ajustes(nome: str, pai: str, avo: str) -> str | None:
     """Cliente cujo arquivo de ajustes pode declarar servidor MCP inline."""
-    if nome == "settings.json" and pai in {".vscode", ".gemini", ".zed"}:
+    if nome == "settings.json" and pai in {
+        ".vscode", ".gemini", ".zed", ".claude", ".amp"
+    }:
+        return pai
+    if nome == "settings.local.json" and pai == ".claude":
         return pai
     if nome in {"opencode.json", "opencode.jsonc"}:
         return "opencode"
+    if nome == "crush.json":
+        return "crush"
     if nome == "config.toml" and pai == ".codex":
         return "codex"
     if nome in {"config.yaml", "config.yml"} and pai == ".continue":
@@ -198,7 +215,11 @@ def _descobrir(raiz: Path) -> tuple[list[str], list[str], list[tuple[str, str]]]
             # Diretório como link: a varredura não desce nele e o editor
             # leria conteúdo fora do versionado ao abrir o alvo.
             if caminho.is_symlink() and (
-                normalizado in {".cursor", ".vscode"}
+                normalizado in _DIRETORIOS_CONFIG
+                or (
+                    normalizado == "mcpservers"
+                    and _normalizar(base.name) == ".continue"
+                )
                 or _link_esconde_superficie(caminho)
             ):
                 mcp_extra.append(relativo + "/")
@@ -237,11 +258,13 @@ def _declara_servidor_json(tipo: str, dados) -> bool:
         return _objeto_nao_vazio(dados.get("mcp.servers")) or (
             isinstance(mcp, dict) and _objeto_nao_vazio(mcp.get("servers"))
         )
-    if tipo == ".gemini":
+    if tipo in {".gemini", ".claude"}:
         return _objeto_nao_vazio(dados.get("mcpServers"))
+    if tipo == ".amp":
+        return _objeto_nao_vazio(dados.get("amp.mcpServers"))
     if tipo == ".zed":
         return _objeto_nao_vazio(dados.get("context_servers"))
-    if tipo == "opencode":
+    if tipo in {"opencode", "crush"}:
         return _objeto_nao_vazio(dados.get("mcp"))
     return False
 
@@ -252,8 +275,11 @@ def _declara_servidor_json(tipo: str, dados) -> bool:
 _PADROES_JSONC = {
     ".vscode": (r'"mcp\.servers"\s*:\s*\{\s*"',),
     ".gemini": (r'"mcpServers"\s*:\s*\{\s*"',),
+    ".claude": (r'"mcpServers"\s*:\s*\{\s*"',),
+    ".amp": (r'"amp\.mcpServers"\s*:\s*\{\s*"',),
     ".zed": (r'"context_servers"\s*:\s*\{\s*"',),
     "opencode": (r'"mcp"\s*:\s*\{\s*"',),
+    "crush": (r'"mcp"\s*:\s*\{\s*"',),
 }
 
 
@@ -270,15 +296,22 @@ def _declara_servidor(raiz: Path, relativo: str, tipo: str) -> bool | None:
         return None
     texto = bruto.decode("utf-8", errors="replace")
     if tipo == "codex":
-        if re.search(r"(?m)^\s*\[mcp_servers(?:\.|\])", texto):
+        # Chave TOML pode vir entre aspas e com espaços ao redor do ponto:
+        # [ "mcp_servers" . x ] e 'mcp_servers'.x.command declaram igual.
+        chave = r"""["']?mcp_servers["']?"""
+        if re.search(rf"(?m)^\s*\[\s*{chave}\s*(?:\.|\])", texto):
             return True
         return bool(
-            re.search(r"(?m)^\s*mcp_servers(?:\.|\s*=\s*\{\s*[^}\s])", texto)
+            re.search(
+                rf"(?m)^\s*{chave}\s*(?:\.|=\s*\{{\s*[^}}\s])", texto
+            )
         )
     if tipo == "continue":
         linhas = texto.splitlines()
         for indice, linha in enumerate(linhas):
-            achado = re.match(r"(\s*)mcpServers\s*:\s*(\S.*)?$", linha)
+            achado = re.match(
+                r"""(\s*)["']?mcpServers["']?\s*:\s*(\S.*)?$""", linha
+            )
             if not achado:
                 continue
             valor = (achado.group(2) or "").strip()
@@ -300,6 +333,13 @@ def _declara_servidor(raiz: Path, relativo: str, tipo: str) -> bool | None:
             parse_constant=_constante_invalida,
         )
     except (json.JSONDecodeError, ValueError, RecursionError):
+        # Chave com escape unicode ("mcp\u0053ervers") é a mesma chave
+        # para o editor; normalizar antes da reserva por padrão.
+        texto = re.sub(
+            r"\\u([0-9a-fA-F]{4})",
+            lambda m: chr(int(m.group(1), 16)),
+            texto,
+        )
         if any(re.search(padrao, texto) for padrao in _PADROES_JSONC[tipo]):
             return True
         if tipo == ".vscode":

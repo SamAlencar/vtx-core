@@ -245,6 +245,71 @@ class TestMcpVazioAprovado(unittest.TestCase):
             os.symlink(docs, raiz / "atalho-docs")
             self.assertEqual(validar_mcp.validar(raiz), [])
 
+    def test_revisao_814_0035_grafias_e_links_restantes(self):
+        # Reconciliação watchdog 00:35 de 2026-12-19, só com sintético:
+        # chave TOML/YAML entre aspas ou com espaços, chave JSONC com
+        # escape unicode, crush.json/.amp/.claude e link de diretório de
+        # configuração de outro cliente passavam verdes na HEAD anterior.
+        recusados = (
+            (".codex/config.toml", '[ "mcp_servers" . x ]\ncommand = "npx"\n'),
+            (".codex/config.toml", "[ mcp_servers . x ]\ncommand = 'npx'\n"),
+            (".codex/config.toml", "'mcp_servers'.x.command = 'npx'\n"),
+            (".continue/config.yaml", '"mcpServers":\n  - name: x\n'),
+            (".gemini/settings.json", '// c\n{"mcp\\u0053ervers": {"x": {}}}'),
+            (".vscode/settings.json", '// c\n{"mcp\\u002eservers": {"x": {}}}'),
+            ("crush.json", '{"mcp": {"x": {"command": "npx"}}}'),
+            (".amp/settings.json", '{"amp.mcpServers": {"x": {}}}'),
+            (".claude/settings.json", '{"mcpServers": {"x": {}}}'),
+            (".claude/settings.local.json", '{"mcpServers": {"x": {}}}'),
+        )
+        legitimos = (
+            (".codex/config.toml", "# [mcp_servers.x] exemplo comentado\n"),
+            (".continue/config.yaml", '"mcpServers": []\n'),
+            (".gemini/settings.json", '// c\n{"theme": "x"}'),
+            ("crush.json", '{"options": {}}'),
+            (".amp/settings.json", '{"amp.theme": "x"}'),
+            (".claude/settings.json", '{"permissions": {}}'),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(
+                Path(tmp) / "raiz", {"servers": {}}, {"disableAllMcpServers": True}
+            )
+            for relativo, conteudo in recusados:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(len(validar_mcp.validar(raiz)), 1, relativo)
+                caminho.unlink()
+            for relativo, conteudo in legitimos:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(validar_mcp.validar(raiz), [], relativo)
+                caminho.unlink()
+            for nome, alvo, conteudo in (
+                (".codex", "config.toml", "[mcp_servers.x]\n"),
+                (".gemini", "settings.json", '{"mcpServers": {"x": {}}}'),
+                (".continue", "config.yaml", "mcpServers:\n  - name: x\n"),
+            ):
+                fora = Path(tmp) / ("fora" + nome)
+                fora.mkdir()
+                (fora / alvo).write_text(conteudo, encoding="utf-8")
+                try:
+                    (raiz / nome).rmdir()
+                except OSError:
+                    pass
+                os.symlink(fora, raiz / nome)
+                self.assertEqual(len(validar_mcp.validar(raiz)), 1, nome)
+                (raiz / nome).unlink()
+            fora = Path(tmp) / "fora-mcpservers"
+            fora.mkdir()
+            (fora / "x.yaml").write_text("name: x\ncommand: npx\n", encoding="utf-8")
+            (raiz / ".continue").mkdir(exist_ok=True)
+            os.symlink(fora, raiz / ".continue/mcpServers")
+            self.assertEqual(len(validar_mcp.validar(raiz)), 1)
+            (raiz / ".continue/mcpServers").unlink()
+            self.assertEqual(validar_mcp.validar(raiz), [])
+
     def test_registro_de_adocao_riscos_e_remocao(self):
         mapa = (RAIZ / "knowledge/templates/vscode/README.md").read_text(encoding="utf-8")
         for trecho in (

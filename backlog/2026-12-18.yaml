@@ -3946,4 +3946,15 @@ tarefas:
       conferido. Parcial nomeada preservada, status aguardando e
       etiqueta precisa do Samuel mantidos; pendência inalterada, dono
       Samuel: adotar servidor somente-leitura concreto via A2 ou manter
-      o MCP vazio em definitivo.
+      o MCP vazio em definitivo. Reconciliação watchdog 00:35 de
+      2026-12-19 (revisor anterior por timeout sem veredito/merge, CI
+      integral verde na HEAD sincronizada): sondagem sintética de
+      variantes do mesmo mecanismo reproduziu chave TOML/YAML entre
+      aspas ou com espaços, chave JSONC com escape unicode, declaração
+      em crush.json/.amp/.claude e link de diretório de configuração de
+      outro cliente passando verdes; fechado no mesmo validador sem
+      sobrebloquear ajuste legítimo, regressão nova 10 recusados/6
+      controles/4 links, suíte 10/10 local em árvore simulada, ruff
+      indisponível local declarado, modo 100755 conferido. Parcial
+      nomeada, aguardando e etiqueta preservados; pendência inalterada,
+      dono Samuel (A2 ou MCP vazio definitivo).
