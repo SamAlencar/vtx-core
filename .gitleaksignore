@@ -116,16 +116,16 @@ edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:124
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:298
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:299
-
-# Falsos positivos cross-branch do PR #804 (VTX-187), sincronizacao
-# watchdog 20:35: SHAs publicos de commit citados em
-# evidencia/auditoria/backlog, regra sourcegraph-access-token
-# (hex de 40) e generic-api-key; o gitleaks varre todas as refs e
-# derrubava o gate qualidade deste PR. Fingerprints exatos copiados
-# da branch do PR dono, sem afrouxar regra alguma; hash de commit
-# publico nao e segredo.
+# Falso positivo do PR #804 (VTX-187), commit anterior da própria branch:
+# SHA público citado na evidência; fingerprints exatos, sem afrouxar regras.
 5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
 5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:750
+
+# Falsos positivos da sincronizacao em uniao do PR #804 (watchdog
+# 20:35, commits 78c1aa6e/96d3c941): SHAs publicos de commit
+# citados em evidencia/auditoria/backlog, regra
+# sourcegraph-access-token (hex de 40). Hash de commit publico
+# nao e segredo; fingerprints exatos, sem afrouxar regra alguma.
 78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/2026-12-18.yaml:sourcegraph-access-token:1101
 78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/2026-12-18.yaml:sourcegraph-access-token:1103
 78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/projeto.yaml:sourcegraph-access-token:4224
