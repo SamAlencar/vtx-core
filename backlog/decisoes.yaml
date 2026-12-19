@@ -118,3 +118,12 @@ decisoes:
     resposta: "Samuel confirmou em 2026-12-19 06:53 (America/Sao_Paulo) manter o MCP vazio e fechar a VTX-282. O estado vazio travado por scripts/validar_mcp.py e tests/test_vtx282_mcp_vazio.py fica definitivo até decisão nova; servidor futuro exige A2 novo com pin exato, somente-leitura demonstrado, riscos, remoção e credencial como segredo fora do chat. Sem custo, credencial nova ou mudança administrativa. Numeração: A2-2026-014 é a decisão da VTX-251 já mesclada (PR #829) e A2-2026-013 segue reservada ao PR #830 aberto. No mesmo pacote fica registrada a decisão de Samuel de 2026-12-19 06:52 de manter a plataforma de acompanhamento só com dado sintético por enquanto; VTX-091 e VTX-118 seguem aguardando autorização futura para dado real atrás do Access, sem cobrança repetida."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-282-fechamento-mcp-vazio-2026-12-19.md"
+  - id: A2-2026-013
+    tarefa_id: VTX-292
+    data_pedido: "2026-12-19"
+    pedido: "Ferramenta concreta da conta de serviço (VTX-292) e identidade distinta do revisor (VTX-227): um GitHub App único para todos os agentes, dois apps por papel (produtor e revisor) ou manter a conta compartilhada."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel aprovou em 2026-12-19 06:41 (America/Sao_Paulo) dois GitHub Apps, um produtor e um revisor, para separação formal de identidade: quem produz não aprova o próprio PR e a aprovação formal passa a existir no GitHub. Custo zero, permissões mínimas por repositório, chaves guardadas como segredos fora do chat e do repositório. Passo manual de Samuel, agrupado com o token da VTX-305 no roteiro docs/operacao/roteiro-apps-github-e-token-2026-12-19.md: criar os dois apps na própria conta, instalar só nos repositórios da operação e guardar as chaves como segredos. Esta decisão não cria app, não concede permissão, não ativa trava administrativa (VTX-250) nem fecha VTX-292/VTX-227 sem provisionamento e teste real com evidência sanitizada."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md"
+
