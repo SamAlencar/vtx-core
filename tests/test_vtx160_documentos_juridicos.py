@@ -13,12 +13,6 @@ _HOMOGLIFOS = str.maketrans({
     "\u0441": "c", "\u0445": "x", "\u0456": "i", "\u0458": "j",
 })
 _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a"})
-_MARCADORES_PENDENCIA = (
-    "nao", "nunca", "nenhum", "nenhuma", "sem ", "pendente", "aguardando",
-    "aguarda", "a confirmar", "exige", "exigem", "depende", "dependem",
-    "antes de", "so entao", "somente apos", "devera", "sera ", "ira ",
-    "precisa", "precisam", "necessita", "proibido", "vedado", "hipotetico",
-)
 _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\bpublicad[oa]s?\b|\bpublicamos\b|\bpublished\b|\bis live\b|\bno ar\b",
     r"\bvigentes?\b|\bem vigor\b|\bvigencia (iniciada|comecou)\b|\beffective\b",
@@ -143,7 +137,6 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
                     antes = limpa[max(0, achado.start() - 48):achado.start()]
-                    depois = limpa[achado.end():achado.end() + 90]
                     # Só uma negação gramatical imediatamente ligada ao
                     # predicado suprime o achado; pendência alheia na mesma
                     # cláusula (ex.: "DPO pendente, termos publicados")
