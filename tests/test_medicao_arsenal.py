@@ -175,6 +175,7 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
             id="2026-12-16-vtx-076-revisor",
             papel="revisor",
             resultado="aprovado",
+            pr=123,
             arquivos=[
                 {
                     "caminho": "knowledge/processos/fluxo-entre-agentes.md",
@@ -946,3 +947,79 @@ class TestRevisao810Watchdog2135VariantesRestantes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConsistenciaSemanticaVTX076(unittest.TestCase):
+    """Resultado sem objeto, mês trocado e fonte fantasma não contam."""
+
+    def test_resultado_exige_pr_e_concluido_sem_pr_nao_cita_pr(self):
+        for resultado in ("aprovado", "mesclado", "correcao_solicitada"):
+            for pr in (None, 0, -1, True, "123"):
+                erros = validar_registro_acesso(
+                    _registro(resultado=resultado, pr=pr)
+                )
+                self.assertIn("resultado_exige_pr", erros, (resultado, pr))
+            self.assertEqual(
+                validar_registro_acesso(_registro(resultado=resultado, pr=123)),
+                [],
+            )
+        self.assertIn(
+            "concluido_sem_pr_com_pr",
+            validar_registro_acesso(
+                _registro(resultado="concluido_sem_pr", pr=123)
+            ),
+        )
+        # Controles legítimos da coleta vigente não sobrebloqueiam:
+        # produtor declara pr_aberto antes de o número existir.
+        for resultado, pr in (
+            ("pr_aberto", None),
+            ("pr_aberto", 123),
+            ("em_andamento", None),
+            ("bloqueado", None),
+            ("concluido_sem_pr", None),
+        ):
+            self.assertEqual(
+                validar_registro_acesso(_registro(resultado=resultado, pr=pr)),
+                [],
+                (resultado, pr),
+            )
+
+    def test_data_fora_do_mes_do_arquivo_mensal_conta_invalida(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            fora = _registro(
+                id="2026-11-30-vtx-076-produtor", data="2026-11-30"
+            )
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(fora) + "\n" + json.dumps(_registro()) + "\n",
+                encoding="utf-8",
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+            self.assertEqual((len(validos), invalidos), (1, 1))
+            # Arquivo único mensal segue a mesma regra.
+            validos, invalidos = ler_registros_acesso(pasta / "2026-12.jsonl")
+            self.assertEqual((len(validos), invalidos), (1, 1))
+
+    def test_fonte_citada_precisa_existir_versionada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(raiz)], check=True)
+            pasta = raiz / "registro"
+            pasta.mkdir()
+            fantasma = _registro(fonte="docs/nao-existe-sintetico.md")
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(fantasma) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta, raiz)
+            self.assertEqual((len(validos), invalidos), (0, 1))
+            (raiz / "docs").mkdir()
+            (raiz / "docs" / "evidencia.md").write_text("fonte\n", encoding="utf-8")
+            subprocess.run(
+                ["git", "add", "docs/evidencia.md"], cwd=raiz, check=True
+            )
+            real = _registro(fonte="docs/evidencia.md")
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(real) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta, raiz)
+            self.assertEqual((len(validos), invalidos), (1, 0))

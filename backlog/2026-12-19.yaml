@@ -1569,3 +1569,39 @@ tarefas:
       local declarado); evidência com declaração de reuso do revisor
       e frequência do revisor em união. Parcial nomeada/etiqueta
       preservadas, 10 bloqueados intactos.
+
+  - id: VTX-076
+    titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor nos bastidores do
+      watchdog das 13:50 de 2026-12-19 sob a regra da vaga do
+      orquestrador (Samuel 11:00 refinada 11:08/11:18/11:19): nenhum
+      PR aberto por este produtor. Fila reconfirmada pela API antes de
+      produzir: único PR aberto #838 VTX-147 parcial nomeada em
+      revisão sobre a main 1df7fc50, pacote VTX-250 pronto atrás sem
+      disjunção; área VTX-076 disjunta. Nenhuma pendente fecha integral
+      agora sem decisão/evidência de Samuel, coleta, validação
+      comercial ou concepção aprovada; passo executável sem A2:
+      sondagem só com sintético reproduziu consistência semântica
+      aberta no instrumento de frequência (aprovado/mesclado/correção
+      sem PR, concluído sem PR citando número, data fora do mês do
+      arquivo mensal e fonte declarada inexistente aceitos). Correção
+      fail-closed no mesmo validador/leitor, espelho em esquema.json e
+      README do registro, sem sobrebloquear pr_aberto sem número nem a
+      coleta vigente (669 válidos/0 inválidos antes deste registro);
+      regressões novas e controles em tests/test_medicao_arsenal.py,
+      suíte do arquivo 37/37 local, ruff indisponível local declarado,
+      CI integral na revisão independente da HEAD exata. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-076-consistencia-semantica-watchdog-1350-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-076, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status
+      inalterado). Pendência nomeada inalterada: coleta até
+      2027-01-13 (tempo) destravando VTX-078/079/080. Sem A2, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Orquestrador abre pela vaga
+      sincronizando em união se a main avançar; produtor não revisa
+      nem mescla o próprio pacote.

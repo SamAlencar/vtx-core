@@ -25,6 +25,53 @@
           "fonte"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "resultado": {
+            "enum": [
+              "aprovado",
+              "mesclado",
+              "correcao_solicitada"
+            ]
+          }
+        },
+        "required": [
+          "resultado"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pr": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "pr"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resultado": {
+            "const": "concluido_sem_pr"
+          }
+        },
+        "required": [
+          "resultado"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pr": {
+            "type": "null"
+          }
+        }
+      }
     }
   ],
   "description": "Uma linha JSON por execução/PR em AAAA-MM.jsonl. Espelhado pela validação em scripts/arsenal/medir_uso.py (validar_registro_acesso), que falha fechada e conta linhas inválidas. Sem dado pessoal, segredo, URL ou texto de prompt. Contrato consumível pela plataforma de acompanhamento (F11): fragmentável por projeto e papel, com frequência, utilidade, sucesso do fluxo e lacunas.",
@@ -77,6 +124,7 @@
       ]
     },
     "pr": {
+      "description": "Obrigatório inteiro quando resultado é aprovado/mesclado/correcao_solicitada; null ou ausente quando concluido_sem_pr; livre nos demais (produtor declara pr_aberto antes de o número existir).",
       "minimum": 1,
       "type": [
         "integer",

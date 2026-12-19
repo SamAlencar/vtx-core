@@ -1,0 +1,84 @@
+# VTX-076 — consistência semântica do registro de frequência (watchdog 13:50, 2026-12-19)
+
+Parcial nomeada, não concluída: a coleta segue até 2027-01-13 (tempo) e
+VTX-078/079/080 seguem bloqueadas pela dependência. Pacote produzido nos
+bastidores sob a regra da vaga do orquestrador (Samuel, 2026-12-19
+11:00, refinada 11:08/11:18/11:19): nenhum PR aberto por este produtor;
+o orquestrador abre pela vaga sobre a main atual, sincronizando em união
+sem reversão se ela avançar. Fila reconfirmada pela API antes de
+produzir: único PR aberto #838 VTX-147 parcial nomeada em revisão,
+pacote VTX-250 pronto atrás sem disjunção; esta área (VTX-076) é
+disjunta das duas e dos pacotes prontos citados, sem branch pronta
+localizada deles nas branches recentes.
+
+## Lacuna reproduzida (só sintético, sobre a main 1df7fc50)
+
+Os endurecimentos anteriores fecharam grafia, caminho, teto e leitura,
+mas a consistência semântica do registro passava aberta:
+
+- `resultado` `aprovado`, `mesclado` ou `correcao_solicitada` com
+  `pr: null` validava — desfecho de revisão sem objeto revisável
+  entraria na coleta como se houvesse PR aprovado/mesclado.
+- `resultado` `concluido_sem_pr` com `pr` inteiro validava — conclusão
+  declarada sem PR amarrada a um PR concreto.
+- Registro com `data` de outro mês dentro do arquivo mensal
+  `AAAA-MM.jsonl` era lido como válido — inflaria a cobertura do mês
+  do arquivo e escaparia do período declarado da coleta.
+- `fonte` citada por registro `declarado` apontando para caminho
+  inexistente era aceita mesmo com a raiz conhecida; só o
+  `retrospectivo` tinha a fonte conferida como versionada, embora o
+  README do registro defina `fonte` como "caminho versionado que
+  comprova o registro" para qualquer origem.
+
+## Correção fail-closed (mesmo instrumento, sem registro novo)
+
+- `validar_registro_acesso` recusa `resultado_exige_pr` quando
+  aprovado/mesclado/correção não traz `pr` inteiro dentro do teto, e
+  `concluido_sem_pr_com_pr` quando a conclusão sem PR cita um número.
+  `pr_aberto`, `em_andamento` e `bloqueado` seguem livres: o produtor
+  declara antes de o número existir (179 registros vigentes de
+  `pr_aberto` sem número, conferidos na coleta da main).
+- `ler_registros_acesso` conta inválido o registro cuja `data` está
+  fora do mês do arquivo mensal `AAAA-MM.jsonl` (diretório ou arquivo
+  único), e o registro cuja `fonte` citada não existe versionada
+  quando a raiz é conhecida, qualquer que seja a origem.
+- Espelho no contrato: `esquema.json` ganha as duas regras
+  resultado × PR em `allOf` e a descrição do campo `pr`; o README do
+  registro registra a consistência semântica. Nenhum campo novo.
+
+## Evidência
+
+- Regressões novas em `tests/test_medicao_arsenal.py`
+  (`TestConsistenciaSemanticaVTX076`): 15 mutações recusadas
+  (3 resultados × 5 formas de `pr` inválido), concluído sem PR com
+  número recusado, data fora do mês contada inválida em diretório e em
+  arquivo único, fonte fantasma declarada excluída e fonte versionada
+  aceita; 8 controles legítimos aceitos (inclui `pr_aberto` sem
+  número). A fixture de revisor aprovado do teste de agregação passou
+  a citar o PR, como a coleta vigente já fazia.
+- Local, na árvore da main: `tests.test_medicao_arsenal` 37/37,
+  `tests.test_fluxo_entre_agentes` + `tests.test_vtx248_registro`
+  verdes em árvore Git inicializada (a fonte versionada exige
+  `git ls-files`, como no CI); a coleta vigente inteira continua
+  válida sob as regras novas (669 registros, 0 inválidos, antes do
+  registro deste produtor). Ruff indisponível local, declarado; lint e
+  CI integral na revisão independente da HEAD exata.
+
+## Declaração de reuso
+
+Reaproveitados: o instrumento `scripts/arsenal/medir_uso.py` e suas
+regressões, o esquema espelho e o README do registro de frequência, a
+fixture sintética do contrato e os endurecimentos anteriores da
+VTX-076 (evidências em `docs/evidencias/vtx-076/`). Consultado o estado
+das frentes e a coleta vigente para não sobrebloquear a convenção real
+de `pr_aberto` sem número. Nenhuma lacuna de base encontrada: o
+mecanismo de validação existente comportou a correção sem script,
+registro ou dependência nova.
+
+## Pendência nomeada
+
+Coleta até 2027-01-13 (tempo, sem dono humano) e, ao fim dela, o
+inventário priorizado que destrava VTX-078/079/080. Frequência
+declarada não prova desuso. Sem A2, custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa; só sintético. Produtor não
+revisa nem mescla o próprio pacote.

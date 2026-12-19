@@ -509,6 +509,23 @@ def validar_registro_acesso(item: Any) -> list[str]:
     pr = item.get("pr")
     if pr is not None and (type(pr) is not int or pr <= 0 or pr > _TETO_PR):
         erros.append("pr_invalido")
+    # Consistência resultado x PR: aprovado/mesclado/correção só existem
+    # sobre um PR concreto, e concluído sem PR não pode citar um. Sem
+    # isto, a coleta contaria desfecho de revisão sem objeto revisável
+    # (ou conclusão sem PR amarrada a um PR). pr_aberto/em_andamento/
+    # bloqueado seguem livres: o produtor declara antes de o número
+    # existir (179 registros vigentes de pr_aberto sem número).
+    resultado = item.get("resultado")
+    if isinstance(resultado, str) and resultado in {
+        "aprovado",
+        "mesclado",
+        "correcao_solicitada",
+    } and (
+        type(pr) is not int or pr <= 0 or pr > _TETO_PR
+    ):
+        erros.append("resultado_exige_pr")
+    if resultado == "concluido_sem_pr" and pr is not None:
+        erros.append("concluido_sem_pr_com_pr")
     fonte = item.get("fonte")
     if item.get("origem") == "retrospectivo" and not _caminho_relativo(
         fonte, permitir_fragmento=True
@@ -604,9 +621,11 @@ def ler_registros_acesso(
 
     Id repetido entre arquivos conta como inválido (a segunda ocorrência é
     excluída), para reenvio do mesmo registro não inflar a frequência. Com
-    ``raiz`` informada, retrospectivo cuja ``fonte`` não existe versionada
-    no repositório também é excluído: citar um caminho qualquer não prova
-    acesso passado.
+    ``raiz`` informada, registro cuja ``fonte`` citada não existe
+    versionada no repositório também é excluído (declarado ou
+    retrospectivo): citar um caminho qualquer não prova acesso. Registro
+    com data fora do mês do arquivo mensal ``AAAA-MM.jsonl`` também conta
+    inválido.
     """
     if not caminho.exists():
         # Caminho errado não é coleta vazia: sem esta falha, um erro de
@@ -658,9 +677,25 @@ def ler_registros_acesso(
             if not ok or validar_registro_acesso(item) or item["id"] in ids:
                 invalidos += 1
                 continue
+            # Arquivo mensal AAAA-MM.jsonl só carrega registros do mês:
+            # data de outro mês inflaria a cobertura do mês do arquivo
+            # e escaparia do período declarado da coleta.
+            mes_arquivo = arquivo.stem
+            if (
+                len(mes_arquivo) == 7
+                and mes_arquivo[4] == "-"
+                and mes_arquivo[:4].isdigit()
+                and mes_arquivo[5:].isdigit()
+                and item["data"][:7] != mes_arquivo
+            ):
+                invalidos += 1
+                continue
+            # Fonte citada comprova o registro (README do registro):
+            # declarada ou retrospectiva, com raiz conhecida ela precisa
+            # existir versionada; caminho qualquer não prova nada.
             if (
                 raiz is not None
-                and item["origem"] == "retrospectivo"
+                and item.get("fonte") is not None
                 and not _arquivo_versionado(raiz, item["fonte"])
             ):
                 invalidos += 1
