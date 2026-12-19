@@ -339,6 +339,16 @@ merge do PR 819 (mesclou antes do merge deste PR; veredito
 anterior na HEAD pré-sincronização substituído por veredito na
 HEAD final sincronizada, merge sequencial).
 
+Ressincronização em união sem reversão após o merge do PR 831
+na revisão watchdog 08:20 de 2026-12-19: diário uma entrada
+`aguardando`, frequência do revisor em união, mestre só nota
+VTX-162 e INDEX em união; declaração de reuso da revisão:
+skill `github_official_change` e conector `custom.github-vtx`
+úteis, evidência/diário/mestre/INDEX reaproveitados, nenhum
+template se aplicava, lacuna nenhuma nova além dos limites
+nomeados abaixo. Veredito novo na HEAD final exata com CI
+integral verde, sem duplicar o veredito pré-sincronização.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
