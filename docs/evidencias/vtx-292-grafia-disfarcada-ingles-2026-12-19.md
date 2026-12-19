@@ -557,3 +557,48 @@ A main avançou durante o CI para
 PR #833) e a branch foi ressincronizada em união sem reversão
 (diário, mestre, INDEX e frequência em união, sem tocar o
 PR #830).
+
+## Correção do revisor (watchdog 2026-12-19 10:20)
+
+Reconciliação da HEAD despachada
+(`2a707914272c53cd369f3780ad81ba0ab47bc04e`, base igual à main
+`5c7260958b38a5c858c27b1621979ff1b71c79a4` pós-#833, atrás 0,
+etiqueta `precisa do Samuel`, 1 comentário de coordenação já
+reconciliado, CI com 20 verdes e `unittest` em execução, sem
+vermelho; revisores anteriores interrompidos por timeout após
+avançar HEADs, sem veredito válido na HEAD atual nem merge, sem
+duplicar). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes ligados aos
+dois GitHub Apps por papel: apps dados como em produção,
+chaves já no cofre em inglês, papéis dividindo a chave,
+instalação em qualquer repositório, token de instalação
+permanente, aprovação dispensada em inglês sem o verbo de
+ligação e chave única para os dois papéis. Fechados no mesmo
+contrato fail-closed, sem sobre-bloquear prosa negada ou
+futura (regressão nova
+`test_revisao_821_watchdog_1020_variantes_restantes`: 12
+mutações recusadas, 15 controles aceitos; regressão nova e
+`test_sem_clausula_contraditoria_no_guia` verdes local no
+archive da HEAD, `py_compile`/YAML/JSONL ok, suíte completa
+do arquivo e ruff não rodados local — declarados, ficam no
+CI obrigatório na HEAD final exata).
+Declaração de reuso desta revisão: skill
+`github_official_change`, conector `custom.github-vtx`, mesmo
+contrato, documento e evidência acima, mestre, diário, INDEX e
+ROADMAP para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada
+preservada, etiqueta mantida; pendência nomeada inalterada,
+dono Samuel: criar os dois GitHub Apps e guardar as chaves
+conforme o registro da decisão A2-2026-013 no PR #830,
+mesclado durante esta revisão (merge
+`8c8207fe115458ba42d0ba9e4339e82f6dc088e4`), e, depois,
+provisionamento e teste reais pelo responsável autorizado com
+evidência sanitizada. Sem custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa neste PR; só
+sintético.
+
+Sincronização em união sem reversão pós-#830 nesta revisão:
+diário com as notas VTX-292 dos dois PRs e a entrada VTX-227,
+mestre com as notas VTX-292/VTX-227 da decisão e as correções
+deste PR, INDEX com as linhas dos dois, frequência em união
+de 657 ids únicos e arquivos do #830 incluídos, sem reversão.

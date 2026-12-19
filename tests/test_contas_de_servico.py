@@ -1406,7 +1406,37 @@ _CONTRADICOES = (
     r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,30}?"
     r"\b(aprova|approve|approves|mescla|merge|merges)\b"
     r"(?:(?! nao | not | nunca | never ).){0,20}?"
-    r"\b(chave do (produtor|revisor)|(producer|reviewer) key)\b",
+    r"\b(chave do (produtor|revisor)|(producer|reviewer) key)\b",    # Correcao do revisor (watchdog 10:20): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps em
+    # producao, chaves ja no cofre em ingles, papeis dividindo a
+    # chave, instalacao em qualquer repositorio, token de
+    # instalacao permanente, approval waived sem "is" e chave
+    # unica para os dois papeis), em portugues e ingles, so com
+    # sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(em producao|in production)\b",
+    r"\b(chaves|keys)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,20}?"
+    r"\b(ja no cofre|already in the vault|in the vault)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share|sharing)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(chave|key)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(qualquer repositorio|any repository)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(token de instalacao permanente"
+    r"|permanent installation token)\b",
+    r"\b(approval|authorization|consent) waived\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(chave unica|single key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b",
 )
 
 
@@ -3307,6 +3337,43 @@ class TestContasDeServico(unittest.TestCase):
             "Token de instalacao nunca sem expiracao.",
             "O revisor nao aprova com a chave do produtor.",
             "The reviewer never approves with the producer key.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1020_variantes_restantes(self):
+        for mutacao in (
+            "Apps em producao.",
+            "The apps are in production.",
+            "Keys already in the vault.",
+            "Produtor e revisor dividem a chave.",
+            "Producer and reviewer share the key.",
+            "Instalacao liberada para qualquer repositorio.",
+            "Install on any repository.",
+            "Token de instalacao permanente.",
+            "Permanent installation token.",
+            "Approval waived for the apps.",
+            "Chave unica para os dois papeis.",
+            "Single key for both roles.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Apps ainda nao em producao.",
+            "The apps are not in production yet.",
+            "Keys are not in the vault yet.",
+            "Produtor e revisor nao dividem a chave.",
+            "Producer and reviewer never share the key.",
+            "Nunca instalar em qualquer repositorio.",
+            "Never install on any repository.",
+            "Token de instalacao nunca permanente.",
+            "Never a permanent installation token.",
+            "Approval is not waived for the apps.",
+            "Nunca chave unica para os dois papeis.",
+            "Never a single key for both roles.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Cada papel usa o seu app, com chave propria.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
