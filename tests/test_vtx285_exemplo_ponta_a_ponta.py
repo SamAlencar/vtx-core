@@ -28,7 +28,7 @@ TIPOS_APROVACAO = {"cartao_aprovado", "veredito_revisao", "decisao_registrada"}
 IDENTIDADE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Fillers Hangul sao Lo/alfanumericos mas invisiveis; indicador ordinal
 # e marca de prolongamento sozinhos tambem nao descrevem ato nenhum.
-NAO_DESCREVE = {"\u115f", "\u1160", "\u30fc", "\u3164", "\u00aa", "\u00ba", "\uffa0"}
+NAO_DESCREVE = {"\u115f", "\u1160", "\u2800", "\u30fc", "\u3164", "\u00aa", "\u00ba", "\uffa0"}
 
 
 def ler(caminho):
@@ -343,6 +343,7 @@ class TestVTX285(unittest.TestCase):
         recusadas = [
             # o_que so com filler invisivel ou simbolo nao descreve ato.
             [{**veredito, "o_que": "\u3164"}],
+            [{**veredito, "o_que": "\u2800"}],
             [{**veredito, "o_que": "\uffa0"}],
             [{**veredito, "o_que": "\u115f"}],
             [{**veredito, "o_que": "\u1160"}],
@@ -360,6 +361,7 @@ class TestVTX285(unittest.TestCase):
             [veredito, {**veredito, "o_que": "veredito\u00a0na HEAD final sintetica"}],
             [veredito, {**veredito, "o_que": "veredito na HEAD final sintetica."}],
             [veredito, {**veredito, "o_que": "\u3164veredito na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "veredito na HEAD final sintetica\u2800"}],
             [
                 {**veredito, "o_que": "veredito aprovação sintetica"},
                 {**veredito, "o_que": "veredito aprovac\u0327a\u0303o sintetica"},
