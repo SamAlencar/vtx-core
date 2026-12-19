@@ -551,3 +551,42 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar. Correção do revisor independente do PR 827 (CI vermelho de lint corrigido; caminho SCP %2d e duração no teto estourando a cronologia fechados fail-closed, regressão nova, evidência e documento espelhados, frequência do revisor em união); parcial nomeada e pendência do Samuel inalteradas.
+  - id: VTX-282
+    titulo: "MCP mínimo somente-leitura aprovado"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: ["A2-2026-015"]
+    notas: |
+      Concluída com evidência em 2026-12-19: Samuel confirmou às 06:53
+      (America/Sao_Paulo) manter o MCP vazio em definitivo e fechar a
+      VTX-282 (A2-2026-015), encerrando o aceite sem adotar servidor.
+      Evidência na main ef0bcd42: .vscode/mcp.json só com servers vazio,
+      scripts/validar_mcp.py exit 0 e suíte tests.test_vtx282_mcp_vazio
+      11/11 OK; registro em
+      docs/evidencias/vtx-282-fechamento-mcp-vazio-2026-12-19.md com
+      declaração de reuso. Servidor futuro exige A2 novo com pin,
+      somente-leitura demonstrado, riscos e remoção. Fila acima do teto
+      de 4 PRs na abertura; fechamento integral admitido pela regra de
+      Samuel de 2026-12-18. Produtor não revisa nem mescla o próprio PR.
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Decisão de Samuel em 2026-12-19
+      06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
+      com dado sintético por enquanto. Alimentar dado real atrás do
+      Access aguarda autorização futura dele, sem cobrança repetida;
+      desenho aprovado e semana de uso real VTX-094 seguem pendentes.
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Decisão de Samuel em 2026-12-19
+      06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
+      com dado sintético por enquanto. Manifestos reais atrás do Access
+      aguardam autorização futura dele, sem cobrança repetida.

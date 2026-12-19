@@ -102,3 +102,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-17 07:27 (America/Sao_Paulo) o registro estruturado com PR: pedido versionado com pergunta, opções, recomendação, limites, prazo e hash do contexto; clique na plataforma validado no servidor pelo Access; PR com um arquivo por decisão; CI fail-closed; watchdog descobre a decisão mesclada e despacha quem aguardava citando o id. Latência de minutos aceita. Passo manual futuro de Samuel: token dedicado de escopo mínimo guardado como segredo na Cloudflare, nenhuma chave no chat nem no front. Custo zero."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md"
+  - id: A2-2026-015
+    tarefa_id: VTX-282
+    data_pedido: "2026-12-19"
+    pedido: "MCP (VTX-282): adotar um servidor somente-leitura concreto, com pin, riscos e remoção registrados e credencial como A2, ou manter o MCP vazio em definitivo e fechar a tarefa."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel confirmou em 2026-12-19 06:53 (America/Sao_Paulo) manter o MCP vazio e fechar a VTX-282. O estado vazio travado por scripts/validar_mcp.py e tests/test_vtx282_mcp_vazio.py fica definitivo até decisão nova; servidor futuro exige A2 novo com pin exato, somente-leitura demonstrado, riscos, remoção e credencial como segredo fora do chat. Sem custo, credencial nova ou mudança administrativa. Numeração: A2-2026-013 e A2-2026-014 reservadas aos PRs abertos #829 e #830 e à renumeração do segundo a mesclar. No mesmo pacote fica registrada a decisão de Samuel de 2026-12-19 06:52 de manter a plataforma de acompanhamento só com dado sintético por enquanto; VTX-091 e VTX-118 seguem aguardando autorização futura para dado real atrás do Access, sem cobrança repetida."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-282-fechamento-mcp-vazio-2026-12-19.md"
