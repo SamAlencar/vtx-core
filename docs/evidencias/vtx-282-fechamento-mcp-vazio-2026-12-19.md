@@ -35,3 +35,26 @@ Reaproveitados: `scripts/validar_mcp.py` e
 evidências anteriores da VTX-282 e o gerador
 `scripts/gerar_roadmap.py`. Lacuna: nenhuma; nenhum servidor, custo,
 credencial, dado pessoal ou mudança administrativa.
+
+## Revisão corretora independente (PR #831)
+
+Revisor conferiu a decisão A2-2026-015 registrada em
+`backlog/decisoes.yaml` e a evidência de fechamento: `.vscode/mcp.json`
+só com `servers` vazio na main, validador e suíte VTX-282 como
+declarado. CI vermelho da HEAD despachada corrigido no mesmo PR: o
+registro de frequência do produtor trazia `sucesso_fluxo` booleano,
+fora do esquema (1 registro inválido nos testes de frequência);
+corrigido para o objeto do esquema, sem apagar o registro.
+Sincronização em união sem reversão com a main pós-#828 (diário,
+mestre, INDEX e frequência de ids únicos, evidência da VTX-252
+preservada). VTX-091/VTX-118 seguem parciais nomeadas aguardando
+autorização futura de Samuel para dado real atrás do Access, sem
+cobrança repetida; nenhum desenho de tela aprovado por esta decisão.
+
+Declaração de reuso do revisor: reaproveitados
+`scripts/validar_mcp.py`, `tests/test_vtx282_mcp_vazio.py`, esta
+evidência e `registro/frequencia-acesso/esquema.json` (úteis);
+consultados `backlog/decisoes.yaml`, `backlog/projeto.yaml`, diário de
+2026-12-19 e `knowledge/INDEX.md`. Lacuna: registro de frequência do
+produtor fora do esquema, corrigido acima. Sem A2 nova, custo,
+publicação, segredo, dado real ou mudança administrativa.
