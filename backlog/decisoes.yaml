@@ -102,7 +102,7 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-17 07:27 (America/Sao_Paulo) o registro estruturado com PR: pedido versionado com pergunta, opções, recomendação, limites, prazo e hash do contexto; clique na plataforma validado no servidor pelo Access; PR com um arquivo por decisão; CI fail-closed; watchdog descobre a decisão mesclada e despacha quem aguardava citando o id. Latência de minutos aceita. Passo manual futuro de Samuel: token dedicado de escopo mínimo guardado como segredo na Cloudflare, nenhuma chave no chat nem no front. Custo zero."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md"
-  - id: A2-2026-013
+  - id: A2-2026-014
     tarefa_id: VTX-251
     data_pedido: "2026-12-19"
     pedido: "Metas de backup da VTX-251: quanto trabalho a VTX pode perder se o repositório principal sumir e em quanto tempo deve estar de volta; opções eram perder no máximo um dia e voltar em um dia, ou perder no máximo uma hora e voltar em quatro horas. Destino já escolhido por Samuel em 2026-12-14: espelho em repositório privado gratuito, sem custo novo."

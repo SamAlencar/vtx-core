@@ -518,7 +518,7 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     decisoes_a2:
-      - A2-2026-013
+      - A2-2026-014
     notas: |
       Parcial nomeada (não concluída, em andamento preservado) sobre
       a main c342cb4dc60fa814567ccabeac8ac96068027545, rodada
@@ -553,7 +553,7 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar. Correção do revisor independente do PR 827 (CI vermelho de lint corrigido; caminho SCP %2d e duração no teto estourando a cronologia fechados fail-closed, regressão nova, evidência e documento espelhados, frequência do revisor em união); parcial nomeada e pendência do Samuel inalteradas.
-      Decisão de Samuel em 2026-12-19 06:38 (A2-2026-013):
+      Decisão de Samuel em 2026-12-19 06:38 (A2-2026-014):
       metas de backup RPO de 24 h (perder no máximo um dia) e
       RTO de 24 h (voltar em no máximo um dia), destino espelho
       em repositório privado gratuito já escolhido em
@@ -568,18 +568,25 @@ tarefas:
       mescla o próprio PR.
       Correção do revisor independente do PR 829 (watchdog
       06:35): CI qualidade vermelho porque o diário citava a
-      A2-2026-013 só na prosa, sem o campo estruturado
+      A2-2026-014 só na prosa, sem o campo estruturado
       decisoes_a2 exigido pelo validador; campo adicionado,
       frases defasadas de metas pendentes no documento
       operacional e no INDEX alinhadas à meta decidida,
       evidência e frequência do revisor atualizadas. Colisão
-      de numeração com o PR 830 reconciliada: quem mesclar
-      primeiro fica com A2-2026-013 e o outro renumera para
-      A2-2026-014; parcial nomeada, etiqueta e pendência do
-      Samuel inalteradas. Continuação: unittest vermelho pelo
+      de numeração com o PR 830 reconciliada na continuação
+      da revisão (watchdog 07:05): o PR 830 fica com
+      A2-2026-013 e este PR foi renumerado para A2-2026-014
+      em todas as superfícies, sem mudar a decisão de Samuel
+      (RPO/RTO de 24 h); parcial nomeada, etiqueta e
+      pendência do Samuel inalteradas. Continuação: unittest vermelho pelo
       campo extra reuso_declarado na entrada de frequência do
       produtor, removido conforme o esquema; sincronização em
       união sem reversão com a main pós-merge do PR 828.
+      Renumeração pelo revisor corretor (watchdog 07:05): o
+      PR 830 fica com A2-2026-013 e este PR passa a
+      A2-2026-014 em todas as superfícies, sem mudar a
+      decisão de Samuel (RPO/RTO de 24 h); parcial nomeada,
+      etiqueta e pendências inalteradas.
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"
