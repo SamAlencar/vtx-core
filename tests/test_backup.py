@@ -1269,7 +1269,7 @@ class TestRetencao(unittest.TestCase):
             curto = bundle.name.replace(".000000Z", ".1Z") \
                 if ".000000Z" in bundle.name else None
             if curto is None:
-                nome, _, resto = bundle.name.partition(".")
+                nome, _, _resto = bundle.name.partition(".")
                 curto = f"{nome}.1Z.bundle"
             bundle.rename(destino / curto)
             relatorio = next(destino.glob("relatorio-backup-*.json"))
@@ -1291,6 +1291,45 @@ class TestRetencao(unittest.TestCase):
                 "relatorio_nao_reconhecido",
                 {a["alerta"] for a in saude["alertas"]},
             )
+
+    def test_revisao_827_watchdog_0605_variantes_restantes(self):
+        # Caminho SCP começando com %2d decodifica para "-" depois da
+        # validação (opção disfarçada, mesmo contrato do caminho com
+        # hífen literal); % no restante do caminho segue legítimo.
+        recusadas = [
+            "repo git@host.invalid:%2dfoo/repo.git\n",
+            "repo git@host.invalid:%2Dfoo.git\n",
+        ]
+        aceitas = [
+            "repo git@host.invalid:%252dfoo.git\n",
+            "repo git@host.invalid:pasta/%2dfoo.git\n",
+            "repo git@host.invalid:org/repo%20um.git\n",
+        ]
+        with tempfile.TemporaryDirectory() as temporario:
+            manifesto = Path(temporario) / "repos.txt"
+            for conteudo in recusadas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=conteudo), \
+                        self.assertRaises(ValueError):
+                    ler_manifesto(manifesto)
+            for conteudo in aceitas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=conteudo):
+                    self.assertEqual(len(ler_manifesto(manifesto)), 1)
+        # Duração total dentro do teto de _metrica_valida (10^12 s)
+        # ainda estourava a cronologia com OverflowError ao subtrair
+        # do instante registrado: alerta, nunca exceção nem saúde.
+        for total in (10**12, 10**11, 1e12):
+            with self.subTest(total=total), \
+                    tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                dados["duracao_total_segundos"] = total
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], total)
+                self.assertTrue(saude["alertas"], total)
 
 
 if __name__ == "__main__":

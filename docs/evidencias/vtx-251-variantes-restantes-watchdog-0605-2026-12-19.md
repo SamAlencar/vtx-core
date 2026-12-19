@@ -4,8 +4,9 @@
 
 Produtor Devi, rodada watchdog das 06:05 de 2026-12-19, sobre a `main`
 `c342cb4dc60fa814567ccabeac8ac96068027545` do `vtx-core`, fila
-reconfirmada pela API antes de produzir: 3 PRs abertos (#825 VTX-162,
-#821 VTX-292, #819 VTX-160, com revisores em curso), abaixo do teto de
+reconfirmada pela API antes de produzir: 3 PRs abertos (PRs 825
+VTX-162, 821 VTX-292 e 819 VTX-160, com revisores em curso), abaixo
+do teto de
 trabalho em andamento de 4 de Samuel (2026-12-18 14:49), 0 nos demais
 repositórios da operação, área disjunta. Nenhuma das 38 pendentes do
 ROADMAP fecha integral agora sem decisão/evidência de Samuel, coleta
@@ -89,3 +90,33 @@ metas de RPO/RTO por classe, classes B–E com evidência própria e
 restauração operacional completa com desvios. Etiqueta
 `precisa do Samuel`. Produtor não revisa nem mescla o próprio PR;
 branch congelada após abrir, aguardando revisor independente corretor.
+
+## Correção do revisor independente (PR 827)
+
+Revisor corretor independente, watchdog 06:05 de 2026-12-19, HEAD
+despachada `d8b2a0e754cf6037a396073593a0f51cf30a8faa` reconfirmada
+sobre a `main` `c342cb4dc60fa814567ccabeac8ac96068027545`, etiqueta
+`precisa do Samuel`, 0 comentários; CI vermelho corrigido no mesmo
+PR (`lint-python` RUF059 no teste novo e `lint-markdown` MD018 nesta
+evidência). Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu dois escapes da HEAD despachada e fechou
+no mesmo contrato fail-closed, sem sobrebloquear: caminho SCP
+começando com `%2d`/`%2D` (decodifica para `-`, opção disfarçada;
+controles `%252d`, `pasta/%2d` e `%20` no caminho seguem aceitos) e
+duração total dentro do teto de `_metrica_valida` (10^12 s) ainda
+derrubando a cronologia com `OverflowError` ao subtrair do instante
+registrado (deslocamento satura no limite do calendário e alerta,
+nunca exceção nem saúde). Regressão nova
+`test_revisao_827_watchdog_0605_variantes_restantes` (2 recusadas,
+3 controles, 3 durações no teto alertando), suíte do arquivo 41/41
+local em árvore simulada, `py_compile`/YAML/JSONL ok, `ruff`
+indisponível local declarado (lint pelo CI); documento operacional
+espelhado. Declaração de reuso do revisor: reaproveitados
+`scripts/backup.py`, a fixture de destino saudável de
+`tests/test_backup.py` e esta evidência do produtor; nenhum
+mecanismo novo, só stdlib já usada; lacuna era a decodificação do
+caminho SCP e a aritmética de calendário fora do teto de métrica,
+registrada na frequência de acesso do revisor. Parcial nomeada e
+etiqueta preservadas; pendência de Samuel inalterada (manifesto
+real, destino externo independente, RPO/RTO, classes B–E e
+restauração operacional completa com desvios).

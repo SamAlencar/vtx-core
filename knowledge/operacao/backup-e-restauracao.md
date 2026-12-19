@@ -38,7 +38,9 @@ casa com a forma SCP sem esquema), `file://` com host remoto ou usuário e
 espaço/barra invertida fora de caminho local. Percent-encoding em
 usuário/host também recusa (o Git decodifica depois da validação:
 `%2d` vira `-`, `%3a` injeta senha no userinfo SSH, `%40` confunde o
-host), bem como usuário SSH vazio; `%` no caminho segue legítimo.
+host), bem como usuário SSH vazio; caminho SCP começando com `%2d`
+idem (decodifica para `-`), e `%` no restante do caminho segue
+legítimo.
 
 Exemplo de manifesto local:
 
@@ -242,7 +244,9 @@ temporário descartável):
   alerta `relatorio_nao_reconhecido`, sem ser ignorado ao lado de
   evidência saudável. Métrica gigante (inteiro de centenas de dígitos
   ou float fora de escala) alerta em vez de derrubar o monitoramento
-  com exceção, e carimbo de nome de bundle/relatório fora do formato
+  com exceção (inclusive duração dentro do teto que estouraria a
+  aritmética de calendário da cronologia), e carimbo de nome de
+  bundle/relatório fora do formato
   gravado (microssegundo curto, mês de um dígito) não é reconhecido.
 - A idade máxima padrão de 72 horas acompanha a frequência proposta da
   classe A (dia útil com alteração, cobrindo um fim de semana); é limiar de

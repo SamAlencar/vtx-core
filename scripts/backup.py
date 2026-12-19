@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 NOME_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
 SCP_URL = re.compile(r"^([^\s@/]+)@([^\s:/]+):(.+)$")
@@ -61,9 +61,12 @@ def validar_url(url: str, numero: int) -> None:
         # Percent-encoding em usuário/host é disfarce: o Git decodifica
         # (%2d vira "-", %3a injeta senha no userinfo, %40 confunde o
         # host) depois desta validação. No caminho, % é legítimo.
+        # Caminho SCP começando com %2d idem: decodificado vira "-"
+        # (opção disfarçada); % no restante do caminho segue legítimo.
         if (
             usuario.startswith("-") or host.startswith("-")
             or caminho.startswith("-") or "%" in usuario or "%" in host
+            or unquote(caminho).startswith("-")
         ):
             raise ValueError(f"URL Git inválida na linha {numero}.")
         return
@@ -681,6 +684,17 @@ def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
     )
 
 
+def _deslocar(instante: datetime, segundos: float) -> datetime:
+    """Desloca sem estourar: métrica dentro do teto (10^12 s) ainda
+    derrubava a cronologia com OverflowError ao subtrair do instante
+    registrado; satura no limite do calendário em vez de exceção."""
+    try:
+        return instante + timedelta(seconds=segundos)
+    except OverflowError:
+        limite = datetime.max if segundos > 0 else datetime.min
+        return limite.replace(tzinfo=instante.tzinfo)
+
+
 def verificar_saude(
     destino: Path,
     esperados: list[str] | None = None,
@@ -792,6 +806,15 @@ def verificar_saude(
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         alertar(None, "relatorio_ilegivel", "Relatório mais recente corrompido ou incompleto.")
         return resultado
+    # Duração total que recua além do início do calendário é evidência
+    # montada: saturar o deslocamento sem alertar declararia saúde.
+    if float(duracao_total) > (
+        executado_em - datetime.min.replace(tzinfo=UTC)
+    ).total_seconds():
+        alertar(
+            None, "metricas_inconsistentes",
+            "Duração total registrada excede o calendário até a execução.",
+        )
     if abs((executado_em - carimbo_relatorio).total_seconds()) > 3600:
         alertar(
             None, "relatorio_inconsistente",
@@ -922,10 +945,10 @@ def verificar_saude(
         # snapshot e último dado recuperável. Snapshot depois do fim da
         # execução, antes do início dela ou RPO divergente das datas
         # declaradas é evidência montada, não medição.
-        inicio_execucao = executado_em - timedelta(seconds=float(duracao_total))
+        inicio_execucao = _deslocar(executado_em, -float(duracao_total))
         if (
-            snapshot_em > executado_em + timedelta(seconds=1)
-            or snapshot_em < inicio_execucao - timedelta(seconds=2)
+            snapshot_em > _deslocar(executado_em, 1)
+            or snapshot_em < _deslocar(inicio_execucao, -2)
         ):
             alertar(
                 nome, "snapshot_fora_da_execucao",
@@ -942,7 +965,7 @@ def verificar_saude(
             rpo_esperado = max(
                 0.0, (snapshot_em - ultimo_instante).total_seconds(),
             )
-            if ultimo_instante > snapshot_em + timedelta(hours=1):
+            if ultimo_instante > _deslocar(snapshot_em, 3600):
                 # Dado recuperável depois do snapshot (além de relógio
                 # adiantado de committer) com RPO zero é evidência
                 # montada: o max(0, ...) da fórmula escondia o futuro.
