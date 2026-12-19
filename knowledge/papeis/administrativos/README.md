@@ -74,8 +74,11 @@ clássico, inclusive equipe em atendimento, operação comercial dita
 iniciada,
 execução já contratada ou paga, conformidade dita no plural ou
 adequação concluída, handle sem arroba, preço, parcela ou
-investimento por extenso em mil e credencial com valor só em
-letras. A ativação
+investimento por extenso em mil, credencial com valor só em
+letras, trabalho e atendimento ditos já em curso, execução
+dita já feita, responsável pela privacidade dito nomeado,
+percentual por extenso e credencial, segredo ou chave
+privada com valor só em letras. A ativação
 legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 
