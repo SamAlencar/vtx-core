@@ -116,3 +116,46 @@ edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:124
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:298
 edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:299
+# Falso positivo do PR #804 (VTX-187), commit anterior da própria branch:
+# SHA público citado na evidência; fingerprints exatos, sem afrouxar regras.
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:750
+
+# Falsos positivos da sincronizacao em uniao do PR #804 (watchdog
+# 20:35, commits 78c1aa6e/96d3c941): SHAs publicos de commit
+# citados em evidencia/auditoria/backlog, regra
+# sourcegraph-access-token (hex de 40). Hash de commit publico
+# nao e segredo; fingerprints exatos, sem afrouxar regra alguma.
+78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/2026-12-18.yaml:sourcegraph-access-token:1101
+78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/2026-12-18.yaml:sourcegraph-access-token:1103
+78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/projeto.yaml:sourcegraph-access-token:4224
+78c1aa6ed4894480e5bb8dfb285955965a14fc8b:backlog/projeto.yaml:sourcegraph-access-token:4226
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:460
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:498
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:500
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:398
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:401
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:471
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:474
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:518
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:519
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:527
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:567
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:568
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:572
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:576
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:621
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:622
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:626
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:630
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:674
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:676
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:685
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:747
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:122
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:124
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:298
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:299
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:6
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:83
+96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:86

@@ -6,8 +6,11 @@ Nenhum valor, patch ou linha de achado foi lido, copiado ou
 registrado: só metadados sanitizados do run `50412718309`
 (regra/commit/contagem, evidência do PR #808) e, por commit,
 data, mensagem e nomes de arquivos alterados, obtidos pela API.
-Nenhuma rotação foi executada; descarte definitivo e escopo de
-repositórios de clientes seguem decisão de Samuel (A2).
+Nenhuma rotação foi executada.
+
+Decisão de Samuel em 2026-12-18 às 21:34 (America/Sao_Paulo): aceitar o descarte dos 14 achados como sintéticos de teste, sem rotação, com base na classificação por metadados sanitizados (commits de 2026-12-17 das VTX-118/091, só testes de recusa de credencial, mensagens nomeando credenciais sintéticas e 6 duplicados de merge), sem nenhum valor lido.
+
+Escopo de repositórios de clientes segue decisão de Samuel (A2).
 
 ## Classificação achado a achado
 
@@ -55,13 +58,12 @@ contexto de teste de recusa de credencial.
 
 ## Pendências nomeadas (parcial, não concluída)
 
-- **Descarte dos 14 achados (dono: Samuel, A2)**: aceitar esta
-  classificação como motivo de descarte ou pedir conferência
-  adicional; nenhuma rotação executada nem recomendada.
+- **Descarte dos 14 achados**: decidido por Samuel em 2026-12-18
+  às 21:34, aceito como sintético de teste, sem rotação.
 - **Escopo de repositórios de clientes (dono: Samuel)**: segue
   como estava; sem isso o aceite da VTX-252 não fecha.
 
-Sem A2 executada além da triagem autorizada, custo, publicação,
+Sem A2 executada além da triagem autorizada e do descarte decidido por Samuel, custo, publicação,
 segredo, dado real ou pessoal ou mudança administrativa/de
 visibilidade. ROADMAP sem mudança de status/contagem, só pelo
 gerador (paridade no gate de CI). Produtor não mescla nem revisa
