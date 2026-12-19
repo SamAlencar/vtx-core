@@ -4626,3 +4626,47 @@ tarefas:
     importação e ativação real registrada nos dois editores fecha a
     tarefa. Sem custo novo assumido: execução na nuvem do Cursor pode
     consumir uso do plano e só ativa por Samuel.
+- id: VTX-311
+  titulo: Plataforma de acompanhamento — incorporar peças dos repositórios de referência
+  fase: F11
+  area: Plataforma interna
+  prioridade: 137
+  status: aguardando
+  tamanho: G
+  entregavel: vtx-acompanhamento/web + docs/evidencias
+  depende_de:
+  - VTX-306
+  notas: >-
+    Origem: apanhado de 2026-12-19 dos repositórios Synth City, Armada,
+    Overdeck, Preloop, AlianHub, Vikunja e TropaTT, autorizado por Samuel
+    a entrar no backlog no mesmo dia; evidência versionada em
+    docs/evidencias/vtx-311-apanhado-repositorios-referencia-2026-12-19.md.
+    Ligada à concepção da plataforma (VTX-091, VTX-094 e VTX-306): não
+    redesenhar nem executar antes do desenho aprovado por Samuel no
+    editor, que segue portão. Sem copiar código AGPL (AlianHub, Vikunja,
+    TropaTT); padrões reimplementados de forma independente, reuso
+    pontual de código MIT/Apache só com auditoria arquivo a arquivo,
+    dependências e avisos. Aceite: P0 — vocabulário fechado de motivo de
+    espera + próximo ator + próxima ação em tarefa, PR e projeto; caixa
+    de decisões com cartão exato (o quê, por quê, mudanças exatas antes
+    do clique, recusa registrada) e estados honestos até o registro
+    mesclar e o orquestrador aplicar; uma contagem e uma fonte entre
+    painel geral, bloco de decisões e modo estreito; honestidade de dado
+    desconhecido, incompleto ou velho sempre visível, nunca verde ou
+    zero inventado; bolinhas diária e semanal por heartbeat com estado
+    derivado pelo relógio. P1 — findings de autovigilância com código,
+    idade e recuperação; kanban derivado por filtro do estado real, sem
+    divergência silenciosa; relações tipadas no gráfico de fluxo;
+    frequência de acesso com quem acessou, versão, frescor e fricção;
+    teto de linhas por bloco e modo estreito por abas sem rolagem. P2 —
+    retrospectiva tempo ativo × espera, saúde de projeto por sinais
+    nomeados, atalhos de teclado para decisão e forecast em ondas como
+    leitura complementar. Fora do aceite, conforme o apanhado: adotar
+    plataforma ou motor de despacho, auto-merge/auto-approve, segunda
+    fonte da verdade, kanban decorativo, score opaco, CRM/chat/
+    faturamento, sprints/burndown e multi-tenant agora. Motivo de
+    aguardando: desenho aprovado da concepção ainda pendente com Samuel,
+    semana de uso real da VTX-094 e canal de decisões VTX-305/VTX-306.
+    Tamanho G honesto: refinamento e divisão em partes nomeadas
+    (P0/P1/P2 é o corte natural) obrigatórios antes de executar, quando
+    o portão abrir; não é tarefa de uma conversa só.
