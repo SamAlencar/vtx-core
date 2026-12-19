@@ -100,3 +100,15 @@ administrativa; só sintético e leitura de metadados.
   reutilizável entre tarefas foi encontrado; cada contrato
   mantém os seus padrões. Ruff indisponível local declarado;
   lint fica no CI na HEAD exata da revisão independente.
+
+## Sincronização da vaga (orquestrador, 2026-12-19 14:21)
+
+Pacote aberto pela vaga do orquestrador após o merge do #838
+(VTX-147 parcial nomeada, merge
+`15daa4e1b67e35d08d88e8cbf526b798f32c39d3`, nova main), com a
+fila reconfirmada zerada pela API. Sincronização em união sem
+reversão sobre essa main: arquivos do #838 preservados,
+diário, INDEX, mestre (só nota VTX-250) e frequência em união
+sem duplicar (673 ids únicos), diff só nos 7 arquivos do
+escopo e ROADMAP fora do diff (status inalterado). Abertura
+não é revisão nem veredito.

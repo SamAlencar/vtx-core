@@ -1569,6 +1569,46 @@ tarefas:
       local declarado); evidência com declaração de reuso do revisor
       e frequência do revisor em união. Parcial nomeada/etiqueta
       preservadas, 10 bloqueados intactos.
+  - id: VTX-147
+    titulo: "Execução isolada de código gerado por IA (sandbox)"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi nos bastidores,
+      watchdog das 13:05 de 2026-12-19, regra da vaga do
+      orquestrador: pacote inteiro sem abrir PR, aguardando a vaga.
+      Base main 9b51c3dc, sincronizado em união sobre a main
+      1d27274a pós-#836; fila reconfirmada pela API antes de
+      produzir e antes da branch: #837 VTX-300 compartilhando
+      backlog/diário/INDEX/frequência, sem disjunção, nenhum PR
+      novo; área disjunta das duas e dos pacotes prontos. Lacuna
+      reproduzida só com sintético: as flags só sobrescrevem
+      HOME/PATH/PYTHONNOUSERSITE/PYTHONDONTWRITEBYTECODE, o restante
+      de Config.Env da imagem era herdado sem inspeção e
+      Config.Volumes criaria volume anônimo gravável fora do único
+      mount. Correção fail-closed em scripts/sandbox_codigo.py,
+      compartilhada pelos runners de código e de agente: inspect
+      pede Config.Env/Config.Volumes e recusa volume declarado,
+      entrada malformada/duplicada e nome de carregador,
+      interpretador, proxy, confiança ou segredo, sem ecoar nome
+      nem valor e sem sobrebloquear variável comum de imagem
+      aprovada. Regressão nova em tests/test_sandbox_execucao.py
+      (12 proibidas, volume/malformado recusados, controles
+      aceitos); local test_sandbox_execucao+test_sandbox_codigo_ia
+      14/14, test_sandbox_agente 16/16, validar_backlog.py e
+      validar_index.py ok, ruff indisponível local declarado.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-147-ambiente-imagem-2026-12-19.md, guia e
+      INDEX atualizados, mestre só nota VTX-147, frequência do
+      produtor em união 666 ids únicos, ROADMAP fora do diff.
+      Pendência nomeada inalterada, dono Samuel: imagem aprovada
+      para o host, ensaio de agente real e imposição ao runtime
+      Cursor/VS Code (VTX-279). Sem A2 executada, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. Produtor não revisa nem mescla o próprio
+      pacote; revisor independente sincroniza em união se a main
+      avançar, CI integral verde e veredito na HEAD final exata.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -1611,4 +1651,8 @@ tarefas:
       se a main avançar, com CI integral e veredito na HEAD
       final exata. Sincronizado em união sem reversão sobre a
       main 1df7fc50 pós-merge do #837, frequência em união de
-      670 ids únicos.
+      670 ids únicos. Aberto pela vaga do orquestrador em
+      2026-12-19 14:21 após o merge do #838, sincronizado em
+      união sem reversão sobre a main 15daa4e1 (arquivos do
+      #838 preservados, frequência em união de 673 ids únicos,
+      diff só nos 7 arquivos do escopo, ROADMAP fora do diff).
