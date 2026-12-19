@@ -3579,3 +3579,8 @@ tarefas:
       custo, publicação, segredo, dado real ou pessoal ou mudança
       administrativa. Veredito somente com CI integral verde na
       HEAD final exata.
+      O qualidade da HEAD intermediária ab475a32 parou no Gitleaks
+      de histórico completo com 4 achados dos valores sintéticos
+      após rótulo composto em inglês na regressão nova; teste
+      montando os rótulos em tempo de execução e fingerprints
+      exatos no .gitleaksignore, sem afrouxar regra.

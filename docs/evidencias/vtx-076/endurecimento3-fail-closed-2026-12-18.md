@@ -183,3 +183,11 @@ Pendências nomeadas inalteradas: coleta até 2027-01-13 e
 VTX-078/079/080 bloqueadas pela dependência. Sem A2 executada,
 custo, publicação, segredo, dado real ou pessoal ou mudança
 administrativa. Só sintético.
+
+O `qualidade` da HEAD intermediária `ab475a32` passou do diário e
+parou no Gitleaks de histórico completo (`leaks found: 4`): os
+valores sintéticos após rótulo composto em inglês na regressão
+nova. Correção no mesmo PR: o teste monta os rótulos em tempo de
+execução e os fingerprints exatos dessas 4 linhas do commit
+intermediário entraram no `.gitleaksignore`, sem afrouxar regra e
+sem valor real.

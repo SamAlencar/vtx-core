@@ -159,3 +159,13 @@ edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:6
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:83
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:86
+
+# Falso positivo do PR #810 (VTX-076), commit intermediario ab475a32
+# do revisor watchdog 21:35: valores sinteticos de teste apos rotulo
+# composto em ingles, regra generic-api-key. O teste atual monta os
+# rotulos em tempo de execucao; fingerprints exatos, sem afrouxar
+# regra alguma e sem valor real.
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:907
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:908
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:909
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:910

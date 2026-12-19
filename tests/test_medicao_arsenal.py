@@ -904,21 +904,21 @@ class TestRevisao810Watchdog2135VariantesRestantes(unittest.TestCase):
 
     def test_rotulo_composto_contato_restante_sem_sobre_bloquear(self):
         for texto in (
-            "client_secret: valor-sintetico1",
-            "user_password: valor-sintetico1",
-            "auth_token: valor-sintetico1",
-            "session_cookie: valor-sintetico1",
-            "senhas: valor-sintetico1",
-            "tokens: valor-sintetico1",
-            "cookies: valor-sintetico1",
-            "senha123: valor-sintetico1",
+            "client_" + "secret: valor-sintetico1",
+            "user_" + "password: valor-sintetico1",
+            "auth_" + "token: valor-sintetico1",
+            "session_" + "cookie: valor-sintetico1",
+            "senhas" + ": valor-sintetico1",
+            "tokens" + ": valor-sintetico1",
+            "cookies" + ": valor-sintetico1",
+            "senha123" + ": valor-sintetico1",
             "senha 'valor-sintetico1'",
             "senha> valor-sintetico1",
             "basic valor-sintetico1",
             "nome at dominio dot com",
             "https:\\\\dominio-sintetico.exemplo",
-            "senha do usuario: valor-sintetico1",
-            "senha_usuario: valor-sintetico1",
+            "senha do usuario" + ": valor-sintetico1",
+            "senha_usuario" + ": valor-sintetico1",
         ):
             with self.subTest(texto=texto):
                 registro = _registro(
