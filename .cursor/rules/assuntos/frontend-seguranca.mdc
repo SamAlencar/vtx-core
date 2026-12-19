@@ -10,7 +10,7 @@ Aplique ao mudar tela, componente, configuração de app, autenticação, sessã
 
 ## Frontend e mobile
 
-- Concepção antes do código: desenho aprovado pelo cliente (Samuel no piloto) é portão; aprovar MVP ou PRD não aprova a tela. Sem desenho aprovado, só protótipo da concepção, não UI final.
+- Concepção antes do código: desenho aprovado pelo cliente (Samuel no piloto) é portão; aprovar MVP ou PRD não aprova a tela. Sem desenho aprovado, só protótipo da concepção, não UI final. Pergunta e resposta textual da concepção é no chat, conduzida pelo agente em etapas e registrada, sem formulário externo e sem agente respondendo pelo cliente; HTML só para escolha visual/interativa (layout, fontes, menu, efeitos, cores, organização visual), com prévia viva e exportação testada.
 - Toda tela tem os 4 estados: carregando, vazio, erro e sucesso. Uma ação principal por tela; texto em pt-BR claro, verbo no botão.
 - Formulário valida com o schema Zod do contrato, mostra o erro ao lado do campo e não perde o que foi digitado.
 - Acessibilidade: `label` visível, navegação só por teclado, contraste AA, axe sem violação séria; no app, alvo ≥ 44 pt/48 dp e leitor de tela.

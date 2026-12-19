@@ -4,7 +4,7 @@
   "templates": {
     "python": {
       "diretorio": "projeto",
-      "versao": "1.3.0",
+      "versao": "1.4.0",
       "arquivos_geridos": [
         ".cursor/automations/README.md",
         ".cursor/automations/manutencao-da-base.automation.md",
@@ -68,16 +68,27 @@
         "AGENTS.md",
         "README.md",
         "VERSION",
+        "backlog/SCHEMA.md",
+        "backlog/decisoes.yaml",
+        "backlog/exemplo-diario.yaml",
+        "backlog/projeto.yaml",
         "docs/adr/0000-modelo.md",
         "docs/arquitetura.md",
+        "docs/checklist-encerramento.md",
+        "docs/evidencias/README.md",
         "docs/instrucoes-template.md",
         "docs/perfil-projeto.yaml",
         "docs/plano.md",
         "docs/produto/PRD.md",
         "docs/runbook.md",
-        "docs/checklist-encerramento.md",
         "docs/suporte.md",
+        "registro/aprovacoes.yaml",
+        "registro/eventos/esquema.json",
+        "registro/eventos/exemplo.json",
+        "registro/frequencia-acesso/README.md",
+        "registro/frequencia-acesso/esquema.json",
         "ruff.toml",
+        "scripts/aplicar_evento_registro.py",
         "src/__init__.py",
         "src/hello.py",
         "testes/plano.md",
@@ -87,7 +98,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.11.10",
+      "versao": "1.12.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -179,7 +190,7 @@
     },
     "site": {
       "diretorio": "site",
-      "versao": "1.3.0",
+      "versao": "1.4.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -237,7 +248,7 @@
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "2.1.1",
+      "versao": "2.2.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/environment.json",
@@ -397,7 +408,7 @@
     },
     "app-expo": {
       "diretorio": "app-expo",
-      "versao": "1.0.3",
+      "versao": "1.1.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",

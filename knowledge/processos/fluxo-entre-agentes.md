@@ -11,7 +11,8 @@
 6. **Contexto mínimo.** Cada agente carrega só a definição do seu papel, o artefato de entrada e os documentos da base que a tarefa pede.
 7. **Contrato entre fatias tem dono.** Antes de despachar frentes paralelas que vão se costurar, o Orquestrador nomeia o dono do contrato entre fatias e registra o contrato como artefato (lição da retrospectiva do piloto VTX-051, VTX-052).
 8. **Acesso a arquivo é registrado.** Cada execução declara os arquivos consultados/reaproveitados e as lacunas encontradas (VTX-076, decisão de Samuel em 2026-12-16); frequência sem registro não é inferida.
-9. **Interface se concebe com o cliente, não se adivinha.** Produto com tela passa pela etapa de concepção de UI (1.5) com participação do cliente antes da implementação do front definitivo; aprovação de escopo no PRD não substitui aprovação do desenho (lição do front do piloto VTX-051, avaliado pelo Samuel como cliente em 2026-12-16).
+9. **Produção paralela, integração sequencial (decisão do Samuel em 2026-12-19).** Produção paralela, integração sequencial: frentes produzem pacotes inteiros em áreas disjuntas nos bastidores, sem abrir PR; só **1 PR aberto por vez** neste repositório, nascido sobre a branch principal atual, com revisão independente e CI verde na HEAD exata; mesclou, o próximo pacote pronto abre em seguida. Exceção só com decisão do Samuel. Métrica: tarefas concluídas com evidência por hora, não merges por hora. O orquestrador controla a vaga do PR (decisão do Samuel em 2026-12-19 às 11:08): produtor declara o pacote pronto sem abrir PR por conta própria, orquestrador escolhe o próximo e despacha o revisor, revisor mescla e avisa o orquestrador, que libera a vaga. PR automático do Dependabot fica fora da vaga de produção, mas dentro da integração sequencial do orquestrador: um por vez entre pacotes, segurança fura a fila, revisão independente e CI verde na HEAD exata (decisão do Samuel em 2026-12-19 às 11:18). O orquestrador pode abrir múltiplos PRs caso um não defase o outro: conjuntos de arquivos disjuntos, nenhum arquivo compartilhado e nenhuma dependência de conteúdo entre eles; na dúvida, 1 PR por vez, e o orquestrador declara a disjunção ao abrir (refinamento do Samuel em 2026-12-19 às 11:19). Detalhe na §4.1.
+10. **Interface se concebe com o cliente, não se adivinha.** Produto com tela passa pela etapa de concepção de UI (1.5) com participação do cliente antes da implementação do front definitivo; aprovação de escopo no PRD não substitui aprovação do desenho (lição do front do piloto VTX-051, avaliado pelo Samuel como cliente em 2026-12-16).
 
 A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferramentas/README.md#matriz).
 
@@ -46,29 +47,26 @@ custo que esta etapa evita.
    primeiro e o que considera fora. Em piloto interno, o cliente
    é o Samuel; em projeto de cliente, é o cliente ou usuário
    designado por ele, nunca um agente no lugar dele.
-   O instrumento desta descoberta é o **formulário dinâmico de
-   concepção** ([guia](concepcao-ui-formularios.md),
-   `scripts/formulario_concepcao_ui.py`), conduzido como **descoberta
-   em etapas**: triagem simples e objetiva (sim/não, escolha curta),
-   aprofundamento (objetivos, jornada, dores, referências) e
+   Pergunta e resposta textual é conduzida pelo **próprio agente no
+   chat, em etapas** (refinamento de Samuel em 2026-12-19), sem
+   formulário externo: triagem simples e objetiva (sim/não, escolha
+   curta), aprofundamento (objetivos, jornada, dores, referências) e
    direcionamento (expectativas, limites, aceite), com as respostas de
-   uma etapa direcionando a próxima e a configuração do formulário HTML
-   final por regras declarativas com trilha auditável — divulgação
-   progressiva e funil de perguntas, nunca formulário isolado e
-   profundo de uma vez. Configuração declarativa por demanda (objetivos/público, jornada/telas-chave, identidade visual
-   fonte/cor, layout/organização, formas de exibição, navegação/menu/
-   barra lateral, ferramentas por página, conteúdo, referências,
-   expectativas e critérios de aceite visual), propostas visuais
-   comparáveis com prós/riscos e base teórica de UX ligada ao objetivo
-   do projeto. Quem preenche é o **gestor humano a partir do cliente**;
-   agente prepara configuração e propostas, nunca responde pelo
-   cliente. O HTML gerado é um **assistente em etapas** (decisão de
-   Samuel em 2026-12-17): voltar/avançar com validação por etapa,
-   progresso, prévia viva e regras declarativas pelas quais as
-   escolhas visuais e de ferramentas de uma etapa personalizam
-   propostas, perguntas e prévia das seguintes, com trilha auditável
-   na exportação. As respostas exportadas (JSON + Markdown) são o
-   **artefato de decisão exportado** da etapa, versionado no projeto.
+   uma etapa direcionando a próxima — divulgação progressiva e funil
+   de perguntas, nunca interrogatório isolado e profundo de uma vez.
+   O agente/gestor registra as respostas e o porquê num artefato
+   versionado; nunca responde pelo cliente. Formulário **HTML só
+   quando for visual ou interativo** e ajudar a concepção mais
+   completa — escolher layout, fontes, tipo de menu, efeitos visuais,
+   cores, organização visual ou outra escolha que precise ser vista e
+   mexida — usando o **formulário dinâmico de concepção**
+   ([guia](concepcao-ui-formularios.md),
+   `scripts/formulario_concepcao_ui.py`) como assistente em etapas com
+   prévia viva, propostas comparáveis com prós/riscos, base teórica de
+   UX ligada ao objetivo do projeto e exportação testada. Sem escolha
+   visual/interativa, nenhum HTML é gerado. Registro do chat e export
+   do HTML, quando houver, são o **artefato de decisão exportado** da
+   etapa, versionado no projeto.
 2. **Referências:** produtos, telas e padrões que o cliente traz ou
    aprova como referência de desenho e de experiência, registrados
    como artefato; referência não registrada não orienta o front.
@@ -238,8 +236,107 @@ plataforma de acompanhamento (F11), fragmentável por projeto e papel.
 ## 4. Coordenação
 - **Quadro único:** issues no GitHub com rótulos de etapa (`requisitos`, `arquitetura`, `dev`, `qa`, `deploy`) e de papel. O backlog diário alimenta o painel.
 - **Limite de trabalho em andamento (WIP):** no máximo 1 tarefa ativa por agente; o Orquestrador só puxa nova tarefa quando a anterior sai da etapa.
+- **Integração:** 1 PR aberto por vez por repositório (§4.1); produção em paralelo não abre PR em paralelo.
 - **Ritmo:** planejamento no início do incremento, status diário no backlog, retrospectiva no fim (Scrum Guide 2020).
 - **Retrospectiva por entrega (VTX-205):** toda entrega encerrada (incremento do piloto ou entrega técnica ao cliente) gera uma retrospectiva no [modelo](../templates/retrospectiva.md), em até 2 dias úteis, com no máximo 3 ajustes na base; cada ajuste vira tarefa no backlog ou PR no mesmo dia. Conferir com `python scripts/verificar_retrospectiva.py`.
+
+### 4.1 Método de integração: 1 PR por vez, produção em paralelo
+
+Decisão do Samuel em 2026-12-19, válida para o núcleo e para todo projeto
+da VTX (os templates de projeto herdam esta regra na entrada do
+repositório). Motivo: com vários PRs abertos, cada merge defasa os
+demais — sincronizar, regenerar artefatos compartilhados, rodar CI e
+pedir veredito de novo é retrabalho; a produção não é o gargalo, a
+compatibilização é.
+
+1. **Produção em paralelo, nos bastidores.** Frentes e agentes trabalham
+   ao mesmo tempo em áreas disjuntas, uma tarefa inteira por conversa,
+   e preparam o pacote completo (implementação, testes, evidência,
+   reconciliação de backlog/plano, registro de frequência e declaração
+   de reuso) **sem abrir PR**. Pacote inteiro pronto, o produtor
+   declara **pronto para a vaga**, com a evidência, e não abre PR por
+   conta própria.
+2. **Só 1 PR de produção aberto por vez por repositório, por padrão.**
+   Havendo PR de produção aberto, nenhum pacote novo vira PR, salvo a
+   exceção de disjunção do item 8. PR automático do Dependabot não
+   ocupa essa vaga (item 7). O PR único nasce sobre a branch
+   principal atual, recebe revisão independente (quem produz não
+   aprova), correções do revisor inclusive de CI vermelho, CI verde na
+   HEAD exata e veredito nessa HEAD; então mescla, com confirmação.
+3. **O próximo abre em seguida.** Mesclado o PR único, o orquestrador
+   libera a vaga e o próximo pacote pronto abre PR imediatamente, já
+   sobre a branch principal nova. Se nenhum pacote estiver pronto, a
+   produção continua e o primeiro que ficar pronto ocupa a vaga; a
+   vaga vazia não autoriza PR parcial apressado.
+4. **PR travado não fura a fila.** Se o PR único travar em CI ou
+   revisão, revisores corretores atacam ele e as produtoras seguem
+   preparando pacotes; abrir um segundo PR para contornar só cabe na
+   exceção de disjunção do item 8. Qualquer outra exceção ao método só
+   com decisão do Samuel registrada.
+5. **Transição.** PRs já abertos quando o método entra drenam um a um,
+   sem PR novo enquanto houver qualquer um aberto, até restar um.
+6. **Métrica.** O método se julga por tarefas concluídas com evidência
+   por hora, não por merges por hora; parcial nomeada continua parcial,
+   com bloqueio e dono.
+7. **Dependabot fora da vaga, integração sequencial (decisão do Samuel
+   em 2026-12-19 às 11:18).** PR automático do Dependabot fica fora da
+   vaga de produção — pode abrir sem ocupá-la, porque só mexe em
+   dependências/lockfile e não nos arquivos compartilhados que defasam
+   os pacotes. Mas ele entra na integração sequencial do orquestrador:
+   só um PR automático é revisado e mesclado por vez, entre um pacote
+   de produção e outro, nunca em paralelo com outro merge; atualização
+   de segurança fura a fila de integração (passa na frente dos demais
+   PRs automáticos e do próximo pacote ainda não aberto, sem
+   interromper o PR de produção já aberto). Revisão independente e CI
+   verde na HEAD exata valem igual; PR automático não se mescla sozinho
+   nem por auto-merge.
+8. **Múltiplos PRs só se um não defasar o outro (refinamento do Samuel
+   em 2026-12-19 às 11:19).** O orquestrador pode abrir múltiplos PRs
+   caso um não defase o outro, pelo critério objetivo: conjuntos de
+   arquivos disjuntos, nenhum arquivo compartilhado entre eles
+   (backlog, diário, ROADMAP, índice, catálogo, registro de frequência
+   e lockfile são compartilhados por natureza e, se qualquer PR os
+   toca, não há disjunção) e nenhuma dependência de conteúdo entre os
+   PRs (um não pressupõe texto, código ou decisão do outro). Na
+   dúvida, 1 PR por vez. O orquestrador declara a disjunção ao abrir,
+   nomeando os conjuntos de arquivos e a ausência de compartilhado e
+   de dependência; merge continua um por vez, com revisão independente
+   e CI verde na HEAD exata de cada um, e se um merge defasar outro PR
+   aberto apesar da declaração, o orquestrador volta a 1 PR por vez e
+   registra o erro de critério.
+
+**Quem controla a vaga do PR (decisão do Samuel em 2026-12-19 às
+11:08).** A vaga única é recurso global do repositório e fica com o
+**orquestrador** — um papel, não um agente controlador separado:
+
+- **Produtor** entrega o pacote inteiro e declara pronto para a vaga,
+  com evidência; não abre PR por conta própria nem controla as tarefas
+  paralelas dos outros.
+- **Orquestrador** detém a vaga única, escolhe o próximo pacote (o que
+  está pronto, não defasado e mais destrava), manda abrir o PR sobre a
+  branch principal atual e despacha o revisor.
+- **Revisor** corrige o PR em revisão, inclusive CI vermelho, dá
+  veredito na HEAD exata, mescla com confirmação e avisa o
+  orquestrador, que libera a vaga para o próximo pacote.
+
+Projeto com agente único: a mesma sessão acumula os papéis em
+sequência, registrando a troca de papel; a revisão independente se
+mantém (quem produz não aprova o próprio trabalho).
+
+**Atualização de registro por evento JSON (decisão do Samuel em
+2026-12-19 às 11:25).** Atualização recorrente de arquivo
+compartilhado (backlog, diário, decisões/aprovações, frequência,
+ROADMAP) não é edição direta do produtor: o produtor entrega um
+**evento JSON** pequeno por atualização, no schema versionado
+`registro/eventos/esquema.json` (tarefa, status, evidência, decisão,
+frequência/reuso, chave de idempotência, autor/papel e data), e o
+**orquestrador, único escritor** dos arquivos compartilhados, aplica
+com `scripts/aplicar_evento_registro.py`, que valida fail-closed
+(conclusão sem evidência, tarefa inexistente e schema inválido são
+recusados sem escrever), aplica de forma atômica e idempotente
+(evento repetido é no-op; chave reutilizada com conteúdo diferente é
+recusada), regenera o ROADMAP pelo gerador existente e valida o
+backlog, com rollback em falha e `--dry-run` para conferir o plano.
 
 ## 5. Quando escalar ao Samuel
 Mudança de escopo ou prazo · publicação em produção · custo ou serviço pago novo · dado pessoal ou sensível (LGPD) · conflito entre agentes sem consenso · bloqueio por mais de 1 dia.
@@ -257,6 +354,12 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] Produtor e revisor consultaram skills/docs/scripts/templates da base e declararam no PR o reuso com caminho, ou que nada reaproveitável foi encontrado e por quê
 - [ ] QA verificou os critérios de aceite e registrou evidências
 - [ ] Revisão independente aprovou a HEAD exata; comentário do autor não conta como aprovação; identidade diferente é meta futura (VTX-227)
+- [ ] Integração pelo método da §4.1: pacotes produzidos em paralelo sem abrir PR, só 1 PR aberto por vez no repositório, próximo pacote pronto abrindo após o merge; exceção só com decisão do Samuel
+- [ ] Vaga do PR sob controle do orquestrador: produtor declarou pacote pronto sem abrir PR por conta própria, orquestrador escolheu o próximo, mandou abrir sobre a branch principal atual e despachou o revisor; revisor mesclou e avisou o orquestrador, que liberou a vaga
+- [ ] Dependabot fora da vaga de produção e dentro da integração sequencial do orquestrador: um PR automático revisado e mesclado por vez entre pacotes, segurança furando a fila de integração, revisão independente e CI verde na HEAD exata
+- [ ] Múltiplos PRs só com disjunção declarada pelo orquestrador ao abrir: conjuntos de arquivos disjuntos, nenhum arquivo compartilhado (backlog, diário, ROADMAP, índice, catálogo, registro de frequência, lockfile) e nenhuma dependência de conteúdo entre eles; na dúvida, 1 PR por vez
+- [ ] Atualizações de registro aplicadas pelo orquestrador via evento JSON validado, sem produtor editar arquivo compartilhado direto
+- [ ] Gantt adaptado sob o orquestrador: previsto em faixa e alocação de recurso só por evento `plano` do orquestrador; executado derivado de diários/eventos; aguardando gatilho sem barra inventada; planejado passado opcional por interruptor, executado sempre visível, preferência nas personalizações atrás do login (kanban decidido, Samuel 2026-12-19)
 - [ ] CI e conversas obrigatórias resolvidos; na fase atual o verificador autorizado mescla, na fase futura a integração é automática
 - [ ] Publicação em produção aprovada pelo Samuel
 - [ ] Retrospectiva registrada (no máximo 3 ajustes, cada um tarefa VTX ou PR; `verificar_retrospectiva.py` ok)
