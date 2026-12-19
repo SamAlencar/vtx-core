@@ -1143,7 +1143,7 @@ tarefas:
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
     status: "em andamento"
-    responsavel: "agente-produtor-vtx"
+    responsavel: "agente-orquestrador"
     notas: |
       Parcial nomeada (não concluída), lote 76 do produtor
       watchdog das 09:50 de 2026-12-19 sobre a main 5c726095
