@@ -102,6 +102,16 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-17 07:27 (America/Sao_Paulo) o registro estruturado com PR: pedido versionado com pergunta, opções, recomendação, limites, prazo e hash do contexto; clique na plataforma validado no servidor pelo Access; PR com um arquivo por decisão; CI fail-closed; watchdog descobre a decisão mesclada e despacha quem aguardava citando o id. Latência de minutos aceita. Passo manual futuro de Samuel: token dedicado de escopo mínimo guardado como segredo na Cloudflare, nenhuma chave no chat nem no front. Custo zero."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md"
+  - id: A2-2026-013
+    tarefa_id: VTX-292
+    data_pedido: "2026-12-19"
+    pedido: "Ferramenta concreta da conta de serviço (VTX-292) e identidade distinta do revisor (VTX-227): um GitHub App único para todos os agentes, dois apps por papel (produtor e revisor) ou manter a conta compartilhada."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel aprovou em 2026-12-19 06:41 (America/Sao_Paulo) dois GitHub Apps, um produtor e um revisor, para separação formal de identidade: quem produz não aprova o próprio PR e a aprovação formal passa a existir no GitHub. Custo zero, permissões mínimas por repositório, chaves guardadas como segredos fora do chat e do repositório. Passo manual de Samuel, agrupado com o token da VTX-305 no roteiro docs/operacao/roteiro-apps-github-e-token-2026-12-19.md: criar os dois apps na própria conta, instalar só nos repositórios da operação e guardar as chaves como segredos. Esta decisão não cria app, não concede permissão, não ativa trava administrativa (VTX-250) nem fecha VTX-292/VTX-227 sem provisionamento e teste real com evidência sanitizada."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md"
+
+
   - id: A2-2026-014
     tarefa_id: VTX-251
     data_pedido: "2026-12-19"
