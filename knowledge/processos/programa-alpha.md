@@ -177,11 +177,18 @@ a decisão é do Samuel. Critérios de leitura combinados antes da ativação
 
 ## 9. Checklist de ativação (portões e donos)
 
+Enquanto a VTX-161 estiver `aguardando`, este documento não pode declarar
+programa em operação, convite despachado, dado de participante recolhido,
+termo produzindo efeito, preço ou resultado prometido — o contrato em
+`tests/test_vtx161_programa_alpha.py` recusa essa deriva de texto.
+Ativação legítima muda status, mestre, diário e contrato no mesmo pacote,
+com evidência da decisão do Samuel.
+
 - [ ] Gatilho comercial decidido pelo Samuel (a tarefa está adiada até 3
       clientes pagantes; antecipar é decisão dele, registrada).
-- [ ] Dependência VTX-084 (fluxo de entrevista) reconhecida: o documento do
-      fluxo existe e é reusado aqui, mas a tarefa segue `a fazer` no mestre;
-      fechar ou dispensar formalmente é decisão de coordenação/Samuel.
+- [x] Dependência VTX-084 (fluxo de entrevista) concluída com evidência
+      no mestre; o documento do fluxo é reusado aqui. Isso não ativa o
+      programa: os demais portões desta lista seguem abertos.
 - [ ] Termo de teste revisado por advogado e aprovado pelo Samuel, alinhado
       à VTX-160; encarregado de dados designado (VTX-083).
 - [ ] Produto em estado testável por terceiros, com acesso controlado e

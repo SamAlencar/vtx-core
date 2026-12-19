@@ -5,6 +5,8 @@ planilha de métricas), portões de ativação e reconciliação parcial nomeada
 """
 
 import json
+import re
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -13,6 +15,97 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 DOC = RAIZ / "knowledge/processos/programa-alpha.md"
 EVIDENCIA = RAIZ / "docs/evidencias/vtx-161-programa-alpha-2026-12-17.md"
+
+
+def _normalizar(conteudo):
+    """Minúsculas sem acento/invisível, só para detectar (nunca ecoar)."""
+    decomposto = unicodedata.normalize("NFKD", conteudo)
+    sem_marca = "".join(
+        c for c in decomposto if not unicodedata.combining(c)
+    )
+    sem_invisivel = re.sub(
+        r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", sem_marca
+    )
+    return sem_invisivel.lower()
+
+
+# Enquanto a VTX-161 estiver aguardando, o documento não pode declarar
+# ativação, convite/contato, dado real ou medição, termo vigente,
+# execução sem o Samuel nem preço/promessa — nem em grafia disfarçada.
+# A ativação legítima muda status, mestre/diário e este contrato no
+# mesmo pacote, com evidência da decisão do Samuel.
+_PADROES_PROIBIDOS = {
+    "ativacao_declarada": re.compile(
+        r"\bprograma\s+(?:ja\s+)?(?:esta\s+|foi\s+|ficou\s+)?ativ\w*"
+        r"|\b(?:ativamos|ativou|ativaram)\b"
+        r"|\bativacao\s+(?:concluida|feita|realizada|efetivada|aprovada)\b"
+        r"|\bturma\s+(?:ja\s+)?(?:formada|selecionada)\b"
+        r"|\bturma\s+fechada\s+com\s+\d"
+        r"|\b(?:entrou|entra)\s+em\s+operacao\b"
+        r"|\bem\s+operacao\s+desde\b"
+    ),
+    "convite_ou_contato": re.compile(
+        r"\bconvites?\s+(?:ja\s+)?enviad\w*"
+        r"|\b(?:enviamos|enviei|enviou)\s+(?:o\s+|os\s+|um\s+)?convites?\b"
+        r"|\b(?:convidamos|convidei)\b"
+        r"|\b\d+\s+(?:projetistas|participantes|candidatos)\s+convid\w*"
+        r"|\bparticipantes?\s+(?:ja\s+)?(?:selecionados|confirmados)\b"
+        r"|[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
+        r"|\b[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
+        r"\s*(?:\.|ponto|\[dot\]|\(dot\))\s*[\w-]+"
+        r"|\(\d{2}\)\s*9?\d{4}[- ]\d{4}"
+        r"|\b(?:\+55\s*)?\d{2}\s+9\d{4}[- ]\d{4}\b"
+        r"|\b\d{3}[. ]\d{3}[. ]\d{3}[- ]\d{2}\b"
+        r"|\b\d{11}\b|https?://|\bwww\.[\w-]+\."
+        r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev|app|"
+        r"site|online|tech|ai)(?:/|\b)"
+    ),
+    "dado_real_ou_medicao": re.compile(
+        r"\b(?:coletamos|coletou|medimos)\b"
+        r"|\bdados?\s+rea(?:l|is)\s+(?:ja\s+)?"
+        r"(?:coletad|recebid|usad)\w*"
+        r"|\bsessoes?\s+(?:ja\s+)?(?:realizadas|concluidas|executadas)\b"
+        r"|\bresultados?\s+do\s+(?:alpha|programa)\s+"
+        r"(?:mostram|indicam|foram|apontam)\b"
+        r"|\bmedicao\s+real\s+(?:feita|realizada|concluida)\b"
+        r"|\barquivos?\s+(?:reais\s+)?(?:recebidos|coletados)"
+        r"\s+dos?\s+participantes?\b"
+    ),
+    "termo_vigente": re.compile(
+        r"\btermo\s+(?:ja\s+)?(?:vigente|valendo|em\s+vigor)\b"
+        r"|\btermos\s+assinados\b"
+        r"|\btermo\s+assinado\s+por\s+\d"
+        r"|\bassinaturas?\s+(?:coletadas|recebidas)\b"
+    ),
+    "execucao_sem_samuel": re.compile(
+        r"\bsem\s+(?:aprovacao|autorizacao|decisao|aval)"
+        r"\s+(?:do|de)\s+samuel\b"
+        r"|\b(?:dispensa|independentemente\s+do|"
+        r"nao\s+precisa\s+(?:do|de))\s+(?:o\s+)?samuel\b"
+        r"|\bsem\s+passar\s+pel[oa]\s+samuel\b"
+        r"|\bnao\s+depende\s+d[eo]\s+samuel\b"
+    ),
+    "preco_ou_promessa": re.compile(
+        r"r\$\s*\d"
+        r"|\bpreco\s+(?:fechado|[:=]\s*\d)"
+        r"|\b(?:mensalidade|valor)(?:\s+mensal)?\s*[:=]?\s*"
+        r"(?:de\s+)?\d"
+        r"|\b\d+(?:[.,]\d+)?\s+reais\b"
+        r"|\bresultado\s+garantido\b"
+        r"|\bgarantia\s+de\s+resultado\b"
+        r"|\blancamento\s+em\s+\d"
+    ),
+}
+
+
+def violacoes_preparacao(conteudo):
+    """Códigos (sem ecoar valor) do que quebra o estado de preparação."""
+    normalizado = _normalizar(conteudo)
+    return sorted(
+        codigo
+        for codigo, padrao in _PADROES_PROIBIDOS.items()
+        if padrao.search(normalizado)
+    )
 
 
 class TestVTX161ProgramaAlpha(unittest.TestCase):
@@ -147,6 +240,72 @@ class TestVTX161ProgramaAlpha(unittest.TestCase):
             "Produtor não mescla",
         ):
             self.assertIn(trecho, texto)
+
+    def test_dependencia_vtx084_sem_estado_defasado(self):
+        self.assertIn("- [x] Dependência VTX-084", self.texto)
+        self.assertIn("concluída com evidência", self.texto)
+        self.assertNotIn("segue `a fazer`", self.texto)
+        self.assertIn("Isso não ativa o", self.texto)
+
+    def test_documento_sem_ativacao_nem_dado_real(self):
+        self.assertEqual(violacoes_preparacao(self.texto), [])
+
+    def test_variantes_sinteticas_recusadas_sem_eco(self):
+        variantes = {
+            "ativacao_declarada": (
+                "Programa alpha ativado; turma formada."
+            ),
+            "convite_ou_contato": (
+                "Convites enviados a 7 projetistas convidados."
+            ),
+            "dado_real_ou_medicao": (
+                "Dados reais coletados; sessões realizadas; "
+                "resultados do alpha mostram ganho."
+            ),
+            "termo_vigente": "Termo vigente; termos assinados.",
+            "execucao_sem_samuel": (
+                "Recrutar sem aprovação do Samuel; "
+                "dispensa o Samuel."
+            ),
+            "preco_ou_promessa": (
+                "Preço fechado de 999 reais, resultado garantido."
+            ),
+        }
+        for codigo, trecho in variantes.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        # Grafia disfarçada: invisível, largura cheia e contato [at].
+        disfarcado = "Progr\u200bama ativado; convites\u200b enviados."
+        self.assertIn(
+            "ativacao_declarada", violacoes_preparacao(disfarcado)
+        )
+        self.assertIn(
+            "convite_ou_contato", violacoes_preparacao(disfarcado)
+        )
+        largura_cheia = "".join(
+            chr(0xFF00 + ord(c) - 0x20) if c != " " else " "
+            for c in "programa ativo"
+        )
+        self.assertIn(
+            "ativacao_declarada",
+            violacoes_preparacao(largura_cheia),
+        )
+        self.assertIn(
+            "convite_ou_contato",
+            violacoes_preparacao(
+                "pessoa [at] exemplo ponto invalid"
+            ),
+        )
+        # Prosa legítima de preparação não é sobrebloqueada.
+        legitimo = (
+            "Programa não ativado; nenhum projetista foi convidado; "
+            "nenhum dado real foi coletado; termo não vigente e não "
+            "assinável; convite modelo, não enviar sem aprovação; "
+            "quando ativado após decisão do Samuel, convites "
+            "aprovados um a um; preço [A CONFIRMAR — Samuel]; "
+            "exemplo sintético, não é medição real; turma fechada "
+            "registrada com códigos após a seleção aprovada."
+        )
+        self.assertEqual(violacoes_preparacao(legitimo), [])
 
 
 if __name__ == "__main__":
