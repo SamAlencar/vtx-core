@@ -37,3 +37,13 @@ tarefas:
       publicidade. Sem A2 executada, custo, publicação, segredo,
       dado real ou pessoal ou mudança administrativa; só
       sintético. Produtor não mescla nem revisa o próprio PR.
+      Revisão independente do PR #817: CI vermelho corrigido no
+      mesmo PR (RUF001 dos homóglifos literais via escapes e
+      ROADMAP regenerado pelo gerador na base 19/12/2026) e
+      variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato (promessa com _ / *, homóglifo armênio, sinônimos
+      em inglês, e-mail at/dot por extenso, domínio [dot]/dot,
+      IP espaçado, telefone com barras, discard SMIL), regressão
+      nova 7 mutações/2 controles, suíte 15/15 local simulada,
+      ruff indisponível local declarado; parcial nomeada e
+      pendência de Samuel preservadas.

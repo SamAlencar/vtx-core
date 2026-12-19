@@ -105,6 +105,12 @@ _PROMESSAS = (
     r"\bqualidade superior\b",
     r"\bexcelencia maxima\b",
     r"\breferencia absoluta\b",
+    r"\bbestseller\b",
+    r"\baward[- ]winning\b",
+    r"\b(five|5) stars\b",
+    r"\brisk[- ]free\b",
+    r"\bpadrao ouro\b",
+    r"\bgold standard\b",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -125,7 +131,10 @@ _DADOS_PESSOAIS = (
     r"\bcep\b[-\s:]*\d{5}-?\d{3}\b",
     r"\brg\b[-\s:]*\d",
     r"\b\d{2}\.\d{3}\.\d{3}-[\dx]\b",
-    r"\b(?:\d{1,3}\.){3}\d{1,3}\b",
+    r"[\w.+-]+\s+at\s+[\w-]+\s+dot\s+\w+",
+    r"\(?\b\d{2}\)?[/.\- ]9\d{4}[/.\- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[/.\- ][2-5]\d{3}[/.\- ]\d{4}\b",
+    r"\b\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\b",
     r"(?<![\w@])@(?!media\b|import\b|context\b|type\b|graph\b|id\b"
     r"|font-face\b|keyframes\b|supports\b|charset\b|namespace\b|page\b"
     r"|exemplo(?![a-z])|ficticio(?![a-z]))[a-z][a-z0-9._]{2,}\b",
@@ -157,6 +166,7 @@ _TAGS_PROIBIDAS = {
     "applet",
     "audio",
     "base",
+    "discard",
     "embed",
     "fencedframe",
     "form",
@@ -194,12 +204,14 @@ _METAS_MODELO = {
 
 _HOMOGLIFOS = str.maketrans(
     {
-        # Cirílico e grego que imitam letra latina (mеlhor, о melhor).
-        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y",
-        "х": "x", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "м": "m",
-        "т": "t", "к": "k", "в": "b", "н": "h", "α": "a", "ε": "e",
-        "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t",
-        "υ": "u", "χ": "x", "ω": "w", "β": "b", "η": "n",
+        # Cirilico, grego e armenio que imitam letra latina; escapes
+        # \uXXXX para o lint nao confundir com a letra latina (RUF001).
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y",
+        "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u043c": "m",
+        "\u0442": "t", "\u043a": "k", "\u0432": "b", "\u043d": "h", "\u03b1": "a", "\u03b5": "e",
+        "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
+        "\u03c5": "u", "\u03c7": "x", "\u03c9": "w", "\u03b2": "b", "\u03b7": "n", "\u0561": "a",
+        "\u0565": "e", "\u0585": "o", "\u0570": "h", "\u057d": "s", "\u0578": "n",
     }
 )
 
@@ -226,7 +238,7 @@ def _decodificar_css(texto):
 
 
 def _variantes_promessa(bruto):
-    """Grafias que partem a promessa: leet, letra espaçada, hífen/ponto."""
+    """Grafias que partem a promessa: leet, espacada, hifen/ponto/_/*."""
     def _juntar(match):
         return match.group(0).replace(" ", "")
 
@@ -239,7 +251,7 @@ def _variantes_promessa(bruto):
     espacado_apos_primeira = re.sub(
         padrao_espacado, _juntar_apos_primeira, bruto
     )
-    junto = re.sub(r"(?<=[a-z])[-.](?=[a-z])", "", bruto)
+    junto = re.sub(r"(?<=[a-z])[-._/*](?=[a-z])", "", bruto)
     variantes = {bruto, espacado, espacado_apos_primeira, junto}
     leet = str.maketrans("431057", "aeiost")
     variantes |= {v.translate(leet) for v in list(variantes)}
@@ -627,7 +639,8 @@ def validar_modelo(texto_html):
         r"(com|net|org|br|xyz|io|dev|app|site|online|info)\b",
         bruto,
     ) or re.search(
-        r"\b[a-z0-9-]+\s*\(\s*(dot|ponto)\s*\)\s*"
+        r"\b[a-z0-9-]+\s*(?:[\[(]\s*(?:dot|ponto)\s*[\])]"
+        r"|\s+(?:dot|ponto)\s+)"
         r"(com|net|org|br|xyz|io|dev|app|site|online|info)\b",
         bruto,
     ):
@@ -976,6 +989,61 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
             ),
             "letras soltas legitimas": self.html.replace(
                 ancora, "a e o processo descritos sem promessa."
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0105_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "promessa com underscore barra asterisco": self.html.replace(
+                ancora, "o m_e_l_h_o_r, m/e/l/h/o/r, m*e*l*h*o*r."
+            ),
+            "homoglifo armenio": self.html.replace(
+                ancora, "o melh\u0585r."
+            ),
+            "sinonimos ingles restantes": self.html.replace(
+                ancora,
+                "bestseller, award-winning, five stars, risk-free, "
+                "padrão ouro.",
+            ),
+            "email at dot por extenso": self.html.replace(
+                registro,
+                "contato at escritorio-real dot com. " + registro,
+            ),
+            "dominio colchete e palavra": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real [dot] com, outro-real dot net. "
+                "Canal de contato aprovado",
+            ),
+            "ip espacado e telefone com barras": self.html.replace(
+                registro,
+                "Servidor 203 . 0 . 113 . 10, telefone "
+                "11/98765/4321. " + registro,
+            ),
+            "smil discard": self.html.replace(
+                "</main>",
+                '<svg><a href="#contato"><discard/></a></svg></main>',
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa com at e dot soltos": self.html.replace(
+                ancora,
+                "processo descrito at etapa inicial, dot de exemplo, "
+                "risco avaliado e padrão de exemplo.",
+            ),
+            "versao e fracao legitimas": self.html.replace(
+                "Canal de contato aprovado",
+                "Versão 2.2, etapa 1/2 do processo. "
+                "Canal de contato aprovado",
             ),
         }
         for nome, controle in controles.items():

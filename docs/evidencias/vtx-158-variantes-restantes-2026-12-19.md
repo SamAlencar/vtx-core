@@ -49,10 +49,32 @@ recusadas, 4 controles aceitos; modelo íntegro continua passando).
 Regra espelhada na §6 do documento; modelo sintético inalterado.
 Data do documento 124 atualizada no INDEX, mestre só com a nota da
 VTX-158, diário de 2026-12-19 com uma entrada `aguardando`,
-frequência do produtor acrescentada em união. ROADMAP fora do diff
-(status, título e entregável inalterados; paridade do gerador no gate
-qualidade). Ruff indisponível local, declarado; lint e suíte
-integral no CI da HEAD exata são o gate.
+frequência do produtor acrescentada em união. ROADMAP regenerado pelo gerador na revisão (base da previsão
+19/12/2026; status, título e entregável inalterados). Ruff
+indisponível local, declarado; lint e suíte integral no CI da HEAD
+exata são o gate.
+
+## Correção do revisor independente (PR #817)
+
+CI vermelho na HEAD do produtor diagnosticado pelos logs: `lint-python`
+com 19 erros RUF001 (homóglifos literais na tabela de dobra) e
+`qualidade` com o ROADMAP na base 18/12/2026. Correção no mesmo PR:
+tabela de homóglifos em escapes `\uXXXX` (sem afrouxar regra) e
+ROADMAP regenerado por `scripts/gerar_roadmap.py`. Sondagem limitada
+de variantes do mesmo mecanismo, só com sintético, reproduziu escapes
+restantes da HEAD despachada e fechou no mesmo contrato fail-closed:
+promessa partida por `_`/`/`/`*`, homóglifo armênio, sinônimos em
+inglês restantes (`bestseller`, `award-winning`, `five stars`,
+`risk-free`, padrão ouro), e-mail `at`/`dot` por extenso, domínio com
+`[dot]` ou `dot` por extenso, IP espaçado, telefone com barras e
+`<discard>` SMIL — sem sobrebloquear prosa com `at`/`dot` soltos,
+versão `2.2` nem fração legítima (regressão nova
+`test_revisao_817_watchdog_0105_variantes_restantes`, 7 mutações e 2
+controles; suíte do arquivo 15/15 local em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local declarado, lint no
+CI). Regra espelhada na §6 do documento. Parcial nomeada preservada:
+VTX-158 não concluída, `aguardando` e etiqueta mantidos, pendência de
+Samuel inalterada.
 
 ## Restante nomeado (parcial)
 
