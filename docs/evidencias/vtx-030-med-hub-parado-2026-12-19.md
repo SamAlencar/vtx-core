@@ -104,3 +104,27 @@ para reconciliar sem duplicar; lacuna: nenhuma nova. Ruff
 indisponível local declarado (sem código no diff deste PR), lint no
 CI da HEAD final exata. Med-hub segue parado por decisão de Samuel,
 sem cobrança de aceite; nada concluído sem evidência.
+
+## Reconfirmação do revisor corretor (watchdog 09:50)
+
+Revisor corretor independente reconfirmou sem duplicar os revisores
+anteriores interrompidos por timeout: HEAD atrás 0 da main pós-#835,
+diff só os 5 arquivos do escopo, diário uma entrada por tarefa,
+mestre só notas VTX-030 (`aguardando`) e VTX-302 (`em andamento`),
+frequência em união de ids únicos, parcial nomeada e etiqueta
+`precisa do Samuel` preservadas, ROADMAP fora do diff com status
+inalterado, 0 comentários/reviews. Fatos reconferidos pela API só
+por metadados: `tek-token` e `4medco-med-hub` privados,
+`acestep-runpod`, `percept-drive` e `pub-policy` públicos por
+decisão de Samuel, PR #9 do med-hub mesclado. Validação local no
+archive da HEAD: YAML do mestre e do diário ok, JSONL de frequência
+com ids únicos, `validar_backlog.py` e `validar_index.py` ok. Ruff
+indisponível local declarado (sem código no diff deste PR), lint no
+CI da HEAD final exata. Declaração de reuso deste revisor: skill
+`github_official_change`, conector `custom.github-vtx`, evidência,
+mestre, diário, INDEX e registro de frequência consultados e úteis
+para reconciliar sem duplicar; lacuna: nenhuma nova, só faltava o
+registro de frequência desta reconfirmação, incluído em união neste
+mesmo PR. Med-hub segue parado por decisão de Samuel, sem cobrança
+de aceite; VTX-030 e VTX-302 seguem parciais nomeadas, nada
+concluído sem evidência.
