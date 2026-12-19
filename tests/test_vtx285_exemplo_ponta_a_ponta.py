@@ -77,7 +77,7 @@ def validar_atos(atos, produtor):
     """
     if not isinstance(atos, list) or not atos:
         raise ValueError("sem atos de aprovação")
-    if not isinstance(produtor, str) or not IDENTIDADE.match(produtor):
+    if not isinstance(produtor, str) or not IDENTIDADE.fullmatch(produtor):
         raise ValueError("produtor sem identidade válida")
     instantes = []
     vistos = set()
@@ -94,7 +94,7 @@ def validar_atos(atos, produtor):
             raise ValueError("ato com campo não textual")
         if ato["tipo"] not in TIPOS_APROVACAO:
             raise ValueError(f"tipo não conta como aprovação: {ato['tipo']}")
-        if not IDENTIDADE.match(ato["quem"]):
+        if not IDENTIDADE.fullmatch(ato["quem"]):
             raise ValueError("ato sem identidade válida")
         if ato["quem"] == produtor:
             raise ValueError("autoaprovação do produtor não conta")
@@ -354,6 +354,7 @@ class TestVTX285(unittest.TestCase):
             # Autoaprovacao disfarcada com hifen final ou duplicado.
             [{**veredito, "quem": produtor + "-"}],
             [{**veredito, "quem": produtor + "--"}],
+            [{**veredito, "quem": produtor + "\n"}],
             [{**veredito, "quem": "agente--produtor-sintetico"}],
             [{**veredito, "quem": "agente-revisor-sintetico-"}],
             # Duplicado em grafia equivalente de o_que.
@@ -378,6 +379,8 @@ class TestVTX285(unittest.TestCase):
                     validar_atos(atos, produtor)
         with self.assertRaises(ValueError):
             validar_atos([veredito], "agente-revisor-sintetico-")
+        with self.assertRaises(ValueError):
+            validar_atos([veredito], produtor + "\n")
 
     def test_parcial_nomeada_sem_aceite_fabricado(self):
         golden = ler(GOLDEN)
