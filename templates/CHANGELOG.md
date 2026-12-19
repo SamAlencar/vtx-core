@@ -1,5 +1,19 @@
 # Changelog dos templates
 
+## 2026-12-19 — esqueleto app-expo 1.0.2 (VTX-203, parcial nomeada)
+
+- `.gitignore` do `templates/app-expo` ignora a mesma classe de
+  credencial em outra grafia: JSON do Firebase Admin SDK, conta de
+  serviço com sublinhado/sem separador, chave privada genérica
+  (`*.key`/`*.pem`/`*.ppk`/`*.kdbx`), `credentials`/`secrets` em
+  YAML/TOML, `auth.json`/`token.json`, `.netrc`, `.envrc`,
+  propriedades de assinatura Android, chave SSH e backup de editor
+  (`*.bak`, `*~`), alinhado ao esqueleto `projeto`.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar as linhas novas manualmente. Demanda real de
+  cliente de app e build de preview EAS em conta real seguem bloqueios
+  nomeados (Samuel/comercial).
+
 ## 2026-12-17 — esqueleto projeto 1.2.1 (VTX-060, fechamento)
 
 - `README.md` e `AGENTS.md` do `templates/projeto` apontam

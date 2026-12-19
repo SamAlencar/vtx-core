@@ -1,5 +1,23 @@
 # Changelog — template app-expo
 
+## 1.0.2 — 2026-12-19
+
+- Segundo endurecimento fail-closed (VTX-203, parcial nomeada): o
+  `.gitignore` passa a ignorar a mesma classe de credencial em outra
+  grafia — JSON do Firebase Admin SDK
+  (`*firebase-adminsdk*.json`), conta de serviço com sublinhado ou sem
+  separador, chave privada genérica (`*.key`, `*.pem`, `*.ppk`,
+  `*.kdbx`), `credentials`/`secrets` em YAML/TOML, `auth.json`/
+  `token.json`, `.netrc`, `.envrc`, propriedades de assinatura Android
+  (`keystore.properties`, `key.properties`, `signing.properties`,
+  `local.properties`), chave SSH (`id_rsa` e afins) e backup de editor
+  (`*.bak`, `*~`), alinhado ao esqueleto `templates/projeto`. Sondagem
+  só com nomes sintéticos via `git check-ignore` reproduziu todos
+  livres no 1.0.1; `.env.example` e arquivos do esqueleto seguem livres.
+- Demanda real de cliente de app e build de preview EAS em conta real
+  seguem não executados; nenhum projeto gerado é atualizado
+  automaticamente (copiar as linhas novas do `.gitignore` manualmente).
+
 ## 1.0.1 — 2026-12-17
 
 - Endurecimento fail-closed (VTX-203, parcial nomeada): o `.gitignore`

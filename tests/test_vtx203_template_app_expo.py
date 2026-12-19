@@ -178,11 +178,47 @@ class TestTemplateAppExpo(unittest.TestCase):
             "-[Ii][Nn][Ff][Oo].[Pp][Ll][Ii][Ss][Tt]",
             "*[Ss][Ee][Rr][Vv][Ii][Cc][Ee]-[Aa][Cc][Cc][Oo][Uu][Nn][Tt]*"
             ".[Jj][Ss][Oo][Nn]",
+            # Segundo endurecimento (watchdog 00:35 de 2026-12-19):
+            # mesma classe em outra grafia (Firebase Admin SDK, conta
+            # de serviço com sublinhado/sem separador, chave privada
+            # genérica, credentials/secrets em YAML/TOML, auth/token,
+            # .netrc/.envrc, propriedades de assinatura Android, chave
+            # SSH e backup de editor), sondada com git check-ignore.
+            "*[Ff][Ii][Rr][Ee][Bb][Aa][Ss][Ee]-[Aa][Dd][Mm][Ii][Nn][Ss][Dd][Kk]*.[Jj][Ss][Oo][Nn]",
+            "*[Ss][Ee][Rr][Vv][Ii][Cc][Ee]_[Aa][Cc][Cc][Oo][Uu][Nn][Tt]*.[Jj][Ss][Oo][Nn]",
+            "*[Ss][Ee][Rr][Vv][Ii][Cc][Ee][Aa][Cc][Cc][Oo][Uu][Nn][Tt]*.[Jj][Ss][Oo][Nn]",
+            "*.[Kk][Ee][Yy]",
+            "*.[Pp][Ee][Mm]",
+            "*.[Pp][Pp][Kk]",
+            "*.[Kk][Dd][Bb][Xx]",
+            "[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss].[Yy][Aa][Mm][Ll]",
+            "[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss].[Yy][Mm][Ll]",
+            "[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss].[Tt][Oo][Mm][Ll]",
+            "[Ss][Ee][Cc][Rr][Ee][Tt][Ss].[Jj][Ss][Oo][Nn]",
+            "[Ss][Ee][Cc][Rr][Ee][Tt][Ss].[Yy][Aa][Mm][Ll]",
+            "[Ss][Ee][Cc][Rr][Ee][Tt][Ss].[Yy][Mm][Ll]",
+            "[Ss][Ee][Cc][Rr][Ee][Tt][Ss].[Tt][Oo][Mm][Ll]",
+            "[Aa][Uu][Tt][Hh].[Jj][Ss][Oo][Nn]",
+            "[Tt][Oo][Kk][Ee][Nn].[Jj][Ss][Oo][Nn]",
+            ".[Nn][Ee][Tt][Rr][Cc]",
+            ".[Ee][Nn][Vv][Rr][Cc]",
+            "[Kk][Ee][Yy][Ss][Tt][Oo][Rr][Ee].[Pp][Rr][Oo][Pp][Ee][Rr][Tt][Ii][Ee][Ss]",
+            "[Kk][Ee][Yy].[Pp][Rr][Oo][Pp][Ee][Rr][Tt][Ii][Ee][Ss]",
+            "[Ss][Ii][Gg][Nn][Ii][Nn][Gg].[Pp][Rr][Oo][Pp][Ee][Rr][Tt][Ii][Ee][Ss]",
+            "[Ll][Oo][Cc][Aa][Ll].[Pp][Rr][Oo][Pp][Ee][Rr][Tt][Ii][Ee][Ss]",
+            "[Ii][Dd]_[Rr][Ss][Aa]*",
+            "[Ii][Dd]_[Ee][Dd]25519*",
+            "[Ii][Dd]_[Ee][Cc][Dd][Ss][Aa]*",
+            "[Ii][Dd]_[Dd][Ss][Aa]*",
+            "*.[Bb][Aa][Kk]",
+            "*~",
         ):
             self.assertIn(padrao, padroes)
-        # Nenhuma negação reabre credencial depois da trava.
-        self.assertFalse(
-            [linha for linha in padroes if linha.startswith("!*.")]
+        # Nenhuma negação reabre credencial depois da trava: a única
+        # negação permitida é o exemplo público sem valor.
+        self.assertEqual(
+            [linha for linha in padroes if linha.startswith("!")],
+            ["!.env.example"],
         )
         self.assertIn("credentials.json", _texto("README.md"))
 

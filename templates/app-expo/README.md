@@ -48,7 +48,9 @@ o passo a passo é:
    o `.gitignore` já ignora `credentials.json`, keystore Android,
    chave/provisioning iOS, os arquivos de configuração do Firebase e
    JSON de conta de serviço, em qualquer caixa, gerados por build com
-   credenciais locais).
+   credenciais locais; desde o esqueleto 1.0.2 também JSON do Firebase
+   Admin SDK, chave privada genérica, `credentials`/`secrets` em
+   YAML/TOML, propriedades de assinatura Android e backup de editor).
 2. `npx eas-cli init` para gerar o `projectId` do projeto real e commitar
    só esse identificador no `app.json`.
 3. `npx eas-cli build --profile preview --platform android` (e `ios`
