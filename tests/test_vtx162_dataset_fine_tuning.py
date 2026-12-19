@@ -1110,6 +1110,74 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_revisao_825_watchdog_0505_variantes_restantes(self):
+        # Revisao 825: TLD generico/setorial restante (guru/expert/
+        # works/host/page/wiki e afins) e de pais (am/do/to), espaco
+        # so antes do ponto, ponto repetido espacado, TLD entre
+        # colchetes colados e ponto+espaco com TLD que nao e palavra
+        # recusam no mesmo validador, so com sintetico. Arquivo do
+        # fluxo (zip/mov/py/md/ifc), frase seguinte com palavra TLD
+        # e parentese espacado nao sobrebloqueiam.
+        for texto in (
+            "Ver exemplo.guru da parede.",
+            "Ver exemplo.expert da parede.",
+            "Ver exemplo.works da parede.",
+            "Ver exemplo.host da parede.",
+            "Ver exemplo.page da parede.",
+            "Ver exemplo.wiki da parede.",
+            "Ver exemplo.guide da parede.",
+            "Ver exemplo.help da parede.",
+            "Ver exemplo.support da parede.",
+            "Ver exemplo.care da parede.",
+            "Ver exemplo.foo da parede.",
+            "Ver exemplo.new da parede.",
+            "Ver exemplo.day da parede.",
+            "Ver exemplo.one da parede.",
+            "Ver exemplo.now da parede.",
+            "Ver exemplo.run da parede.",
+            "Ver exemplo.win da parede.",
+            "Ver exemplo.best da parede.",
+            "Ver exemplo.glass da parede.",
+            "Ver exemplo.furniture da parede.",
+            "Ver exemplo.lighting da parede.",
+            "Ver exemplo.plumbing da parede.",
+            "Ver exemplo.repair da parede.",
+            "Ver exemplo.tools da parede.",
+            "Ver exemplo.equipment da parede.",
+            "Ver exemplo.contractors da parede.",
+            "Ver exemplo.am da parede.",
+            "Ver exemplo.do da parede.",
+            "Ver exemplo.to da parede.",
+            "Ver exemplo .xyz da parede.",
+            "Ver exemplo .com da parede.",
+            "Ver exemplo . . xyz da parede.",
+            "Ver exemplo.. xyz da parede.",
+            "Ver exemplo ..xyz da parede.",
+            "Ver exemplo[xyz] da parede.",
+            "Ver exemplo(xyz) da parede.",
+            "Ver exemplo{online} da parede.",
+            "Ver exemplo<store> da parede.",
+            "Ver exemplo. xyz da parede.",
+            "Ver exemplo. cc da parede.",
+            "Ver exemplo. tv da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Arquivo pacote.zip e video.mov da parede.",
+            "Modelo parede.rvt, script.py, nota.md e dados.json.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Criar parede. Online depois da cota.",
+            "Aula (online) da parede.",
+            "Marcar ponto com a parede.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Medida 12345.678 mm e 0,15 m da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

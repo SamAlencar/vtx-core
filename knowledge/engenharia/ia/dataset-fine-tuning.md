@@ -225,11 +225,14 @@ aceitas.
 Domínio nu também recusa com TLD genérico, setorial ou de país fora
 da lista estreita original (xyz, store, cloud, blog, me, tv, cc,
 us, uk e afins), subdomínio, caixa alta, punycode, nome interno e
-separador ofuscado com colchetes/parênteses ou ponto espaçado;
-extensão de arquivo do fluxo (ifc, rvt, py, md, json), versão,
+separador ofuscado com colchetes/parênteses ou ponto espaçado
+(inclusive espaço só antes do ponto, ponto repetido espaçado, TLD
+entre colchetes colados e ponto+espaço com TLD que não é palavra);
+extensão de arquivo do fluxo (ifc, rvt, py, md, json, zip, mov), versão,
 dimensão, medida e prosa com "ponto com" seguem aceitos, e o
-domínio ditado sem colchetes, ambíguo com prosa, fica para a
-revisão humana amostral acima.
+domínio ditado sem colchetes, ponto+espaço com TLD palavra e
+pontuação de frase, ambíguos com prosa, ficam para a revisão
+humana amostral acima.
 
 ## 5. Opção de sair (opt-out) e revogação
 

@@ -417,6 +417,58 @@ tarefas:
       nomeada, status aguardando e etiqueta precisa do Samuel
       preservados; pendência Samuel A2 VTX-250/VTX-227
       inalterada, nada administrativo ativado.
+  - id: VTX-094
+    titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída, em andamento preservado) sobre a
+      main cbb0de08447eb112c2496c98d4bbb63dae4767eb, rodada watchdog
+      das 04:20 de 2026-12-19; áreas disjuntas dos PRs abertos #823
+      VTX-172, #821 VTX-292 e #819 VTX-160, reconfirmados pela API
+      antes de produzir, abaixo do teto WIP de 4 do Samuel.
+      Nenhuma das 38 pendentes do ROADMAP fecha integral agora sem
+      decisão ou evidência do Samuel, coleta VTX-076, validação
+      comercial ou concepção aprovada; passo nomeado executável da
+      VTX-094 executado: sondagem só com sintético reproduziu
+      cláusula contraditória passando verde ao lado da presença dos
+      trechos exigidos pelo contrato mesclado (semana dada como
+      feita, decisão dada como tomada, VTX-097 dada como liberada,
+      Supabase dado como contratado, prévia pública dada como no
+      ar). Correção fail-closed no mesmo contrato: varredura por
+      cláusula das cinco superfícies da preparação normalizando
+      caixa, acento, homóglifo, invisível, leet e letra espaçada,
+      sem sobrebloquear prosa negada, pendente, sugerida, sintética
+      ou de modelo; regressão nova com 21 mutações e 10 controles,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-094-contradicao-preparacao-2026-12-19.md,
+      INDEX, mestre só a nota da VTX-094 e frequência do produtor
+      registrada; ROADMAP só pelo gerador, ruff indisponível local
+      declarado, CI integral na HEAD exata com revisão
+      independente. Pendência nomeada inalterada, dono Samuel:
+      semana de uso real com dado real atrás do Access e registro
+      diário, decisão continuar/pivotar/parar com destino do
+      código, H4 sem aprovação específica de publicação e VTX-097
+      bloqueada até a decisão de continuar. Sem A2 executada,
+      custo, publicação, conta nova, segredo ou dado real ou
+      pessoal; só sintético. Produtor não revisa nem mescla o
+      próprio PR; revisor sincroniza em união sem reversão se a
+      main avançar.
+      Revisão independente do PR #824: vermelho de lint corrigido
+      e variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato (regressão nova com 23 mutações e 5 controles,
+      suíte do arquivo 9/9 local em árvore simulada, ruff
+      indisponível local declarado), evidência e frequência do
+      revisor atualizadas; parcial nomeada e etiqueta preservadas,
+      pendência do Samuel inalterada.
+      Revisão independente redespachada do PR #824 (watchdog
+      05:05, main pós-#823): sincronização em união sem reversão,
+      variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato com regressão nova (24 mutações e 5 controles,
+      ruff indisponível local declarado), evidência e frequência
+      do revisor atualizadas; parcial nomeada e etiqueta
+      preservadas, pendência do Samuel inalterada.
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
@@ -453,3 +505,15 @@ tarefas:
       publicação, segredo, dado real/pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla
       o próprio PR.
+      Revisão corretora independente do PR #825 (watchdog 05:05):
+      CI vermelho lint-python EXE001 corrigido restaurando o modo
+      executável do validador; sondagem sintética fechou TLD
+      restante (guru/expert/works/host/page/wiki e afins, am/do/to),
+      espaço só antes do ponto, ponto repetido espaçado, TLD entre
+      colchetes colados e ponto+espaço com TLD não-palavra no mesmo
+      contrato, sem sobrebloquear arquivo do fluxo, frase seguinte
+      nem parêntese espaçado; regressão nova 41 recusadas/8
+      controles, evidência/documento §4/INDEX/mestre só nota
+      VTX-162/frequência do revisor atualizados com declaração de
+      reuso. Parcial nomeada, status aguardando e etiqueta precisa
+      do Samuel preservados; pendências inalteradas.

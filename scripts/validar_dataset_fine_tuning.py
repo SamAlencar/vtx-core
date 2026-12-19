@@ -289,6 +289,9 @@ _SEP_DOMINIO_NU = (
     r"(?:\.+|"
     + _SEP_DOMINIO
     + r"|\s+\.+\s+"
+    + r"|\s+\.+"
+    + r"|(?:\s*\.\s*){2,}"
+    + r"|\.+\s+(?=(?:xyz|cc|tv|uk|io|archi|mobi|biz|gov|edu|xn--)\b)"
     + r"|\s*[\(\[\{<]\s*(?:\.|dot|ponto)\s*[\)\]\}>]\s*)"
 )
 # TLDs genericos, setoriais e de pais do dominio nu. Extensao de
@@ -362,6 +365,43 @@ _TLDS = (
     "sc", "sd", "sn", "so", "ss", "su", "sx", "sy", "sz", "tc",
     "td", "tf", "tg", "tj", "tk", "tl", "tm", "tn", "tt", "tz",
     "ug", "vg", "vi", "vu", "wf", "ye", "yt", "zm", "zw",
+    # Revisao 825: genericos/setoriais restantes e pais que a lista
+    # ampla ainda nao cobria (guru/expert/works/host/page/wiki e
+    # afins passavam verdes). zip/mov/sh/rs/pl/py/md seguem fora:
+    # extensao de arquivo do fluxo, nao dominio.
+    "guru", "expert", "works", "work", "host", "page", "wiki",
+    "guide", "help", "support", "care", "foo", "new", "day", "one",
+    "now", "run", "win", "best", "bid", "bike", "blue", "red",
+    "pink", "black", "gold", "glass", "furniture", "lighting",
+    "plumbing", "repair", "supplies", "supply", "tools",
+    "equipment", "contractors", "accountant", "accountants",
+    "actor", "army", "auction", "audio", "author", "auto", "autos",
+    "bargains", "bio", "boats", "bond", "boo", "boutique", "build",
+    "builders", "buzz", "cab", "camera", "camp", "cards", "careers",
+    "cars", "catering", "charity", "cheap", "church", "claims",
+    "cleaning", "coach", "codes", "contact", "cooking", "cool",
+    "country", "creditcard", "cricket", "cruises", "dad", "dance",
+    "date", "delivery", "democrat", "dentist", "diamonds", "direct",
+    "directory", "domains", "download", "engineer", "enterprises",
+    "exposed", "express", "fail", "faith", "fans", "feedback",
+    "fish", "fishing", "florist", "fly", "forsale", "foundation",
+    "futbol", "fyi", "gives", "gmbh", "graphics", "gratis", "gripe",
+    "guitars", "hair", "haus", "healthcare", "hiphop", "hockey",
+    "holdings", "horse", "how", "icu", "immo", "industries", "ink",
+    "insure", "irish", "kaufen", "kim", "lease", "limited", "limo",
+    "living", "loan", "lol", "ltd", "luxe", "luxury", "maison",
+    "management", "memorial", "men", "menu", "moda", "moe", "mom",
+    "monster", "motorcycles", "nagoya", "navy", "ninja", "observer",
+    "okinawa", "organic", "parts", "physio", "pictures", "plus",
+    "productions", "promo", "protection", "qpon", "quebec",
+    "racing", "rehab", "reise", "reisen", "report", "republican",
+    "review", "reviews", "rip", "rocks", "rodeo", "rugby", "schule",
+    "select", "sexy", "ski", "soy", "storage", "study", "style",
+    "sucks", "surf", "surgery", "tattoo", "taxi", "tienda", "tips",
+    "tires", "tokyo", "trade", "uno", "vegas", "vet", "vin",
+    "vision", "vodka", "vote", "voting", "voyage", "watch",
+    "webcam", "wow", "wtf", "am", "do", "to", "an", "bv", "sj",
+    "bl", "mf", "um", "yu", "zr", "dd", "fx",
 )
 
 # Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
@@ -464,19 +504,27 @@ PADROES_IDENTIFICADOR = (
     # e de pais passavam verdes, inclusive subdominio e caixa alta.
     # Separador ofuscado do mesmo mecanismo tambem recusa: colchetes
     # ou parenteses com ponto/dot/ponto e ponto espacado dos dois
-    # lados; ditado sem colchetes (ponto com) e ambiguo com prosa
+    # lados, espaco so antes do ponto, ponto repetido espacado,
+    # ponto+espaco com TLD que nao e palavra e TLD entre colchetes
+    # colados (exemplo[xyz]); ditado sem colchetes (ponto com),
+    # ponto+espaco com TLD palavra e pontuacao de frase sao
+    # ambiguos com prosa
     # legitima e segue para a revisao humana da secao 4.
     (
         "dominio",
         re.compile(
             r"\b[\w-]+"
+            + r"(?:"
             + _SEP_DOMINIO_NU
             + r"(?:"
             + "|".join(sorted(_TLDS, key=len, reverse=True))
             + r"|xn--[a-z0-9-]+)"
             + r"(?:"
             + _SEP_DOMINIO_NU
-            + r"[\w-]+)?\b",
+            + r"[\w-]+)?\b"
+            + r"|[\(\[\{<](?:"
+            + "|".join(sorted(_TLDS, key=len, reverse=True))
+            + r"|xn--[a-z0-9-]+)[\)\]\}>](?!\w))",
             re.IGNORECASE,
         ),
     ),

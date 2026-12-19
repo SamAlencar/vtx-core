@@ -73,6 +73,41 @@ código externo) e `ruff` local indisponível (declarado; lint pelo
 CI). Nenhuma dependência, ferramenta, fixture real ou segundo
 validador foi criado.
 
+## Revisão corretora independente (PR #825, watchdog 05:05)
+
+CI da HEAD do produtor vermelho em `lint-python` (EXE001: o
+validador perdeu o bit de execução na escrita) — corrigido no
+mesmo PR restaurando o modo executável do arquivo, sem tocar
+conteúdo por esse motivo. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes da HEAD do
+produtor e fechou no mesmo contrato fail-closed: TLD
+genérico/setorial restante (`guru`, `expert`, `works`, `host`,
+`page`, `wiki`, `guide`, `help`, `support`, `care`, `foo`, `new`,
+`day`, `one`, `now`, `run`, `win`, `best`, `glass`, `furniture`,
+`lighting`, `plumbing`, `repair`, `tools`, `equipment`,
+`contractors` e afins) e de país (`am`, `do`, `to` e reservados),
+espaço só antes do ponto (`exemplo .xyz`), ponto repetido
+espaçado (`exemplo . . xyz`, `exemplo.. xyz`), TLD entre
+colchetes colados (`exemplo[xyz]`, `exemplo{online}`) e
+ponto+espaço com TLD que não é palavra (`exemplo. xyz`), sem
+sobre bloquear arquivo do fluxo (`zip`, `mov`, `py`, `md`, `ifc`),
+frase seguinte começando com palavra TLD (`parede. Com cota`,
+`parede. Online depois`), parêntese espaçado (`aula (online)`),
+versão nem medida. Regressão nova
+`test_revisao_825_watchdog_0505_variantes_restantes` (41 mutações
+recusadas, 8 controles aceitos); suíte do arquivo e
+`py_compile`/YAML/JSONL conferidos local em árvore simulada,
+`ruff` indisponível local declarado (lint pelo CI na HEAD final
+exata). Declaração de reuso da revisão: skill
+`github_official_change` e conector `custom.github-vtx` úteis;
+knowledge §4, esta evidência, INDEX, mestre e diário reaproveitados;
+validador e suíte canônicos corrigidos sem segundo parser;
+nenhum template se aplicava; lacuna: catálogo canônico de TLDs
+segue inexistente na knowledge (lista no próprio validador) e
+`ruff` local indisponível. Limite nomeado: ditado sem colchetes,
+ponto+espaço com TLD palavra e pontuação de frase seguem
+ambíguos com prosa e cobertos pela revisão humana amostral.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
@@ -82,8 +117,9 @@ provedor/custo), advogado + VTX-160 e encarregado VTX-083
 (consentimento final/governança), produto (captura só após opt-in,
 anonimizador na origem, vínculo fora do dataset, opt-out, expurgo,
 acesso restrito) e qualidade/VTX-163 (lote real validado e evals).
-Limite nomeado fora desta HEAD: domínio ditado sem colchetes
-ambíguo com prosa, coberto pela revisão humana amostral. Esta
+Limite nomeado fora desta HEAD: domínio ditado sem colchetes,
+ponto+espaço com TLD palavra e pontuação de frase ambíguos com
+prosa, cobertos pela revisão humana amostral. Esta
 rodada não executou A2, captura, custo, publicação, segredo, dado
 real/pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio PR; correção, veredito e merge são do
