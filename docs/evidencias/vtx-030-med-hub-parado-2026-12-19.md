@@ -80,3 +80,27 @@ Ressincronização em união sem reversão sobre a main pós-#825
 Ressincronização em união sem reversão sobre a main pós-#834
 (VTX-285 parcial nomeada preservada), frequência em união de ids
 únicos e parcial nomeada inalterada.
+
+## Reconfirmação do revisor corretor (watchdog 09:20)
+
+Revisor corretor independente reconfirmou sem duplicar os revisores
+anteriores interrompidos por timeout: diff só os 5 arquivos do
+escopo, diário uma entrada por tarefa, mestre só notas VTX-030
+(`aguardando`) e VTX-302 (`em andamento`), frequência em união de
+ids únicos, parcial nomeada e etiqueta `precisa do Samuel`
+preservadas, ROADMAP fora do diff com status inalterado. Fatos
+reconferidos pela API só por metadados: `tek-token` e
+`4medco-med-hub` privados, `acestep-runpod`, `percept-drive` e
+`pub-policy` públicos por decisão de Samuel, PR #9 do med-hub
+mesclado. O CI da HEAD anterior ficou vermelho só por timeout de
+infraestrutura ao baixar `actions/setup-node` no job
+`npm audit (templates/web-next)`; redisparo da run na mesma HEAD
+ficou integral verde (22/22). Durante esse CI a main avançou com o
+merge do #835 (VTX-062 parcial nomeada); esta ressincronização em
+união sem reversão preserva a VTX-062 e a frequência/diário/mestre/
+INDEX das duas linhas. Declaração de reuso deste revisor: evidência,
+mestre, diário, INDEX e registro de frequência consultados e úteis
+para reconciliar sem duplicar; lacuna: nenhuma nova. Ruff
+indisponível local declarado (sem código no diff deste PR), lint no
+CI da HEAD final exata. Med-hub segue parado por decisão de Samuel,
+sem cobrança de aceite; nada concluído sem evidência.

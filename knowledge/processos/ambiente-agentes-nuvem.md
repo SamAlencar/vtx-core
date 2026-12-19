@@ -120,3 +120,7 @@ entrega é a metade que depende dele; a prova real segue o protocolo:
 - [ ] PR com pacote inteiro; quem mescla é o revisor distinto.
 - [ ] Sem chave duplicada nem constante não JSON no `environment.json`;
       conferir pela CLI do validador, não só por leitura visual.
+
+O contrato deste documento recusa também sinônimo, inglês, hífen
+Unicode, homóglifo e letra espaçada das cláusulas contrárias à
+política acima, sem bloquear a prosa negada ou futura legítima.
