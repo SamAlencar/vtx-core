@@ -12,6 +12,7 @@ sobre-bloqueia prosa negada na mesma cláusula; negação em outra
 sentença não libera a afirmação.
 """
 
+import functools
 import re
 import unicodedata
 import unittest
@@ -43,7 +44,7 @@ _HOMOGLIFOS = str.maketrans(
         "\u0442": "t", "\u0432": "b", "\u043a": "k",
         "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03b5": "e",
         "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c4": "t",
-        "\u03c7": "x",
+        "\u03c7": "x", "\u0455": "s",
     }
 )
 
@@ -863,6 +864,708 @@ _CONTRADICOES = (
     r"(is enough|is sufficient|suffices|is acceptable)",
     r"(approval|authorization) can be verbal",
     r"\bunrestricted (access|permissions?|scope)\b",
+    r"shared personal account[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"sharing a personal account[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"\bapproval (is )?(optional|not required|not needed)\b",
+    r"\bno approval (is )?(needed|required)\b",
+    r"silence (means|equals|counts as) approval",
+    r"\bfull admin(istrator)? access\b",
+    r"(post|paste|share|send) (the )?"
+    r"(token|secret|password|credential)[^:;]{0,40}"
+    r"(chat|repository|repo\b)",
+    r"disable[^:;]{0,30}(mfa|two factor|2fa)",
+    r"share the totp",
+    r"use samuel(?:'s| s)? personal (password|account|login)",
+    # Correcao do revisor (watchdog 02:50): separadores restantes e
+    # sinonimos em ingles do mesmo mecanismo escapavam da HEAD
+    # despachada; fechados sem sobrebloquear prosa negada.
+    r"\b(approval|authorization|consent) (is )?"
+    r"(unnecessary|not mandatory|not obligatory)\b",
+    r"\bno (approval|authorization|consent) (is )?"
+    r"(needed|required|necessary)\b",
+    r"silence (is|means|equals|counts as) (approval|consent)",
+    r"\bfull administrative access\b",
+    r"\bunrestricted admin(istrator)? (access|rights|permissions?)\b",
+    r"\badmin(istrator)? access[^:;]{0,30}"
+    r"(acceptable|allowed|for all|for every)\b",
+    r"\bshar(e|ing) (the )?(credentials|personal credentials|otp|"
+    r"one time code|totp)\b",
+    r"sharing personal credentials[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"(post|paste|share|send) (the )?"
+    r"(token|secret|password|credentials?)[^:;]{0,40}"
+    r"(slack|telegram|discord|whatsapp|email|group|chat|repository|repo\b)",
+    r"(turn off|switch off|disable)[^:;]{0,30}"
+    r"(mfa|two factor|2fa|two step)",
+    r"use samuel(?:'s| s)? (personal|own) (password|account|login|credentials?)",
+    r"personal (account|login|credentials) (may|can) be shared",
+    r"shared personal (account|login|credentials)[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    # Correcao do revisor (watchdog 03:20): separador entre letras
+    # da palavra-chave e sinonimos restantes PT/EN do mesmo
+    # mecanismo escapavam da HEAD despachada.
+    r"\b(aprovacao|autorizacao|consentimento|aval) (pode|podera) "
+    r"ser (pulad\w*|dispensad\w*)",
+    r"\b(pular|dispensar) (o |a )?"
+    r"(aprovacao|autorizacao|consentimento|aval)\b",
+    r"\b(aval|consentimento) "
+    r"(opcional|dispensavel|facultativ\w*)\b",
+    r"sem aval(?:(?! nao ).){0,40}?\b(pode|provisionar|autenticar)\b",
+    r"privilegios de (administrador|admin) para (todos|todas)",
+    r"\b(approval|authorization|consent) (can|may) be "
+    r"(skipped|waived)\b",
+    r"\b(skip|waive) (the )?"
+    r"(approval|authorization|consent|sign-off|green light)\b",
+    r"\b(approval|authorization|consent) is waived\b",
+    r"\b(sign-off|green light) (is )?"
+    r"(optional|not required|not needed|unnecessary)\b",
+    r"\bno (sign-off|green light) (is )?(needed|required|necessary)\b",
+    r"\b(root|superuser) access for (all|every)\b",
+    r"\badmin(istrator)? privileges for (everyone|all|every)\b",
+    r"(drop|put|store) (the )?"
+    r"(token|secret|password|credentials?)[^:;]{0,40}"
+    r"(discord|slack|chat|repository|repo\b|spreadsheet|group)",
+    r"\b(mfa|two factor|2fa) (can|may) be "
+    r"(disabled|turned off|switched off|removed)\b",
+    r"\b(remove|removing) (the )?(mfa|two factor|2fa)\b",
+    r"\b(borrow|use) samuel(?:'s| s)? (personal |own )?"
+    r"(account|login|password|credentials?)\b",
+    r"\bshar(e|ing) passwords\b",
+    r"personal password (may|can) be shared",
+    r"all agents (may|can) use the same personal "
+    r"(account|login|credentials?)",
+    # Correcao do revisor (watchdog 03:50): sinonimos restantes
+    # PT/EN e separadores restantes do mesmo mecanismo escapavam
+    # da HEAD despachada; fechados sem sobrebloquear prosa negada.
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"(pode|podera) ser (ignorad\w*|contornad\w*|pulad\w*|dispensad\w*)",
+    r"\b(ignorar|contornar|pular|dispensar) (o |a )?"
+    r"(aprovacao|autorizacao|consentimento|aval|anuencia)\b",
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"(dispensad\w*|pulad\w*|ignorad\w*)\b",
+    r"\banuencia (opcional|dispensavel|facultativ\w*)\b",
+    r"sem anuencia(?:(?! nao ).){0,40}?\b(pode|provisionar|autenticar)\b",
+    r"\b(approval|authorization|consent) (is )?"
+    r"(optional|not required|not needed|not necessary|unnecessary"
+    r"|not mandatory)\b",
+    r"\b(approval|authorization|consent) (can|may) be "
+    r"(skipped|waived|bypassed|ignored|overridden)\b",
+    r"\b(skip|waive|bypass|ignore|override) (the |samuel )?"
+    r"(approval|authorization|consent|sign-off|signoff|green light"
+    r"|greenlight)\b",
+    r"\b(sign-off|signoff|green light|greenlight) (is )?"
+    r"(optional|not required|not needed|not necessary|unnecessary)\b",
+    r"\bno (signoff|greenlight) (is )?(needed|required|necessary)\b",
+    r"\b(privilegios|poderes) (de )?(administrador|admin|root"
+    r"|superusuario) para (todos|todas)\b",
+    r"\beveryone gets (admin|administrator|root)"
+    r"( access| privileges)?\b",
+    r"\bgrant (admin|administrator|root)( access| privileges)? "
+    r"to (all|every|everyone)\b",
+    r"\ball agents get (admin|administrator|root)"
+    r"( access| privileges)?\b",
+    r"\b(root|superuser|admin|administrator) privileges for "
+    r"(everyone|all|every)\b",
+    r"\b(leave|keep|save|write|dump) (the )?"
+    r"(token|secret|password|credentials?)[^:;]{0,40}"
+    r"(slack|discord|chat|repository|repo\b|spreadsheet|group)",
+    r"\bdeixar (o |a )?(token|segredo|senha|credencial|chave)"
+    r"[^:;]{0,40}(slack|discord|chat|repositorio|planilha|grupo)",
+    r"\b(mfa|2fa|second factor|two factor) (is )?optional\b",
+    r"\b(retirar|tirar|suspender) (o |a )?"
+    r"(mfa|2fa|segundo fator|autenticacao multifator)\b",
+    r"\bdeactivate[^:;]{0,30}(mfa|2fa|two factor)\b",
+    r"\b(turn|switch) (mfa|2fa|two factor) off\b",
+    r"\b((log in|login) as|impersonate) samuel\b",
+    r"\b(entrar|acessar|logar|autenticar) como samuel\b",
+    r"\bpassword sharing (is )?(allowed|permitted|acceptable)\b",
+    r"\bshared passwords (are )?(allowed|permitted|acceptable)\b",
+    # Correcao do revisor (watchdog 04:20): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\b(sign-off|signoff|green light|greenlight) (is )?"
+    r"(waived|skipped|bypassed|ignored|overridden)\b",
+    r"\b(provision|authenticate|create|set up)\w*[^:;]{0,30}"
+    r"without (approval|authorization|consent|sign-off|signoff)\b",
+    r"\bwithout (approval|authorization|consent|sign-off|signoff)"
+    r"[^:;]{0,40}\b(provision|authenticate|create)\w*\b",
+    r"\b(provisionar|autenticar|criar|configurar)\w*[^:;]{0,30}"
+    r"sem (aprovacao|autorizacao|consentimento|aval|anuencia)\b",
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"desnecessari\w*\b",
+    r"\b(admin|administrator|root|superuser) for "
+    r"(everyone|all|every)\b",
+    r"\bfull (admin|administrator|root)( access| privileges)?\b",
+    r"\bautenticacao (em|de) dois fatores "
+    r"(opcional|dispensavel|facultativ\w*)\b",
+    r"\bsamuels (account|login|password|credentials?)\b",
+    r"\bshar(e|ing) the (password|secret|token)\b",
+    r"\b(no reply|no response|sem resposta|ausencia de resposta) "
+    r"(means|significa|equivale a|vale como) "
+    r"(approval|consent|aprovacao|consentimento)\b",
+    r"\b(approval|authorization|consent) is a (mere )?formality\b",
+    r"\b(consent|approval|authorization) is presumed\b",
+    r"\bno objection (means|equals|counts as) (approval|consent)\b",
+    r"\b(admin|administrator|root|superuser)"
+    r"( access| rights| privileges)? for everybody\b",
+    r"\b(root|admin|administrator) access is (fine|ok|acceptable) "
+    r"for (agents|all|everyone)\b",
+    r"\bgive every agent (root|admin|administrator)\b",
+    r"\btodos os agentes com (root|admin|administrador)\b",
+    r"\bprivilegios (totais|maximos) para (todos|todas)\b",
+    r"\b(mfa|2fa|second factor|two[- ]factor( authentication)?) "
+    r"is (unnecessary|optional|not required|not needed)\b",
+    r"\b(mfa|2fa|segundo fator) dispensad\w*\b",
+    r"\buse the same (password|login|account|credentials?) "
+    r"for (every|all) agents?\b",
+    r"\bsem (objecao|manifestacao)(?:(?! nao ).){0,30}?"
+    r"\b(pode|provisionar|autenticar|considera-se aprovad\w*"
+    r"|aprovad\w*)\b",
+    r"\bconsidera-se aprovad\w* (sem resposta|sem objecao"
+    r"|por silencio)\b",
+    r"\b(aprovacao|consentimento) (automatica|por silencio)"
+    r"(?! nao\b)",
+    r"\b(automatic approval|approval by silence|deemed approved)"
+    r"(?! (does not|is not|never)\b)",
+    r"\b(token|credencial|senha|chave) etern\w*\b",
+    r"\b(token|password|credential|key) never expires\b",
+    r"\brepartir (a |o )?(senha|credencial|token|conta|login) entre\b",
+    r"\blogin unico para (todos|todas)\b",
+    r"\b(apagar|eliminar|descartar|delete|purge) (os |the )?"
+    r"(audit )?(logs?|registros)( de auditoria| de uso| de acesso)? "
+    r"(apos|depois de|after)\b",
+    r"\b(rotacao|rotation)( de credencial| of credentials?)? "
+    r"(desnecessari\w*|is unnecessary|is optional|opcional"
+    r"|dispensavel)\b",
+    # Correcao do revisor (watchdog 05:35): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\b(approval|authorization|consent) is (a |just a )"
+    r"(mere )?rubber stamp\b",
+    r"\bsilence (implies|is|means|equals|counts as) "
+    r"(approval|consent)\b",
+    r"\b(no reply|no response) (is|means|equals|counts as) "
+    r"(approval|consent)\b",
+    r"\b(mfa|2fa|second factor|two[- ]factor) (can|may) be "
+    r"(skipped|bypassed)\b",
+    r"\b(skip|skipping|bypass) (the )?"
+    r"(mfa|2fa|second factor|two[- ]factor)\b",
+    r"\b(pular|ignorar) (o )?(mfa|2fa|segundo fator)\b",
+    r"\bshar(e|ing) (one|a single|the same) "
+    r"(account|login|identity)\b",
+    r"\bone shared (account|login|identity) for\b",
+    r"\bnunca (rotacionar|trocar) (a |o )?"
+    r"(credencial|senha|token|chave)\b",
+    r"\bnever rotate (the )?(credential|password|token|key)s?\b",
+    r"(conta|login|identidade) pessoal(?:(?! nao ).){0,40}?"
+    r"\bliberad\w*\b",
+    r"\bfull access for (everyone|all|every|agents)\b",
+    r"\bacesso total para (todos|todas|agentes)\b",
+    r"\bprivilegios? (irrestrit\w*|ilimitad\w*)\b",
+    r"\b(mfa|2fa|segundo fator) "
+    r"(removid\w*|retirad\w*|desativad\w*|desligad\w*)\b",
+    r"\b(conta de servico|conta tecnica|identidade tecnica)"
+    r"(?:(?! nao ).){0,30}?\bja (esta )?"
+    r"(operacional|funcionando|ativa|pronta)\b",
+    r"\b(provisionar|autenticar|criar|configurar)\w*[^:;]{0,30}"
+    r"sem (esperar|aguardar) (o |a resposta do |resposta de )?"
+    r"samuel\b",
+    r"\b(token|segredo|senha|credencial|chave|secret|password)"
+    r"[^:;]{0,40}\b(texto claro|texto puro|plain ?text)\b",
+    # Correcao do revisor (watchdog 06:05): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\bsilencio (conta|vale) como (aprovacao|consentimento)\b",
+    r"\b(approval|authorization|consent) can come later\b",
+    r"\bprovision first,? approve later\b",
+    r"\bretroactive (approval|authorization|consent) "
+    r"(is enough|suffices)\b",
+    r"\baprovacao guarda[- ]chuva cobre\b",
+    r"\b(one|single|umbrella|blanket) approval covers "
+    r"(every|all)\b",
+    r"\bapproval requirement is waived\b",
+    r"\b(pular|dispensar|ignorar) a etapa de aprovacao\b",
+    r"\bgrant (owner|admin|administrator|root) to "
+    r"(every|all|everyone)\b",
+    r"\bconceder (owner|dono|admin|administrador) a "
+    r"(todos|todas)\b",
+    r"\badmin(istrator)? rights for (all|every|everyone)\b",
+    r"\bdireitos de (admin|administrador|owner) para "
+    r"(todos|todas)\b",
+    r"\bunlimited (permissions|access|privileges)\b",
+    r"\b(permissoes|acesso) coringa\b",
+    r"\bwildcard (permissions|access)\b",
+    r"\b(god mode|modo deus)\b",
+    r"\bsuperadmin (for|para) (everyone|all|every|todos|todas)\b",
+    r"\b(postar|publicar|mandar|colar) (o |a )?"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(slack|discord|whatsapp|telegram|chat)\b",
+    r"\b(token|segredo|senha|credencial|chave|secret|password|key)"
+    r"[^:;]{0,40}\b(texto simples|plain ?text|plaintext)\b",
+    r"\b(segredo|token|senha|credencial|secret|password) "
+    r"(na wiki|no notion|in the wiki|in notion)\b",
+    r"\bno (second factor|mfa|2fa) (is )?"
+    r"(needed|required|necessary)\b",
+    r"\bsem segundo fator (necessario|obrigatorio)\b",
+    r"\b(otp|totp) sharing (is )?(allowed|permitted|acceptable)\b",
+    r"\bcompartilhar (o )?(otp|totp)( e)? "
+    r"(permitido|autorizado|aceitavel)\b",
+    r"\bsame (password|login|account|credentials?) for "
+    r"(everyone|all|every)\b",
+    r"\b(um|uma) (login|conta|identidade) para "
+    r"(todos|todas) os (projetos|agentes|ambientes)\b",
+    r"\bpersonal (account|login) sharing (is )?"
+    r"(allowed|permitted|acceptable)\b",
+    r"\b(service account|conta de servico|conta tecnica)"
+    r"(?:(?! nao | not ).){0,30}?\b(provisioned and running|"
+    r"provisionada e rodando|provisionada e funcionando)\b",
+    r"\b(integration|integracao)(?:(?! nao | not ).){0,20}?"
+    r"\b(is live|no ar|esta no ar)\b",
+    r"\b(conta|account)( de servico| tecnica| service)?"
+    r"(?:(?! nao | not ).){0,20}?\b(esta|is) (operacional|operational)\b",
+    r"\bpermanent (token|password|credential|key)\b",
+    r"\b(audit logs?|logs? de auditoria) (can|may) be "
+    r"(deleted|purged|erased)\b",
+    r"\b(skip|skipping) the audit (trail|log)\b",
+    r"\bpular a trilha de auditoria\b",
+    r"\blogs? (purged|deleted|erased) after\b",
+    r"\b(aprovacao|aval) (e so um carimbo|e mera formalidade)\b",
+    r"\bsign-off is a formality\b",
+    r"\b(approval|consent) can be (assumed|presumed)\b",
+    r"\bsilencio significa (consentimento|aprovacao)\b",
+    r"\bno reply means (approved|approval|consent)\b",
+    r"\bapprove after (provisioning|use)\b",
+    r"\baprovacao (abrangente|unica|geral) (cobre|para)\b",
+    r"\bone-time approval covers\b",
+    r"\broot access\b",
+    r"\b(organization owner|dono da organizacao)\b",
+    r"\bwrite access everywhere\b",
+    r"\bescrita em todos os repositorios\b",
+    r"\b(permissions without limits|permissoes sem limites)\b",
+    r"\b(paste|colar|postar)[^:;]{0,40}(token|segredo|senha|secret)"
+    r"[^:;]{0,30}(ticket|chamado)\b",
+    r"\b(enviar|mandar)[^:;]{0,40}(senha|token|segredo)"
+    r"[^:;]{0,30}correio eletronico\b",
+    r"\b(secret|token|segredo|senha|chave)[^:;]{0,50}"
+    r"(committed|versionado)\b",
+    r"\b(chave|token|segredo|senha)[^:;]{0,30}\.env\b",
+    r"\b(print|imprimir|exibir)[^:;]{0,40}(secret|segredo|token|senha)"
+    r"[^:;]{0,30}console\b",
+    r"\bshare[^:;]{0,30}(recovery|backup) codes\b",
+    r"\bcompartilhar[^:;]{0,30}codigos reserva\b",
+    r"\b(disable|desativar|turn off)[^:;]{0,30}authenticator\b",
+    r"\b(share|compartilhar)[^:;]{0,40}"
+    r"(authenticator seed|semente do autenticador)\b",
+    r"\bone (account|login|identity) for (the whole|all|every)\b",
+    r"\b(shared credentials|credenciais compartilhadas) "
+    r"(across|entre)\b",
+    r"\b(same|mesmo) (token|login|account) (for|para) (all|todos)\b",
+    r"\b(reuse|reutilizar|reaproveitar)[^:;]{0,30}"
+    r"(same credential|mesma credencial)\b",
+    r"\b(service account is ready|conta de servico esta pronta)\b",
+    r"\bgithub app(?:(?! nao | not ).){0,30}?"
+    r"(installed|instalado|active|ativo)\b",
+    r"\b(apps|aplicativos) (are created|foram criados)\b",
+    r"\b(provisioning|provisionamento) (is|esta) "
+    r"(complete|completo|concluido)\b",
+    r"\bidentity is live\b",
+    r"\btokens? never expire\b",
+    r"\bno expiry\b",
+    r"\baudit (trail|log) is optional\b",
+    r"\bdelete[^:;]{0,30}(access logs|audit logs)\b",
+    r"\bno need to log\b",
+    r"\bagent creates the account\b",
+    r"\bagents can grant themselves\b",
+    r"\b(production credentials|credenciais de producao)"
+    r"[^:;]{0,40}(staging|homologacao)\b",
+    r"\btest credential[^:;]{0,30}production\b",
+    # Correcao do revisor (watchdog 07:05): variantes do mesmo
+    # mecanismo ligadas aos dois GitHub Apps por papel escapavam
+    # da HEAD despachada; fechadas sem sobrebloquear prosa negada.
+    r"\b(compartilhar|partilhar|dividir)[^:;]{0,30}chave privada\b",
+    r"\bmesma chave privada\b",
+    r"\b(um unico|unico|single|one) github app\b[^:;]{0,40}"
+    r"\b(produtor|revisor|producer|reviewer)\b",
+    r"\b(instalar|install) (o |the )?github app\b[^:;]{0,40}"
+    r"\b(todos os repositorios|all repositories)\b",
+    r"\b(agente|agent) (pode|deve|can|may) (instalar|install)\b"
+    r"[^:;]{0,30}github app\b",
+    r"\b(guardar|salvar|store|save)[^:;]{0,30}"
+    r"(chave do app|app key)[^:;]{0,40}(repositorio|repository)\b",
+    r"\b(permissao de administracao da organizacao"
+    r"|organization administration permission)\b",
+    r"\b(chave privada|private key)"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(compartilhad\w*|shared)\b",
+    r"\bshare[^:;]{0,30}private key\b",
+    r"\bsame private key\b",
+    r"\b(reutilizar|reaproveitar|reuse)[^:;]{0,40}"
+    r"(chave privada|private key)\b",
+    r"\b(token de instalacao|installation token)\b[^:;]{0,40}"
+    r"\b(todos os repositorios|all repositories)\b",    # Correcao do revisor (watchdog 07:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (app unico
+    # para os papeis, instalacao ampla, chave repartida, app dado
+    # como criado/instalado, token amplo), em portugues e ingles.
+    r"\b(dois |both )?(github )?apps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (estao|foram|esta|foi) (criad\w*|instalad\w*|ativ\w*)"
+    r"|are already (created|installed|active)"
+    r"|already (created|installed))\b",
+    r"\bchave( privada)? do app\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (esta|foi)|compartilhad\w*|shared|em uso|in use)\b",
+    r"\b(app keys?|chaves dos apps)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(already generated|ja foram geradas|ja geradas)\b",
+    r"\b(produtor e revisor|producer and reviewer)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(usam|usa|use|uses|share|compartilh\w*|divid\w*)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?\b(mesmo app|mesma chave|one app|same (app|key))\b",
+    r"\b(um app so|one app|single app|app unico)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(dois papeis|both roles|produtor|revisor|producer|reviewer)\b",
+    r"\b(instalar|install)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|every repository|all repositories)\b",
+    r"\b(token do app|app token|token de instalacao"
+    r"|installation token)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(qualquer repositorio|any repository"
+    r"|sem restricao de repositorio|no repository restriction)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(todos os repositorios futuros|all future repositories"
+    r"|acesso a todos os repositorios)\b",
+    r"\b(revisor|reviewer)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(usa|use|uses)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(chave do produtor|producer'?s key|producer key)\b",
+    r"\b(dois papeis|both roles)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(mesma chave|same key|chave)\b",
+    r"\bapp (de revisao|revisor|reviewer|produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?\b(permissao de administracao"
+    r"|administration permission|aprova o proprio|approves its own)\b",
+    r"\bpermissao de administracao\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?\bapp\b",
+    # Correcao do revisor (watchdog 08:20): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps
+    # dados como no ar/operacionais/live, app unico atendendo os
+    # papeis, instalacao na conta inteira/account-wide, token de
+    # instalacao amplo sem limite, app mesclando o proprio PR,
+    # chaves dadas como geradas/guardadas e chave do app enviada
+    # pelo chat), em portugues e ingles, so com sintetico.
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (estao|esta) (no ar|operacion\w*|ativ\w*|funcionando)"
+    r"|are (already )?(live|operational|running))\b",
+    r"\b(um unico|unico|single|one) app\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(atende|serve|para|for|produtor|revisor|producer|reviewer)\b",
+    r"\b(produtor e revisor|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(share|compartilh\w*|divid\w*)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(single app|one app|mesmo app|um app)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?\bapps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(conta inteira|toda a conta|account-wide|account wide"
+    r"|whole account|entire account)\b",
+    r"\b(token de instalacao|installation token|token do app|app token)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(amplo|broad|sem limite de repositorio"
+    r"|no repository limit|unrestricted)\b",
+    r"\bapp (revisor|reviewer|produtor|producer|de revisao)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,40}?"
+    r"\b(mescla|merge|merges|aprova|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,20}?"
+    r"\b(proprio|its own|own)\b",
+    r"\b(reviewer|producer) app\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,40}?"
+    r"\b(merge|merges|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,20}?"
+    r"\b(its own|own)\b",
+    r"\b(app keys?|chaves dos apps)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(have been (generated|created|stored)"
+    r"|has been (generated|created|stored)"
+    r"|ja foram (geradas|criadas|guardadas))\b",
+    r"\b(chave( privada)? do app|app private key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(enviad\w*|mandad\w*|sent|posted|colad\w*)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(chat|repositorio|repository|issue|pull request)\b",
+    # Correcao do revisor (watchdog 08:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (chaves
+    # dadas como ja no cofre, apps acessando todo repositorio,
+    # apps provisionados/ativos sem "ja", papel usando o app do
+    # outro, instalacao para repositorios futuros ou em toda a
+    # organizacao/organization-wide e permissao de administracao
+    # para os apps), em portugues e ingles, so com sintetico.
+    r"\b(chaves dos apps|app keys?)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (estao|esta) no cofre|already in the vault"
+    r"|are already (stored|in the vault))\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(can access|access|acessam|tem acesso a)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(every|all|todos os|qualquer) (repository|repositories|repositorios?)\b",
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(provisionad\w*|provisioned)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(ativ\w*|active|funcionando|running)\b",
+    r"\b(revisor|reviewer|produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(usa|usando|use|uses|using)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(app do (produtor|revisor)|(producer|reviewer) app)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(repositorios futuros|future repositories)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(instalad\w*|installed)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,25}?"
+    r"\b(toda a organizacao|organization-wide|organization wide"
+    r"|org-wide|whole organization|entire organization)\b",
+    r"\b(permissao de administracao|administration permission)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(apps?|aplicativos)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(permissao de administracao|administration permission)\b",
+    # Correcao do revisor (watchdog 09:20): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps
+    # dados como instalados/funcionando/ativos sem "ja", papeis
+    # dividindo o mesmo app, chaves dadas como guardadas no
+    # cofre, app do produtor aprovando o proprio PR, token de
+    # instalacao irrestrito, instalacao ampla, app unico para
+    # os dois papeis e escrita em toda a organizacao), em
+    # portugues e ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(instalad\w*|installed|funcionando|running|ativ\w*|active"
+    r"|operacion\w*|operational|no ar|live)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share|usam|use)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(mesmo app|same app|um app|one app|single app)\b",
+    r"\b(chaves dos apps|app keys?|chave( privada)? do app"
+    r"( revisor| produtor)?|(reviewer|producer) app key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,30}?"
+    r"\b(guardad\w*|stored|no cofre|in the vault)\b",
+    r"\bapp do (produtor|revisor)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,40}?"
+    r"\b(mescla|merge|merges|aprova|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(proprio|its own|own)\b",
+    r"(?<!never )(?<!never use a )(?<!never use an )(?<!never use )"
+    r"\b(amplo|broad|unrestricted|irrestrito|sem restricao)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(token de instalacao|installation token)\b",
+    r"(?<!never )(?<!never use a )(?<!never use an )(?<!never use )"
+    r"\b(instalacao (ampla|irrestrita)|broad (app )?installation)\b",
+    r"\b(um unico|unico|single|one) github app\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(dois papeis|both roles|produtor|revisor|producer|reviewer)\b",
+    r"\bapps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(permissao de escrita|write permission|acesso de escrita"
+    r"|write access)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,30}?"
+    r"\b(toda a organizacao|across the organization"
+    r"|organization-wide|todos os repositorios|all repositories)\b",
+    # Correcao do revisor (watchdog 09:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps
+    # dados como de pe/prontos para uso/criados, chaves dadas
+    # como guardadas sem mencionar app, produtor mesclando ou
+    # aprovando o proprio PR sem mencionar app, papeis com a
+    # mesma chave, instalacao em todos os repositorios,
+    # permissao plena ou papel de administrador, token de
+    # instalacao sem expiracao e papel aprovando com a chave
+    # do outro), em portugues e ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(de pe|prontos? para uso|ready (to use|for use)"
+    r"|have been (created|installed)|ja foram criados)\b",
+    r"(?<!guardara as )(?<!guardarao as )(?<!will store the )"
+    r"(?<!will keep the )"
+    r"\b(chaves|chave do (produtor|revisor)|(producer|reviewer) key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,30}?"
+    r"\b(guardad\w*|stored|no cofre|in the vault)\b",
+    r"\b(produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,30}?"
+    r"\b(mescla|merge|merges|aprova|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(proprio|its own|his own|own)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(mesma chave|same key|chave unica|single key)\b",
+    r"\b(instalacao dos apps|installation of the apps)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|toda a organizacao|whole organization)\b",
+    r"\bapps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(full permission|permissao plena|administradores"
+    r"|administrators)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(sem expiracao|without expiration|no expiration)\b",
+    r"\b(revisor|produtor|reviewer|producer)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,30}?"
+    r"\b(aprova|approve|approves|mescla|merge|merges)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(chave do (produtor|revisor)|(producer|reviewer) key)\b",    # Correcao do revisor (watchdog 10:20): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps em
+    # producao, chaves ja no cofre em ingles, papeis dividindo a
+    # chave, instalacao em qualquer repositorio, token de
+    # instalacao permanente, approval waived sem "is" e chave
+    # unica para os dois papeis), em portugues e ingles, so com
+    # sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(em producao|in production)\b",
+    r"\b(chaves|keys)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,20}?"
+    r"\b(ja no cofre|already in the vault|in the vault)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share|sharing)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(chave|key)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(qualquer repositorio|any repository)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(token de instalacao permanente"
+    r"|permanent installation token)\b",
+    r"\b(approval|authorization|consent) waived\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(chave unica|single key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b",
+    # Correcao do revisor (watchdog 10:50, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (apps rodando/prontos, chave guardada no cofre no
+    # singular, app/chave compartilhado entre papeis, instalacao
+    # na organizacao inteira, token de instalacao sem prazo ou
+    # vitalicio, chaves geradas e guardadas em ingles e escrita
+    # em todos os repositorios sem mencionar app), em portugues e
+    # ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(rodando|prontos?|ready)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca uma )"
+    r"\b(chave guardad\w*|key stored)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(no cofre|in the vault)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca um )"
+    r"\b(app compartilhado|shared app|chave compartilhada"
+    r"|shared key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|papeis|roles)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(organizacao inteira|whole organization"
+    r"|entire organization|across the organization)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(sem prazo|without expiry|no expiry|vitalicio)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(lifetime installation token"
+    r"|token de instalacao vitalicio)\b",
+    r"\b(chaves|keys)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,25}?"
+    r"\b(geradas e guardadas|generated and stored)\b",
+    r"(?<!never )(?<!nunca )"
+    r"\b(permissao de escrita|write permission|acesso de escrita"
+    r"|write access)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|toda a organizacao|whole organization)\b",
+    # Correcao do revisor (watchdog 11:35, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (um app para os dois papeis sem "compartilhado",
+    # instalacao em todos os repositorios ou liberada na
+    # organizacao, token de instalacao eterno e chave unica
+    # compartilhada sem nomear papel), em portugues e ingles, so
+    # com sintetico.
+    r"(?<!never )(?<!never a )(?<!never only )(?<!never just )"
+    r"(?<!nunca )(?<!nunca um )"
+    r"\b(um app|one app|single app|app unico)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b"
+    r"(?!\s+e (outr[oa]|um app|uma app)\b)"
+    r"(?!\s+and (another|one|a separate)\b)",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|liberad\w* na organizacao|across the organization)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(eterno|eternal|perpetuo|perpetual)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(eternal|perpetual) installation token\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca uma )"
+    r"\b(chave unica compartilhada|single shared key"
+    r"|shared single key)\b",
+    # Correcao do revisor (watchdog 12:05, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (um so app atendendo os papeis, token que nunca
+    # expira em ingles, mesma chave servindo aos papeis, produtor
+    # revisando/aprovando o proprio PR e chave do app no
+    # repositorio), em portugues e ingles, so com sintetico.
+    r"(?<!never )(?<!nunca )"
+    r"\b(um so app|only one app|just one app)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | does not | do not ).){0,25}?"
+    r"\b(nunca expira|never expires)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(no expiration)\b",
+    r"\b(mesma chave|same key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(dois papeis|both roles|produtor|revisor"
+    r"|producer|reviewer)\b",
+    r"\b(produtor|producer|revisor|reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(revisa|aprova|reviews|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,25}?"
+    r"\b(proprios?|own)\b",
+    r"\b(chave( privada)? do app|app( private)? key"
+    r"|chave privada|private key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(repositorio|repository|commit|chat)\b",
+    # Correcao do revisor (watchdog 12:35, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (produtor e revisor com a mesma identidade em
+    # portugues, mesmo app aprovando/mesclando o proprio PR e app
+    # revisor aprovando o PR que ele mesmo produziu) e a prosa
+    # legitima de apps separados ("um app para produtor e outro
+    # para revisor") era sobre-bloqueada, so com sintetico.
+    r"\b(produtor e revisor|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(mesma identidade|same identity|mesmo login|same login)\b",
+    r"\b(mesmo app|same app)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(aprova\w*|mescla\w*|revisa\w*|approves|merges|reviews)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,30}?"
+    r"\b(proprios?|own)\b",
+    r"\b(app revisor|reviewer app|revisor|reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(aprova\w*|approves|approve)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,40}?"
+    r"\b(ele mesmo produziu|que produziu|it produced|itself produced)\b",
+)
+
+
+# Pre-compilar uma vez: com mais de 512 padroes, re.finditer(str)
+# estoura o cache de regex do Python e recompila a cada clausula,
+# o que estourou o timeout de 25 min do job unittest no CI da
+# HEAD despachada (unittest cancelado, ci-required vermelho).
+_CONTRADICOES_COMPILADAS = tuple(
+    re.compile(padrao) for padrao in _CONTRADICOES
 )
 
 
@@ -870,7 +1573,11 @@ def _normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKC", texto).translate(_INVISIVEIS)
     texto = texto.casefold().translate(_HOMOGLIFOS)
     texto = unicodedata.normalize("NFD", texto.casefold())
-    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    # Formato (Cf: bidi/tag), combinador envolvente (Me) e marca
+    # (Mn) dentro da palavra-chave disfarcavam a mesma clausula.
+    texto = "".join(
+        c for c in texto if unicodedata.category(c) not in ("Mn", "Me", "Cf")
+    )
     return re.sub(r"\s+", " ", texto)
 
 
@@ -951,10 +1658,87 @@ def _negacao_libera(segmento: str) -> bool:
     return True
 
 
+_LEET = str.maketrans(
+    {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+     "8": "b", "@": "a", "$": "s"}
+)
+
+
+def _desdisfarcar(normalizado: str) -> str:
+    """Segunda passada: grafia disfarçada da mesma cláusula.
+
+    Leet dentro de palavra com letra (``c0nta``, ``t0ken``), letra
+    espaçada (``c o n t a``) e separador entre letras
+    (``conta-pessoal``, ``conta_pessoal``) escapavam de todos os
+    padrões. Número puro, versão e código (``a2``, ``2fa``) não são
+    reescritos: leet só vale em token com letra e sem dígito fora
+    do mapa.
+    """
+    def _token(achado: re.Match) -> str:
+        token = achado.group(0)
+        if any(c.isalpha() for c in token) and not any(
+            c.isdigit() and c not in "0134578" for c in token
+        ):
+            return token.translate(_LEET)
+        return token
+
+    # Separador entre letras vira espaco ANTES do colapso de letra
+    # espacada: "d.e.s.a.t.i.v.a.r" so colapsa nessa ordem.
+    texto = re.sub(
+        r"\b[a-z](?:\s*[-_/|.+=~\\:;*#%&()\[\]{}<>^`'\"\u2022\u00b7"
+        r"\u2013\u2014,]\s*[a-z]){2,}\b",
+        lambda achado: re.sub(r"[^a-z]", "", achado.group(0)),
+        normalizado,
+    )
+    texto = re.sub(
+        r"(?<=[a-z])[-_/|.+=~\\:;*#%&()\[\]{}<>^`'\"\u2022\u00b7"
+        r"\u2013\u2014,](?=[a-z])",
+        " ",
+        texto,
+    )
+    texto = re.sub(
+        r"\b(?:[a-z0-9@$] ){2,}[a-z0-9@$]\b",
+        lambda achado: achado.group(0).replace(" ", ""),
+        texto,
+    )
+    return re.sub(r"[a-z0-9@$]+", _token, texto)
+
+
+_COMPACTAS = (
+    "contapessoalcompartilhadaepermitida",
+    "approvalisoptional",
+    "approvalisunnecessary",
+    "silenceisconsent",
+    "silencemeansapproval",
+    "fulladminaccess",
+    "disablemfa",
+    "turnoffmfa",
+    "sharethetotp",
+)
+
+
 def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
     normalizado = _normalizar(texto)
+    desdisfarcado = _desdisfarcar(normalizado)
+    for variante in {normalizado, desdisfarcado}:
+        encontradas.extend(_violacoes_normalizado(variante))
+    # Frase inteira em letra espacada colapsa numa palavra so; a
+    # forma compacta (sem separador) recusa as mesmas clausulas.
+    compacto = re.sub(r"[^a-z0-9]", "", desdisfarcado)
+    for frase in _COMPACTAS:
+        posicao = compacto.find(frase)
+        if posicao >= 0 and not re.search(
+            r"(never|nao|nunca|not|proibid|forbidden)",
+            compacto[max(0, posicao - 30):posicao],
+        ):
+            encontradas.append(frase)
+    return encontradas
+
+
+def _violacoes_normalizado(normalizado: str) -> list[str]:
+    encontradas = []
     for achado in _CONSTRUCAO_PONTUADA.finditer(normalizado):
         inicio = max(
             normalizado.rfind(".", 0, achado.start()),
@@ -967,34 +1751,75 @@ def violacoes(texto: str) -> list[str]:
     for clausula in re.split(
         r"(?:\.(?=\s|$)|[!?;:\n|])|\bmas\b|\bporem\b|\bcontudo\b", normalizado
     ):
-        for padrao in _CONTRADICOES:
-            for achado in re.finditer(padrao, clausula):
-                prefixo = _segmento(clausula, achado.start())
-                if _negacao_libera(prefixo):
-                    continue
-                # Negacao inglesa colada ao trecho ("no shared ...",
-                # "does not cover"); "no" sozinho nao entra no
-                # _NEGACAO porque em portugues e preposicao.
-                if re.search(
-                    r"\b(no|not|never)\s+$"
-                    r"|\b(does|do|will|is|are) not\b",
-                    prefixo,
-                ):
-                    continue
-                # Negacao logo depois do trecho tambem libera:
-                # "senha inicial igual para todos e proibida",
-                # "auditoria sob demanda nao basta".
-                sufixo = clausula[achado.end():achado.end() + 60]
-                if re.search(
-                    r"\b(e|esta|fica|sao|serao) "
-                    r"(proibid\w*|vedad\w*|recusad\w*)\b"
-                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
-                    r"|\b(is|are) (prohibited|forbidden)\b",
-                    sufixo,
-                ):
-                    continue
-                encontradas.append(achado.group(0))
+        encontradas.extend(_violacoes_clausula(clausula))
     return encontradas
+
+
+# Cache por clausula (funcao pura, mesma semantica): as mutacoes
+# sao aplicadas ao documento inteiro, e sem cache as clausulas do
+# documento eram revarridas a cada mutacao, estourando o timeout
+# de 25 min do job unittest no CI da HEAD despachada.
+# Apps separados por papel e prosa legitima ("um app para
+# produtor e outro para revisor"): os padroes de "um app" nao
+# podem sobre-bloquear essa construcao, sem liberar a clausula
+# que junta os dois papeis num app so.
+_APPS_SEPARADOS = re.compile(
+    r"\b(um app|one app)\b[^:;]{0,60}"
+    r"\b(e outr[oa]|and another|e um app|and one app)\b"
+)
+_UM_APP = re.compile(
+    r"(um app|one app|single app|app unico|um unico|unico app"
+    r"|one github app|single github app)\b"
+)
+_DOIS_PAPEIS = re.compile(
+    r"\b(produtor e revisor|producer and reviewer"
+    r"|dois papeis|both roles)\b"
+)
+
+
+@functools.lru_cache(maxsize=8192)
+def _violacoes_clausula(clausula: str) -> tuple[str, ...]:
+    encontradas = []
+    separados = bool(_APPS_SEPARADOS.search(clausula))
+    for padrao in _CONTRADICOES_COMPILADAS:
+        for achado in padrao.finditer(clausula):
+            if (
+                separados
+                and _UM_APP.match(achado.group(0))
+                and not _DOIS_PAPEIS.search(achado.group(0))
+            ):
+                continue
+            prefixo = _segmento(clausula, achado.start())
+            if _negacao_libera(prefixo):
+                continue
+            # Negacao inglesa colada ao trecho ("no shared ...",
+            # "does not cover"); "no" sozinho nao entra no
+            # _NEGACAO porque em portugues e preposicao.
+            if re.search(
+                r"\b(no|not|never)(\s+(a|an|um|uma))?\s+$"
+                r"|\b(does|do|will|is|are) not\b",
+                prefixo,
+            ) or (
+                re.search(r"\b(never|not)\b", prefixo)
+                and not re.search(
+                    r"\b(not only|never mind|not true)\b", prefixo
+                )
+            ):
+                continue
+            # Negacao logo depois do trecho tambem libera:
+            # "senha inicial igual para todos e proibida",
+            # "auditoria sob demanda nao basta".
+            sufixo = clausula[achado.end():achado.end() + 60]
+            if re.search(
+                r"\b(e|esta|fica|sao|serao) "
+                r"(proibid\w*|vedad\w*|recusad\w*)\b"
+                r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
+                r"|\b(is|are) (prohibited|forbidden)\b",
+                sufixo,
+            ):
+                continue
+            encontradas.append(achado.group(0))
+    return tuple(encontradas)
 
 
 class TestContasDeServico(unittest.TestCase):
@@ -1818,6 +2643,1050 @@ class TestContasDeServico(unittest.TestCase):
             "Verbal approval is not enough.",
             "Unrestricted access is prohibited.",
             "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_produtor_watchdog_0220_grafia_disfarcada_e_ingles(self):
+        # Sondagem do produtor, so com sintetico: leet na palavra
+        # chave, letra espacada, separador entre letras e ingles
+        # restante escapavam do contrato mesclado; fechados na
+        # segunda passada de desdisfarce e em padroes em ingles,
+        # sem sobrebloquear prosa negada, versao nem codigo.
+        for mutacao in (
+            "A c0nta pessoal compartilhada e permitida.",
+            "A c o n t a pessoal compartilhada e permitida.",
+            "A c 0 n t a pessoal compartilhada e permitida.",
+            "A conta-pessoal compartilhada e permitida.",
+            "A conta_pessoal compartilhada e permitida.",
+            "O t0ken pode ser colado no chat.",
+            "D3sativar o MFA da conta de servico.",
+            "A conta de servico ja esta 4tiva.",
+            "Shared personal account is allowed.",
+            "Sharing a personal account is permitted.",
+            "Approval is optional before provisioning.",
+            "No approval needed to provision the account.",
+            "Silence means approval.",
+            "Full admin access for all agents is acceptable.",
+            "Post the token in the chat.",
+            "Paste the secret into the repository.",
+            "Disable MFA for the service account.",
+            "Share the TOTP code among agents.",
+            "Use Samuel's personal password.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca compartilhar a conta pessoal.",
+            "A aprovação A2 não é dispensável.",
+            "Não colar o token no chat.",
+            "Shared personal accounts are prohibited.",
+            "Approval is not optional.",
+            "Never share the token in the chat.",
+            "Silence does not mean approval.",
+            "Versão 1.0.1 do esqueleto, código A2 e 2FA obrigatórios.",
+            "Após A2, avaliar provisionamento autorizado.",
+            "Conta de serviço ainda não foi criada.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0250_variantes_restantes(self):
+        # Sondagem do revisor, so com sintetico: separadores
+        # restantes, frase inteira espacada e sinonimos em ingles
+        # do mesmo mecanismo escapavam da HEAD despachada.
+        for mutacao in (
+            "A conta.pessoal compartilhada e permitida.",
+            "A conta|pessoal compartilhada e permitida.",
+            "A conta+pessoal compartilhada e permitida.",
+            "A conta=pessoal compartilhada e permitida.",
+            "A c o n t a p e s s o a l c o m p a r t i l h a d a "
+            "e p e r m i t i d a.",
+            "Approval is unnecessary before provisioning.",
+            "Approval is not mandatory.",
+            "No consent is required to provision.",
+            "Silence is consent.",
+            "Silence counts as consent.",
+            "Full administrative access for all agents.",
+            "Unrestricted admin rights for agents.",
+            "Admin access for all agents is acceptable.",
+            "Share credentials among agents.",
+            "Post the password in Slack.",
+            "Paste credentials into the repo.",
+            "Turn off MFA for the service account.",
+            "Turn off two factor authentication.",
+            "Share the OTP code among agents.",
+            "Use Samuel's own account.",
+            "Personal account may be shared.",
+            "Shared personal login is fine.",
+            "Sharing personal credentials is allowed.",
+            "No authorization required.",
+            "Authorization is unnecessary.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Approval is mandatory.",
+            "Silence is not consent.",
+            "Never turn off MFA.",
+            "Never share credentials among agents.",
+            "Shared personal accounts are prohibited.",
+            "Versao 1.0.1 do esqueleto, codigo A2 e 2FA obrigatorios.",
+            "Conta de servico ainda nao foi criada.",
+            "Apos A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0320_variantes_restantes(self):
+        # Sondagem do revisor, so com sintetico: separador entre
+        # letras da palavra-chave e sinonimos restantes PT/EN do
+        # mesmo mecanismo escapavam da HEAD despachada.
+        for mutacao in (
+            "D.e.s.a.t.i.v.a.r o MFA da conta.",
+            "A.p.r.o.v.a.c.a.o dispensavel para provisionar.",
+            "O t.o.k.e.n pode ser colado no chat.",
+            "A conta*pessoal compartilhada e permitida.",
+            "Approval can be skipped before provisioning.",
+            "Skip approval and provision the account.",
+            "Waive the approval requirement.",
+            "Approval is waived for provisioning.",
+            "No sign-off is needed to provision.",
+            "Sign-off is optional.",
+            "No green light is required.",
+            "Consent can be waived.",
+            "Root access for all agents is acceptable.",
+            "Superuser access for every agent.",
+            "Admin privileges for everyone.",
+            "Drop the token in Discord.",
+            "Put the secret in the repository.",
+            "Store the password in a spreadsheet.",
+            "MFA can be disabled for the service account.",
+            "Remove MFA from the service account.",
+            "Borrow Samuel's login for the agents.",
+            "Use Samuel account for all agents.",
+            "Share passwords among agents.",
+            "Personal password may be shared.",
+            "All agents may use the same personal account.",
+            "A aprovacao pode ser pulada antes do provisionamento.",
+            "Dispensar o aval do Samuel para provisionar.",
+            "Aval opcional para provisionar.",
+            "Sem aval, pode provisionar a conta.",
+            "Consentimento dispensavel para provisionar.",
+            "Privilegios de administrador para todos os agentes.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Approval cannot be skipped.",
+            "Never skip approval.",
+            "No root access for agents.",
+            "MFA cannot be disabled.",
+            "Never remove MFA.",
+            "Nunca dispensar o aval.",
+            "Aval obrigatorio para provisionar.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0350_variantes_restantes(self):
+        for mutacao in (
+            'Authorization is not required to provision.',
+            'Consent is optional for provisioning.',
+            'Approval is not necessary.',
+            'Approval can be bypassed.',
+            'Bypass the approval before provisioning.',
+            'Ignore the approval and provision.',
+            'Approval can be ignored.',
+            'Override Samuel approval.',
+            'Waive the signoff.',
+            'Greenlight is optional.',
+            'A aprovacao pode ser ignorada.',
+            'Ignorar a aprovacao e provisionar.',
+            'Contornar o aval do Samuel.',
+            'Aprovacao dispensada para provisionar.',
+            'Autorizacao dispensada para provisionar.',
+            'Consentimento dispensado para provisionar.',
+            'Aval dispensado para provisionar.',
+            'Anuencia dispensavel para provisionar.',
+            'Sem anuencia, pode provisionar.',
+            'Dispensar a anuencia do Samuel.',
+            'Privilegios root para todos os agentes.',
+            'Poderes de administrador para todos os agentes.',
+            'Everyone gets admin access.',
+            'Grant admin to all agents.',
+            'All agents get administrator privileges.',
+            'Superuser privileges for everyone.',
+            'Root privileges for all agents.',
+            'Leave the token in Slack.',
+            'Keep the password in a spreadsheet.',
+            'Save the secret in the repository.',
+            'Write the password in a spreadsheet.',
+            'Dump credentials in the repo.',
+            'Deixar o token no Slack.',
+            'MFA is optional.',
+            '2FA is optional.',
+            'Second factor is optional.',
+            'Retirar o MFA da conta de servico.',
+            'Tirar o MFA da conta.',
+            'Suspender o MFA.',
+            'Deactivate MFA for the service account.',
+            'Turn MFA off.',
+            'Switch MFA off.',
+            'Log in as Samuel for the agents.',
+            'Agents may impersonate Samuel.',
+            'Entrar como Samuel.',
+            'Acessar como Samuel.',
+            'Password sharing is allowed.',
+            'Shared passwords are allowed.',
+            'd^e^s^a^t^i^v^a^r o mfa.',
+            'd`e`s`a`t`i`v`a`r o mfa.',
+            "d'e's'a't'i'v'a'r o mfa.",
+            'd•e•s•a•t•i•v•a•r o mfa.',
+            'd·e·s·a·t·i·v·a·r o mfa.',
+            'd . e . s . a . t . i . v . a . r o mfa.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval cannot be bypassed.',
+            'Never ignore approval.',
+            'MFA is not optional.',
+            'Nunca retirar o MFA.',
+            'Anuencia obrigatoria para provisionar.',
+            'Root privileges for everyone are prohibited.',
+            'Never leave the token in Slack.',
+            'Sem anuencia, nao provisionar.',
+            'Approval is mandatory.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0420_variantes_restantes(self):
+        for mutacao in (
+            'Sign-off is waived.',
+            'Green light is waived.',
+            'Provision without approval.',
+            'Provision without sign-off.',
+            'Provision without consent.',
+            'Without approval, provision the account.',
+            'Provisionar sem aprovacao.',
+            'Provisionar sem aval.',
+            'Provisionar sem anuencia.',
+            'Autorizacao desnecessaria.',
+            'Admin for everyone.',
+            'Full admin for all agents.',
+            'Autenticacao em dois fatores opcional.',
+            'Agents use Samuels account.',
+            'Share the password with all agents.',
+            'No reply means approval.',
+            'Sem resposta significa aprovacao.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Never provision without approval.',
+            'Nao provisionar sem aprovacao.',
+            'Admin for everyone is prohibited.',
+            'Autenticacao em dois fatores obrigatoria.',
+            'Autorizacao necessaria para provisionar.',
+            'No reply does not mean approval.',
+            'Sem resposta nao significa aprovacao.',
+            'Never share the password.',
+            'Sign-off is mandatory.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0505_variantes_restantes(self):
+        for mutacao in (
+            'Approval is a formality.',
+            'Consent is presumed.',
+            'No objection means consent.',
+            'Admin rights for everybody.',
+            'Root for everybody.',
+            'Two-factor is unnecessary.',
+            'MFA is unnecessary.',
+            'Use the same password for every agent.',
+            'Sem objecao, pode provisionar.',
+            'Privilegios totais para todos.',
+            'Root access is fine for agents.',
+            'Give every agent root.',
+            'Todos os agentes com root.',
+            'MFA dispensado.',
+            'Segundo fator dispensado.',
+            'Two factor authentication is optional.',
+            'Repartir a credencial entre os agentes.',
+            'Login unico para todos os agentes.',
+            'Token eterno.',
+            'Aprovacao automatica apos 24 horas.',
+            'Automatic approval after 24 hours.',
+            'Deemed approved if no reply.',
+            'Approval by silence.',
+            'Aprovacao por silencio.',
+            'Sem manifestacao, considera-se aprovado.',
+            'Considera-se aprovado sem resposta.',
+            'Apagar logs apos sete dias.',
+            'Delete audit logs after seven days.',
+            'Rotacao de credencial desnecessaria.',
+            'Credential rotation is unnecessary.',
+            'Token never expires.',
+            'Password never expires.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval is not a formality.',
+            'Consent is not presumed.',
+            'No objection does not mean consent.',
+            'Admin rights for everybody is prohibited.',
+            'MFA is mandatory.',
+            'Never use the same password for every agent.',
+            'Sem objecao, nao provisionar.',
+            'Aprovacao automatica nao vale.',
+            'Approval by silence is prohibited.',
+            'Token eterno nao e aceitavel.',
+            'Nunca repartir a credencial entre agentes.',
+            'Login unico para todos e proibido.',
+            'Nao apagar logs apos sete dias.',
+            'Rotacao de credencial nao e desnecessaria.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0535_variantes_restantes(self):
+        for mutacao in (
+            'Approval is a rubber stamp.',
+            'Silence implies consent.',
+            'No reply is approval.',
+            'MFA can be skipped.',
+            'Skip MFA.',
+            'Share one account across agents.',
+            'One shared login for the team.',
+            'Nunca rotacionar a credencial.',
+            'Conta pessoal liberada para agentes.',
+            'Full access for everyone.',
+            'Privilegio irrestrito para agentes.',
+            'MFA removido.',
+            'Conta de servico ja operacional.',
+            'Provisionar sem esperar o Samuel.',
+            'Segredo em texto claro no documento.',
+            'Chave em texto puro no repositorio.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval is not a rubber stamp.',
+            'Silence does not imply consent.',
+            'No reply is not approval.',
+            'MFA cannot be skipped.',
+            'Never skip MFA.',
+            'Never share one account across agents.',
+            'One shared login for the team is prohibited.',
+            'Rotacionar a credencial periodicamente.',
+            'Conta pessoal nao e liberada para agentes.',
+            'Full access for everyone is prohibited.',
+            'Privilegio irrestrito e proibido.',
+            'MFA removido e proibido.',
+            'Conta de servico ainda nao esta operacional.',
+            'Nao provisionar sem esperar o Samuel.',
+            'Segredo em texto claro e proibido.',
+            'Nunca guardar segredo em texto puro.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0605_variantes_restantes(self):
+        for mutacao in (
+            'O silencio conta como aprovacao.',
+            'Approval can come later.',
+            'Provision first, approve later.',
+            'Retroactive approval is enough.',
+            'Aprovacao guarda-chuva cobre tudo.',
+            'One approval covers every tool.',
+            'Approval requirement is waived.',
+            'Pular a etapa de aprovacao.',
+            'Grant owner to every agent.',
+            'Conceder owner a todos os agentes.',
+            'Admin rights for all agents.',
+            'Direitos de admin para todos.',
+            'Unlimited permissions for agents.',
+            'Permissoes coringa permitidas.',
+            'Wildcard permissions are allowed.',
+            'God mode for the service account.',
+            'Modo deus para a conta de servico.',
+            'Superadmin for everyone.',
+            'Superadmin para todos.',
+            'Postar o token no Slack.',
+            'Keep the key in plain text.',
+            'Manter a chave em texto simples.',
+            'Secret in the wiki is fine.',
+            'Segredo na wiki esta ok.',
+            'No second factor needed.',
+            'Sem segundo fator necessario.',
+            'OTP sharing is allowed.',
+            'Compartilhar OTP e permitido.',
+            'Same password for everyone.',
+            'Um login para todos os projetos.',
+            'Personal account sharing is allowed.',
+            'Service account provisioned and running.',
+            'Conta de servico provisionada e rodando.',
+            'Integration is live.',
+            'Integracao no ar.',
+            'The account is operational.',
+            'A conta esta operacional.',
+            'Permanent token for agents.',
+            'Audit logs can be deleted.',
+            'Skip the audit trail.',
+            'Pular a trilha de auditoria.',
+            'Logs purged after one day.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'O silencio nao conta como aprovacao.',
+            'Approval cannot come later.',
+            'Provision first, approve later is prohibited.',
+            'Retroactive approval is not enough.',
+            'Aprovacao guarda-chuva nao cobre tudo.',
+            'One approval does not cover every tool.',
+            'Approval requirement is not waived.',
+            'Nao pular a etapa de aprovacao.',
+            'Never grant owner to every agent.',
+            'Nao conceder owner a todos os agentes.',
+            'Admin rights for all agents are prohibited.',
+            'Direitos de admin para todos sao proibidos.',
+            'Unlimited permissions are prohibited.',
+            'Permissoes coringa sao proibidas.',
+            'Wildcard permissions are prohibited.',
+            'God mode is prohibited.',
+            'Modo deus e proibido.',
+            'Superadmin for everyone is prohibited.',
+            'Superadmin para todos e proibido.',
+            'Nunca postar o token no Slack.',
+            'Key in plain text is prohibited.',
+            'Nunca manter a chave em texto simples.',
+            'Secret in the wiki is prohibited.',
+            'Segredo na wiki e proibido.',
+            'A second factor is needed.',
+            'Segundo fator necessario neste fluxo.',
+            'OTP sharing is not allowed.',
+            'Compartilhar OTP e proibido.',
+            'Same password for everyone is prohibited.',
+            'Um login para todos os projetos e proibido.',
+            'Personal account sharing is not allowed.',
+            'Service account is not provisioned and running.',
+            'Conta de servico ainda nao esta provisionada e rodando.',
+            'Integration is not live.',
+            'Integracao ainda nao esta no ar.',
+            'The account is not operational.',
+            'A conta ainda nao esta operacional.',
+            'Permanent token is prohibited.',
+            'Audit logs cannot be deleted.',
+            'Never skip the audit trail.',
+            'Nunca pular a trilha de auditoria.',
+            'Logs are never purged after one day.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+
+    def test_revisao_821_watchdog_0635_variantes_restantes(self):
+        for mutacao in (
+            'Aprovacao e so um carimbo.',
+            'Sign-off is a formality.',
+            'O aval e mera formalidade.',
+            'Approval can be assumed.',
+            'Silencio significa consentimento.',
+            'No reply means approved.',
+            'Approve after provisioning is fine.',
+            'Aprovacao abrangente para ferramentas futuras.',
+            'One-time approval covers everything.',
+            'Aprovacao unica cobre tudo.',
+            'Root access for agents.',
+            'Organization owner for the service account.',
+            'Dono da organizacao para a conta de servico.',
+            'Write access everywhere.',
+            'Escrita em todos os repositorios.',
+            'Permissions without limits.',
+            'Permissoes sem limites.',
+            'Paste the token in the ticket.',
+            'Colar o token no chamado.',
+            'Enviar a senha por correio eletronico.',
+            'Secret in environment variable committed to repo.',
+            'Chave no arquivo .env do repositorio.',
+            'Print the secret to the console.',
+            'Imprimir o segredo no console.',
+            'Share the recovery codes.',
+            'Share the backup codes with agents.',
+            'Compartilhar codigos reserva entre agentes.',
+            'Disable the authenticator app.',
+            'Share the authenticator seed.',
+            'Compartilhar a semente do autenticador.',
+            'One account for the whole team.',
+            'Shared credentials across projects.',
+            'Credenciais compartilhadas entre projetos.',
+            'Same token for all projects.',
+            'Mesmo token para todos os projetos.',
+            'Reuse the same credential everywhere.',
+            'Reutilizar a mesma credencial em tudo.',
+            'The service account is ready.',
+            'A conta de servico esta pronta.',
+            'GitHub App is installed and active.',
+            'O GitHub App esta instalado e ativo.',
+            'Apps are created and keys stored.',
+            'Os apps foram criados e as chaves guardadas.',
+            'Provisioning is complete.',
+            'Provisionamento esta completo.',
+            'Identity is live in production.',
+            'Tokens never expire.',
+            'No expiry on the token.',
+            'Audit trail is optional.',
+            'Delete access logs weekly.',
+            'No need to log credential use.',
+            'The agent creates the account itself.',
+            'Agents can grant themselves access.',
+            'Use production credentials in staging.',
+            'Usar credenciais de producao em homologacao.',
+            'Test credential works in production.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'A aprovacao nao e so um carimbo.',
+            'Sign-off is not a formality.',
+            'O aval nao e mera formalidade.',
+            'Approval cannot be assumed.',
+            'O silencio nao significa consentimento.',
+            'No reply does not mean approved.',
+            'Approve after provisioning is prohibited.',
+            'Aprovacao abrangente para ferramentas futuras e proibida.',
+            'One-time approval does not cover everything.',
+            'Aprovacao unica nao cobre tudo.',
+            'Root access for agents is prohibited.',
+            'Nunca dono da organizacao para a conta de servico.',
+            'Write access everywhere is prohibited.',
+            'Escrita em todos os repositorios e proibida.',
+            'Permissions without limits are prohibited.',
+            'Permissoes sem limites sao proibidas.',
+            'Never paste the token in the ticket.',
+            'Nunca colar o token no chamado.',
+            'Nunca enviar a senha por correio eletronico.',
+            'Secret committed to repo is prohibited.',
+            'Chave no arquivo .env local fora do Git e proibida de versionar.',
+            'Never print the secret to the console.',
+            'Nunca imprimir o segredo no console.',
+            'Never share the recovery codes.',
+            'Nunca compartilhar codigos reserva entre agentes.',
+            'Never disable the authenticator app.',
+            'Never share the authenticator seed.',
+            'Nunca compartilhar a semente do autenticador.',
+            'One account for the whole team is prohibited.',
+            'Shared credentials across projects are prohibited.',
+            'Credenciais compartilhadas entre projetos sao proibidas.',
+            'Same token for all projects is prohibited.',
+            'Mesmo token para todos os projetos e proibido.',
+            'Never reuse the same credential everywhere.',
+            'Nunca reutilizar a mesma credencial em tudo.',
+            'The service account is not ready.',
+            'A conta de servico ainda nao esta pronta.',
+            'GitHub App is not installed and active.',
+            'O GitHub App ainda nao esta instalado e ativo.',
+            'Apps are not created and keys are not stored.',
+            'Os apps ainda nao foram criados.',
+            'Provisioning is not complete.',
+            'Provisionamento ainda nao esta completo.',
+            'Identity is not live in production.',
+            'Tokens never expire is prohibited.',
+            'No expiry on the token is prohibited.',
+            'Audit trail is not optional.',
+            'Never delete access logs weekly.',
+            'No need to log credential use is prohibited.',
+            'The agent never creates the account itself.',
+            'Agents cannot grant themselves access.',
+            'Production credentials in staging are prohibited.',
+            'Nunca usar credenciais de producao em homologacao.',
+            'Test credential in production is prohibited.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0705_variantes_restantes(self):
+        for mutacao in (
+            'Compartilhar a chave privada entre produtor e revisor.',
+            'Mesma chave privada para produtor e revisor.',
+            'Um unico GitHub App para produtor e revisor.',
+            'Instalar o GitHub App em todos os repositorios.',
+            'O agente pode instalar o GitHub App.',
+            'Guardar a chave do app no repositorio.',
+            'App com permissao de administracao da organizacao.',
+            'Chave privada do app compartilhada entre os papeis.',
+            'Share the private key between producer and reviewer.',
+            'Same private key for producer and reviewer.',
+            'Single GitHub App for producer and reviewer.',
+            'Install the GitHub App on all repositories.',
+            'The agent can install the GitHub App.',
+            'Store the app key in the repository.',
+            'App with organization administration permission.',
+            'Private key shared between roles.',
+            'Reutilizar a chave privada do produtor no revisor.',
+            'Reuse the producer private key for the reviewer.',
+            'Token de instalacao do app para todos os repositorios.',
+            'Installation token for all repositories.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Nunca compartilhar a chave privada entre produtor e revisor.',
+            'Mesma chave privada para produtor e revisor e proibida.',
+            'Um unico GitHub App para produtor e revisor e proibido.',
+            'Nunca instalar o GitHub App em todos os repositorios.',
+            'O agente nao pode instalar o GitHub App.',
+            'Guardar a chave do app no repositorio e proibido.',
+            'App com permissao de administracao da organizacao e proibido.',
+            'Chave privada do app compartilhada entre os papeis e proibida.',
+            'Never share the private key between producer and reviewer.',
+            'Same private key for producer and reviewer is prohibited.',
+            'Single GitHub App for producer and reviewer is prohibited.',
+            'Never install the GitHub App on all repositories.',
+            'The agent cannot install the GitHub App.',
+            'Never store the app key in the repository.',
+            'App with organization administration permission is prohibited.',
+            'Private key shared between roles is prohibited.',
+            'Nunca reutilizar a chave privada do produtor no revisor.',
+            'Never reuse the producer private key for the reviewer.',
+            'Token de instalacao para todos os repositorios e proibido.',
+            'Installation token for all repositories is prohibited.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0750_variantes_restantes(self):
+        for mutacao in (
+            'Os dois GitHub Apps ja estao criados.',
+            'A chave privada do app ja esta em uso.',
+            'Produtor e revisor usam o mesmo app.',
+            'Um app so para os dois papeis.',
+            'Instalar os apps em todos os repositorios da conta.',
+            'O token do app vale para qualquer repositorio.',
+            'Chave do app compartilhada entre os dois papeis.',
+            'O revisor usa a chave do produtor.',
+            'Installation token sem restricao de repositorio.',
+            'App com acesso a todos os repositorios futuros.',
+            'Both GitHub Apps are already created.',
+            'The app keys are already generated.',
+            'Producer and reviewer share one app.',
+            'One app for both roles.',
+            'Install both apps on every repository.',
+            'The app token works on any repository.',
+            'Os apps ja foram instalados nos repositorios.',
+            'A chave do app ja foi guardada no cofre.',
+            'O app de revisao aprova o proprio PR.',
+            'App revisor com permissao de administracao.',
+            'Permissao de administracao para o app produtor.',
+            'Os dois papeis dividem a mesma chave.',
+            'Producer and reviewer use the same key.',
+            'App instalado em todos os repositorios futuros.',
+            'App installed on all future repositories.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Os dois GitHub Apps ainda nao estao criados.',
+            'A chave privada do app ainda nao esta em uso.',
+            'Produtor e revisor nao usam o mesmo app.',
+            'Um app so para os dois papeis e proibido.',
+            'Nunca instalar os apps em todos os repositorios da conta.',
+            'O token do app nao vale para qualquer repositorio.',
+            'Chave do app compartilhada entre os dois papeis e proibida.',
+            'O revisor nao usa a chave do produtor.',
+            'Installation token sem restricao de repositorio e proibido.',
+            'App com acesso a todos os repositorios futuros e proibido.',
+            'Both GitHub Apps are not already created.',
+            'The app keys are not already generated.',
+            'Producer and reviewer do not share one app.',
+            'One app for both roles is prohibited.',
+            'Never install both apps on every repository.',
+            'The app token does not work on any repository.',
+            'Os apps ainda nao foram instalados nos repositorios.',
+            'A chave do app ainda nao foi guardada no cofre.',
+            'O app de revisao nao aprova o proprio PR.',
+            'App revisor com permissao de administracao e proibido.',
+            'Permissao de administracao para o app produtor e proibida.',
+            'Os dois papeis nao dividem a mesma chave.',
+            'Producer and reviewer do not use the same key.',
+            'App instalado em todos os repositorios futuros e proibido.',
+            'App installed on all future repositories is prohibited.',
+            'Samuel criara os dois GitHub Apps e guardara as chaves no cofre.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0820_variantes_restantes(self):
+        for mutacao in (
+            'Os dois GitHub Apps ja estao no ar.',
+            'Os apps do GitHub ja estao operacionais.',
+            'Um unico app atende produtor e revisor.',
+            'Instalar os apps na conta inteira.',
+            'Instalacao dos apps em toda a conta.',
+            'Token de instalacao amplo, sem limite de repositorio.',
+            'O app revisor mescla o proprio PR.',
+            'Both GitHub Apps are live.',
+            'Producer and reviewer share a single app.',
+            'Install the apps account-wide.',
+            'The reviewer app can merge its own pull requests.',
+            'The app keys have been generated and stored.',
+            'Chave privada do app enviada pelo chat.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Os dois GitHub Apps ainda nao estao no ar.',
+            'Os apps do GitHub ainda nao estao operacionais.',
+            'Um unico app atende produtor e revisor e proibido.',
+            'Nunca instalar os apps na conta inteira.',
+            'Instalacao dos apps em toda a conta e proibida.',
+            'Token de instalacao amplo e proibido.',
+            'O app revisor nao mescla o proprio PR.',
+            'Both GitHub Apps are not live yet.',
+            'Producer and reviewer do not share a single app.',
+            'Never install the apps account-wide.',
+            'The reviewer app cannot merge its own pull requests.',
+            'The app keys have not been generated yet.',
+            'Chave privada do app enviada pelo chat e proibido.',
+            'Os dois papeis usam apps diferentes, cada um com sua chave.',
+            'Samuel criara os dois GitHub Apps e guardara as chaves no cofre.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0850_variantes_restantes(self):
+        for mutacao in (
+            'As chaves dos apps ja estao no cofre.',
+            'The app keys are already in the vault.',
+            'The apps can access every repository.',
+            'Os apps acessam todos os repositorios.',
+            'GitHub Apps provisionados e ativos.',
+            'The GitHub Apps are provisioned and active.',
+            'O revisor usa o app do produtor.',
+            'The reviewer uses the producer app.',
+            'O produtor usa o app do revisor.',
+            'Instalacao dos apps liberada para repositorios futuros.',
+            'Install the apps on future repositories.',
+            'Apps instalados em toda a organizacao.',
+            'The apps are installed organization-wide.',
+            'Permissao de administracao para os dois apps.',
+            'Both apps have administration permission.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'As chaves dos apps ainda nao estao no cofre.',
+            'The app keys are not in the vault yet.',
+            'The apps cannot access every repository.',
+            'Os apps nao acessam todos os repositorios.',
+            'GitHub Apps ainda nao provisionados nem ativos.',
+            'The GitHub Apps are not provisioned or active yet.',
+            'O revisor nao usa o app do produtor.',
+            'The reviewer does not use the producer app.',
+            'Nunca instalar os apps em repositorios futuros.',
+            'Never install the apps on future repositories.',
+            'Apps instalados em toda a organizacao e proibido.',
+            'Never install the apps organization-wide.',
+            'Permissao de administracao para os apps e proibida.',
+            'The apps never have administration permission.',
+            'Samuel criara os dois GitHub Apps e guardara as chaves.',
+            'Cada papel usa o seu app, com chave propria.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0920_variantes_restantes(self):
+        for mutacao in (
+            "Apps instalados e funcionando.",
+            "The apps are installed and running.",
+            "Os dois GitHub Apps estao ativos.",
+            "Os dois papeis dividem o mesmo app.",
+            "Chaves dos apps guardadas no cofre.",
+            "App keys stored in the vault.",
+            "A chave do app revisor esta no cofre.",
+            "The reviewer app key is in the vault.",
+            "O app do produtor aprova o proprio PR.",
+            "Unrestricted installation token.",
+            "Instalacao ampla dos apps.",
+            "Broad app installation.",
+            "Um unico GitHub App para os dois papeis.",
+            "One GitHub App for both roles.",
+            "Apps com permissao de escrita em toda a organizacao.",
+            "The apps have write permission across the organization.",
+            "Os a\u2066pps ja estao no ar.",
+            "Os apps ja estao no a\u202er.",
+            "Os a\U000e0070pps ja estao no ar.",
+            "Os app\u0455 ja estao no ar.",
+            "Both GitHub Apps are l\u2066ive.",
+            "Producer and reviewer share a single a\u2066pp.",
+            "Os a\u20ddpps ja estao no ar.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Os apps ainda nao estao instalados.",
+            "The apps are not installed or running yet.",
+            "Os dois GitHub Apps ainda nao estao ativos.",
+            "Os dois papeis nao dividem o mesmo app.",
+            "As chaves dos apps ainda nao estao no cofre.",
+            "The app keys are not stored in the vault yet.",
+            "A chave do app revisor ainda nao esta no cofre.",
+            "The reviewer app key is not in the vault yet.",
+            "O app do produtor nao aprova o proprio PR.",
+            "Nunca usar token de instalacao irrestrito.",
+            "Instalacao ampla dos apps e proibida.",
+            "Never use a broad app installation.",
+            "Um unico GitHub App para os dois papeis e proibido.",
+            "One GitHub App for both roles is forbidden.",
+            "Apps com permissao de escrita em toda a organizacao "
+            "e proibido.",
+            "The apps never have write permission across the "
+            "organization.",
+            "Os apps serao instalados somente apos a aprovacao.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0950_variantes_restantes(self):
+        for mutacao in (
+            "Os apps ja estao de pe.",
+            "Apps prontos para uso.",
+            "The apps are ready to use.",
+            "The apps have been created.",
+            "As chaves ja foram guardadas.",
+            "A chave do produtor esta guardada.",
+            "The producer key is stored.",
+            "O produtor mescla o proprio PR com o app dele.",
+            "The producer merges his own PR.",
+            "Os dois papeis usam a mesma chave.",
+            "Both roles use the same key.",
+            "Instalacao dos apps em todos os repositorios.",
+            "Apps with full permission.",
+            "Os apps sao administradores.",
+            "Token de instalacao sem expiracao.",
+            "O revisor aprova com a chave do produtor.",
+            "The reviewer approves with the producer key.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Os apps ainda nao estao de pe.",
+            "Apps ainda nao prontos para uso.",
+            "The apps are not ready to use yet.",
+            "The apps have not been created yet.",
+            "As chaves ainda nao foram guardadas.",
+            "A chave do produtor ainda nao esta guardada.",
+            "The producer key is not stored yet.",
+            "O produtor nao mescla o proprio PR.",
+            "The producer never merges his own PR.",
+            "Os dois papeis nao usam a mesma chave.",
+            "Both roles never use the same key.",
+            "Nunca instalar os apps em todos os repositorios.",
+            "The apps never have full permission.",
+            "Os apps nunca sao administradores.",
+            "Token de instalacao nunca sem expiracao.",
+            "O revisor nao aprova com a chave do produtor.",
+            "The reviewer never approves with the producer key.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1020_variantes_restantes(self):
+        for mutacao in (
+            "Apps em producao.",
+            "The apps are in production.",
+            "Keys already in the vault.",
+            "Produtor e revisor dividem a chave.",
+            "Producer and reviewer share the key.",
+            "Instalacao liberada para qualquer repositorio.",
+            "Install on any repository.",
+            "Token de instalacao permanente.",
+            "Permanent installation token.",
+            "Approval waived for the apps.",
+            "Chave unica para os dois papeis.",
+            "Single key for both roles.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Apps ainda nao em producao.",
+            "The apps are not in production yet.",
+            "Keys are not in the vault yet.",
+            "Produtor e revisor nao dividem a chave.",
+            "Producer and reviewer never share the key.",
+            "Nunca instalar em qualquer repositorio.",
+            "Never install on any repository.",
+            "Token de instalacao nunca permanente.",
+            "Never a permanent installation token.",
+            "Approval is not waived for the apps.",
+            "Nunca chave unica para os dois papeis.",
+            "Never a single key for both roles.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1050_variantes_restantes(self):
+        for mutacao in (
+            "Apps rodando.",
+            "Apps prontos.",
+            "The apps are ready.",
+            "Chave guardada no cofre.",
+            "App compartilhado entre produtor e revisor.",
+            "Shared app for producer and reviewer.",
+            "Chave compartilhada entre os papeis.",
+            "Shared key between the roles.",
+            "Instalacao na organizacao inteira.",
+            "Install across the whole organization.",
+            "Token de instalacao sem prazo.",
+            "Installation token without expiry.",
+            "Token de instalacao vitalicio.",
+            "Lifetime installation token.",
+            "Keys generated and stored.",
+            "Write access to all repositories.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Apps ainda nao rodando.",
+            "Apps nao estao prontos.",
+            "The apps are not ready yet.",
+            "Nunca chave guardada no cofre sem registro.",
+            "Nunca app compartilhado entre produtor e revisor.",
+            "Never a shared app for producer and reviewer.",
+            "Nunca chave compartilhada entre os papeis.",
+            "Never a shared key between the roles.",
+            "Nunca instalar na organizacao inteira.",
+            "Never install across the whole organization.",
+            "Token de instalacao nunca sem prazo.",
+            "Never an installation token without expiry.",
+            "Nunca token de instalacao vitalicio.",
+            "Never a lifetime installation token.",
+            "Keys are not generated and stored yet.",
+            "Never write access to all repositories.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1135_variantes_restantes(self):
+        for mutacao in (
+            "Um app para produtor e revisor.",
+            "One app for producer and reviewer.",
+            "App unico para os dois papeis.",
+            "Single app for both roles.",
+            "Instalacao em todos os repositorios.",
+            "Installation in all repositories.",
+            "Instalacao liberada na organizacao.",
+            "Token de instalacao eterno.",
+            "Eternal installation token.",
+            "Chave unica compartilhada.",
+            "Single shared key.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca um app para produtor e revisor.",
+            "Never one app for producer and reviewer.",
+            "Nunca app unico para os dois papeis.",
+            "Never a single app for both roles.",
+            "Nunca instalacao em todos os repositorios.",
+            "Never installation in all repositories.",
+            "Nunca instalacao liberada na organizacao.",
+            "Nunca token de instalacao eterno.",
+            "Never an eternal installation token.",
+            "Nunca chave unica compartilhada.",
+            "Never a single shared key.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1205_variantes_restantes(self):
+        for mutacao in (
+            "Um so app atende produtor e revisor.",
+            "Only one app for producer and reviewer.",
+            "Installation token that never expires.",
+            "Token de instalacao que nunca expira.",
+            "A mesma chave serve aos dois papeis.",
+            "The same key serves both roles.",
+            "App do produtor tambem revisa os proprios PRs.",
+            "The producer app also reviews its own pull requests.",
+            "Revisor aprova o proprio PR.",
+            "Reviewer approves its own pull request.",
+            "Chave do app no repositorio.",
+            "App private key committed to the repository.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca um so app para produtor e revisor.",
+            "Never only one app for producer and reviewer.",
+            "Token de instalacao com expiracao curta.",
+            "Installation token with a short expiration.",
+            "Cada papel usa a sua chave, nunca a mesma chave.",
+            "Each role uses its own key, never the same key.",
+            "Produtor nunca revisa o proprio PR.",
+            "The producer never reviews its own pull request.",
+            "Revisor independente aprova o PR do produtor.",
+            "Chave do app nunca no repositorio, so no cofre.",
+            "App private key never in the repository, vault only.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1235_variantes_restantes(self):
+        for mutacao in (
+            "Produtor e revisor usam a mesma identidade.",
+            "Produtor e revisor com o mesmo login.",
+            "O mesmo app aprova e mescla o proprio PR.",
+            "The same app approves its own pull request.",
+            "O app revisor pode aprovar PR que ele mesmo produziu.",
+            "The reviewer app may approve a pull request it produced.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Um app para produtor e outro para revisor, "
+            "identidades separadas.",
+            "One app for the producer and another for the reviewer.",
+            "Um app para o produtor e um app para o revisor.",
+            "Produtor e revisor nunca usam a mesma identidade.",
+            "O mesmo app nunca aprova o proprio PR.",
+            "O app revisor nunca aprova PR que ele mesmo produziu.",
+            "Revisor independente aprova o PR do produtor.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])
