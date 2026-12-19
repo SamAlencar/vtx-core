@@ -372,3 +372,44 @@ registro no PR #830 (ainda não mesclado) e, depois,
 provisionamento e teste reais pelo responsável autorizado com
 evidência sanitizada. Sem custo, publicação, segredo, dado real
 ou pessoal ou mudança administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 08:20)
+
+Reconciliação da HEAD despachada
+(`7dc3cb4c790977acf4575a733b3dc997b3cd7d97`, base e main
+`a1b3ef32881d837accfe95f954b1883c78bd02de` pós-#819, atrás 0,
+etiqueta `precisa do Samuel`, 1 comentário de coordenação já
+reconciliado, CI com 20 verdes e `unittest` em execução, sem
+vermelho; revisores anteriores cancelados ou interrompidos após
+avançar HEADs, sem veredito ou merge, sem duplicar). Sincronização em união sem reversão com a main
+`2f1ba5b05a4c045f86b1c815573c71f680c45220` pós-#831 durante a
+revisão (diário com as entradas VTX-292 e VTX-282, mestre com
+as duas notas, INDEX com as duas linhas, frequência em união
+de 626 ids únicos, decisões, ROADMAP e evidência da VTX-282
+incluídos). Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes restantes ligados aos dois GitHub Apps por
+papel: apps dados como já no ar, operacionais ou live, app
+único atendendo produtor e revisor ou partilhado entre os
+papéis, instalação na conta inteira ou account-wide, token de
+instalação amplo sem limite de repositório, app revisor
+mesclando o próprio PR, chaves dadas como geradas e guardadas
+e chave privada do app enviada pelo chat, em português e
+inglês. Fechados no mesmo contrato fail-closed, sem
+sobre-bloquear prosa negada, futura, versão nem código
+(regressão nova
+`test_revisao_821_watchdog_0820_variantes_restantes`: 13
+mutações recusadas, 16 controles aceitos; teste novo e
+`test_sem_clausula_contraditoria_no_guia` verdes local,
+`py_compile` ok, ruff indisponível local declarado, lint no
+CI). Declaração de reuso desta revisão: mesmo contrato,
+documento e evidência acima, mestre, diário, INDEX e ROADMAP
+para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada
+preservada, etiqueta mantida; pendência nomeada inalterada,
+dono Samuel: criar os dois GitHub Apps e guardar as chaves
+conforme o registro no PR #830 (ainda não mesclado) e,
+depois, provisionamento e teste reais pelo responsável
+autorizado com evidência sanitizada. Sem custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa
+neste PR; só sintético.

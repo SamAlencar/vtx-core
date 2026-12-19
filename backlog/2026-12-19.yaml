@@ -850,3 +850,71 @@ tarefas:
       inalterada (criar os dois Apps e guardar as chaves conforme
       o PR #830 ainda não mesclado, depois provisionamento/teste
       reais com evidência sanitizada).
+      Revisão independente (watchdog 08:20): HEAD despachada
+      7dc3cb4c atrás 0 da main a1b3ef32 pós-#819, etiqueta e
+      parcial nomeada preservadas; sondagem só com sintético
+      reproduziu escapes restantes dos dois Apps (apps dados
+      como no ar, operacionais ou live, app único atendendo os
+      papéis, instalação na conta inteira ou account-wide,
+      token de instalação amplo sem limite, app mesclando o
+      próprio PR, chaves dadas como geradas ou guardadas e
+      chave do app enviada pelo chat), fechados no mesmo
+      contrato fail-closed com regressão nova (13 mutações
+      recusadas, 16 controles aceitos), sem sobrebloquear
+      prosa negada ou futura; pendência de Samuel inalterada
+      (criar os dois Apps e guardar as chaves conforme o PR
+      #830 ainda não mesclado, depois provisionamento/teste
+      reais com evidência sanitizada).
+  - id: VTX-282
+    titulo: "MCP mínimo somente-leitura aprovado"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: ["A2-2026-015"]
+    notas: |
+      Concluída com evidência em 2026-12-19: Samuel confirmou às 06:53
+      (America/Sao_Paulo) manter o MCP vazio em definitivo e fechar a
+      VTX-282 (A2-2026-015), encerrando o aceite sem adotar servidor.
+      Evidência na main ef0bcd42: .vscode/mcp.json só com servers vazio,
+      scripts/validar_mcp.py exit 0 e suíte tests.test_vtx282_mcp_vazio
+      11/11 OK; registro em
+      docs/evidencias/vtx-282-fechamento-mcp-vazio-2026-12-19.md com
+      declaração de reuso. Servidor futuro exige A2 novo com pin,
+      somente-leitura demonstrado, riscos e remoção. Fila acima do teto
+      de 4 PRs na abertura; fechamento integral admitido pela regra de
+      Samuel de 2026-12-18. Produtor não revisa nem mescla o próprio PR.
+      Correção do revisor independente do PR #831: CI vermelho
+      corrigido (registro de frequência do produtor com
+      sucesso_fluxo fora do esquema, 1 inválido nos testes de
+      frequência), sincronização em união sem reversão com a main
+      pós-#828 (diário, mestre só notas, INDEX, frequência de ids
+      únicos e evidência da VTX-252), decisão A2-2026-015 e
+      evidência de fechamento conferidas pelo revisor (mcp.json
+      vazio, validar_mcp.py e suíte VTX-282); VTX-091/VTX-118
+      seguem em andamento aguardando autorização futura de Samuel
+      para dado real, sem cobrança repetida. Continuação da revisão
+      (watchdog 07:50): sincronização em união sem reversão com a
+      main pós-#829/#819 (A2-2026-014 da VTX-251 e parcial
+      VTX-160 preservadas, A2-2026-013 segue reservada ao PR #830), ROADMAP regenerado pelo gerador,
+      evidência de fechamento reconferida na main atual.
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Decisão de Samuel em 2026-12-19
+      06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
+      com dado sintético por enquanto. Alimentar dado real atrás do
+      Access aguarda autorização futura dele, sem cobrança repetida;
+      desenho aprovado e semana de uso real VTX-094 seguem pendentes.
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Decisão de Samuel em 2026-12-19
+      06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
+      com dado sintético por enquanto. Manifestos reais atrás do Access
+      aguardam autorização futura dele, sem cobrança repetida.
