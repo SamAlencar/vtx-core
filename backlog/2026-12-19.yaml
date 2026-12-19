@@ -907,6 +907,23 @@ tarefas:
       (criar os dois Apps e guardar as chaves conforme o PR
       #830 ainda não mesclado, depois provisionamento/teste
       reais com evidência sanitizada).
+      Revisão independente (watchdog 08:50): HEAD despachada
+      3e0978e5 atrás 0 da main 8ae4fe08 pós-#832, etiqueta e
+      parcial nomeada preservadas; main avançou para c17e054d
+      (merge do #825) durante a revisão e a branch foi
+      sincronizada em união sem reversão; sondagem só com
+      sintético reproduziu escapes restantes dos dois Apps
+      (chaves dadas como já no cofre, apps acessando todo
+      repositório, apps provisionados e ativos, papel usando o
+      app do outro, instalação para repositórios futuros ou em
+      toda a organização e permissão de administração para os
+      apps), fechados no mesmo contrato fail-closed com
+      regressão nova (15 mutações recusadas, 17 controles
+      aceitos), sem sobrebloquear prosa negada ou futura;
+      pendência de Samuel inalterada (criar os dois Apps e
+      guardar as chaves conforme o PR #830 ainda não mesclado,
+      depois provisionamento/teste reais com evidência
+      sanitizada).
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
@@ -960,3 +977,174 @@ tarefas:
       06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
       com dado sintético por enquanto. Manifestos reais atrás do Access
       aguardam autorização futura dele, sem cobrança repetida.
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor watchdog das 05:05
+      de 2026-12-19 sobre a main fa792bb8; fila reconfirmada pela
+      API antes de produzir: 3 PRs abertos (#824 VTX-094, #821
+      VTX-292, #819 VTX-160, com revisores), abaixo do teto WIP de
+      4 de Samuel (14:49), 0 nos demais repositórios, área
+      disjunta. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu
+      domínio nu com TLD fora da lista estreita passando verde
+      (xyz/store/cloud/blog/me/tv/cc/us/uk e afins, subdomínio,
+      caixa alta, separador ofuscado com colchetes ou ponto
+      espaçado). Correção fail-closed no mesmo validador (lista
+      ampla de TLDs, punycode, nome interno), sem sobrebloquear
+      arquivo do fluxo, versão, dimensão, medida nem prosa com
+      ponto com; ditado sem colchetes ambíguo nomeado para
+      revisão humana. Regressão nova 27 recusadas/8 controles,
+      suíte do arquivo 37/37 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local declarado.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-162-dominio-nu-tld-watchdog-0505-2026-12-19.md;
+      documento §4, INDEX, mestre só nota VTX-162 e frequência em
+      união atualizados; ROADMAP fora do diff. Parcial nomeada,
+      status aguardando e etiqueta precisa do Samuel; pendências
+      inalteradas com Samuel (lançamento/validação comercial/
+      ativação/provedor), advogado + VTX-160, encarregado VTX-083,
+      produto e qualidade/VTX-163. Sem A2, captura, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla
+      o próprio PR.
+      Revisão corretora independente do PR #825 (watchdog 05:05):
+      CI vermelho lint-python EXE001 corrigido restaurando o modo
+      executável do validador; sondagem sintética fechou TLD
+      restante (guru/expert/works/host/page/wiki e afins, am/do/to),
+      espaço só antes do ponto, ponto repetido espaçado, TLD entre
+      colchetes colados e ponto+espaço com TLD não-palavra no mesmo
+      contrato, sem sobrebloquear arquivo do fluxo, frase seguinte
+      nem parêntese espaçado; regressão nova 41 recusadas/8
+      controles, evidência/documento §4/INDEX/mestre só nota
+      VTX-162/frequência do revisor atualizados com declaração de
+      reuso. Parcial nomeada, status aguardando e etiqueta precisa
+      do Samuel preservados; pendências inalteradas.
+      Reconciliação da revisão do PR #825 (watchdog 05:35, revisor
+      anterior interrompido por timeout sem veredito/merge, sem
+      duplicar): sondagem sintética reproduziu TLD real fora da
+      lista passando verde com ponto colado (abc/ads/africa/
+      amazon/android/apple/arte/aws/azure/band/casa/data/docs/
+      dot/drive/free/gift/globo/here/hot/ice/inc/ing/ltda/med/
+      meet/meme/office/open/orange/pay/pin/prime/quest/rest/rio/
+      room/safe/search/sky/smart/song/sony/spot/star/talk/
+      target/tickets/total/viva/vivo/wales/you/zero e afins),
+      colchete colado, símbolo, ponto espaçado, leet, homóglifo
+      e letra separada; correção fail-closed com rótulo final
+      genérico no separador de ponto, símbolo não-prosa ou
+      colchete colado, sem enumerar TLD e sem sobrebloquear
+      arquivo do fluxo, versão, abreviatura, frase seguinte nem
+      prosa com barra/hífen/underline (regressão nova 373
+      recusadas/34 controles, suíte do arquivo 39/39 local em
+      árvore simulada, py_compile/YAML/JSONL ok, ruff
+      indisponível local declarado). Evidência/documento §4/
+      INDEX/mestre só nota VTX-162/frequência do revisor
+      atualizados com declaração de reuso. Parcial nomeada,
+      status aguardando e etiqueta precisa do Samuel
+      preservados; pendências inalteradas com Samuel
+      (lançamento/validação comercial/ativação/provedor),
+      advogado + VTX-160, encarregado VTX-083, produto e
+      qualidade/VTX-163. Sem A2, captura, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa; só
+      sintético.
+      Revisao corretora independente do PR #825 (watchdog 06:05,
+      revisor anterior cancelado/expirado apos avancar a HEAD
+      d9ce37b8 em uniao pos-826, sem veredito/merge, sem
+      duplicar; CI dessa HEAD vermelho em unittest/ci-required
+      pela entrada de frequencia do produtor invalida no esquema,
+      corrigida no mesmo PR para o formato estruturado, 599 ids
+      unicos e 0 invalidos no validador do registro): sondagem sintetica reproduziu TLD soletrado
+      letra a letra com separador colado ou ponto espacado
+      (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m, [c][o][m] e afins)
+      e separador misto colado que nao e prosa (.-, ._, _-, -_,
+      .|, |., .[rotulo], .[.]) passando verdes com rotulo final
+      generico; correcao fail-closed no mesmo contrato, sem
+      sobrebloquear abreviatura de uma letra (e.g./i.e.), secao
+      a.b.c, arquivo do fluxo, versao, atribuicao nem prosa
+      (regressao nova 33 recusadas/18 controles, suite do arquivo
+      40/40 local em arvore simulada, py_compile/YAML/JSONL ok,
+      ruff indisponivel local declarado). Evidencia/documento
+      secao 4/INDEX/mestre so nota VTX-162/frequencia do revisor
+      atualizados com declaracao de reuso; ROADMAP fora do diff.
+      Parcial nomeada, status aguardando e etiqueta precisa do
+      Samuel preservados; pendencias inalteradas com Samuel
+      (lancamento/validacao comercial/ativacao/provedor),
+      advogado + VTX-160, encarregado VTX-083, produto e
+      qualidade/VTX-163. Sem A2, captura, custo, publicacao,
+      segredo, dado real/pessoal ou mudanca administrativa; so
+      sintetico.
+      Revisão corretora independente do PR #825 (watchdog 06:35,
+      fila 6 PRs acima do teto WIP de 4, drenando; revisor anterior
+      interrompido por timeout após avançar a HEAD, sem
+      veredito/merge, reconciliado sem duplicar; sincronização em
+      união pós-#827 sem reversão): sondagem sintética reproduziu
+      separador misto com ponto/símbolo dos dois lados (.-., .-_,
+      |.|, ~.~), misto colado em colchete (.-[rótulo], |.[rótulo],
+      espaço antes do ponto+colchete, ponto espaçado+colchete),
+      colchete envolvendo ponto+rótulo ((.rótulo), .[.rótulo],
+      aninhado), colchete duplo após ponto e TLD soletrado após
+      ponto+espaço (. c o m) passando verdes; fechados fail-closed
+      no mesmo contrato, sem sobrebloquear parênteses de prosa,
+      valor (.5), arquivo entre parênteses, frase seguinte nem
+      placeholder; regressão nova 20 recusadas/12 controles,
+      evidência/documento §4/INDEX/mestre só nota VTX-162/
+      frequência do revisor em união atualizados com declaração de
+      reuso. Parcial nomeada, status aguardando e etiqueta precisa
+      do Samuel preservados; pendências inalteradas. Sem A2,
+      captura, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa; só sintético.
+      Revisão corretora independente do PR #825 (watchdog 07:05,
+      fila acima do teto WIP de 4, drenando; revisores anteriores
+      interrompidos por timeout após avançar a HEAD, sem
+      veredito/merge, reconciliado sem duplicar; HEAD despachada
+      já sincronizada em união pós-#828; ressincronização em
+      união pós-#829 sem reversão): sondagem sintética
+      reproduziu ponto+símbolo/símbolo+ponto colados com símbolo
+      que não é prosa (.=, =., .+, +., .!, !., .?, ?., .$, $.,
+      .%, %., .&, &.), colchete colado com espaço interno e
+      símbolo não-prosa colado em colchete passando verdes;
+      fechados fail-closed no mesmo contrato, sem sobrebloquear
+      nota, atribuição, soma, percentual, lista, seção, arquivo
+      nem placeholder; regressão nova 21 recusadas/14 controles,
+      suíte do arquivo 42/42 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local
+      declarado; evidência/documento §4/INDEX/mestre só nota
+      VTX-162/frequência do revisor em união atualizados com
+      declaração de reuso. Parcial nomeada, status aguardando e
+      etiqueta precisa do Samuel preservados; pendências
+      inalteradas. Sem A2, captura, custo, publicação, segredo,
+      dado real/pessoal ou mudança administrativa; só sintético.
+      Revisão corretora independente do PR #825 (watchdog 07:50,
+      fila 6 PRs acima do teto WIP de 4, drenando; revisor
+      anterior interrompido por timeout após ressincronizar em
+      união pós-#829, sem veredito/merge, reconciliado sem
+      duplicar; HEAD despachada atrás 0 sobre a main): sondagem
+      sintética reproduziu colchete de abertura colado sem
+      fechamento, colchete duplo, sufixo colado após o
+      fechamento e ditado dentro do colchete ([dot rótulo])
+      passando verdes; fechados fail-closed no mesmo contrato,
+      sem sobrebloquear nota, lista espaçada, comparação colada,
+      arquivo nem placeholder; regressão nova 21 recusadas/12
+      controles, suíte do arquivo 43/43 local em árvore
+      simulada, py_compile/YAML/JSONL ok, ruff indisponível
+      local declarado; evidência/documento §4/INDEX/mestre só
+      nota VTX-162/frequência do revisor em união atualizados
+      com declaração de reuso. Parcial nomeada, status
+      aguardando e etiqueta precisa do Samuel preservados;
+      pendências inalteradas. Sem A2, captura, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa; só sintético. Ressincronização em união
+      pós-#819 sem reversão antes do merge (merge sequencial).
+      Revisão corretora watchdog 08:20 de 2026-12-19: veredito
+      anterior na HEAD pré-sincronização reconciliado sem duplicar;
+      ressincronização em união pós-#831 sem reversão (diário uma
+      entrada `aguardando`, frequência em união, mestre só nota
+      VTX-162), veredito novo na HEAD final exata com CI integral
+      verde; parcial nomeada e pendências de Samuel inalteradas.
+      Ressincronização em união pós-#832 sem reversão na mesma
+      revisão watchdog 08:20 (main avançou durante o CI).

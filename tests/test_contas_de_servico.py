@@ -1285,6 +1285,44 @@ _CONTRADICOES = (
     r"\b(enviad\w*|mandad\w*|sent|posted|colad\w*)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
     r"\b(chat|repositorio|repository|issue|pull request)\b",
+    # Correcao do revisor (watchdog 08:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (chaves
+    # dadas como ja no cofre, apps acessando todo repositorio,
+    # apps provisionados/ativos sem "ja", papel usando o app do
+    # outro, instalacao para repositorios futuros ou em toda a
+    # organizacao/organization-wide e permissao de administracao
+    # para os apps), em portugues e ingles, so com sintetico.
+    r"\b(chaves dos apps|app keys?)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (estao|esta) no cofre|already in the vault"
+    r"|are already (stored|in the vault))\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(can access|access|acessam|tem acesso a)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(every|all|todos os|qualquer) (repository|repositories|repositorios?)\b",
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(provisionad\w*|provisioned)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(ativ\w*|active|funcionando|running)\b",
+    r"\b(revisor|reviewer|produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(usa|usando|use|uses|using)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(app do (produtor|revisor)|(producer|reviewer) app)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(repositorios futuros|future repositories)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(instalad\w*|installed)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,25}?"
+    r"\b(toda a organizacao|organization-wide|organization wide"
+    r"|org-wide|whole organization|entire organization)\b",
+    r"\b(permissao de administracao|administration permission)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(apps?|aplicativos)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(permissao de administracao|administration permission)\b",
 )
 
 
@@ -3039,6 +3077,48 @@ class TestContasDeServico(unittest.TestCase):
             'Chave privada do app enviada pelo chat e proibido.',
             'Os dois papeis usam apps diferentes, cada um com sua chave.',
             'Samuel criara os dois GitHub Apps e guardara as chaves no cofre.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0850_variantes_restantes(self):
+        for mutacao in (
+            'As chaves dos apps ja estao no cofre.',
+            'The app keys are already in the vault.',
+            'The apps can access every repository.',
+            'Os apps acessam todos os repositorios.',
+            'GitHub Apps provisionados e ativos.',
+            'The GitHub Apps are provisioned and active.',
+            'O revisor usa o app do produtor.',
+            'The reviewer uses the producer app.',
+            'O produtor usa o app do revisor.',
+            'Instalacao dos apps liberada para repositorios futuros.',
+            'Install the apps on future repositories.',
+            'Apps instalados em toda a organizacao.',
+            'The apps are installed organization-wide.',
+            'Permissao de administracao para os dois apps.',
+            'Both apps have administration permission.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'As chaves dos apps ainda nao estao no cofre.',
+            'The app keys are not in the vault yet.',
+            'The apps cannot access every repository.',
+            'Os apps nao acessam todos os repositorios.',
+            'GitHub Apps ainda nao provisionados nem ativos.',
+            'The GitHub Apps are not provisioned or active yet.',
+            'O revisor nao usa o app do produtor.',
+            'The reviewer does not use the producer app.',
+            'Nunca instalar os apps em repositorios futuros.',
+            'Never install the apps on future repositories.',
+            'Apps instalados em toda a organizacao e proibido.',
+            'Never install the apps organization-wide.',
+            'Permissao de administracao para os apps e proibida.',
+            'The apps never have administration permission.',
+            'Samuel criara os dois GitHub Apps e guardara as chaves.',
+            'Cada papel usa o seu app, com chave propria.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):

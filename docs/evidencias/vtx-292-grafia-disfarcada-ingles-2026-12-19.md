@@ -413,3 +413,42 @@ depois, provisionamento e teste reais pelo responsável
 autorizado com evidência sanitizada. Sem custo, publicação,
 segredo, dado real ou pessoal ou mudança administrativa
 neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 08:50)
+
+Reconciliação da HEAD despachada
+(`3e0978e51c489bb1bf7c359e5f43f8ca681cb9e2`, base e main
+`8ae4fe08eba9d97cbd5693c2b57fc60d5ea8bc2f` pós-#832, atrás 0,
+etiqueta `precisa do Samuel`, 1 comentário de coordenação já
+reconciliado, CI com 20 verdes e `unittest` em execução, sem
+vermelho; revisores anteriores interrompidos ou cancelados após
+avançar HEADs, sem veredito ou merge, sem duplicar). A main
+avançou durante a revisão para
+`c17e054d3dcdeff9c4fe591248f09513cb3293b8` (merge do #825
+VTX-162) e a branch foi sincronizada em união sem reversão
+(diário com as entradas VTX-292 e VTX-162, mestre com as notas,
+INDEX com as linhas, frequência em união e arquivos do #825
+incluídos, sem reversão). Sondagem limitada de variantes do
+mesmo mecanismo, só com sintético, reproduziu escapes restantes
+ligados aos dois GitHub Apps por papel: chaves dadas como já no
+cofre, apps acessando todo repositório, apps provisionados e
+ativos, papel usando o app do outro papel, instalação liberada
+para repositórios futuros ou em toda a organização
+(organization-wide) e permissão de administração para os apps,
+em português e inglês. Fechados no mesmo contrato fail-closed,
+sem sobre-bloquear prosa negada, futura, versão nem código. A redação espelhada da revisão 08:20 no documento casava com o próprio contrato (`test_sem_clausula_contraditoria_no_guia` vermelho na HEAD despachada) e foi generalizada no mesmo PR, sem apagar a evidência detalhada acima (regressão nova
+`test_revisao_821_watchdog_0850_variantes_restantes`: 15
+mutações recusadas, 17 controles aceitos; regressão nova e
+`test_sem_clausula_contraditoria_no_guia` verdes local,
+`py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Declaração de reuso desta
+revisão: mesmo contrato, documento e evidência acima, mestre,
+diário, INDEX e ROADMAP para reconciliação e registro de
+frequência; nenhum validador, script, template ou skill novo.
+Parcial nomeada preservada, etiqueta mantida; pendência nomeada
+inalterada, dono Samuel: criar os dois GitHub Apps e guardar as
+chaves conforme o registro no PR #830 (ainda não mesclado) e,
+depois, provisionamento e teste reais pelo responsável
+autorizado com evidência sanitizada. Sem custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa neste
+PR; só sintético.
