@@ -100,6 +100,49 @@ do revisor com id único. Ruff indisponível local nesta sessão
 (declarado); lint e suíte completa são o CI integral na HEAD final
 exata, com veredito do revisor nessa HEAD.
 
+## Revisão reconciliadora (watchdog 01:50, PR nº 818)
+
+O revisor anterior expirou por timeout após empurrar a correção
+acima, sem veredito nem merge; efeitos reconciliados sem duplicar.
+A `main` avançou com o merge do PR nº 816 (VTX-203 parcial
+nomeada) e este PR ficou conflitando: sincronização em união sem
+reversão (diário de 2026-12-19 com as entradas da VTX-203 e da
+VTX-083, mestre só a nota da VTX-083 sobre a da VTX-203, INDEX com
+as duas linhas, frequência em união de ids únicos e ROADMAP da
+`main` na base 19/12, status inalterado). Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu escapes
+da HEAD despachada e fechou no mesmo contrato fail-closed: papéis
+em pleno funcionamento/exercício, setor ou área operando, funções
+administrativas que já operam, atendimento ao cliente iniciado,
+já prestamos atendimento e roles in operation; execução já feita
+com «já» (contrato assinado, cobrança enviada, pagamento
+realizado, proposta enviada, assinatura colhida, cliente
+contatado), Samuel não precisa aprovar e fechou o contrato;
+conformidade total, em total conformidade, encarregado/DPO já
+designado, nomeado ou atuando, privacidade totalmente garantida e
+LGPD totalmente cumprida; CEP sem hífen, RG sem ponto, handle por
+plataforma com dois-pontos ou «contato pelo telegram» e telefone
+com pontos; preço de, valor ao mês e honorários mensais;
+credencial como login seguido de senha, api key ou token com
+valor hifenizado, usuário com handle e password is. Regressão nova
+da revisão no mesmo teste, sem sobrebloquear checklist de
+ativação, encarregado formal como ato do Samuel, preço a
+confirmar, versão, minuta enviada por referência, documento
+assinado fora do repositório nem prosa de preparação.
+
+Declaração de reuso desta revisão: reaproveitados o contrato e as
+seis classes da VTX-083, a evidência e a regressão do produtor e
+do revisor anterior, o padrão de sincronização em união dos PRs
+recentes e o registro de frequência existente, sem duplicar
+validador nem criar módulo novo. Lacuna procurada e não
+encontrada: inventário versionado de grafias equivalentes fora
+deste contrato. Registro de frequência desta revisão com id único.
+Ruff indisponível local nesta sessão (declarado); lint e suíte
+completa são o CI integral na HEAD final exata, com veredito do
+revisor nessa HEAD. Parcial nomeada preservada: gatilho comercial,
+validação por advogado/contador, condições comerciais aprovadas e
+designação formal de encarregado seguem com Samuel.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** VTX próxima do primeiro cliente.

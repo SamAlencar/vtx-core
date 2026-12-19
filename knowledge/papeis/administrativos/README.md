@@ -65,7 +65,9 @@ letra, letra espaçada, hífen entre palavras ou homóglifo, e inclusive
 ativação por estado ou atendimento, execução já feita, conformidade
 por sinônimo, CEP/RG/handle e preço por mês, honorários, parcela ou
 por extenso, inclusive atendimento já feito, execução por terceiro e
-credencial por login ou usuário. A ativação legítima muda status, mestre, diário e esse contrato no mesmo pacote,
+credencial por login ou usuário, inclusive pleno funcionamento,
+execução já feita, conformidade dita total e preço ao mês. A ativação
+legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 
 ## Fluxo entre os papéis (quando ativados)
