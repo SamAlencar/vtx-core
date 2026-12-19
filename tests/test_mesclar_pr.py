@@ -2265,5 +2265,47 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertTrue((d / "merged").exists())
 
 
+    def test_revisao_763_watchdog_2220_etiqueta_letra_duplicada(self) -> None:
+        # Revisao watchdog 22:20: letra duplicada dentro da palavra da
+        # etiqueta (precisaa, Samueel, Samuelll) dispensava o aval,
+        # mesmo mecanismo do excedente de homoglifo. A normalizacao
+        # colapsa letras repetidas; etiqueta distinta e negacao seguem
+        # liberando.
+        for etiqueta in (
+            "precisaa do Samuel",
+            "preecisa do Samuel",
+            "precissaa do Samuel",
+            "precisa dooo Samuel",
+            "precisa do Samueel",
+            "precisa do Samuelll",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisaa do Samuel",
+            "n\u00e3o precisa do Samueel",
+            "precisa do Samuelzinho",
+            "precisamente do Samuel",
+            "precisa do samuel2",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -663,3 +663,47 @@ reuso: mesmos arquivos das seções anteriores
 `knowledge/processos/porta-para-producao.md`, mestre/diário, esta
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
 de reuso.
+
+## Revisão independente — watchdog 22:20 (PR #763)
+
+HEAD despachada `e51f27fe` sobre a main `1904f1e1` pós-#809
+(atrás 0), etiqueta `precisa do Samuel`, 10 comentários e 0 reviews
+reconciliados sem duplicar (vereditos só em HEADs superadas; revisor
+da rodada 21:35 interrompido por timeout após empurrar essa HEAD,
+sem veredito/merge). CI nessa HEAD: `qualidade` vermelho,
+`unittest` em execução, demais verdes listados e `ci-required`
+ainda não listado. Diagnóstico do `qualidade` pelo log sanitizado
+do job: Gitleaks de histórico completo com 7 vazamentos, sem
+nenhum valor lido ou impresso. Isolamento por metadados: os 7 são
+falsos positivos cross-branch do PR #810 já isolados pelos
+revisores das frentes vizinhas — SHAs públicos de commit citados
+em diário/evidência (regra `sourcegraph-access-token`, 4
+fingerprints do commit intermediário `ab475a32`) e rótulos
+sintéticos de teste (regra `generic-api-key`, fingerprints dos
+commits intermediários `ab475a32`/`680e907d`); o scanner varre
+todas as refs e derruba PR alheio. Correção: `.gitleaksignore` em
+união com os 11 fingerprints exatos já validados na branch do
+PR #811, onde o `qualidade` está verde, sem afrouxar regra alguma e
+sem tocar nos PRs vizinhos. Sondagem limitada de variantes do
+mesmo mecanismo, só com sintético, reproduziu dispensa do aval com
+letra duplicada dentro da palavra da etiqueta (`precisaa`,
+`preecisa`, `precissaa`, `dooo`, `Samueel`, `Samuelll`); correção
+no mesmo portão fail-closed: a normalização da etiqueta colapsa
+letras repetidas, espelhado na negação, sem sobrebloquear etiqueta
+distinta (diminutivo, advérbio, sufixo numérico comum) nem
+negação. Regressão sintética nova
+`test_revisao_763_watchdog_2220_etiqueta_letra_duplicada` (6
+etiquetas que exigem o aval e 5 distintas/negadas; escapes
+Unicode, sem RUF001/RUF003), verde localmente em árvore simulada;
+ruff indisponível local declarado, lint e CI integral na HEAD
+final exata. Mestre só a nota da VTX-227, diário uma entrada
+`em andamento`, frequência em união com ids únicos, ROADMAP fora
+do diff/paridade no gate qualidade. Parcial nomeada preservada;
+pendência de Samuel inalterada (identidade distinta do revisor e
+trava administrativa, A2 não executada). Declaração de reuso:
+mesmos arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
+`tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis, mais o
+`.gitleaksignore` em união das frentes vizinhas; nenhuma lacuna
+nova de reuso.
