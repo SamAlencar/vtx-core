@@ -44,9 +44,12 @@ _NUMERO_EXTENSO = (
 # A palavra isolada (fronteira declarada) não é valor e não dispara.
 _MOEDA_EXTENSO = (
     r"(?:real|reais|dólar|dólares|dolar|dolares|euros?|libras?|francos?|"
-    r"pesos?|ienes?|iene)"
+    r"pesos?|ienes?|iene|rúpias?|rupias?|yuans?|rublos?)"
 )
-_CODIGO_MOEDA = r"(?:USD|EUR|BRL|GBP|CHF|JPY|CAD|AUD|CNY|ARS|MXN)"
+_CODIGO_MOEDA = (
+    r"(?:USD|EUR|BRL|GBP|CHF|JPY|CAD|AUD|CNY|ARS|MXN|PLN|SEK|NOK|DKK|"
+    r"NZD|HKD|SGD|INR|RUB|KRW|TRY|ZAR|CLP|COP|PEN|UYU)"
+)
 PADROES_MONETARIOS = (
     r"(?i)(?:R\$|US\$|U\$|\$|€|£|¥|₹|₽|₩|\b" + _CODIGO_MOEDA + r")\s*(?:\d|"
     + _NUMERO_EXTENSO + r"\b)",
@@ -64,12 +67,16 @@ PADROES_MONETARIOS = (
     # não valor monetário, e não dispara.
     r"(?i)\b(?:preços?|precos?|valor(?:es)?|investimentos?|custos?|"
     r"honorários?|honorarios?|mensalidades?|parcelas?|orçamentos?|"
-    r"orcamentos?|cobranças?|cobrancas?|pagamentos?)"
+    r"orcamentos?|cobranças?|cobrancas?|pagamentos?|tarifas?|faturas?|"
+    r"remuneração|remunerações|remuneracao|remuneracoes|a\s+pagar)"
     r"(?:/hora)?"
     r"(?:\s+(?:total|final|estimado|aproximado|fechado|mensal|anual|único|"
     r"bruto|líquido|acordado|contratado|inicial|operaciona(?:l|is)|"
+    r"promocional|especial|adicional|extra|fixo|variável|variavel|"
     r"à\s+vista|a\s+vista|de\s+tabela|com\s+desconto|por\s+hora))*"
-    r"\s*(?::|=|-|\u2013|\u2014|\||de)?\s*(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
+    r"(?:\s+(?:é|será|sera)(?:\s+de)?)?"
+    r"\s*(?::|=|-|\u2013|\u2014|\||;|\(|\u2192|de)?\s*"
+    r"(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
     + _NUMERO_EXTENSO + r"\b)(?![\d.,])(?!\s*horas?\b)",
 )
 
@@ -81,8 +88,8 @@ PADROES_PLACEHOLDER = (
     r"(?i)\[pendente",
     r"\bTODO\b",
     r"\bFIXME\b",
-    r"\bTBD\b",
-    r"\bXXX+\b",
+    r"(?i)\bTBD\b",
+    r"(?i)\bXXX+\b",
     r"<[^>\n]+>",
     r"\[\[",
     r"(?i)\ba confirmar\b",
@@ -98,6 +105,10 @@ PADROES_PLACEHOLDER = (
     r"(?i)\binserir aqui\b",
     r"(?i)\((?:preencher|inserir|completar)[^)\n]*\)",
     r"(?i)\[(?:nome|cliente|empresa|data|preencher|inserir|completar)[^\]\n]*\]",
+    r"(?i)\ba (?:especificar|detalhar|informar)\b",
+    r"(?i)\ba ser (?:preenchid|combinad)[oa]s?\b",
+    r"(?i)\bpreencher depois\b",
+    r"(?i)\bpendente de defini",
     r"_{3,}",
     r"\{[A-Za-zÀ-ÿ][^{}\n]*\}",
     r"\blorem\b",
@@ -136,7 +147,8 @@ def _formatar(valor: float) -> str:
 
 
 def _celulas(linha: str) -> list[str]:
-    limpa = linha.strip().lstrip(">").strip()
+    limpa = re.sub(r"^(?:>\s*)+", "", linha.strip())
+    limpa = re.sub(r"^-\s+", "", limpa).strip()
     return [celula.strip() for celula in limpa.strip("|").split("|")]
 
 
@@ -144,7 +156,7 @@ def _linhas_estimativa(texto: str) -> list[list[str]]:
     linhas = []
     for linha in texto.splitlines():
         # Espaços, indentação e citação: linha assim não esconde o entregável.
-        if re.match(r"\s*>?\s*\| *\d+ *\|", linha):
+        if re.match(r"\s*(?:>\s*)*(?:-\s+)?\| *\d+ *\|", linha):
             linhas.append(_celulas(linha))
     return linhas
 
@@ -244,7 +256,7 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         # Cada entregável aparece em exatamente um marco, com demonstração.
         cobertos: list[int] = []
         for linha in _secao_simulacao(self.evidencia, "### 6. Abordagem e marcos").splitlines():
-            if re.match(r"(?i)\s*>?\s*\| *Marco +\d+", linha):
+            if re.match(r"(?i)\s*(?:>\s*)*(?:-\s+)?\| *Marco +\d+", linha):
                 celulas = _celulas(linha)
                 self.assertEqual(len(celulas), 3)
                 self.assertTrue(all(celulas), linha)
@@ -404,6 +416,69 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
             "orçamento de horas da estimativa",
             "orçamento de 40 horas de execução",
             "pagamento do marco depende do aceite",
+        ):
+            self.assertFalse(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+
+    def test_revisao_815_watchdog_0035_variantes_restantes(self):
+        # Sondagem sintética do revisor (watchdog 00:35): sinônimo,
+        # qualificador, separador, moeda e placeholder restantes e
+        # linha em citação aninhada ou lista escapavam da HEAD anterior.
+        monetarios = (
+            "tarifa de 5000",
+            "fatura de 5000",
+            "remuneração de 5000",
+            "remuneracao de 5000",
+            "total a pagar: 5000",
+            "a pagar: 5000",
+            "preço promocional: 5000",
+            "valor especial: 5000",
+            "custo adicional: 5000",
+            "preço; 5000",
+            "preço (5000)",
+            "preço é 5000",
+            "valor será de 5000",
+            "preço \u2192 5000",
+            "100 PLN",
+            "pln 100",
+            "100 rupias",
+            "dez rupias",
+            "100 yuans",
+        )
+        for texto in monetarios:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+        placeholders = (
+            "a especificar",
+            "a detalhar",
+            "a informar",
+            "a ser preenchido",
+            "a ser combinado",
+            "preencher depois",
+            "pendente de definição",
+            "tbd",
+            "xxx",
+        )
+        for texto in placeholders:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
+            )
+        for linha in (
+            "> > |5|Extra|1|2|3|2,0|Três pontos|",
+            ">> |5|Extra|1|2|3|2,0|Três pontos|",
+            "- |5|Extra|1|2|3|2,0|Três pontos|",
+        ):
+            self.assertEqual(len(_linhas_estimativa(linha)), 1, linha)
+            self.assertEqual(_linhas_estimativa(linha)[0][1], "Extra")
+        for texto in (
+            "tarifa de energia do cliente não entra neste documento",
+            "fatura do marco depende do aceite",
+            "remuneração da equipe fica fora do escopo",
+            "preço promocional não se aplica a esta proposta",
+            "valor é estimado em horas na seção 7",
+            "custo adicional em horas segue a seção 9",
         ):
             self.assertFalse(
                 any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto

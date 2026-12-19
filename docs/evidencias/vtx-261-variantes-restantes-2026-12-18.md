@@ -108,6 +108,33 @@ main inalterada em `0a5e266f` e os PRs #814/#812 intocados:
   simulada, `py_compile` ok, ruff indisponível localmente (declarado),
   lint e CI integral na HEAD final exata do PR como gate.
 
+## Correção do revisor independente (watchdog 00:35)
+
+Revisão independente sobre a HEAD `69b06cce` (revisor anterior cancelado
+após empurrá-la, sem veredito/merge; reconciliado sem duplicar), main
+inalterada em `0a5e266f`, etiqueta `precisa do Samuel` mantida:
+
+- Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+  reproduziu escapes restantes: sinônimo comercial restante
+  (`tarifa`, `fatura`, `remuneração` com ou sem acento e `a pagar` com
+  quantia), qualificador restante (promocional, especial, adicional),
+  separador restante (`;`, parêntese, seta e cópula `é`/`será de`),
+  código de moeda restante (`PLN` e afins, inclusive minúsculo) e
+  moeda por extenso restante (`rupias`, `yuans`); placeholder
+  `a especificar`/`a detalhar`/`a informar`, `a ser preenchido`,
+  `a ser combinado`, `preencher depois`, `pendente de definição` e
+  `tbd`/`xxx` minúsculos; linha de estimativa em citação aninhada
+  (`> >`, `>>`) ou item de lista (`- |`) escondida da soma.
+- Fechado no mesmo contrato fail-closed, com regressão nova
+  `test_revisao_815_watchdog_0035_variantes_restantes` (19 monetárias,
+  9 placeholders, 3 linhas escondidas), sem sobrebloquear a fronteira
+  declarada sem quantia nem a estimativa em horas. Checklist do
+  template espelhado com os sinônimos restantes.
+- Verificação do revisor: suíte do arquivo 13/13 local em árvore
+  simulada, `py_compile` ok, ruff indisponível localmente (declarado),
+  lint e CI integral na HEAD final exata do PR como gate, veredito
+  nessa HEAD antes do merge como parcial nomeada.
+
 ## Declaração de reuso
 
 - Reaproveitados sem duplicar: `templates/proposta-tecnica.md`,
@@ -121,7 +148,7 @@ main inalterada em `0a5e266f` e os PRs #814/#812 intocados:
 - Lacuna: o contrato anterior era incompleto nas grafias acima; não
   foi achado validador genérico de proposta reutilizável, e o padrão
   de padrões do próprio arquivo foi estendido sem duplicar.
-- Revisor: reaproveitou o mesmo contrato, o template e esta evidência;
+- Revisores: reaproveitaram o mesmo contrato, o template e esta evidência;
   consultou os logs dos jobs de lint do CI e o registro de frequência;
   nenhuma skill externa, nenhum script ou validador novo.
 
