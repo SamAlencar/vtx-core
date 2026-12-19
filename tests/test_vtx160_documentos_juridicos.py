@@ -139,6 +139,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
                     antes = limpa[max(0, achado.start() - 48):achado.start()]
+                    dentro = limpa[achado.start():achado.end()]
                     depois = limpa[achado.end():achado.end() + 90]
                     # Só negação direta ou marcador prospectivo ligado à
                     # mesma ação suprime o achado; pendência alheia separada
