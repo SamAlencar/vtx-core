@@ -1042,3 +1042,53 @@ tarefas:
       publicação, segredo, dado real/pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla
       o próprio PR.
+
+  - id: VTX-062
+    titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor watchdog das 09:20
+      de 2026-12-19 sobre a main 4c96a792 (merge do #834 VTX-285);
+      fila reconfirmada pela API antes de produzir: 3 PRs abertos
+      (#833 VTX-030/VTX-302, #830 VTX-292/VTX-227, #821 VTX-292),
+      abaixo do teto WIP de 4 de Samuel (14:49), área disjunta de
+      VTX-030/302/292/227/285/162, sem duplicar a frente produtora
+      do ChatGPT. Nenhuma das 36 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu
+      sinônimo, inglês, hífen Unicode, homóglifo cirílico e letra
+      espaçada da cláusula contraditória escapando do contrato do
+      documento do ambiente de nuvem (tarefa pronta/sem pendência,
+      ambiente criado/prova aprovada, segredo colado ou pelo chat,
+      MCP liberado, egress irrestrito, produtor integrando o
+      próprio PR, merge direto sem revisão, billing/visibilidade).
+      Correção fail-closed no mesmo contrato, documento espelhado,
+      sem sobrebloquear prosa negada ou futura; regressão nova 26
+      recusadas/7 controles, suíte do arquivo 16/16 local,
+      py_compile ok, ruff indisponível local declarado, evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-062-variantes-restantes-watchdog-0920-2026-12-19.md,
+      INDEX/mestre só nota VTX-062/frequência em união, ROADMAP
+      fora do diff (status inalterado). Parcial nomeada preservada;
+      pendência inalterada, dono Samuel: criar o ambiente na conta
+      Cursor dele (imagem Node 24, segredo só no cofre do provedor)
+      e despachar a prova real registrando PR/HEAD/CI/tempo/
+      intervenções. Sem A2 executada, custo, publicação, conta
+      nova, segredo ou dado real/pessoal; só sintético. Produtor
+      não mescla nem revisa o próprio PR; branch congelada após
+      abrir. Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI integral
+      na HEAD final exata e dá veredito. Revisão independente do
+      PR #835: CI vermelho lint-markdown (MD018) corrigido e
+      sondagem limitada só com sintético fechou escapes restantes
+      do mesmo mecanismo (entregue/resolvida, letras espaçadas,
+      prova que passou/succeeded, credenciais no plural, egress
+      irrestrito, homóglifo grego maiúsculo, dupla negação), sem
+      sobrebloquear controles; regressão 9 recusadas/5 controles,
+      suíte 17/17 local, ruff indisponível local declarado,
+      evidência com declaração de reuso do revisor e frequência
+      em união. Parcial nomeada, em andamento e etiqueta
+      preservados; pendência de Samuel inalterada.
