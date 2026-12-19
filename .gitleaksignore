@@ -159,3 +159,13 @@ edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:6
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:83
 96d3c941bc342a24ea9048fc348dea8feae62102:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:86
+
+# Falso positivo do PR #810 (VTX-076), commit intermediario ab475a32
+# do revisor watchdog 21:35: SHAs publicos de commit citados no
+# diario e na evidencia, regra sourcegraph-access-token (hex de 40).
+# Hash de commit publico nao e segredo; fingerprints exatos, sem
+# afrouxar regra alguma.
+ab475a32d837772a7939d04e938abc5e95bd06fc:backlog/2026-12-18.yaml:sourcegraph-access-token:3561
+ab475a32d837772a7939d04e938abc5e95bd06fc:backlog/2026-12-18.yaml:sourcegraph-access-token:3562
+ab475a32d837772a7939d04e938abc5e95bd06fc:docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md:sourcegraph-access-token:140
+ab475a32d837772a7939d04e938abc5e95bd06fc:docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md:sourcegraph-access-token:141
