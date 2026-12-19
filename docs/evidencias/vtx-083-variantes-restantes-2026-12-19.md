@@ -234,6 +234,13 @@ revisor nessa HEAD. Parcial nomeada preservada: gatilho comercial,
 validação por advogado/contador, condições comerciais aprovadas e
 designação formal de encarregado seguem com Samuel.
 
+A `main` avançou com o merge do PR nº 820 (VTX-309 parcial
+nomeada) durante o CI desta revisão: ressincronização em união sem
+reversão sobre essa `main` (diário com VTX-309 e VTX-083, mestre só
+a nota da VTX-083 sobre a da VTX-309, INDEX com as duas linhas,
+frequência em união de ids únicos e arquivos da VTX-309 preservados
+como estão), sem veredito sobre HEAD superada.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** VTX próxima do primeiro cliente.
