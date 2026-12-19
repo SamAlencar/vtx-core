@@ -715,5 +715,79 @@ class TestEndurecimento2FailClosedVTX076(unittest.TestCase):
             self.assertEqual((len(validos), invalidos), (1, 1))
 
 
+
+class TestEndurecimento3FailClosedVTX076(unittest.TestCase):
+    """Terceiro endurecimento: homóglifo/curinga e grafia restante."""
+
+    def test_caminho_homoglifo_curinga_e_reservado_recusados(self):
+        for caminho in (
+            "knowledge/IND\u0415X.md",
+            "knowledge/\u0399NDEX.md",
+            "knowledge/*.md",
+            "knowledge/INDEX?.md",
+            "knowledge/{INDEX,ROADMAP}.md",
+            "$HOME/knowledge/INDEX.md",
+            "knowledge/CON.md",
+            "knowledge/aux.txt",
+        ):
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                               "uso": "consultado", "utilidade": "util"}]
+                )
+                self.assertIn(
+                    "caminho_invalido", validar_registro_acesso(registro)
+                )
+        for caminho in (
+            "knowledge/caf\u00e9.md",
+            "templates/web-next/app/api/agentes/[id]/route.ts",
+            "docs/relatorio (final).md",
+            "docs/runbooks/rotacao-token-canal-decisoes.md",
+        ):
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                               "uso": "consultado", "utilidade": "util"}]
+                )
+                self.assertEqual(validar_registro_acesso(registro), [])
+
+    def test_segredo_contato_restante_recusado_sem_sobre_bloquear(self):
+        for texto in (
+            "senha - valor-sintetico",
+            "senha \u00e9 valor-sintetico",
+            "password is valor-sintetico",
+            "Authorization Basic valor-sintetico",
+            "auth: valor-sintetico",
+            "nome [arroba] dominio ponto com",
+            "nome@ dominio.com",
+            "www.exemplo-sintetico.com",
+            "hxxps://exemplo-sintetico.com",
+            "https : //exemplo-sintetico.com",
+            "123 456 789 09",
+            "123.456.789/09",
+            "12.345.678/0001-90",
+            "(11) 98765-4321",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertTrue(validar_registro_acesso(registro))
+        for texto in (
+            "credencial e envio de dados seguem sujeitos a decisao",
+            "senha e usuario do cliente nao entram no registro",
+            "token expirado sem valor",
+            "versao 1.2.3 do documento",
+            "arquivo de exemplo.com no repositorio",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertEqual(validar_registro_acesso(registro), [])
+
+
 if __name__ == "__main__":
     unittest.main()

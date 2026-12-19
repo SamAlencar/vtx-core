@@ -3456,3 +3456,47 @@ tarefas:
       sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+
+  - id: VTX-076
+    titulo: Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts
+    area: Automação
+    status: em andamento
+    responsavel: agente-produtor-vtx
+    notas: >
+      Parcial nomeada (não concluída), produtor Devi rodada
+      watchdog das 21:05 de 2026-12-18, sobre a main
+      1ff6ab596c12c48aadb32d88b79e348b8d9fc59a, fila com 2 PRs
+      abertos (#809 VTX-252, #763 VTX-227), abaixo do teto WIP
+      de 4, área disjunta dessas frentes e sem duplicar frente;
+      a main avançou durante a preparação com o merge do PR
+      #804 e o pacote foi ressincronizado em união sem reversão
+      antes da escrita. Nenhuma das 37 pendentes do ROADMAP
+      fecha integral agora sem decisão ou evidência de Samuel,
+      coleta, validação comercial ou concepção aprovada; passo
+      executável sem A2 na VTX-076: terceiro endurecimento
+      fail-closed do instrumento de frequência, só com
+      sintético. Sondagem reproduziu caminho com homóglifo de
+      outro alfabeto, curinga ou expansão e nome reservado
+      aceitos, e atribuição, contato e URL em grafia restante
+      aceitos no texto de lacuna; correção no mesmo
+      medir_uso.py e no padrão de caminho do esquema espelho,
+      sem sobrebloquear slug, acento latino, rota dinâmica com
+      colchetes nem prosa legítima. Regressão nova com 2 testes;
+      suíte do arquivo 30/30 local em árvore simulada; coleta
+      vigente revalidada com 531 registros válidos e 0 inválidos
+      antes do registro deste produtor; py_compile e JSON do
+      esquema ok, ruff indisponível local declarado, evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md,
+      frequência do produtor em união, ROADMAP fora do diff
+      (status inalterado, paridade no gate qualidade).
+      Pendências nomeadas inalteradas: coleta até 2027-01-13
+      (tempo, com registro obrigatório por execução/PR) e
+      VTX-078/079/080 bloqueadas pela dependência; economia de
+      tokens não mensurável sem pares comparáveis. Sem A2
+      executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir. Revisor
+      sincroniza em união sem reversão se a main avançar
+      (mestre, diário e frequência), aguarda CI integral na HEAD
+      final exata e dá veredito.

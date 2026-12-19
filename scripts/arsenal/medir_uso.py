@@ -250,14 +250,29 @@ _RE_PROIBIDO = re.compile(
     r"|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"
     r"|(?i:https?://\S+)"
     r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
-    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao|auth"
     r"|codigo[_-]?secreto|api[ _-]?key|access[ _-]?(?:token|key)"
     r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
-    r"|bearer|basic)[\"']?\s*(?:[:=]|->|=>)\s*\S+)"
-    r"|(?i:\bauthorization\s*:\s*\S+(?:\s+\S+)?)"
-    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\b"
-    r"|[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
-    r"[A-Za-z0-9.-]+\s*(?:\[dot\]|\(dot\)|\.)\s*[A-Za-z]{2,})"
+    r"|bearer(?: token)?|basic)[\"']?\s*"
+    r"(?:[:=]|->|=>)\s*\S+)"
+    r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao|auth"
+    r"|codigo[_-]?secreto|api[ _-]?key|access[ _-]?(?:token|key)"
+    r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
+    r"|bearer(?: token)?|basic)[\"']?"
+    r"(?:\s+[-\u2013\u2014]\s+\S+"
+    r"|\s+(?:e|is)\s+(?=\S*(?:\d|[-_]))\S+))"
+    r"|(?i:\bauthorization\s*(?::\s*\S+(?:\s+\S+)?"
+    r"|(?:basic|bearer|digest|token)\s+\S+))"
+    r"|(?i:\b(?:https?|hxxps?|ftp)\s*:\s*//\S+|\bwww\.[A-Za-z0-9-]+"
+    r"(?:\.[A-Za-z0-9-]+)+\b)"
+    r"|\b\d{3}[. ]\d{3}[. ]\d{3}[-/ ]\d{2}\b"
+    r"|\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"
+    r"|\(\d{2}\)\s?9?\d{4}-\d{4}\b"
+    r"|[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\b"
+    r"|[A-Za-z0-9._%+-]+\s*(?:\[(?:at|arroba)\]|\((?:at|arroba)\)"
+    r"|\barroba\b)\s*[A-Za-z0-9.-]+\s*"
+    r"(?:\[(?:dot|ponto)\]|\((?:dot|ponto)\)|\bponto\b|\.)\s*[A-Za-z]{2,})"
 )
 
 
@@ -352,6 +367,22 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
             return False
     if caminho.startswith(("/", "~")) or "\\" in caminho or ":" in caminho:
         return False
+    if any(caractere in caminho for caractere in "*?{}$;&"):
+        # Curinga/consulta/expansão não identifica um arquivo só:
+        # "knowledge/*.md" contaria acesso sem dizer a qual arquivo e
+        # o universo seguiria "sem acesso" para cada arquivo real.
+        # Colchetes ficam: rota dinâmica [id] é caminho real do template.
+        return False
+    if any(
+        ord(caractere) > 127
+        and unicodedata.category(caractere).startswith("L")
+        and not unicodedata.name(caractere, "").startswith("LATIN")
+        for caractere in caminho
+    ):
+        # Homóglifo de outro alfabeto (cirílico/grego) é o mesmo nome
+        # visual em outra chave: dividiria a frequência e fabricaria
+        # ausência. Acento latino (café.md) continua caminho legítimo.
+        return False
     if unicodedata.normalize("NFC", caminho) != caminho:
         # Mesma grafia visual em NFD dividiria a frequência em duas chaves.
         return False
@@ -367,10 +398,16 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
         # Percent-encoding (%2e%2e, %2f) disfarça travessia/separador.
         return False
     segmentos = caminho.split("/")
+    reservados = {"con", "prn", "aux", "nul"} | {
+        f"{prefixo}{numero}"
+        for prefixo in ("com", "lpt")
+        for numero in range(1, 10)
+    }
     return all(
         segmento not in {"", ".", ".."}
         and segmento == segmento.strip()
         and not segmento.endswith(".")
+        and segmento.split(".", maxsplit=1)[0].casefold() not in reservados
         for segmento in segmentos
     )
 
