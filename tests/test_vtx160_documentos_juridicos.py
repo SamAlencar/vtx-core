@@ -148,7 +148,11 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     negacao_lista = re.search(
                         r"\bnao\s+(?:e|constitui|representa|declara|ha|significa|"
                         r"se presume|se presumem)\b"
-                        r"[^;|]{0,500}$",
+                        r"[^;|]{0,180}$",
+                        antes,
+                    )
+                    negacao_documental = re.search(
+                        r"\\bnenhuma (?:clausula|saida)\\b[^;|]{0,500}$",
                         antes,
                     )
                     # Marcador prospectivo/pendente deve alcançar a ação
@@ -160,7 +164,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"aguarda|aguardam|pendente|pendentes|a confirmar|"
                         r"antes de|depende|dependem|sera|serao|ira|irao|"
                         r"presumir|presuma|presumam|presume|presumem)\b"
-                        r"[^;|]{0,500}$",
+                        r"[^;|]{0,180}$",
                         antes,
                     )
                     negacao_no_predicado = re.search(
@@ -182,6 +186,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     if (
                         negacao_direta
                         or negacao_lista
+                        or negacao_documental
                         or pendencia_da_acao
                         or negacao_no_predicado
                         or negacao_pos_predicado
