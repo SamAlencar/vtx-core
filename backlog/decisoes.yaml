@@ -110,3 +110,11 @@ decisoes:
     resposta: "Samuel decidiu em 2026-12-19 06:38 (America/Sao_Paulo): perder no máximo um dia de trabalho (RPO de 24 h) e voltar em no máximo um dia (RTO de 24 h). Meta aprovada para a operação atual, sem cliente pagante; apertar a meta quando houver cliente, com o contrato na mão. A meta não é SLA comprovado: manifesto real, destino externo independente em operação e restauração operacional completa seguem pendências nomeadas da VTX-251, e a tarefa segue parcial nomeada, não concluída."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-251-metas-rpo-rto-2026-12-19.md"
+  - id: A2-2026-013
+    tarefa_id: VTX-292
+    data_pedido: "2026-12-19"
+    pedido: "Ferramenta concreta da conta de serviço (VTX-292) e identidade distinta do revisor (VTX-227): um GitHub App único para todos os agentes, dois apps por papel (produtor e revisor) ou manter a conta compartilhada."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel aprovou em 2026-12-19 06:41 (America/Sao_Paulo) dois GitHub Apps, um produtor e um revisor, para separação formal de identidade: quem produz não aprova o próprio PR e a aprovação formal passa a existir no GitHub. Custo zero, permissões mínimas por repositório, chaves guardadas como segredos fora do chat e do repositório. Passo manual de Samuel, agrupado com o token da VTX-305 no roteiro docs/operacao/roteiro-apps-github-e-token-2026-12-19.md: criar os dois apps na própria conta, instalar só nos repositórios da operação e guardar as chaves como segredos. Esta decisão não cria app, não concede permissão, não ativa trava administrativa (VTX-250) nem fecha VTX-292/VTX-227 sem provisionamento e teste real com evidência sanitizada."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md"
