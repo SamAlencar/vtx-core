@@ -1656,3 +1656,13 @@ tarefas:
       união sem reversão sobre a main 15daa4e1 (arquivos do
       #838 preservados, frequência em união de 673 ids únicos,
       diff só nos 7 arquivos do escopo, ROADMAP fora do diff).
+      Revisor corretor independente do PR #839 em 2026-12-19:
+      sondagem sintética limitada achou 17 variantes restantes
+      da mesma classe escapando do contrato, fechadas fail-closed
+      no mesmo contrato sem sobrebloquear negação nem plano
+      futuro (17 recusadas e 6 controles, suíte do arquivo 9/9
+      local, ruff indisponível local declarado); evidência com
+      declaração de reuso do revisor na mesma nota, documento,
+      mestre só nota VTX-250, INDEX e frequência em união
+      reconciliados, ROADMAP fora do diff. Parcial nomeada
+      preservada, pendência A2 de Samuel inalterada.

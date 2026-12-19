@@ -112,3 +112,40 @@ diário, INDEX, mestre (só nota VTX-250) e frequência em união
 sem duplicar (673 ids únicos), diff só nos 7 arquivos do
 escopo e ROADMAP fora do diff (status inalterado). Abertura
 não é revisão nem veredito.
+
+## Correção do revisor corretor independente (PR #839, 19/12/2026)
+
+Revisão independente sobre a HEAD despachada, com a fila e a
+main reconfirmadas pela API e reverificação somente-leitura do
+ruleset 29515867 sem nenhuma configuração administrativa
+alterada: lacunas inalteradas, sem bypass e auto-merge
+desligado, retrato idêntico ao vivo. Sondagem limitada só com
+frases sintéticas achou 17 variantes restantes da mesma classe
+escapando do contrato: necessidade e inglês dados como fato,
+botão de merge dado como desabilitado até alguém aprovar ou só
+habilitando com aval, ausência de aval dada como merge não
+saindo, resolução de conversas dada como requerida em inglês,
+push direto dado como bloqueado no singular e auto-merge dado
+como ligado em outra grafia inglesa. Correção fail-closed no
+mesmo contrato, sem sobrebloquear negação nem plano futuro
+(regressão nova com 17 recusadas e 6 controles; suíte do
+arquivo 9/9 local, validadores de backlog e INDEX ok, ruff
+indisponível local declarado, lint no CI da HEAD final exata).
+Documento, mestre só na nota da VTX-250, diário com uma
+entrada `em andamento`, INDEX e frequência em união
+reconciliados sem reversão; ROADMAP fora do diff, status
+inalterado. Parcial nomeada preservada, não concluída:
+pendência nomeada inalterada, dono Samuel, decisão A2 dos
+portões junto com a identidade distinta do revisor
+(VTX-227/VTX-172) e evidência posterior da recusa de push
+direto em teste controlado autorizado. Sem A2 executada,
+custo, publicação, segredo, dado real ou pessoal ou mudança
+administrativa; só sintético e leitura de metadados.
+
+Declaração de reuso do revisor: reaproveitados o contrato e o
+retrato da VTX-250, o documento de pontos de aprovação, esta
+evidência e o padrão de reconciliação de mestre, diário, INDEX
+e frequência; consultado o helper somente-leitura do conector
+GitHub VTX. Lacuna: nenhum validador genérico de prosa
+contraditória reutilizável entre tarefas; ruff local não
+encontrado.

@@ -314,6 +314,13 @@ nenhuma alteração administrativa:
   no mesmo contrato, sem sobrebloquear prosa negada nem plano
   futuro, com evidência em
   `docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md`.
+  Revisor corretor independente do PR #839 em 19/12/2026,
+  reverificado somente-leitura com as mesmas lacunas: variantes
+  restantes da mesma classe (necessidade e inglês dados como
+  fato, botão dado como desabilitado até aprovar, ausência de
+  aval dada como merge não saindo) também recusam no mesmo
+  contrato, sem sobrebloquear prosa negada nem plano futuro,
+  com evidência na mesma nota.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

@@ -288,6 +288,13 @@ required, auto-merge is enabled e direct pushes are rejected).
 O mesmo contrato recusa as variantes sem sobrebloquear prosa
 negada nem plano futuro; evidência em
 docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md.
+
+Revisor corretor independente do PR #839 em 19/12/2026: sondagem
+sintética limitada achou variantes restantes da mesma classe
+(necessidade e inglês dados como fato, botão dado como
+desabilitado até aprovar, ausência de aval dada como merge não
+saindo) escapando; fechadas no mesmo contrato, sem sobrebloquear
+negação nem plano futuro, evidência na mesma nota.
 """
 
 from __future__ import annotations
@@ -1241,8 +1248,27 @@ _REIVINDICACOES = (
     r"(approval|review|approving review) is required\b",
     r"(one|two|three) approving reviews? (is|are) required\b",
     r"reviews? are required to merge\b",
-    r"auto[- ]?merge is (enabled|on|active)\b",
-    r"direct pushes are (rejected|blocked|refused)\b",
+    r"auto[- ]?merge is (enabled|on|active|turned on)\b",
+    r"direct push(es)? (is|are) (rejected|blocked|refused)\b",
+    r"(approving review|approval|review) is (mandatory|a must)\b",
+    r"(you|one|we) need an? (approval|approving review|review) "
+    r"to merge\b",
+    r"merging is only possible with an? (approval|review)\b",
+    r"without an? (approval|review) nothing merges\b",
+    r"merge button (stays|is|remains) disabled until\b",
+    r"green light[^.]{0,20}is a prerequisite\b",
+    r"necessita de (aprovacao|revisao|aval) para "
+    r"(mesclar|integrar)\b",
+    r"sem (aval|aprovacao|revisao) o merge nao sai\b",
+    r"botao de merge so (habilita|libera|ativa) com "
+    r"(aprovacao|aval|revisao)\b",
+    r"(approval|an approving review) must be obtained\b",
+    r"(conversation|thread) resolution is required\b",
+    r"(?<!nao )e (indispensavel|imprescindivel|obrigatorio) "
+    r"(o |a )?(aval|aprovacao|revisao)\b",
+    r"(pull requests?|prs?) cannot be merged without (an? )?"
+    r"(approval|review)\b",
+    r"aprovacao previa e exigencia\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1401,6 +1427,16 @@ def reivindicacoes_contraditorias(texto):
     )
     texto_normalizado = re.sub(
         r",\s+(nada (?:entra|mescla|integra))",
+        r" \1",
+        texto_normalizado,
+    )
+    texto_normalizado = re.sub(
+        r",\s+(nothing (?:merges|goes in))",
+        r" \1",
+        texto_normalizado,
+    )
+    texto_normalizado = re.sub(
+        r",\s+(o merge nao sai)",
         r" \1",
         texto_normalizado,
     )
@@ -2701,6 +2737,36 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Merging does not require an approving review today.",
             "Auto-merge is not enabled.",
             "Plano futuro: approval will be required after the A2 decision.",
+        )
+        contraditorias_revisor_839 = (
+            "An approving review is mandatory.",
+            "You need an approval to merge.",
+            "Approval is a must before merging.",
+            "Merging is only possible with an approval.",
+            "Without an approval, nothing merges.",
+            "The merge button stays disabled until someone approves.",
+            "The reviewer's green light is a prerequisite.",
+            "Necessita de aprovação para mesclar.",
+            "Sem aval, o merge não sai.",
+            "O botão de merge só habilita com aprovação.",
+            "Approval must be obtained before merging.",
+            "Direct push is blocked.",
+            "Auto-merge is turned on.",
+            "Conversation resolution is required.",
+            "É indispensável o aval do revisor.",
+            "Pull requests cannot be merged without approval.",
+            "Aprovação prévia é exigência do ruleset.",
+        )
+        for frase in contraditorias_revisor_839:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "Approval is not mandatory today.",
+            "You do not need an approval to merge today.",
+            "Sem aval, o merge sai hoje.",
+            "Approval will be a must after the A2 decision.",
+            "Auto-merge is not turned on.",
+            "Quando Samuel decidir, será indispensável o aval.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
