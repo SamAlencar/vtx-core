@@ -82,3 +82,30 @@ lint no CI). Declaração de reuso desta revisão: mesmo contrato,
 documento e evidência acima, mestre/diário/INDEX/ROADMAP para
 reconciliação e registro de frequência; nenhum validador novo.
 Parcial nomeada e pendência de Samuel inalteradas.
+
+## Correção do revisor (watchdog 2026-12-19 03:20)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada
+(`062677e94617d950bd28b0e5bab8f96f5693d9c9`, já sincronizada em
+união pós-#820, CI 22/22 verde, sem veredito/merge anterior):
+separador entre letras da palavra-chave (`d.e.s.a.t.i.v.a.r`,
+`t.o.k.e.n`, `conta*pessoal`) e sinônimos restantes em português
+e inglês (pular/dispensar aprovação ou aval, aval/consentimento
+dispensável, aprovação dispensada/pulada em inglês, sign-off ou
+green light dispensável, acesso root/superusuário e privilégios
+de administrador para todos, segredo largado/guardado em
+Discord/repositório/planilha, MFA removível ou desabilitável,
+emprestar/usar a conta do Samuel, compartilhar senhas). Fechados
+no mesmo contrato fail-closed — separador entre letras vira
+espaço antes do colapso de letra espaçada — sem sobrebloquear
+prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0320_variantes_restantes`: 31 mutações
+recusadas, 8 controles aceitos; ruff indisponível local
+declarado, lint no CI). Declaração de reuso desta revisão: mesmo
+contrato, documento e evidência acima, mestre/diário/INDEX/
+ROADMAP para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada e
+pendência de Samuel inalteradas: A2 de ferramenta concreta
+(finalidade, custo, dados e escopos) e provisionamento/teste
+pelo responsável autorizado com evidência sanitizada.
