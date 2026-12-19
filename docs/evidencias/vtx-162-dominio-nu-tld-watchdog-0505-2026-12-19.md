@@ -209,7 +209,9 @@ Revisor anterior interrompido por timeout após avançar a HEAD até
 `4ddbe8f0` (correção de lint-markdown MD052 sobre a revisão
 06:05, CI 22/22 verde nessa HEAD), sem veredito/merge;
 reconciliado sem duplicar, com sincronização em união pós-#827
-sem reversão (diário, mestre, INDEX e frequência em união).
+sem reversão (diário, mestre, INDEX e frequência em união) e
+ressincronização em união pós-#828, que mesclou antes do
+veredito (merge sequencial, sem reversão).
 Sondagem limitada de variantes do mesmo mecanismo, só com
 sintético, reproduziu escapes da HEAD despachada: separador
 misto com ponto/símbolo dos dois lados (`exemplo.-.africa`,

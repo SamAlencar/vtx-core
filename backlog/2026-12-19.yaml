@@ -551,6 +551,46 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar. Correção do revisor independente do PR 827 (CI vermelho de lint corrigido; caminho SCP %2d e duração no teto estourando a cronologia fechados fail-closed, regressão nova, evidência e documento espelhados, frequência do revisor em união); parcial nomeada e pendência do Samuel inalteradas.
+  - id: VTX-252
+    titulo: "Varredura de segredos no histórico completo"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Samuel decidiu em
+      2026-12-19 às 06:37 America/Sao_Paulo que todo repositório
+      de cliente entra automaticamente na varredura de segredos
+      desde a criação, sem indicação caso a caso. Com isso o
+      escopo do aceite está definido (core, pilotos e clientes
+      desde a criação), os históricos existentes já foram
+      varridos e os 14 achados do vtx-acompanhamento foram
+      descartados como sintéticos de teste por decisão dele em
+      2026-12-18 às 21:34, sem rotação e sem valor lido.
+      Evidência em
+      docs/evidencias/vtx-252-escopo-clientes-2026-12-19.md,
+      com declaração de reuso. Pendente nomeado para fechar: o
+      mecanismo de inclusão automática de repositório de
+      cliente novo (matriz do workflow hoje fixa nos quatro
+      alvos; repositório privado exige acesso de leitura
+      autorizado por Samuel, A2, na criação) e a primeira
+      varredura sanitizada desse repositório. Fila conferida
+      pela API antes da escrita: 4 PRs abertos no vtx-core
+      (#827 VTX-251, #825 VTX-162, #821 VTX-292, #819 VTX-160),
+      no teto WIP de 4, áreas disjuntas; VTX-187 em produção
+      em outra frente. ROADMAP fora do diff: status inalterado
+      e base de 2026-12-19 já vigente, paridade no gate
+      qualidade. Nenhum segredo lido, custo, publicação ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR; branch congelada após abrir.
+      Correção do revisor independente do PR #828: sincronização
+      em união sem reversão com a main pós-#827 (mestre só a nota
+      da VTX-252, diário uma entrada em andamento, frequência em
+      união de ids únicos), etiqueta precisa do Samuel aplicada
+      porque o acesso de leitura a repositório privado de cliente
+      exige A2 dele na criação, e linha da evidência registrada no
+      INDEX; decisão de escopo verificada no registro do PR,
+      parcial nomeada e pendência inalteradas, nenhum valor de
+      segredo lido.
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
