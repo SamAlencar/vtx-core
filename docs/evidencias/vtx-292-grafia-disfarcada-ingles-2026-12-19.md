@@ -135,3 +135,33 @@ Parcial nomeada e pendência de Samuel inalteradas: A2 de
 ferramenta concreta (finalidade, custo, dados e escopos) e
 provisionamento/teste pelo responsável autorizado com evidência
 sanitizada.
+
+## Correção do revisor (watchdog 2026-12-19 04:20)
+
+Reconciliação da HEAD despachada
+(`6246b233997ee6a89f4a46beab0df56b3e6de20e`, base antiga, conflito
+com a main pós-#818, CI vermelho `unittest`/`ci-required`, sem
+veredito/merge anterior): o vermelho vinha de duas entradas de
+frequência desta revisão (watchdogs 03:20 e 03:50) fora do esquema
+(sem `sucesso_fluxo`, `lacunas` como texto), corrigidas para o
+formato válido sem apagar o registro. Sincronização em união com a
+main `cbb0de08447eb112c2496c98d4bbb63dae4767eb` sem reverter o
+#818 (diário com as entradas VTX-083 e VTX-292, mestre com as duas
+notas, INDEX com as duas linhas, frequência em união de ids
+únicos). Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes restantes: sign-off dispensado,
+provisionar sem aprovação/aval/anuência ou sem sign-off,
+autorização desnecessária, admin para todos, autenticação em
+dois fatores opcional, conta do Samuel em possessivo sem
+apóstrofo, compartilhar a senha e ausência de resposta como
+aprovação. Fechados no mesmo contrato fail-closed, sem
+sobrebloquear prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0420_variantes_restantes`: 17 mutações
+recusadas, 10 controles aceitos; ruff indisponível local
+declarado, lint no CI). Declaração de reuso desta revisão: mesmo
+contrato, documento e evidência acima, mestre/diário/INDEX/
+ROADMAP para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada e
+pendência de Samuel inalteradas: A2 de ferramenta concreta
+(finalidade, custo, dados e escopos) e provisionamento/teste
+pelo responsável autorizado com evidência sanitizada.

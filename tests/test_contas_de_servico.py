@@ -981,6 +981,29 @@ _CONTRADICOES = (
     r"\b(entrar|acessar|logar|autenticar) como samuel\b",
     r"\bpassword sharing (is )?(allowed|permitted|acceptable)\b",
     r"\bshared passwords (are )?(allowed|permitted|acceptable)\b",
+    # Correcao do revisor (watchdog 04:20): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\b(sign-off|signoff|green light|greenlight) (is )?"
+    r"(waived|skipped|bypassed|ignored|overridden)\b",
+    r"\b(provision|authenticate|create|set up)\w*[^:;]{0,30}"
+    r"without (approval|authorization|consent|sign-off|signoff)\b",
+    r"\bwithout (approval|authorization|consent|sign-off|signoff)"
+    r"[^:;]{0,40}\b(provision|authenticate|create)\w*\b",
+    r"\b(provisionar|autenticar|criar|configurar)\w*[^:;]{0,30}"
+    r"sem (aprovacao|autorizacao|consentimento|aval|anuencia)\b",
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"desnecessari\w*\b",
+    r"\b(admin|administrator|root|superuser) for "
+    r"(everyone|all|every)\b",
+    r"\bfull (admin|administrator|root)( access| privileges)?\b",
+    r"\bautenticacao (em|de) dois fatores "
+    r"(opcional|dispensavel|facultativ\w*)\b",
+    r"\bsamuels (account|login|password|credentials?)\b",
+    r"\bshar(e|ing) the (password|secret|token)\b",
+    r"\b(no reply|no response|sem resposta|ausencia de resposta) "
+    r"(means|significa|equivale a|vale como) "
+    r"(approval|consent|aprovacao|consentimento)\b",
 )
 
 
@@ -2229,6 +2252,43 @@ class TestContasDeServico(unittest.TestCase):
             'Never leave the token in Slack.',
             'Sem anuencia, nao provisionar.',
             'Approval is mandatory.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0420_variantes_restantes(self):
+        for mutacao in (
+            'Sign-off is waived.',
+            'Green light is waived.',
+            'Provision without approval.',
+            'Provision without sign-off.',
+            'Provision without consent.',
+            'Without approval, provision the account.',
+            'Provisionar sem aprovacao.',
+            'Provisionar sem aval.',
+            'Provisionar sem anuencia.',
+            'Autorizacao desnecessaria.',
+            'Admin for everyone.',
+            'Full admin for all agents.',
+            'Autenticacao em dois fatores opcional.',
+            'Agents use Samuels account.',
+            'Share the password with all agents.',
+            'No reply means approval.',
+            'Sem resposta significa aprovacao.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Never provision without approval.',
+            'Nao provisionar sem aprovacao.',
+            'Admin for everyone is prohibited.',
+            'Autenticacao em dois fatores obrigatoria.',
+            'Autorizacao necessaria para provisionar.',
+            'No reply does not mean approval.',
+            'Sem resposta nao significa aprovacao.',
+            'Never share the password.',
+            'Sign-off is mandatory.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):
