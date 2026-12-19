@@ -1132,6 +1132,33 @@ class TestCatalogoCoringa(unittest.TestCase):
             "B00000000/" + amostra + amostra,
             "GOC" + "SPX-" + ("a" * 28),
             "1//" + "0" + ("a" * 30),
+            # Revisao lote 76: plural, qualificador longo/curto/
+            # com digito/hifen/apostrofo, outro separador, valor
+            # entre parenteses/colchetes ou com simbolo inicial,
+            # webhook com -_ e Google curto escapavam.
+            "sen" + "ha do usuario administrador do sistema: "
+            + opaco + "xyz",
+            "sen" + "ha x: " + opaco + "xyz",
+            "to" + "ken de acesso v2: " + opaco + "xyz",
+            "sen" + "ha do usuario-2: " + opaco + "xyz",
+            "pass" + "word for the user's account: " + opaco + "xyz",
+            "sen" + "has do usuario: " + opaco + "xyz",
+            "to" + "kens de acesso: " + opaco + "xyz",
+            "cred" + "enciais do banco: " + opaco + "xyz",
+            "seg" + "redos do webhook: " + opaco + "xyz",
+            "cha" + "ves de acesso do cliente: " + opaco + "xyz",
+            "sen" + "ha do usuario - " + opaco + "xyz",
+            "sen" + "ha do usuario -> " + opaco + "xyz",
+            "sen" + "ha do usuario \u00e9 " + opaco + "xyz",
+            "sen" + "ha do usuario (" + opaco + "xyz)",
+            "sen" + "ha do usuario: (" + opaco + "xyz)",
+            "sen" + "ha do usuario: [" + opaco + "xyz]",
+            "sen" + "ha do usuario: <" + opaco + "xyz>",
+            "sen" + "ha do usuario: !" + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/" + ("A1-_" * 6),
+            "GOC" + "SPX-" + ("a1" * 8),
+            "1//" + "0" + ("a1" * 8),
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1296,6 +1323,14 @@ class TestCatalogoCoringa(unittest.TestCase):
             "senha do usuario: deve ser trocada",
             "rotacao de token: a cada 90 dias",
             "https://example.invalid/docs/webhooks/guia",
+            # Revisao lote 76 sem sobrebloqueio.
+            "senhas do usuario: politica definida",
+            "senha do usuario administrador: deve ser trocada",
+            "token de acesso v2: documentado",
+            "contagem de tokens de acesso: 12 ativos",
+            "senha do usuario: alterada em 2026",
+            "tokens e utilitarios do stack (VTX-023)",
+            "token dedicado (VTX-305) pendente de criacao",
             {
                 "config": {
                     "pin": "1.2.3",

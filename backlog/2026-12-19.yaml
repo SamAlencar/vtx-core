@@ -1180,3 +1180,29 @@ tarefas:
       sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e
       dá veredito.
+      Revisão corretora independente (watchdog 09:50, PR #837, HEAD
+      despachada `8c52ded4` atrás 0 da main `5c726095`, etiqueta
+      `precisa do Samuel`, 0 comentários): sondagem limitada de
+      variantes do mesmo mecanismo só com sintético reproduziu escapes
+      — rótulo no plural, qualificador longo (mais de três palavras),
+      curto, com dígito, hífen ou apóstrofo, separador
+      traço/seta/`é`/`is` ou valor entre parênteses/colchetes/ângulos
+      ou com símbolo inicial, webhook genérico com `-`/`_` no opaco e
+      formato Google OAuth mais curto — fechados fail-closed no mesmo
+      validador, sem sobrebloquear prosa sem valor, contagem,
+      referência a tarefa (`token dedicado (VTX-305)`, `tokens e
+      utilitários do stack (VTX-023)`) nem webhook de documentação
+      (regressão nova 21 recusadas/7 controles, suíte do arquivo 33/33
+      local no archive da HEAD, `validar_catalogo.py` 135/10/0,
+      `validar_backlog.py`/`validar_index.py` ok, `py_compile` ok, ruff
+      indisponível local declarado, lint no CI). Declaração de reuso do
+      revisor: reaproveitados e úteis `scripts/validar_catalogo.py`,
+      `tests/test_catalogo_coringa.py`, esta evidência,
+      `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+      `backlog/2026-12-19.yaml` e
+      `registro/frequencia-acesso/2026-12.jsonl`; lacuna só ruff local.
+      ROADMAP fora do diff/paridade no gate qualidade. VTX-300 segue
+      parcial nomeada/em andamento, 10 bloqueados intactos (6 exclusões
+      A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético.

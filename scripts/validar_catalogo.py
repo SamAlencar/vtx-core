@@ -269,20 +269,28 @@ PADROES_SENSIVEIS = [
         # OAuth (segredo de cliente e refresh token) e webhook
         # generico no formato /services/T.../B.../opaco, sem
         # depender de host conhecido, nomeiam o mesmo segredo.
-        r"GOCSPX-[A-Za-z0-9_-]{20,}",
-        r"1//0[A-Za-z0-9_-]{20,}",
-        r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{16,}",
+        r"(?i)GOCSPX-[A-Za-z0-9_-]{12,}",
+        r"1//0[A-Za-z0-9_-]{12,}",
+        r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9_-]{16,}",
         # Lote 76: atribuicao em prosa com qualificador entre o
         # rotulo e o separador ("senha do usuario: ...", "token
         # de acesso: ...", "password for the account: ...") e o
         # mesmo segredo rotulado; so recusa com valor opaco misto
-        # (letra e digito), prosa sem valor passa.
-        r"(?i)\b(?:senha|password|passwd|pwd|passphrase|token|"
-        r"segredo|secret|credencial|credential|api[ _-]?key|"
-        r"chave[ _-](?:de[ _-])?(?:acesso|privada|secreta)|"
-        r"chave[ _-]api|access[ _-]?token|refresh[ _-]?token|"
-        r"client[ _-]?secret)"
-        r"(?:\s+[a-z\u00e0-\u00ff]{2,}){1,3}\s*[:=]\s*[\"'`]?\s*"
+        # (letra e digito), prosa sem valor passa. Revisao do
+        # lote 76: rotulo no plural, qualificador longo/curto/
+        # com digito/hifen/apostrofo e separador seta/traco/e
+        # ou valor entre parenteses/colchetes e o mesmo mecanismo.
+        r"(?i)\b(?:senhas?|passwords?|passwd|pwd|passphrases?|"
+        r"tokens?|segredos?|secrets?|credencia(?:l|is)|"
+        r"credentials?|api[ _-]?keys?|"
+        r"chaves?[ _-](?:de[ _-])?(?:acesso|privadas?|secretas?)|"
+        r"chaves?[ _-]api|access[ _-]?tokens?|"
+        r"refresh[ _-]?tokens?|client[ _-]?secrets?)"
+        r"(?:\s+(?!(?:\u00e9|e|eh|is)\b)[a-z\u00e0-\u00ff]"
+        r"[a-z\u00e0-\u00ff0-9'\u2019-]*){1,6}"
+        r"(?:\s*[:=]\s*|\s+(?:->|=>|[-\u2013\u2014]|"
+        r"\u00e9|e|eh|is)\s+|\s+(?=[(\[<]))"
+        r"[\"'`(<\[]?\s*[!@#$%*]?(?!(?i:vtx)-\d+\b)"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem
