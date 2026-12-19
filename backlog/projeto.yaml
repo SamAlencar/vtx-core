@@ -4542,3 +4542,6 @@ tarefas:
     contrato fail-closed com negação local por segmento, sem
     sobrebloquear prosa negada; documento reescrito na forma negada.
     Parcial nomeada/etiqueta preservadas, pendência de Samuel inalterada.
+    Reconciliação watchdog 02:50: sinônimo/inglês restante e negação
+    parentética fechados no mesmo contrato (regressão 19/5), sem
+    sobrebloquear prosa negada; parcial nomeada preservada.

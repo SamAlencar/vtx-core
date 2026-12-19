@@ -178,3 +178,9 @@ tarefas:
       sem sobrebloquear prosa negada; sincronização em união sobre a
       main pós-#817 sem reversão; parcial nomeada/etiqueta
       preservadas, pendência de Samuel inalterada.
+      Reconciliação watchdog 02:50: revisor anterior expirou sem
+      veredito na HEAD 293a33d3; sondagem sintética reproduziu
+      sinônimo/inglês restante e negação parentética escapando,
+      fechados no mesmo contrato (regressão 19 mutações/5 controles),
+      sem sobrebloquear prosa negada; parcial nomeada/etiqueta e
+      pendência de Samuel preservadas.

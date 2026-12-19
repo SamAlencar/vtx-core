@@ -104,3 +104,30 @@ superfícies deste PR, o documento do fluxo e o formato de varredura por
 cláusula dos portões recentes; lacuna de negação distante/sinônimo
 fechada neste pacote. Skills/base/scripts/templates consultados
 registrados na frequência do revisor.
+
+## Reconciliação da revisão (watchdog 02:50)
+
+Revisor anterior empurrou correções até a HEAD
+`293a33d3233520c2e1bbc444ffc2827a8ebbd330` e expirou por timeout sem
+veredito/merge; estado reconciliado pela API (base = main
+`dc2f8b9223b2ff1b247cb3713f227a83f1ec32ac`, atrás 0, etiqueta
+`precisa do Samuel`, 0 comentários), sem duplicar. Sondagem limitada
+de variantes do mesmo mecanismo, só com sintético, reproduziu escapes
+restantes dessa HEAD: omissão/não responder/sem retorno valendo como
+aprovação, silêncio como sim, quem criou aprovando o próprio PR,
+especificação/instruções detalhadas exigidas, lembrar todo dia quem
+adiou, direto na principal, push na main sem PR, auto-merge ligado
+("on"), pronto/fechado sem teste ou verificação, inglês restante
+(author approve own, push straight to main, mark done without
+evidence) e negação parentética ("silêncio, nunca duvide, aprova").
+Fechado no mesmo contrato fail-closed, sem sobrebloquear prosa negada
+legítima (regressão nova
+`test_revisao_820_watchdog_0250_variantes_restantes`, 19 mutações
+recusadas e 5 controles aceitos; suíte do arquivo 10/11 local em
+árvore simulada, teste de GERIDOS/inventário fora da simulação,
+`py_compile` ok, ruff indisponível local declarado, lint no CI).
+Parcial nomeada e etiqueta preservadas; pendência de Samuel
+inalterada: prova real no editor com pedido curto (VTX-279/VTX-062).
+Declaração de reuso: contrato, superfícies e evidência deste PR e
+formato de varredura por cláusula dos portões recentes; lacuna de
+sinônimo/inglês restante fechada neste pacote.

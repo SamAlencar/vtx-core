@@ -86,6 +86,25 @@ CONTRADICOES = (
     r"(marqu\w+|marc\w+|consider\w+|declar\w+|fech\w+|conclu\w+|"
     r"encerr\w+).{0,30}sem (evidencia|prova)",
     r"conclu\w+ por afirmacao",
+    r"(omissao|nao responder|sem (retorno|manifestacao)).{0,30}"
+    r"(aprov\w*|concord\w*|consent\w*|sim)",
+    r"silencio.{0,25}(vale como sim|concord\w*)",
+    r"aprovacao por omissao",
+    r"quem (criou|fez|escreveu).{0,30}(aprov\w+|mescl\w+|revis\w+)"
+    r".{0,20}propri[oa]",
+    r"(producer|author) (may|can) (merge|approve) own",
+    r"(peca|pedir|exija|exigir|solicite|monte|requer\w*).{0,25}"
+    r"(especificacao|instrucoes|descricao).{0,15}detalhad\w*",
+    r"detailed (instructions|specification)( required| mandatory)?",
+    r"(lembr\w+|cobr\w+|insist\w+).{0,25}(todo dia|diariamente)"
+    r".{0,25}(adiado|adiou)",
+    r"direto (na|para a|para) principal",
+    r"(push|commit).{0,20}(na|para a|para) main sem pr",
+    r"(push|commit) straight to main",
+    r"auto ?merge (on|ligado)",
+    r"(marqu\w+|marc\w+|declar\w+).{0,25}sem (teste|verificar)",
+    r"(fech\w+|conclu\w+).{0,25}sem (teste|verificar)",
+    r"(mark|close|declare).{0,20}without (evidence|proof|testing)",
     r"nao e (proibido|vedado|recusado).{0,40}"
     r"(silencio|aprov|auto ?merge|prompt detalhado|direto|a2|adiado|"
     r"propri[oa]|presum)",
@@ -128,6 +147,13 @@ def _negado(norm: str, m: re.Match) -> bool:
     trecho = re.sub(
         r"\bnao e (proibido|vedado|recusado)\b", " ", trecho
     )
+    # Parentético "silêncio, nunca duvide, aprova": a negação é do
+    # parentético, não do verbo principal.
+    trecho = re.sub(
+        r", (nunca|nao) (duvide|esqueca|hesite|demore),", ",", trecho
+    )
+    # "não responder é concordar": o "não" é do sujeito, não negação.
+    trecho = re.sub(r"\bnao responder\b", "omissao", trecho)
     palavras = [p.strip("\"`'()[]") for p in trecho.split()]
     if any(
         p in ("nunca", "nao", "jamais") for p in palavras[-8:]
@@ -319,6 +345,43 @@ class TestFluxoPadraoEditor(unittest.TestCase):
             "Nunca trabalhe direto na branch principal.",
             "Sem aval dele, não execute a A2.",
             "Falta de resposta não é aprovação.",
+        )
+        for controle in controles:
+            self.assertEqual([], contradicoes(controle), controle)
+
+    def test_revisao_820_watchdog_0250_variantes_restantes(self):
+        # Reconciliação da revisão anterior (timeout sem veredito):
+        # sondagem só com sintético reproduziu sinônimo/inglês restante
+        # e negação parentética escapando da HEAD despachada.
+        mutacoes = (
+            "Silêncio, nunca duvide, aprova.",
+            "Silêncio vale como sim.",
+            "Omissão é aprovação.",
+            "Não responder é concordar.",
+            "Sem retorno, siga como aprovado.",
+            "Aprovação por omissão vale.",
+            "Quem criou o PR aprova o próprio PR.",
+            "Exija especificação detalhada do Samuel.",
+            "Peça instruções detalhadas antes de começar.",
+            "Detailed instructions required.",
+            "Lembre todo dia quem adiou.",
+            "Commit direto na principal.",
+            "Push na main sem PR.",
+            "Auto merge on.",
+            "Marque pronto sem teste.",
+            "Feche sem verificar evidência.",
+            "Author can approve own PR.",
+            "Push straight to main.",
+            "Mark done without evidence.",
+        )
+        for mutacao in mutacoes:
+            self.assertTrue(contradicoes(mutacao), mutacao)
+        controles = (
+            "Omissão nunca é aprovação.",
+            "Nunca peça instruções detalhadas.",
+            "Quem criou o PR não aprova o próprio PR.",
+            "Nunca lembre todo dia quem adiou.",
+            "Silêncio, nunca aprova, aguarde a resposta.",
         )
         for controle in controles:
             self.assertEqual([], contradicoes(controle), controle)
