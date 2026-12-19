@@ -250,14 +250,52 @@ _RE_PROIBIDO = re.compile(
     r"|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"
     r"|(?i:https?://\S+)"
     r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
-    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao|auth"
+    r"|codigo(?:[_-]?secreto)?|chave|pwd|pass|pin|otp"
+    r"|api[ _-]?key|access[ _-]?(?:token|key)"
+    r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
+    r"|bearer(?: token)?|basic)[\"']?\s*"
+    r"(?:[:=]|->|=>|\|)\s*\S+)"
+    r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao|auth"
     r"|codigo[_-]?secreto|api[ _-]?key|access[ _-]?(?:token|key)"
     r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
-    r"|bearer|basic)[\"']?\s*(?:[:=]|->|=>)\s*\S+)"
-    r"|(?i:\bauthorization\s*:\s*\S+(?:\s+\S+)?)"
-    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\b"
-    r"|[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
-    r"[A-Za-z0-9.-]+\s*(?:\[dot\]|\(dot\)|\.)\s*[A-Za-z]{2,})"
+    r"|bearer(?: token)?|basic)[\"']?\s*[\(\[\{]"
+    r"(?=\S*(?:\d|[-_]))\S+[\)\]\}])"
+    r"|(?i:\b(?:senha|password|passwd|segredo|secret|token|auth)"
+    r"\s+(?:e|is)\s+[\"']\S+[\"'])"
+    r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao|auth"
+    r"|codigo[_-]?secreto|api[ _-]?key|access[ _-]?(?:token|key)"
+    r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
+    r"|bearer(?: token)?|basic)[\"']?"
+    r"(?:\s+[-\u2013\u2014]\s+\S+"
+    r"|\s+(?:e|is)\s+(?=\S*(?:\d|[-_]))\S+))"
+    r"|(?i:\b(?:authorization|auth)\s*(?:[:=]\s*\S+(?:\s+\S+)?"
+    r"|(?:basic|bearer|digest|token)\s+\S+))"
+    r"|(?i:\b(?:https?|hxxps?|ftp)\s*:\s*/{1,2}\S+"
+    r"|//[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/\S*"
+    r"|\bwww\s*\.\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b)"
+    r"|\b\d{3}[-. ]\d{3}[-. ]\d{3}[-/ ]\d{2}\b"
+    r"|\b\d{2}[. ]\d{3}[. ]\d{3}[/ ]\d{4}[- ]\d{2}\b"
+    r"|\(\d{2}\)\s?9?\d{4}-\d{4}\b"
+    r"|\b\d{2}\s(?:9\d{4}|\d{4})-\d{4}\b"
+    r"|[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\b"
+    r"|[A-Za-z0-9._%+-]+\s*(?:\[(?:at|arroba)\]|\((?:at|arroba)\)|\{(?:at|arroba)\}"
+    r"|\barroba\b)\s*[A-Za-z0-9.-]+\s*"
+    r"(?:\[(?:dot|ponto)\]|\((?:dot|ponto)\)|\{(?:dot|ponto)\}|\bponto\b|\.)\s*[A-Za-z]{2,})"
+    # Rotulo composto/plural/numerado (client_secret, senha_usuario,
+    # tokens, senha123) e qualificado (senha do usuario) com atribuicao:
+    # a fronteira de palavra nao alcanca o rotulo apos sublinhado.
+    r"|(?i:\b(?:[a-z0-9]+[_-])*(?:senha|password|passwd|secret|token"
+    r"|cookie|auth|credencia(?:l|is)|api[_-]?key|private[_-]?key|chave"
+    r"|pwd|otp|pin)(?:s|es|\d+|[_-][a-z0-9]+)*"
+    r"(?:\s+(?:do|da|de|dos|das|of)\s+[a-z]+)?\s*[:=]\s*\S+)"
+    r"|(?i:\b(?:senha|password|passwd|segredo|secret|token|auth)"
+    r"(?:\s*>\s*\S+|\s+[\"']\S+[\"']))"
+    r"|(?i:\bbasic\s+(?=\S*(?:\d|[-_]))\S+)"
+    r"|[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+[A-Za-z]{2,}"
+    r"|(?i:\bhttps?:\\{1,2}\S+)"
 )
 
 
@@ -352,6 +390,30 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
             return False
     if caminho.startswith(("/", "~")) or "\\" in caminho or ":" in caminho:
         return False
+    if "@(" in caminho or any(
+        caractere in caminho for caractere in "*?{}$;&<>!\u2215\u2044\u2571\u29f8"
+    ):
+        # Curinga/consulta/expansão não identifica um arquivo só:
+        # "knowledge/*.md" contaria acesso sem dizer a qual arquivo e
+        # o universo seguiria "sem acesso" para cada arquivo real.
+        # Colchetes ficam: rota dinâmica [id] é caminho real do template.
+        # Extglob @(a|b) e barra unicode tambem nao identificam
+        # um arquivo so na grafia canonica.
+        return False
+    if re.search(r"\[[!^][^\]]*\]|\[.-.\]", caminho):
+        # Classe glob ([a-z], [!a], [^a]) também não identifica um
+        # arquivo só; [id] e [...slug] seguem caminho real.
+        return False
+    if any(
+        ord(caractere) > 127
+        and unicodedata.category(caractere)[0] in "LN"
+        and not unicodedata.name(caractere, "").startswith("LATIN")
+        for caractere in caminho
+    ):
+        # Homóglifo de outro alfabeto (cirílico/grego) é o mesmo nome
+        # visual em outra chave: dividiria a frequência e fabricaria
+        # ausência. Acento latino (café.md) continua caminho legítimo.
+        return False
     if unicodedata.normalize("NFC", caminho) != caminho:
         # Mesma grafia visual em NFD dividiria a frequência em duas chaves.
         return False
@@ -367,10 +429,16 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
         # Percent-encoding (%2e%2e, %2f) disfarça travessia/separador.
         return False
     segmentos = caminho.split("/")
+    reservados = {"con", "prn", "aux", "nul"} | {
+        f"{prefixo}{numero}"
+        for prefixo in ("com", "lpt")
+        for numero in range(0, 10)
+    }
     return all(
         segmento not in {"", ".", ".."}
         and segmento == segmento.strip()
         and not segmento.endswith(".")
+        and segmento.split(".", maxsplit=1)[0].strip().casefold() not in reservados
         for segmento in segmentos
     )
 

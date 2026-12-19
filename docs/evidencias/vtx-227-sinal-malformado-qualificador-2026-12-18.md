@@ -739,3 +739,11 @@ mesmos arquivos das seções anteriores (`scripts/mesclar_pr.sh`,
 `knowledge/processos/porta-para-producao.md`, mestre/diário, esta
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
 de reuso.
+
+Ressincronização em união sem reversão sobre a main
+`0e0a38f66e6b024d8cf4600a8e94518f2ecd9a20` pós-#810 (a main avançou
+durante o CI da HEAD corrigida): arquivos da VTX-076 preservados
+como estão, mestre com as notas VTX-227 e VTX-076, diário com as
+duas entradas, frequência em união com 554 registros de ids
+únicos, ROADMAP fora do diff/paridade no gate qualidade; parcial
+nomeada e pendência de Samuel inalteradas.
