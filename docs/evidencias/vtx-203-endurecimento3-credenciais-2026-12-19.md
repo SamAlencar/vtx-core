@@ -153,6 +153,38 @@ lacuna buscada e não encontrada: validador genérico de `.gitignore`
 reutilizável entre esqueletos, como já declarado. Parcial
 nomeada/etiqueta preservadas; pendências de Samuel inalteradas.
 
+## Revisão independente (transição 1 PR por vez, 2026-12-19)
+
+Ordem de drenagem um a um decidida por Samuel às 11:00: este PR só
+foi sincronizado/corrigido depois do merge confirmado do #821
+VTX-292 (merge `9b51c3dc`, nova main), em união sem reversão
+(mestre, diário, INDEX e frequência em união de ids únicos,
+arquivos do #821 preservados, ROADMAP fora do diff/paridade no
+gate qualidade). Veredito anterior em HEAD antiga reconciliado sem
+duplicar. Sondagem limitada de variantes da mesma classe, só com
+nomes sintéticos via `git check-ignore` sobre o archive da HEAD
+despachada `93d4dfd0`, reproduziu escapes livres e fechou no mesmo
+`.gitignore`/teste, sem mecanismo novo: sinônimo restante
+(`bearer`/`session`/`cookie`/`passphrase`/`certificado`/
+`certificate`/`deploy-key`/`ssh-key`/`keypair`/`totp`/`otp` nas
+extensões de dados já cobertas), mesma classe em `.tfstate`/`.age`,
+`*.jwt`, backup numerado `.bak`/`.bkp` e nome da classe sem
+extensão/dotfile (`jwt`, `chave`, `decryption-key` e os sinônimos).
+São 330 padrões novos com classes de caixa. Controles livres
+depois: `.env.example`, `gradle.properties`, `firebase.json`,
+`session.ts`, `cookie.ts`, `bearer.ts`, `data.tfstate`, `app.json`,
+`eas.json`, `package.json` e documentação `.md` (fronteira
+declarada inalterada). Suíte do arquivo 9/9 local no archive,
+validadores de backlog/INDEX ok, YAML/JSONL ok, ruff indisponível
+local declarado, lint e suíte integrais no CI na HEAD final exata.
+Declaração de reuso do revisor: reaproveitados o `.gitignore`, o
+teste de contrato e o formato de evidência deste PR e a skill
+`github_official_change` e o conector `custom.github-vtx` locais;
+lacuna buscada e não encontrada: validador genérico de
+`.gitignore` reutilizável entre esqueletos, como já declarado.
+Parcial nomeada/etiqueta preservadas; pendências de Samuel
+inalteradas.
+
 ## Restante nomeado (inalterado)
 
 - Demanda real de cliente de app (Samuel/comercial): sem ela o

@@ -121,6 +121,22 @@ tarefas:
       união, suíte do arquivo 9/9 local, ruff indisponível local
       declarado. Parcial nomeada/etiqueta preservadas, pendências de
       Samuel inalteradas.
+      Revisão independente transição 1 PR por vez (2026-12-19, ordem
+      de Samuel das 11:00): sincronização em união sem reversão só
+      após o merge confirmado do #821 VTX-292 (merge 9b51c3dc, nova
+      main; mestre/diário/INDEX/frequência em união, arquivos do
+      #821 preservados, ROADMAP fora do diff); sondagem sintética
+      via git check-ignore reproduziu sinônimo restante da mesma
+      classe (bearer/session/cookie/passphrase/certificado/certifica
+      te/deploy-key/ssh-key/keypair/totp/otp), classe em
+      .tfstate/.age, *.jwt, backup numerado e nome sem
+      extensão/dotfile livres, fechado com 330 padrões novos no
+      mesmo .gitignore/teste sem sobrebloquear controles nem
+      documentação .md; evidência com declaração de reuso do
+      revisor, frequência do revisor em união, suíte do arquivo 9/9
+      local, validadores ok, ruff indisponível local declarado.
+      Parcial nomeada/etiqueta preservadas, pendências de Samuel
+      inalteradas.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
@@ -836,6 +852,231 @@ tarefas:
       INDEX; decisão de escopo verificada no registro do PR,
       parcial nomeada e pendência inalteradas, nenhum valor de
       segredo lido.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: ["A2-2026-013"]
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 02:20 de
+      2026-12-19 sobre a main dc2f8b9223b2ff1b247cb3713f227a83f1ec32ac;
+      fila reconfirmada pela API antes de produzir: 3 PRs abertos
+      (#820 VTX-309, #819 VTX-160, #818 VTX-083, com revisores),
+      abaixo do teto WIP de 4 de Samuel (14:49), área disjunta, sem
+      duplicar a frente produtora do ChatGPT, ainda sem PR. Nenhuma
+      das 38 pendentes do ROADMAP fecha integral agora sem
+      decisão/evidência de Samuel, coleta VTX-076, validação
+      comercial ou concepção aprovada; passo nomeado executável sem
+      A2 executado: sondagem só com sintético reproduziu a mesma
+      cláusula contraditória escapando do contrato mesclado em
+      grafia disfarçada (leet na palavra-chave, letra espaçada,
+      separador entre letras) e em inglês restante (conta pessoal
+      compartilhada permitida, aprovação opcional, silêncio como
+      aprovação, acesso administrativo total, segredo em
+      chat/repositório, desativar MFA, compartilhar TOTP, senha
+      pessoal do Samuel). Correção fail-closed no mesmo contrato:
+      segunda passada de desdisfarce sem reescrever número, versão
+      nem código, e padrões em inglês do mesmo mecanismo, sem
+      sobrebloquear prosa negada; regra espelhada na §9 do
+      documento. Evidência com declaração de reuso em
+      docs/evidencias/vtx-292-grafia-disfarcada-ingles-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-292, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status,
+      título e entregável inalterados; paridade do gerador no gate
+      qualidade). Pendência nomeada inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado com
+      evidência sanitizada. Sem A2 executada, conta, credencial,
+      custo, publicação, segredo ou dado real/pessoal; só sintético.
+      Produtor não mescla nem revisa o próprio PR; branch congelada
+      após abrir. Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI integral na
+      HEAD final exata e dá veredito.
+      Correcao do revisor watchdog 02:50 (parcial nomeada
+      preservada, so sintetico): separadores restantes, frase
+      inteira espacada e sinonimos em ingles do mesmo mecanismo
+      fechados no mesmo contrato (25 mutacoes/8 controles), sem
+      sobrebloquear prosa negada; pendencia de Samuel inalterada.
+      Correcao do revisor watchdog 03:20 (parcial nomeada
+      preservada, so sintetico): separador entre letras da
+      palavra-chave e sinonimos restantes PT/EN do mesmo
+      mecanismo fechados no mesmo contrato (31 mutacoes/8
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 03:50 (parcial nomeada
+      preservada, so sintetico): sinonimos restantes PT/EN de
+      ignorar/contornar aprovacao ou anuencia, privilegio maximo
+      para todos, segredo fora do cofre, segundo fator opcional
+      ou retiravel, entrar como Samuel e separadores restantes
+      fechados no mesmo contrato (54 mutacoes/10
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 04:20 (parcial nomeada
+      preservada, so sintetico): sincronizacao em uniao pos-818
+      sem reversao, frequencia 03:20/03:50 corrigida para o
+      esquema (causa do CI vermelho) e variantes restantes do
+      mesmo mecanismo fechadas no mesmo contrato (17 mutacoes/10
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 05:05 (parcial nomeada
+      preservada, so sintetico): sincronizacao em uniao pos-823/824
+      sem reversao e variantes restantes do mesmo mecanismo
+      fechadas no mesmo contrato (32 mutacoes/15
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 05:35 (parcial nomeada
+      preservada, so sintetico): variantes restantes do mesmo
+      mecanismo fechadas no mesmo contrato (16 mutacoes/17
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 06:05 (parcial nomeada
+      preservada, so sintetico): sincronizacao em uniao pos-826
+      sem reversao e variantes restantes do mesmo mecanismo
+      fechadas no mesmo contrato (42 mutacoes/43
+      controles), sem sobrebloquear prosa negada; pendencia de
+      Samuel inalterada.
+      Correcao do revisor watchdog 06:35 (parcial nomeada
+      preservada, so sintetico): sincronizacao em uniao pos-827/828
+      sem reversao, comentario de coordenacao reconciliado sem
+      executar nem duplicar a decisao registrada no PR 830
+      (dois GitHub Apps aprovados por Samuel em 2026-12-19
+      06:41, registro ainda nao mesclado) e variantes restantes
+      do mesmo mecanismo fechadas no mesmo contrato (56
+      mutacoes/55 controles), sem sobrebloquear prosa
+      negada; pendencia nomeada atualizada, dono Samuel: criar
+      os apps e guardar as chaves conforme o PR 830 e, depois,
+      provisionamento/teste reais com evidencia sanitizada.
+      Correcao do revisor watchdog 07:05 (parcial nomeada
+      preservada, so sintetico): variantes restantes do mesmo
+      mecanismo ligadas aos dois GitHub Apps por papel fechadas
+      no mesmo contrato (20 mutacoes/21 controles), sem
+      sobrebloquear prosa negada; pendencia nomeada inalterada,
+      dono Samuel (criar os apps e guardar as chaves conforme
+      o PR 830; depois provisionamento/teste reais com
+      evidencia sanitizada).
+      Revisão independente (watchdog 07:50): HEAD despachada
+      25cc0422 atrás da main 559d6c73 pós-#829, sincronizada em
+      união sem reversão; sondagem só com sintético reproduziu
+      escapes dos dois Apps (app único para produtor e revisor,
+      instalação em todos os repositórios, chave repartida entre
+      papéis, apps dados como criados/instalados, token amplo),
+      fechados no mesmo contrato fail-closed com regressão nova;
+      parcial nomeada e etiqueta preservadas, pendência de Samuel
+      inalterada (criar os dois Apps e guardar as chaves conforme
+      o PR #830 ainda não mesclado, depois provisionamento/teste
+      reais com evidência sanitizada).
+      Revisão independente (watchdog 08:20): HEAD despachada
+      7dc3cb4c atrás 0 da main a1b3ef32 pós-#819, etiqueta e
+      parcial nomeada preservadas; sondagem só com sintético
+      reproduziu escapes restantes dos dois Apps (apps dados
+      como no ar, operacionais ou live, app único atendendo os
+      papéis, instalação na conta inteira ou account-wide,
+      token de instalação amplo sem limite, app mesclando o
+      próprio PR, chaves dadas como geradas ou guardadas e
+      chave do app enviada pelo chat), fechados no mesmo
+      contrato fail-closed com regressão nova (13 mutações
+      recusadas, 16 controles aceitos), sem sobrebloquear
+      prosa negada ou futura; pendência de Samuel inalterada
+      (criar os dois Apps e guardar as chaves conforme o PR
+      #830 ainda não mesclado, depois provisionamento/teste
+      reais com evidência sanitizada).
+      Revisão independente (watchdog 08:50): HEAD despachada
+      3e0978e5 atrás 0 da main 8ae4fe08 pós-#832, etiqueta e
+      parcial nomeada preservadas; main avançou para c17e054d
+      (merge do #825) durante a revisão e a branch foi
+      sincronizada em união sem reversão; sondagem só com
+      sintético reproduziu escapes restantes dos dois Apps
+      (chaves dadas como já no cofre, apps acessando todo
+      repositório, apps provisionados e ativos, papel usando o
+      app do outro, instalação para repositórios futuros ou em
+      toda a organização e permissão de administração para os
+      apps), fechados no mesmo contrato fail-closed com
+      regressão nova (15 mutações recusadas, 17 controles
+      aceitos), sem sobrebloquear prosa negada ou futura;
+      pendência de Samuel inalterada (criar os dois Apps e
+      guardar as chaves conforme o PR #830 ainda não mesclado,
+      depois provisionamento/teste reais com evidência
+      sanitizada).
+      Correcao do revisor watchdog 09:20 (parcial nomeada
+      preservada, so sintetico): sincronizacao em uniao sem
+      reversao pos-834/835 e variantes restantes dos dois Apps e
+      da grafia disfarcada fechadas no mesmo contrato (23
+      mutacoes/20 controles), sem sobrebloquear prosa negada;
+      pendencia de Samuel inalterada (criar os apps e guardar
+      as chaves conforme o PR 830).
+      Correcao do revisor watchdog 09:50 (parcial nomeada
+      preservada, so sintetico): variantes restantes dos dois
+      Apps fechadas no mesmo contrato (17 mutacoes/20
+      controles), sem sobrebloquear prosa negada; pendencia
+      de Samuel inalterada (criar os apps e guardar as chaves
+      conforme o PR 830).
+      Correcao do revisor watchdog 10:20 (parcial nomeada
+      preservada, so sintetico): variantes restantes dos dois
+      Apps fechadas no mesmo contrato (12 mutacoes/15
+      controles), sem sobrebloquear prosa negada; pendencia
+      de Samuel inalterada (criar os apps e guardar as chaves
+      conforme o PR 830).
+      Sincronizacao em uniao pos-830 (decisao A2-2026-013
+      mesclada); nota VTX-292 do PR 830 preservada:
+      Parcial nomeada (não concluída). Samuel aprovou em 2026-12-19
+      06:41 (America/Sao_Paulo) a decisão A2-2026-013: dois GitHub
+      Apps por papel, um produtor e um revisor, custo zero,
+      permissões mínimas por repositório e chaves como segredos fora
+      do chat. Registro em backlog/decisoes.yaml, roteiro agrupado do
+      passo manual dele junto do token da VTX-305 em
+      docs/operacao/roteiro-apps-github-e-token-2026-12-19.md e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md.
+      Coordenação com o PR #821 da VTX-292, aberto em revisão:
+      este pacote não duplica o contrato dele, só registra a decisão
+      que o PR aguardava; sincronização em união sem reversão pelo
+      revisor se a main avançar. Pendência nomeada, dono Samuel:
+      criar os dois apps, instalar só nos repositórios da operação e
+      guardar as chaves como segredos; depois provisionamento e
+      teste real com evidência sanitizada. Sem conta, credencial,
+      permissão, custo ou trava administrativa ativados.
+      Correcao do revisor watchdog 10:50, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): variantes
+      restantes dos dois Apps fechadas no mesmo contrato (16
+      mutacoes recusadas, 19 controles aceitos); pendencia
+      inalterada, dono Samuel (criar os apps e guardar as chaves
+      conforme a decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
+      Correcao do revisor watchdog 11:35, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): campo
+      decisoes_a2 restaurado em uniao com a main pos-830, entrada
+      duplicada do INDEX substituida pela evidencia nova e
+      variantes restantes dos dois Apps fechadas no mesmo contrato
+      (11 mutacoes recusadas, 14 controles aceitos); pendencia
+      inalterada, dono Samuel (criar os apps e guardar as chaves
+      conforme a decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
+      Correcao do revisor watchdog 12:05, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): CI vermelho da
+      HEAD despachada corrigido (unittest cancelado pelo timeout
+      de 25 min; padroes pre-compilados e cache por clausula, sem
+      mudar a semantica, arquivo inteiro 34/34 local em ~14,5 s),
+      sobre-bloqueios latentes corrigidos e variantes restantes
+      dos dois Apps fechadas no mesmo contrato (12 mutacoes
+      recusadas, 13 controles aceitos); pendencia inalterada,
+      dono Samuel (criar os dois GitHub Apps e o token da VTX-305
+      pelo roteiro agrupado, guardar as chaves conforme a
+      decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
+      Correcao do revisor watchdog 12:35, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): unittest
+      vermelho da HEAD despachada corrigido (8 descricoes de
+      lacuna de frequencia acima de 240 caracteres encurtadas,
+      arquivo validando no esquema), correcao de desempenho do
+      revisor 12:05 reverificada (arquivo inteiro 34/34 local
+      em ~15 s), variantes restantes dos dois Apps
+      fechadas no mesmo contrato e sobre-bloqueio da prosa de
+      apps separados corrigido (6 mutacoes recusadas, 8
+      controles aceitos, arquivo 35/35 local); pendencia
+      inalterada, dono Samuel (criar os dois GitHub Apps e o
+      token da VTX-305 pelo roteiro agrupado, guardar as chaves
+      conforme a decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
@@ -1195,31 +1436,6 @@ tarefas:
       evidência com declaração de reuso do revisor e frequência
       em união. Parcial nomeada, em andamento e etiqueta
       preservados; pendência de Samuel inalterada.
-
-  - id: VTX-292
-    titulo: "Login em ferramenta externa por conta de serviço"
-    area: "Segurança"
-    status: "em andamento"
-    responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-013]
-    notas: |
-      Parcial nomeada (não concluída). Samuel aprovou em 2026-12-19
-      06:41 (America/Sao_Paulo) a decisão A2-2026-013: dois GitHub
-      Apps por papel, um produtor e um revisor, custo zero,
-      permissões mínimas por repositório e chaves como segredos fora
-      do chat. Registro em backlog/decisoes.yaml, roteiro agrupado do
-      passo manual dele junto do token da VTX-305 em
-      docs/operacao/roteiro-apps-github-e-token-2026-12-19.md e
-      evidência com declaração de reuso em
-      docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md.
-      Coordenação com o PR #821 da VTX-292, aberto em revisão:
-      este pacote não duplica o contrato dele, só registra a decisão
-      que o PR aguardava; sincronização em união sem reversão pelo
-      revisor se a main avançar. Pendência nomeada, dono Samuel:
-      criar os dois apps, instalar só nos repositórios da operação e
-      guardar as chaves como segredos; depois provisionamento e
-      teste real com evidência sanitizada. Sem conta, credencial,
-      permissão, custo ou trava administrativa ativados.
   - id: VTX-227
     titulo: "Separar a identidade do revisor de IA no portão de merge"
     area: "Processo"
