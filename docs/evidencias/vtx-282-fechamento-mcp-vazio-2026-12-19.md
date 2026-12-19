@@ -58,3 +58,26 @@ consultados `backlog/decisoes.yaml`, `backlog/projeto.yaml`, diário de
 2026-12-19 e `knowledge/INDEX.md`. Lacuna: registro de frequência do
 produtor fora do esquema, corrigido acima. Sem A2 nova, custo,
 publicação, segredo, dado real ou mudança administrativa.
+
+## Continuação da revisão (watchdog 07:50)
+
+Revisor corretor independente escalado após o revisor do ChatGPT
+encerrar sem veredito no PR. Reconciliação pela API: HEAD
+`4cd6400681ce8443563214322a90fe65da906a71`, CI 22/22 verde, sem
+comentários nem etiqueta, atrás da main `559d6c7351e68ed3f5ea82587d5873002d1b3ccc`
+(merge do PR #829). Sincronização em união sem reversão: decisão
+A2-2026-014 da VTX-251 e sua evidência preservadas, frase de
+numeração da A2-2026-015 corrigida (013 segue reservada ao PR #830),
+diário/mestre/INDEX/frequência em união e ROADMAP regenerado pelo
+gerador. Fechamento integral reconferido: `.vscode/mcp.json` só com
+`servers` vazio, validador e suíte VTX-282 verdes na árvore
+sincronizada; VTX-091/VTX-118 seguem parciais nomeadas aguardando
+autorização futura de Samuel, sem cobrança repetida.
+
+Declaração de reuso desta continuação: reaproveitados
+`scripts/validar_mcp.py`, `tests/test_vtx282_mcp_vazio.py`,
+`scripts/gerar_roadmap.py`, `scripts/validar_backlog.py` e esta
+evidência (úteis); consultados `backlog/decisoes.yaml`,
+`backlog/projeto.yaml`, diário de 2026-12-19 e `knowledge/INDEX.md`.
+Lacuna: nenhuma nova. Sem A2 nova, custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa.
