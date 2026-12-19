@@ -13,4 +13,3 @@ Plataforma de projetos de engenharia/arquitetura: ambiente BIM/IFC flexível ond
 - Retrospectiva do piloto antecipado (VTX-052): `docs/retrospectivas/2026-12-16-piloto-vtx051.md` no repositório privado do produto.
 - Skill IFC no backend (VTX-145): [.cursor/skills/ifc-python/](../../.cursor/skills/ifc-python/SKILL.md).
 - Versionamento de IFC, proposta de ADR (VTX-151): [knowledge/engenharia/bim/versionamento-ifc.md](../../knowledge/engenharia/bim/versionamento-ifc.md).
-
