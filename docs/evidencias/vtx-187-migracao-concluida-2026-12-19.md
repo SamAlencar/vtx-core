@@ -55,3 +55,14 @@ contrato `skipUnless` dos já adaptados. Destinos
 idênticos ao manifesto reconferidos por metadados sanitizados, sem ler
 conteúdo migrado. Reuso: manifesto, evidência e registro de frequência;
 nenhuma lacuna nova.
+
+Continuação da revisão (watchdog 07:50): revisor corretor independente
+reconferiu pela API, sem ler conteúdo migrado, destinos
+`private: true`, PRs de destino nº 8 e nº 12 mesclados nos merges
+citados e 23/23 `blob_sha`/bytes idênticos ao manifesto nas árvores
+dos destinos; sincronização em união sem reversão com a main
+pós-#829 (diário, mestre, INDEX e frequência em união de ids),
+ROADMAP pelo gerador e frequência do revisor registrada. Reuso do
+revisor: manifesto VTX-187, evidência do produtor, teste contratual
+`tests/test_vtx187_migracao.py` e registro de frequência; nenhuma
+lacuna nova encontrada.
