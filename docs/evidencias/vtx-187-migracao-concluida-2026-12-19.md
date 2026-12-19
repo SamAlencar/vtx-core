@@ -71,3 +71,14 @@ com a main pós-#819 (teste VTX-160 unindo os helpers do PR #819 ao
 retrospectivos VTX-052 apontando para o README-ponteiro, pois a
 retrospectiva migrou para o destino privado (CI vermelho de
 frequência corrigido).
+
+Continuação da revisão (watchdog 08:20): revisor corretor independente
+reconferiu pela API, sem ler conteúdo migrado, destinos
+`private: true`, PRs de destino nº 8 e nº 12 mesclados nos merges
+citados, 23/23 `blob_sha`/bytes idênticos ao manifesto nas árvores
+dos destinos e legado ausente da árvore do core (só README-ponteiro
+e `conexoes.yaml`); ressincronização em união sem reversão com a
+main pós-#831, ROADMAP pelo gerador e frequência do revisor em
+união. Reuso do revisor: manifesto VTX-187, evidência do produtor,
+teste contratual `tests/test_vtx187_migracao.py` e registro de
+frequência; nenhuma lacuna nova encontrada.
