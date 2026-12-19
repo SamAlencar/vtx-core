@@ -92,9 +92,8 @@ def _normalizar(texto: str) -> str:
     texto = re.sub(r"[*_`>#]", " ", texto)
     tokens = []
     for bruto in texto.split():
-        if any(c.isalpha() for c in bruto):
-            bruto = bruto.translate(_LEET)
-        tokens.append(bruto)
+        normalizado = bruto.translate(_LEET) if any(c.isalpha() for c in bruto) else bruto
+        tokens.append(normalizado)
     texto = " ".join(tokens)
     # Letra com ponto ("p.u.b.l.i.c.a.d.o") volta a ser palavra.
     texto = re.sub(
