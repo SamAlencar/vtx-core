@@ -179,5 +179,111 @@ class TestInventarioOwnerEGzip(unittest.TestCase):
         self.assertEqual(contagens["token_github"], 1)
 
 
+class TestTetosEstruturais(unittest.TestCase):
+    """Watchdog 18:05: o auditor não pode travar nem ecoar o que audita."""
+
+    def test_corrida_longa_nao_trava_e_segredo_apos_ela_conta(self):
+        # Antes: 200 mil caracteres sem espaço não terminavam (custo
+        # quadrático em atribuição/e-mail/getenv/fallback/esquema).
+        for texto in ("x" * 200_000, "a-" * 100_000, "a." * 100_000):
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(contagens["atribuicao_nao_mascarada"], 0)
+            self.assertEqual(contagens["email"], 0)
+        contagens = auditor.contar_padroes(
+            "x" * 50_000 + " senha=valor12345"
+        )
+        self.assertEqual(contagens["atribuicao_nao_mascarada"], 1)
+
+    def test_controles_de_deteccao_preservados(self):
+        positivos = [
+            "client_secret = abc12345",
+            "--api-key abc12345",
+            "config.password=abc12345",
+            "getenv('API_KEY', 'abc12345')",
+            "config?.api_key ?? 'abc12345'",
+            "<password>abc12345</password>",
+        ]
+        for texto in positivos:
+            self.assertEqual(
+                auditor.contar_padroes(texto)["atribuicao_nao_mascarada"],
+                1,
+                texto,
+            )
+        self.assertEqual(
+            auditor.contar_padroes("contato exemplo@dominio.com fim")[
+                "email"
+            ],
+            1,
+        )
+        for texto in ("token_count = 42", "public_key = abc12345"):
+            self.assertEqual(
+                auditor.contar_padroes(texto)["atribuicao_nao_mascarada"],
+                0,
+                texto,
+            )
+
+    def test_nome_com_controle_invisivel_ou_longo_nao_ecoa(self):
+        for nome in (
+            "x\x1b[31mvermelho.txt",
+            "linha1\nachado falso",
+            "a\u202eb.txt",
+            "a\u200bb.txt",
+            "a\ue000b.txt",
+            "x" * 500 + ".txt",
+        ):
+            seguro = auditor._nome_seguro(nome, {})
+            self.assertNotIn(nome, seguro)
+            self.assertIn("não exibido", seguro)
+        self.assertEqual(
+            auditor._nome_seguro("relatório-final.json", {}),
+            "relatório-final.json",
+        )
+
+    def test_redirect_so_https_do_armazenamento_github(self):
+        recusados = [
+            "file:///etc/passwd",
+            "http://objects.githubusercontent.com/x",
+            "https://interno.exemplo/x",
+            "https://usuario:senha@objects.githubusercontent.com/x",
+            "https://objects.githubusercontent.com.evil.example/x",
+            "https://objects.githubusercontent.com:8443/x",
+        ]
+        for url in recusados:
+            self.assertFalse(auditor._redirect_seguro(url), url)
+        aceitos = [
+            "https://objects.githubusercontent.com/x?sig=abc",
+            "https://productionresultssa1.blob.core.windows.net/x",
+            "https://api.github.com/repos/a/b",
+        ]
+        for url in aceitos:
+            self.assertTrue(auditor._redirect_seguro(url), url)
+
+    def test_zip_acima_do_teto_de_entradas_vira_lacuna(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as arquivo:
+            for indice in range(5):
+                arquivo.writestr(f"f{indice}.txt", "ok")
+        original = auditor.LIMITE_ENTRADAS
+        auditor.LIMITE_ENTRADAS = 3
+        try:
+            nomes, _contagens, lacunas = auditor.escanear_zip(
+                buffer.getvalue()
+            )
+        finally:
+            auditor.LIMITE_ENTRADAS = original
+        self.assertEqual(len(nomes), 3)
+        self.assertTrue(any("teto" in lacuna for lacuna in lacunas))
+
+    def test_cli_recusa_repo_invalido_e_amostra_acima_do_teto(self):
+        for argv in (
+            ["--repo", "x/../../user"],
+            ["--repo", "sem-barra"],
+            ["--amostra-artefatos", "21"],
+            ["--amostra-logs", "1000"],
+        ):
+            with self.assertRaises(SystemExit):
+                auditor.main(argv)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,11 @@ mudam o código de saída: corrigi-las é decisão administrativa (A2) do
 Samuel. Lacuna nunca é ausência: endpoint que respondeu erro aparece em
 ``lacunas`` mesmo com o run verde. Sem ``--repo``, o inventário público
 do owner é conferido contra os nove conhecidos: repositório público novo
-é achado (superfície fora da auditoria), nunca silêncio.
+é achado (superfície fora da auditoria), nunca silêncio. Tetos estruturais (download, JSON, entradas e bytes
+escaneados, nome ecoado, custo dos padrões em corrida longa) e
+redirect de artefato/log só para HTTPS do armazenamento do GitHub
+fecham a superfície do próprio auditor: excedente vira lacuna
+nomeada, nunca truncamento mudo nem leitura local.
 """
 
 from __future__ import annotations
@@ -46,6 +50,7 @@ import sys
 import tarfile
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 import zlib
@@ -65,6 +70,15 @@ API = "https://api.github.com"
 LIMITE_ENTRADA_BYTES = 5_000_000
 LIMITE_GZIP_BYTES = 20_000_000
 LINHAS_LOG = 400
+# Tetos estruturais (produtor watchdog 18:05): sem eles, artefato/log
+# gigante, arquivo com entradas sem fim ou nome ecoado sem teto
+# derrubam o auditor por memória/tempo em vez de virar lacuna nomeada.
+LIMITE_DOWNLOAD_BYTES = 64_000_000
+LIMITE_JSON_BYTES = 10_000_000
+LIMITE_ENTRADAS = 5_000
+LIMITE_BYTES_ESCANEADOS = 64_000_000
+LIMITE_NOME_CARACTERES = 200
+AMOSTRA_MAXIMA = 20
 
 PADROES = {
     "token_github": re.compile(
@@ -136,11 +150,15 @@ PADROES = {
         r"\d{4}[-\s/_\u2013\u2014]?\d{2}(?!\d)"
     ),
     "email": re.compile(
-        r"(?i)[A-Z0-9._%+-]+\s*(?:@|[\[({]\s*(?:at|arroba)\s*[\])}]"
+        # Local/rotulo com teto (RFC 5321/1035) e lookbehind: corrida
+        # longa sem espacos tentava o padrao em cada posicao e o custo
+        # era quadratico (200 mil caracteres nao terminavam).
+        r"(?i)(?<![A-Z0-9._%+-])[A-Z0-9._%+-]{1,64}\s*"
+        r"(?:@|[\[({]\s*(?:at|arroba)\s*[\])}]"
         r"|\s+(?:at|arroba)\s+)\s*"
-        r"[A-Z0-9-]+(?:\s*(?:\.|[\[({]\s*(?:dot|ponto)\s*[\])}]"
+        r"[A-Z0-9-]{1,63}(?:\s*(?:\.|[\[({]\s*(?:dot|ponto)\s*[\])}]"
         r")\s*|\s+(?:dot|ponto)\s+)"
-        r"[A-Z]{2,}"
+        r"[A-Z]{2,24}"
     ),
     # Telefone brasileiro formatado é dado pessoal (achado); exige DDD
     # e agrupamento, para id/data não virar achado (revisor).
@@ -161,7 +179,9 @@ PADROES = {
     # na senha é decodificado na normalização e não pode partir a
     # captura em fragmento curto que escapava da contagem.
     "credencial_url": re.compile(
-        r"(?i)\b[a-z][a-z0-9+.-]*://[^\s/@:]*:([^\s/]+)@"
+        # Esquema com teto e fronteira: corrida a-a-a tentava o
+        # esquema em cada posicao (quadratico).
+        r"(?i)(?<![a-z0-9+.-])[a-z][a-z0-9+.-]{0,31}://[^\s/@:]*:([^\s/]+)@"
     ),
 }
 # Atribuição chave=valor / "chave": "valor" (JSON, YAML, env): a chave é
@@ -170,7 +190,13 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\&/,-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\&/,-]*)*)["']?
+    # Chave com teto por segmento e lookbehind de fronteira: corrida
+    # longa sem espacos (base64/minificado) tentava a chave em cada
+    # posicao e o custo era quadratico; chave real cabe em 128 por
+    # segmento e --api-key segue alcancado pela alternativa --.
+    ["']?(?:(?<![A-Za-z0-9_@$&/,-])|(?<=--))
+    (\$?[A-Za-z][A-Za-z0-9_@$\\&/,-]{0,127}
+     (?:[ .][A-Za-z][A-Za-z0-9_@$\\&/,-]{0,127}){0,15})["']?
     (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|]
           |[\u00a1-\u00bf\u2000-\u2bff\U0001f000-\U0001faff])\s*
@@ -190,8 +216,8 @@ ATRIBUICAO = re.compile(
 )
 # Atribuição em XML (<password>valor</password>) não tem := e passava.
 ATRIBUICAO_XML = re.compile(
-    r"<(?:[A-Za-z][A-Za-z0-9_-]*:)?([A-Za-z][A-Za-z0-9_.-]*)[^>]*>"
-    r"([^<]+)</(?:[A-Za-z][A-Za-z0-9_-]*:)?\1>"
+    r"<(?:[A-Za-z][A-Za-z0-9_-]{0,63}:)?([A-Za-z][A-Za-z0-9_.-]{0,127})[^>]{0,1024}>"
+    r"([^<]{1,65536})</(?:[A-Za-z][A-Za-z0-9_-]{0,63}:)?\1>"
 )
 _SEGMENTOS_SEGREDO = frozenset(
     {"secret", "token", "senha", "password", "passwd", "credencial",
@@ -884,7 +910,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
     contagens["credencial_url"] += sum(
         1
         for usuario in re.findall(
-            r"(?i)\b[a-z][a-z0-9+.-]*://([^\s/@:]{20,})@", texto
+            r"(?i)(?<![a-z0-9+.-])[a-z][a-z0-9+.-]{0,31}://([^\s/@:]{20,})@", texto
         )
         if not _valor_mascarado(usuario)
         and any(c.isdigit() for c in usuario)
@@ -965,9 +991,11 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # Padrao literal como segundo argumento de leitura generica
     # (getenv/environ.get/setenv/.get/.fetch/getSecret/config.get).
     atribuicoes += re.findall(
-        r"(?i)[A-Za-z_][A-Za-z0-9_.]*"
+        # Nome da funcao com teto e lookbehind: corrida longa tentava
+        # o padrao em cada posicao (quadratico, como a chave acima).
+        r"(?i)(?<![A-Za-z0-9_.])[A-Za-z_][A-Za-z0-9_.]{0,127}"
         r"\(\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})[\"']\s*,\s*"
         r"(?:[A-Za-z_][A-Za-z0-9_]*\s*=\s*)?"
         r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
         texto,
@@ -1002,7 +1030,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"(?:mac|hawk)\b[^\n]*?"
+            r"(?:mac|hawk)\b[^\n]{0,1024}?"
             r"\b(?:mac|hash)\s*=\s*"
             r"\"?([^\"\s,]+)",
             texto,
@@ -1025,7 +1053,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
             # (username=exemplo/response=valor; revisor PR #798).
             # Separador \~/*/%/!/?/./$ colado e o mesmo Digest
             # (username=exemplo\response=valor; revisor 12:35).
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?"
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]{0,1024}?"
             # Separador _/-/= e colchete/parentese colado e o
             # mesmo Digest (username=exemplo_response=valor,
             # username=exemplo<response=valor; revisor 13:50).
@@ -1052,21 +1080,23 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # nome referenciado classifica (HOST/PORT nao contam; produtor).
     _fallback_vistos = set()
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"'`§]"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\)"
-        r"|[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
+        # Fronteira e tetos: corrida longa tentava o padrao em cada
+        # posicao (quadratico); referencia real cabe nos tetos.
+        r"(?i)(?<![A-Za-z0-9_.])(?:[A-Za-z_][A-Za-z0-9_.]{0,127}\(\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})[\"'`§]\s*\)"
+        r"|[A-Za-z_][A-Za-z0-9_.]{0,127}(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})[\"'`§]\s*\]"
         # Encadeamento opcional e a mesma referencia
         # (config?.['api_key'] ?? literal; revisor PR #798).
         # (config?.api_key ?? literal; produtor rodada 09:50).
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
-        r"([A-Za-z][A-Za-z0-9_.-]*))"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]{0,63}\??\.){1,16}"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127}))"
         # Referencia entre parenteses e a mesma referencia
         # ((config?.api_key) ?? literal; revisor rodada 12:35).
         # Parenteses duplos e segmento opcional apos a chave sao
         # a mesma referencia (((config?.api_key)) ?? literal,
         # config?.api_key?.valor ?? literal; revisor 13:50).
-        r"(?:\?\.(?:[A-Za-z][A-Za-z0-9_.-]*|\[\d+\]))?\)?\)?"
+        r"(?:\?\.(?:[A-Za-z][A-Za-z0-9_.-]{0,127}|\[\d{1,9}\]))?\)?\)?"
         r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`|§[^§]*§)",
         texto,
@@ -1132,13 +1162,13 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # : referencia) sao a mesma atribuicao; referencia sem literal
     # segue livre (revisor rodada 09:50).
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"'`§]"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"'`§]\s*\]"
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
-        r"([A-Za-z][A-Za-z0-9_.-]*)"
-        r"|[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
-        r"\s+if\s+[^\n]*?\belse\s+"
+        r"(?i)(?<![A-Za-z0-9_.])(?:[A-Za-z_][A-Za-z0-9_.]{0,127}(?:\?\.)?\[\s*[\"'`§]"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})[\"'`§]\s*\]"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]{0,63}\??\.){1,16}"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})"
+        r"|[A-Za-z_][A-Za-z0-9_.]{0,127}\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]{0,127})[\"']\s*\))"
+        r"\s+if\s+[^\n]{0,512}?\belse\s+"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
         texto,
     ):
@@ -1157,8 +1187,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += [
         (m.group(1), m.group(2))
         for m in re.finditer(
-            r"(?i)\b([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
-            r"[^\n;?]*\?\s*"
+            r"(?i)\b([A-Za-z][A-Za-z0-9_.-]{0,127})\s*=\s*"
+            r"[^\n;?]{0,512}\?\s*"
             r"(\"[^\"]*\"|'[^']*'|`[^`]*`)\s*:\s*"
             r"(?:[A-Za-z_][A-Za-z0-9_.]*(?:\[[^\]]*\])?|\S+)",
             texto,
@@ -1172,7 +1202,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         for m in re.finditer(
             r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
             r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-            r"\s*(?:if\s+[^\n]*?\belse\b|\?:)\s*"
+            r"\s*(?:if\s+[^\n]{0,512}?\belse\b|\?:)\s*"
             r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
             texto,
         )
@@ -1215,7 +1245,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # (''.join(x for x in (...)), ''.join(map(str, (...))); revisor
     # rodada 09:50).
     atribuicoes += re.findall(
-        r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
+        r"(?<![A-Za-z0-9_.-])([A-Za-z][A-Za-z0-9_.-]{0,127})\s*=\s*"
         r"(?:''|\"\"|'[^'\n]{0,3}'|\"[^\"\n]{0,3}\")\.join"
         r"\(\s*(?:[A-Za-z_][A-Za-z0-9_]*\s+for\s+"
         r"[A-Za-z_][A-Za-z0-9_]*\s+in\s+"
@@ -1377,6 +1407,15 @@ def _nome_seguro(nome: str, contagens: dict[str, int]) -> str:
     ):
         _somar(contagens, do_nome)
         return "(nome com padrão sensível, não exibido)"
+    # Controle/ANSI/quebra de linha/bidi/invisível ou nome sem teto
+    # ecoado no relatório forja linha de achado e polui o terminal:
+    # vira marcador, sem ecoar o nome (produtor watchdog 18:05).
+    if len(nome) > LIMITE_NOME_CARACTERES or any(
+        unicodedata.category(caractere)
+        in ("Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp")
+        for caractere in nome
+    ):
+        return "(nome com controle/invisível ou longo demais, não exibido)"
     return nome
 
 
@@ -1498,12 +1537,27 @@ def escanear_zip(
     nomes: list[str] = []
     contagens: dict[str, int] = {}
     lacunas: list[str] = []
+    bytes_escaneados = 0
     with zipfile.ZipFile(io.BytesIO(dados)) as arquivo:
-        for info in arquivo.infolist():
+        entradas = arquivo.infolist()
+        if len(entradas) > LIMITE_ENTRADAS:
+            lacunas.append(
+                f"{len(entradas)} entradas acima do teto de "
+                f"{LIMITE_ENTRADAS}: excedente não inspecionado"
+            )
+            entradas = entradas[:LIMITE_ENTRADAS]
+        for info in entradas:
             nome = _nome_seguro(info.filename, contagens)
             nomes.append(nome)
             if info.is_dir():
                 continue
+            if bytes_escaneados + info.file_size > LIMITE_BYTES_ESCANEADOS:
+                lacunas.append(
+                    f"{nome}: teto de {LIMITE_BYTES_ESCANEADOS} bytes "
+                    "escaneados atingido, conteúdo não inspecionado"
+                )
+                continue
+            bytes_escaneados += info.file_size
             if info.file_size > LIMITE_ENTRADA_BYTES:
                 lacunas.append(
                     f"{nome}: {info.file_size} bytes acima do teto "
@@ -1539,7 +1593,15 @@ def _escanear_tar(
     lacunas: list[str] = []
     try:
         with tarfile.open(fileobj=io.BytesIO(dados), mode="r:*") as arquivo:
-            for membro in arquivo.getmembers():
+            membros = arquivo.getmembers()
+            if len(membros) > LIMITE_ENTRADAS:
+                lacunas.append(
+                    f"{len(membros)} membros acima do teto de "
+                    f"{LIMITE_ENTRADAS}: excedente não inspecionado"
+                )
+                membros = membros[:LIMITE_ENTRADAS]
+            bytes_escaneados = 0
+            for membro in membros:
                 nome = _nome_seguro(membro.name, contagens)
                 nomes.append(nome)
                 if membro.issym() or membro.islnk():
@@ -1555,6 +1617,13 @@ def _escanear_tar(
                         f"de {LIMITE_ENTRADA_BYTES}, conteúdo não inspecionado"
                     )
                     continue
+                if bytes_escaneados + membro.size > LIMITE_BYTES_ESCANEADOS:
+                    lacunas.append(
+                        f"{nome}: teto de {LIMITE_BYTES_ESCANEADOS} bytes "
+                        "escaneados atingido, conteúdo não inspecionado"
+                    )
+                    continue
+                bytes_escaneados += membro.size
                 extraido = arquivo.extractfile(membro)
                 if extraido is None:
                     lacunas.append(f"{nome}: membro ilegível")
@@ -1569,6 +1638,41 @@ def _escanear_tar(
         lacunas.append("tar ilegível ou truncado: só contagem textual bruta")
         _somar(contagens, contar_padroes(_decodificar(dados)))
     return nomes, contagens, lacunas
+
+
+_HOSTS_REDIRECT = ("api.github.com", "github.com")
+_SUFIXOS_REDIRECT = (".githubusercontent.com", ".blob.core.windows.net")
+
+
+def _redirect_seguro(url: str) -> bool:
+    """Redirect de artefato/log só para armazenamento do GitHub.
+
+    Sem validar, ``Location: file:///caminho`` ou host interno era
+    seguido pelo urlopen (leitura local/SSRF a partir de resposta
+    forjada); o download legítimo é HTTPS assinado do GitHub/Azure.
+    """
+    try:
+        partes = urllib.parse.urlsplit(url)
+        porta = partes.port
+    except ValueError:
+        return False
+    host = (partes.hostname or "").lower()
+    return (
+        partes.scheme == "https"
+        and not partes.username
+        and not partes.password
+        and porta in (None, 443)
+        and (
+            host in _HOSTS_REDIRECT
+            or host.endswith(_SUFIXOS_REDIRECT)
+        )
+    )
+
+
+def _ler_com_teto(resposta: object, limite: int) -> bytes | None:
+    """Corpo até o teto; acima dele é lacuna, nunca truncamento mudo."""
+    dados = resposta.read(limite + 1)  # type: ignore[attr-defined]
+    return dados if len(dados) <= limite else None
 
 
 class ClienteGitHub:
@@ -1590,7 +1694,10 @@ class ClienteGitHub:
             with urllib.request.urlopen(
                 self._requisicao(f"{API}{caminho}"), timeout=60
             ) as resposta:
-                return resposta.status, json.loads(resposta.read() or b"{}")
+                corpo = _ler_com_teto(resposta, LIMITE_JSON_BYTES)
+                if corpo is None:
+                    return 0, {}
+                return resposta.status, json.loads(corpo or b"{}")
         except urllib.error.HTTPError as erro:
             return erro.code, {}
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
@@ -1649,13 +1756,30 @@ class ClienteGitHub:
             with urllib.request.build_opener(_SemRedirect()).open(
                 self._requisicao(f"{API}{caminho}"), timeout=60
             ) as resposta:
-                return resposta.status, resposta.read()
+                dados = _ler_com_teto(resposta, LIMITE_DOWNLOAD_BYTES)
+                return (resposta.status, dados) if dados is not None else (0, b"")
         except urllib.error.HTTPError as erro:
             local = erro.headers.get("Location") if erro.headers else None
-            if erro.code in (301, 302, 303, 307, 308) and local:
+            if (
+                erro.code in (301, 302, 303, 307, 308)
+                and local
+                and _redirect_seguro(local)
+            ):
                 try:
-                    with urllib.request.urlopen(local, timeout=60) as resposta:
-                        return resposta.status, resposta.read()
+                    # Sem token no redirect e sem seguir o próximo:
+                    # cadeia de redirect também é validada uma a uma
+                    # pelo mesmo teto de host (aqui, um salto só).
+                    with urllib.request.build_opener(_SemRedirect()).open(
+                        local, timeout=60
+                    ) as resposta:
+                        dados = _ler_com_teto(
+                            resposta, LIMITE_DOWNLOAD_BYTES
+                        )
+                        return (
+                            (resposta.status, dados)
+                            if dados is not None
+                            else (0, b"")
+                        )
                 except (urllib.error.URLError, TimeoutError):
                     return 0, b""
             return erro.code, b""
@@ -2164,6 +2288,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.amostra_artefatos < 0 or args.amostra_logs < 0:
         parser.error("amostras não podem ser negativas")
+    if (
+        args.amostra_artefatos > AMOSTRA_MAXIMA
+        or args.amostra_logs > AMOSTRA_MAXIMA
+    ):
+        parser.error(f"amostras acima do teto de {AMOSTRA_MAXIMA}")
+    for repositorio in args.repositorios or ():
+        # Sem validar, --repo com ../ ou controle montava outro
+        # caminho da API com o token e ecoava texto livre no relatório.
+        if not re.fullmatch(
+            r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/"
+            r"[A-Za-z0-9._-]{1,100}",
+            repositorio,
+        ) or repositorio.split("/", 1)[1] in (".", ".."):
+            parser.error(f"--repo inválido: {repositorio!r}")
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     cliente = ClienteGitHub(token)

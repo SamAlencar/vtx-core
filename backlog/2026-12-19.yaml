@@ -1385,7 +1385,34 @@ tarefas:
       proteção de branch B-09, token de leitura para alertas e
       inspeção de logs/artefatos, parcial inalterada. Evidência em
       docs/evidencias/vtx-030-med-hub-parado-2026-12-19.md.
-      Produtor não mescla nem revisa o próprio PR.
+      Produtor não mescla nem revisa o próprio PR. Pacote produtor
+      watchdog das 18:05 sobre a main 2056bc35 (único PR aberto #847
+      VTX-154 em revisão, intocado; pacotes VTX-252/287/030/152/147/
+      051/310/251/309 prontos atrás, nenhum duplicado): sondagem só
+      com sintético reproduziu a superfície do próprio auditor
+      aberta — corrida longa sem espaços com custo quadrático (200
+      mil caracteres não terminavam), nome com controle/bidi/
+      invisível ou sem teto ecoado no relatório, redirect de
+      artefato/log seguindo qualquer Location (inclusive file://),
+      download/JSON/entradas/bytes escaneados/amostra sem teto e
+      --repo sem validação montando outro caminho da API com o
+      token. Correção fail-closed no mesmo auditor (chave/e-mail/
+      função/esquema com teto e fronteira, nome seguro com marcador,
+      redirect só HTTPS do armazenamento GitHub, tetos com lacuna
+      nomeada, --repo OWNER/REPO), sem sobrebloquear controles de
+      detecção nem nome acentuado; regressões novas 6 testes,
+      suítes 13/13 + 52/52 locais, equivalência de contagens em 19
+      casos sintéticos, py_compile ok, ruff indisponível local
+      declarado, CI integral na revisão independente da HEAD
+      exata. Evidência com declaração de reuso em
+      docs/evidencias/vtx-302-tetos-estruturais-watchdog-1805-2026-12-19.md,
+      INDEX/mestre só nota VTX-302, frequência em união, ROADMAP
+      regenerado pelo gerador e idêntico ao da main, fora do diff.
+      Parcial nomeada preservada; pendências inalteradas, dono
+      Samuel (A2): B-09, token de leitura para alertas e escopo de
+      inspeção de logs/artefatos. Sem A2 executada, custo,
+      publicação, segredo ou dado real/pessoal; só sintético.
+      Produtor não abre PR nem revisa/mescla o próprio pacote.
 
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
