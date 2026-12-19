@@ -66,8 +66,8 @@ Consistência semântica (2026-12-19, watchdog 13:50): `resultado`
 produtor declara antes de o número existir); registro com `data` fora do
 mês do arquivo mensal `AAAA-MM.jsonl` conta inválido; e `fonte` citada,
 declarada ou retrospectiva, precisa existir versionada quando a raiz é
-conhecida — caminho qualquer não comprova o registro. Revisão do PR
-#846: arquivo `.jsonl` com nome fora do contrato mensal `AAAA-MM.jsonl`
+conhecida — caminho qualquer não comprova o registro. Na revisão
+do PR 846: arquivo `.jsonl` com nome fora do contrato mensal `AAAA-MM.jsonl`
 conta inválido (renomear não escapa da regra do mês), o próprio arquivo
 mensal da coleta não serve de `fonte` (prova circular) e fragmento
 `#L<n>` exige a linha citada existente no arquivo versionado.
