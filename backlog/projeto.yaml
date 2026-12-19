@@ -3624,7 +3624,22 @@ tarefas:
     de 2026-12-17 corrigiu variantes monetárias e de placeholder que
     ainda passavam (qualificador, código de moeda, quantia composta por
     extenso, caixa baixa, linha de tabela sem espaços) no mesmo contrato,
-    com sincronização em união após os merges #674/#675.
+    com sincronização em união após os merges #674/#675. Parcial
+    nomeada em 2026-12-18 (watchdog 23:50): sondagem só com sintético
+    reproduziu variantes restantes escapando (sinônimo comercial com
+    separador/qualificador livre, moeda restante, placeholder em
+    outra grafia e linha de estimativa indentada escondida da soma),
+    fechadas fail-closed no mesmo contrato sem sobrebloquear a
+    fronteira declarada, evidência com declaração de reuso em
+    docs/evidencias/vtx-261-variantes-restantes-2026-12-18.md; segue
+    em andamento até Samuel revisar template e proposta simulada.
+    Revisão independente corrigiu lint vermelho (RUF001/MD038) e
+    variantes restantes (caixa/plural/sem acento, sinônimo, moeda e
+    placeholder restantes, linha escondida) no mesmo contrato, sem
+    sobrebloquear a fronteira sem quantia nem a estimativa em horas;
+    revisão do watchdog 00:35 fechou sinônimo/qualificador/separador/
+    moeda/placeholder restantes e linha em citação aninhada ou lista,
+    suíte 13/13 local, CI integral na HEAD final exata.
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6
