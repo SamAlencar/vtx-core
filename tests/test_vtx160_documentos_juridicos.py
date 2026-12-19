@@ -164,7 +164,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"aguarda|aguardam|pendente|pendentes|a confirmar|"
                         r"antes de|depende|dependem|sera|serao|ira|irao|"
                         r"presumir|presuma|presumam|presume|presumem)\b"
-                        r"[^;|]{0,180}$",
+                        r"[^;|]{0,40}$",
                         antes,
                     )
                     negacao_no_predicado = re.search(
