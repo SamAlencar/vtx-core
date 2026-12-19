@@ -3946,8 +3946,11 @@ tarefas:
     duplicado recusado, instante futuro recusado e o_que visível
     obrigatório; campo não textual recusa limpo. Evidência em
     docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md.
-    Falta só o que depende dos editores reais do Samuel (piloto
-    VTX-279): walkthroughs, tempos e aprovações por execução real.
+    Revisão do PR #812 fechou filler invisível no o_que, identidade
+    com hífen final/duplicado disfarçando autoaprovação e duplicado em
+    grafia equivalente de o_que. Falta só o que depende dos editores
+    reais do Samuel (piloto VTX-279): walkthroughs, tempos e
+    aprovações por execução real.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'

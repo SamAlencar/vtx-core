@@ -37,6 +37,26 @@ Ruff indisponível nesta máquina e suíte completa só no CI, declarados;
 o gate é o CI na HEAD exata do PR, com revisão independente. Produtor
 não revisa nem mescla o próprio PR.
 
+## Revisão independente do PR #812 (2026-12-18)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu três escapes da HEAD despachada e corrigiu no mesmo PR, sem
+ampliar escopo: `o_que` só com filler Hangul invisível (alfanumérico)
+contava; identidade com hífen final ou duplicado disfarçava a
+autoaprovação do produtor; e ato duplicado com caixa, espaço interno,
+espaço não separável, pontuação final ou acento decomposto/sem acento
+contava duas vezes. Correção: identidade canônica sem hífen final ou
+duplicado, `o_que` exigindo letra ou dígito visível (filler e símbolo
+sozinhos recusados) e chave de duplicado normalizada. Controles
+legítimos preservados: hífen interno na identidade, acento, pontuação
+interna e número no `o_que`, cartão de quem decide, veredito de quem
+não produziu e dois atos distintos do mesmo aprovador. Regressão nova
+`test_revisao_812_identidade_filler_e_duplicado_normalizado`; suíte do
+arquivo 8/8 local em árvore simulada, `py_compile`/YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI. Reuso nesta revisão: o mesmo
+contrato, golden-paths e esta evidência; nenhuma lacuna nova além da
+pendência nomeada abaixo.
+
 ## O que falta, com dono
 
 Nada muda na pendência: dono Samuel, piloto VTX-279 — executar o
