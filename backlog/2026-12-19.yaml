@@ -1724,3 +1724,36 @@ tarefas:
       especial; suíte 19/19 local, validadores ok, ruff
       indisponível local declarado, CI integral na HEAD final
       exata. Parcial nomeada e etiqueta preservadas.
+  - id: VTX-287
+    titulo: "Cliente nasce com instruções próprias"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência, produtor Devi nos bastidores,
+      watchdog das 15:05 de 2026-12-19, regra da vaga do
+      orquestrador; fila e main reconfirmadas pela API antes de
+      produzir (único PR aberto #841 VTX-300 lote 77 em revisão,
+      main 3f3fa4c8; pacotes VTX-076 aguardando aprovação expressa
+      de Samuel, VTX-154 e VTX-252 atrás, área disjunta, nenhum
+      PR aberto por este produtor). O aceite já estava na main
+      desde o PR #241 (merge 240c66e9, CI 12/12) e o diário de
+      2026-12-14 já registrava concluído, mas o mestre seguia
+      a fazer, bloqueando formalmente a VTX-301. Fechamento
+      formal: instruções humano/agentes A0-A3 no template,
+      arquivo gerido na sincronização e no inventário e entrada
+      README/AGENTS conferidos na árvore atual; contrato novo
+      tests/test_vtx287_instrucoes_cliente.py trava a
+      reconciliação mestre/diário/INDEX. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-287-fechamento-formal-2026-12-19.md,
+      INDEX, mestre só na VTX-287 e frequência em união
+      reconciliados; ROADMAP regenerado pelo gerador e idêntico
+      (37 pendentes), fora do diff. Validação local na evidência, ruff indisponível
+      local declarado, CI integral na revisão independente da
+      HEAD exata. Sem pendência nomeada, sem A2, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem
+      mescla o próprio pacote; orquestrador abre pela vaga após
+      o #841 e os pacotes anteriores, sincronizando em união se
+      a main avançar.
