@@ -2119,5 +2119,100 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertTrue((d / "merged").exists())
 
 
+    def test_revisao_763_watchdog_2105_valor_e_etiqueta_restantes(self) -> None:
+        # Revisao watchdog 21:05: valor de bloqueio em ingles ou
+        # substantivo restante com separador fraco ou sem separador
+        # escondia o bloqueio atras de aprovacao anterior; etiqueta
+        # com digito/simbolo inicial ou final e homoglifo restante
+        # dispensava o aval. Fecha no mesmo portao fail-closed sem
+        # sobrebloquear prosa nem etiqueta distinta negada.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            "Veredito? Rejected",
+            "Veredito? Blocked",
+            "Veredito? Denied",
+            "Veredito? Refused",
+            "Veredito? Declined",
+            "Veredito? Disapproved",
+            "Veredito? Vetoed",
+            "Veredito? Failed",
+            "Veredito? Pending",
+            "Veredito? Not approved",
+            "Veredito? On hold",
+            "Veredito? Hold",
+            "Veredito Rejected",
+            "Veredito (final) Blocked",
+            "Veredito? Rejei\u00e7\u00e3o",
+            "Veredito? Indeferimento",
+            "Veredito? Desaprova\u00e7\u00e3o",
+            "Veredito? Veto",
+            "Veredito? Suspens\u00e3o",
+            "Veredito? Impedimento",
+            "Veredito? Obje\u00e7\u00e3o",
+            "Veredito? Ressalvas",
+            "Veredito? Em espera",
+            "Veredito? Segurar",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        for corpo in (
+            "O veredito anterior foi discutido na reuni\u00e3o de ontem.",
+            "Qual foi o veredito da rodada passada?",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+        for etiqueta in (
+            "precisa do 5amuel",
+            "precisa do $amuel",
+            "precisa do Samue!",
+            "p\u0580ecisa do Samuel",
+            "precisa do Samue\ua781",
+            "precisa do Samue\ua7b0",
+            "preci\ua7a9a do Samuel",
+            "prec\u0475sa do Samuel",
+            "precisa do Sam\ua64bel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa do 5amuel",
+            "precisa do 5amuelzinho",
+            "n\u00e3o preci\ua7a9a do Samuel",
+            "precisa do $amuelzinho",
+            "n\u00e3o precisa do Samue!",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

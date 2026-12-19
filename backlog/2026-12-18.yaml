@@ -208,6 +208,24 @@ tarefas:
       andamento, frequência em união ids únicos, ROADMAP fora do
       diff/paridade no gate qualidade; parcial nomeada preservada,
       pendência do Samuel (A2/identidade) inalterada.
+      Revisão independente watchdog 21:05 do PR #763 sobre a main
+      d2459571 pós-#808 (HEAD despachada 2e0128a0, 10 comentários/0
+      reviews reconciliados sem duplicar, vereditos só em HEADs
+      superadas; revisor anterior interrompido por timeout após
+      corrigir/sincronizar, sem veredito/merge): sincronização em
+      união sem reversão sobre a main atual (arquivos do #808
+      preservados, frequência em união ids únicos); sondagem
+      limitada só sintético reproduziu bloqueio escondido com valor
+      em inglês/substantivo restante e separador fraco ou sem
+      separador (rejected/blocked/denied/not approved/pending/on
+      hold, rejeição/indeferimento/veto/ressalvas/em espera) e
+      dispensa do aval com etiqueta com dígito/símbolo inicial ou
+      final (5/$/!) e homóglifo restante (armênio reh, l virado, s
+      com traço, izhitsa, uk), fechados no mesmo portão sem
+      sobrebloquear prosa nem etiqueta distinta negada; mestre só a
+      nota VTX-227, diário uma entrada em andamento, ROADMAP fora
+      do diff/paridade no gate qualidade; parcial nomeada
+      preservada, pendência do Samuel (A2/identidade) inalterada.
 
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
@@ -3555,3 +3573,36 @@ tarefas:
       estendida e evidência atualizada; etiqueta precisa do
       Samuel aplicada. Parcial nomeada preservada, pendências
       inalteradas.
+      Redisparo pós-conserto executado pelo produtor em
+      2026-12-18, rodada watchdog das 20:35 sobre a main
+      8e130713a17e, fila com 2 PRs abertos (#804 VTX-187, #763
+      VTX-227), abaixo do teto WIP de 4, sem tocar essas frentes:
+      workflow somente-leitura disparado pela API guardado pela
+      HEAD exata da main, run 50412718309, reconfirmado antes
+      que nenhum run novo existia após o 50402821878.
+      Plataforma-projetos (7fa44ca0, 61 commits), 4medco-med-hub
+      (30b98e3a, 20) e painel-central (aeae7ccb, 114)
+      revalidados com zero achados sem supressão controlada pelo
+      alvo; vtx-acompanhamento (d8efd3c5, 221 commits, job
+      155542966017) registrou 14 achados sanitizados
+      (generic-api-key 8, private-key 6, em 6 commits, só
+      regra/commit/contagem) e resultado de achados presentes,
+      comprovando o conserto do bash -e em execução real.
+      Nenhum valor, arquivo ou linha de achado lido, impresso ou
+      registrado, sem classificar segredo real ou falso
+      positivo. Evidência com declaração de reuso em
+      docs/evidencias/vtx-252-redisparo-pos-conserto-2026-12-18.md,
+      22/22 testes dos dois arquivos da VTX-252 locais em árvore
+      simulada, ruff indisponível local declarado, frequência do
+      produtor em união, ROADMAP fora do diff (status
+      inalterado, paridade no gate qualidade). Passo da
+      coordenação cumprido; pendências nomeadas: triagem e
+      rotação/revogação de eventual segredo real ou descarte com
+      motivo (Samuel, A2) e escopo de repositórios de clientes
+      (Samuel). Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa/de
+      visibilidade. Produtor não mescla nem revisa o próprio PR;
+      branch congelada após abrir. Revisor sincroniza em união
+      sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.

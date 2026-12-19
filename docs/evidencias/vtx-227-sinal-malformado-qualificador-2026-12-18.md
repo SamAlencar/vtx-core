@@ -582,3 +582,44 @@ publicação ou mudança administrativa; só sintético. Classe sensível
 (portão de merge e regra de processo): etiqueta `precisa do Samuel`.
 Produtor não mescla nem revisa o próprio PR; merge só após CI verde e
 veredito independente na HEAD final exata.
+
+## Revisão independente — watchdog 21:05 (PR #763)
+
+HEAD despachada `2e0128a0902bd76f2fd58263dec79155559f3c14` sobre a
+main `8e130713a17ec08edcddadef4a5d382c2d54ba4d`, etiqueta
+`precisa do Samuel`, CI ao despacho 20 verdes e `unittest` em
+andamento; 10 comentários e 0 reviews reconciliados sem duplicar
+(vereditos e triagens só em HEADs superadas; o revisor da rodada
+anterior foi interrompido por timeout após corrigir/sincronizar
+nesta HEAD, sem veredito/merge). A main avançou durante a revisão
+com o merge do PR #808 (`d2459571d555adacb5164f3b16b817a5229fc2fc`);
+sincronização em união sem reversão sobre a main atual (arquivos do
+#808 preservados como estão, mestre só a nota da VTX-227, diário uma
+entrada `em andamento`, frequência em união com ids únicos,
+`scripts/mesclar_pr.sh` 100755, ROADMAP fora do diff/paridade no
+gate qualidade). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu bloqueio escondido atrás de aprovação
+anterior com valor em inglês ou substantivo restante e separador
+fraco ou sem separador (`Rejected`, `Blocked`, `Denied`, `Refused`,
+`Declined`, `Disapproved`, `Vetoed`, `Failed`, `Pending`,
+`Not approved`, `On hold`, `Hold`, `Rejeição`, `Indeferimento`,
+`Desaprovação`, `Veto`, `Suspensão`, `Impedimento`, `Objeção`,
+`Ressalvas`, `Em espera`, `Segurar`) e dispensa do aval com
+etiqueta com dígito/símbolo inicial ou final (`5amuel`, `$amuel`,
+`Samue!`) e homóglifo restante (armênio reh, l virado, s com traço,
+izhitsa, uk). Correção no mesmo portão fail-closed (vocabulário de
+valor ampliado nas cinco ocorrências e homóglifos/dígito/símbolo
+restantes no mapa da etiqueta), sem sobrebloquear prosa que só
+menciona o veredito nem etiqueta distinta negada. Regressão
+sintética nova
+`test_revisao_763_watchdog_2105_valor_e_etiqueta_restantes`
+(24 bloqueios, 2 prosas, 9 etiquetas que exigem o aval e 5
+distintas negadas; escapes Unicode, sem RUF001/RUF003); suíte do
+arquivo 64/64 local em árvore simulada na HEAD despachada e
+regressões 20:35/21:05 verdes depois da correção, ruff indisponível
+local declarado, lint e CI integral na HEAD final exata.
+Declaração de reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.
