@@ -963,6 +963,13 @@ tarefas:
       guardar as chaves como segredos; depois provisionamento e
       teste real com evidência sanitizada. Sem conta, credencial,
       permissão, custo ou trava administrativa ativados.
+      Correcao do revisor watchdog 10:50, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): variantes
+      restantes dos dois Apps fechadas no mesmo contrato (16
+      mutacoes recusadas, 19 controles aceitos); pendencia
+      inalterada, dono Samuel (criar os apps e guardar as chaves
+      conforme a decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

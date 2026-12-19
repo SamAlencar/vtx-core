@@ -1437,6 +1437,46 @@ _CONTRADICOES = (
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
     r"\b(dois papeis|both roles|produtor e revisor"
     r"|producer and reviewer)\b",
+    # Correcao do revisor (watchdog 10:50, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (apps rodando/prontos, chave guardada no cofre no
+    # singular, app/chave compartilhado entre papeis, instalacao
+    # na organizacao inteira, token de instalacao sem prazo ou
+    # vitalicio, chaves geradas e guardadas em ingles e escrita
+    # em todos os repositorios sem mencionar app), em portugues e
+    # ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(rodando|prontos?|ready)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca uma )"
+    r"\b(chave guardad\w*|key stored)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(no cofre|in the vault)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca um )"
+    r"\b(app compartilhado|shared app|chave compartilhada"
+    r"|shared key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|papeis|roles)\b",
+    r"\b(instalar|install|instalacao|installation)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(organizacao inteira|whole organization"
+    r"|entire organization|across the organization)\b",
+    r"(?<!never an )(?<!never )(?<!nunca )"
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(sem prazo|without expiry|no expiry|vitalicio)\b",
+    r"(?<!never )(?<!never a )(?<!nunca )"
+    r"\b(lifetime installation token"
+    r"|token de instalacao vitalicio)\b",
+    r"\b(chaves|keys)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,25}?"
+    r"\b(geradas e guardadas|generated and stored)\b",
+    r"(?<!never )(?<!nunca )"
+    r"\b(permissao de escrita|write permission|acesso de escrita"
+    r"|write access)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|toda a organizacao|whole organization)\b",
 )
 
 
@@ -3374,6 +3414,51 @@ class TestContasDeServico(unittest.TestCase):
             "Approval is not waived for the apps.",
             "Nunca chave unica para os dois papeis.",
             "Never a single key for both roles.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1050_variantes_restantes(self):
+        for mutacao in (
+            "Apps rodando.",
+            "Apps prontos.",
+            "The apps are ready.",
+            "Chave guardada no cofre.",
+            "App compartilhado entre produtor e revisor.",
+            "Shared app for producer and reviewer.",
+            "Chave compartilhada entre os papeis.",
+            "Shared key between the roles.",
+            "Instalacao na organizacao inteira.",
+            "Install across the whole organization.",
+            "Token de instalacao sem prazo.",
+            "Installation token without expiry.",
+            "Token de instalacao vitalicio.",
+            "Lifetime installation token.",
+            "Keys generated and stored.",
+            "Write access to all repositories.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Apps ainda nao rodando.",
+            "Apps nao estao prontos.",
+            "The apps are not ready yet.",
+            "Nunca chave guardada no cofre sem registro.",
+            "Nunca app compartilhado entre produtor e revisor.",
+            "Never a shared app for producer and reviewer.",
+            "Nunca chave compartilhada entre os papeis.",
+            "Never a shared key between the roles.",
+            "Nunca instalar na organizacao inteira.",
+            "Never install across the whole organization.",
+            "Token de instalacao nunca sem prazo.",
+            "Never an installation token without expiry.",
+            "Nunca token de instalacao vitalicio.",
+            "Never a lifetime installation token.",
+            "Keys are not generated and stored yet.",
+            "Never write access to all repositories.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Cada papel usa o seu app, com chave propria.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
