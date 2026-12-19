@@ -84,3 +84,10 @@ pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio pacote; orquestrador abre pela vaga
 após os pacotes VTX-250 e VTX-076, sincronizando em união sem
 reversão se a main avançar.
+
+Nota de sincronização da vaga (2026-12-19): pacote sincronizado
+em união sem reversão sobre a main atual pós-#839/#840 (arquivos
+desses merges preservados, diário/INDEX/mestre só nota VTX-300,
+frequência em união sem duplicar, ROADMAP fora do diff com
+status inalterado); parcial nomeada preservada, sem revisão,
+veredito ou merge por quem abriu.
