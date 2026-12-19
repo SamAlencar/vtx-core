@@ -3981,6 +3981,24 @@ tarefas:
     Reconciliação em união preserva main bd5bb816 e merge #763, sem reversão. Falta só o que depende dos editores
     reais do Samuel (piloto VTX-279): walkthroughs, tempos e
     aprovações por execução real.
+    Grafia restante em 2026-12-19 (produtor watchdog 08:50, main c17e054d,
+    fila 3 PRs abaixo do teto WIP de 4, áreas disjuntas de
+    VTX-030/302/292/227/162): sondagem só com sintético reproduziu quando em
+    grafia não canônica aceita pelo fromisoformat (semana ISO, formato
+    básico, espaço no lugar do T, sem segundos, vírgula decimal, fração
+    longa demais truncada, deslocamento com segundos, -00:00), ato anterior
+    ao roteiro contando, o_que com controle/uso privado/não atribuído
+    disfarçando duplicado, o_que só com letra modificadora e identidade de
+    um caractere ou só dígito; fechados fail-closed no mesmo contrato sem
+    sobrebloquear fração curta, +00:00, identidade curta com letra e dígito,
+    acento nem número (regressão nova
+    test_produtor_watchdog_0850_grafia_restante 22 recusadas/5 controles),
+    evidência em docs/evidencias/vtx-285-grafia-restante-
+    watchdog-0850-2026-12-19.md, golden-paths/INDEX/diário de 2026-12-19 uma
+    entrada em andamento/frequência em união. Parcial nomeada preservada;
+    falta só o que depende dos editores reais do Samuel (piloto VTX-279):
+    walkthroughs, tempos e aprovações por execução real.
+
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
