@@ -91,3 +91,29 @@ desses merges preservados, diário/INDEX/mestre só nota VTX-300,
 frequência em união sem duplicar, ROADMAP fora do diff com
 status inalterado); parcial nomeada preservada, sem revisão,
 veredito ou merge por quem abriu.
+
+Nota da revisão independente (2026-12-19, PR #841): sondagem só
+com sintético sobre a HEAD do produtor reproduziu escapes da
+mesma classe — sinônimo próximo (recovery/backup phrase, seed
+words, codigo reserva, cookie de autenticacao), qualificador
+além de três palavras nos rótulos novos, vírgula/ponto sem
+espaço antes e separador restante `; - / _ ! ? * + % $ ^ & \`
+ou valor entre parênteses/colchetes/chaves direto após o
+rótulo. Correção fail-closed no mesmo padrão do lote 77, sem
+ampliar escopo: `-/_` só com espaços (slug/campo como
+`medicao-tokens-byok.md`/`token_count2` não sobrebloqueia),
+qualificador longo só com separador forte (prosa do catálogo
+real não sobrebloqueia) e `otp` sozinho fora do padrão de
+prosa (query promocional é controle existente; campo `otp`
+segue coberto). Regressão sintética nova: 26 recusadas e 10
+controles; suíte do arquivo 33/33 local, `validar_catalogo.py`
+ok (135/10/0), `validar_backlog.py`/`validar_index.py` ok,
+ruff indisponível local declarado (lint no CI da HEAD final).
+Reuso do revisor: este documento, `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, `knowledge/INDEX.md` e
+`registro/frequencia-acesso/2026-12.jsonl`, além da skill
+`github_official_change` e do conector `custom.github-vtx`;
+nenhuma lacuna de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. Parcial nomeada preservada, 10
+bloqueados intactos; sem A2, custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa; só sintético.

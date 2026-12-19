@@ -1225,6 +1225,37 @@ class TestCatalogoCoringa(unittest.TestCase):
             "pass" + "word . " + opaco + "xyz",
             "sen" + "ha do usuario ~ " + opaco + "xyz",
             "to" + "ken de acesso @ " + opaco + "xyz",
+            # Revisao independente do lote 77: sinonimo proximo,
+            # qualificador alem de tres palavras, virgula/ponto
+            # sem espaco antes e separador restante escapavam.
+            "recov" + "ery phrase: " + opaco + "xyz",
+            "back" + "up phrase: " + opaco + "xyz",
+            "seed" + " words: " + opaco + "xyz",
+            "cod" + "igo reserva: " + opaco + "xyz",
+            "cook" + "ie de autenticacao: " + opaco + "xyz",
+            "seed" + " phrase do usuario administrador do "
+            "sistema: " + opaco + "xyz",
+            "tot" + "p do usuario administrador do sistema: "
+            + opaco + "xyz",
+            "seed" + " phrase, " + opaco + "xyz",
+            "sen" + "ha," + opaco + "xyz",
+            "sen" + "ha." + opaco + "xyz",
+            "sen" + "ha; " + opaco + "xyz",
+            "sen" + "ha - " + opaco + "xyz",
+            "sen" + "ha / " + opaco + "xyz",
+            "sen" + "ha _ " + opaco + "xyz",
+            "sen" + "ha! " + opaco + "xyz",
+            "sen" + "ha? " + opaco + "xyz",
+            "sen" + "ha* " + opaco + "xyz",
+            "sen" + "ha+ " + opaco + "xyz",
+            "sen" + "ha% " + opaco + "xyz",
+            "sen" + "ha$ " + opaco + "xyz",
+            "sen" + "ha^ " + opaco + "xyz",
+            "sen" + "ha& " + opaco + "xyz",
+            "sen" + "ha\\ " + opaco + "xyz",
+            "sen" + "ha (" + opaco + "xyz)",
+            "sen" + "ha [" + opaco + "xyz]",
+            "sen" + "ha {" + opaco + "xyz}",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1424,6 +1455,19 @@ class TestCatalogoCoringa(unittest.TestCase):
             "frase semente: nao versionar",
             "senha, token e credencial no cofre",
             "token de acesso. Politica definida",
+            # Revisao do lote 77 sem sobrebloqueio: sinonimo e
+            # separador novos em prosa, slug/campo com -/_ e
+            # query promocional seguem passando.
+            "recovery phrase: nunca compartilhar",
+            "seed words: documentadas",
+            "codigo reserva: guardado no cofre",
+            "cookie de autenticacao: expira no logout",
+            "senha; documentada",
+            "senha - documentada",
+            "senha/rotacao definida",
+            "senha! Trocar periodicamente",
+            "medicao-tokens-byok.md",
+            {"config": {"token_count2": 2}},
             "sen" + "ha do usuario administrador do sistema "
             "de producao: deve ser trocada",
             {

@@ -328,11 +328,26 @@ PADROES_SENSIVEIS = [
         r"mnemonics?(?:[ _-]?phrases?)?|"
         r"frases?[ _-](?:semente|mnem[o\u00f4]nica)|"
         r"ssh[ _-]?keys?|chaves?[ _-]ssh|totp|"
-        r"cookies?[ _-]de[ _-]sess[a\u00e3]o)"
-        r"(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
+        r"cookies?[ _-]de[ _-](?:sess[a\u00e3]o|"
+        r"autentica[\u00e7c][a\u00e3]o)|"
+        # Revisao independente do lote 77: sinonimo proximo
+        # (recovery/backup phrase, seed words, codigo reserva),
+        # qualificador alem de tres palavras, virgula/ponto sem
+        # espaco antes e separador restante ; - / ! ? * + % $
+        # ^ & \\ _ ou valor entre parenteses/colchetes/chaves
+        # escapavam do mesmo mecanismo; fechados aqui, prosa
+        # sem valor opaco misto segue passando.
+        r"(?:recovery|backup)[ _-]?phrases?|"
+        r"seed[ _-]?words?|"
+        r"c[o\u00f3]digos?[ _-]reserva)"
+        r"(?:(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
         r"[a-z\u00e0-\u00ff0-9][a-z\u00e0-\u00ff0-9'-]*){0,3}?"
-        r"(?:\s*[:=~@#]\s*|\s+,\s+|\s+\.\s+)"
-        r"[\"\'`(<\[]*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
+        r"(?:\s*[:=~@#;,|.!?*+%$^&\\\\]\s*|"
+        r"\s+[-/_]\s+|\s+(?=[(<\[{]))|"
+        r"(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
+        r"[a-z\u00e0-\u00ff0-9][a-z\u00e0-\u00ff0-9'-]*){4,16}?"
+        r"(?:\s*[:=~@#;|]\s*|\s+(?=[(<\[{])))"
+        r"[\"\'`(<\[{*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem
