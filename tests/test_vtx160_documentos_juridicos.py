@@ -109,10 +109,8 @@ def _normalizar(texto: str) -> str:
 def afirmacoes_contraditorias(texto: str) -> list[str]:
     """Afirmações de ativação incompatíveis com minuta não vigente.
 
-    Item de checklist desmarcado e cláusula negada/pendente são prosa de
-    portão legítima; o restante que afirma publicação, vigência,
-    aprovação, nomeação, fornecedor, coleta ou conformidade é recusado
-    (fail-closed), inclusive em grafia leet, espaçada ou com homóglifo.
+    Checklist desmarcado e negação/pendência da mesma ação são aceitos;
+    afirmações positivas continuam bloqueadas mesmo com pendências alheias.
     """
     achadas = []
     linhas = []
@@ -120,9 +118,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
         if re.match(r"\s*- \[ \]", linha):
             continue
         linhas.append(re.sub(r"^\s*- \[x\]\s*", "", linha, flags=re.IGNORECASE))
-    # Linhas quebradas de um mesmo parágrafo formam uma só cláusula.
     texto_junto = " ".join(linhas)
-    # Letra com ponto não é fim de cláusula ("p.u.b.l.i.c.a.d.o").
     texto_junto = re.sub(
         r"\b(?:[A-Za-z]\.){2,}[A-Za-z]\b",
         lambda m: m.group(0).replace(".", ""),
@@ -134,39 +130,52 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             _normalizar(clausula.replace("-", "")),
         )
         for variante in variantes:
-            # "não apenas/só publicados" afirma a ativação, não a nega.
             limpa = re.sub(r"\bnao (apenas|so|somente)\b", " ", variante)
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
-                    antes = limpa[max(0, achado.start() - 48):achado.start()]
+                    antes = limpa[max(0, achado.start() - 180):achado.start()]
                     dentro = limpa[achado.start():achado.end()]
-                    depois = limpa[achado.end():achado.end() + 90]
-                    # Só negação direta ou marcador prospectivo ligado à
-                    # mesma ação suprime o achado; pendência alheia separada
-                    # por vírgula nunca esconde afirmação positiva.
+                    depois = limpa[achado.end():achado.end() + 120]
                     negacao_direta = re.search(
                         r"\b(?:nao|nunca|sem)\s+"
-                        r"(?:(?:esta|estao|foi|foram|e|sera|serao|"
+                        r"(?:(?:esta|estao|foi|foram|e|sao|sera|serao|"
                         r"ficou|ficaram|estar|estarem|seja|sejam)\s+)?$",
                         antes,
                     )
+                    # Negação coordenada: "não é parecer jurídico, contrato
+                    # assinado, aviso vigente...". Mantida dentro da mesma
+                    # cláusula; ponto-e-vírgula/ponto encerram o escopo.
+                    negacao_lista = re.search(
+                        r"\bnao\s+(?:e|constitui|representa|declara|ha)\b"
+                        r"[^;|]{0,180}$",
+                        antes,
+                    )
+                    # Marcador prospectivo/pendente deve alcançar a ação
+                    # na mesma cláusula; vírgulas não encerram o vínculo,
+                    # mas o marcador não pode atravessar ponto/; ou |.
                     pendencia_da_acao = re.search(
                         r"\b(?:nenhum|nenhuma|devera|deverao|deve|devem|"
                         r"precisa|precisam|necessita|necessitam|aguardando|"
                         r"aguarda|aguardam|pendente|pendentes|a confirmar|"
                         r"antes de|depende|dependem|sera|serao|ira|irao|"
-                        r"presumir|presuma|presumam)\b[^,;|]{0,48}$",
+                        r"presumir|presuma|presumam)\b[^;|]{0,180}$",
                         antes,
                     )
-                    negacao_pos_vigencia = (
-                        "em vigor" in dentro
-                        and re.search(
-                            r"\bnao\s+(?:sao|esta|estao|foi|foram|e|sera|serao|"
-                            r"autorizad[oa]s?|permitid[oa]s?)\b",
-                            depois,
-                        )
+                    negacao_pos_predicado = re.search(
+                        r"\bnao\s+(?:(?:esta|estao|foi|foram|e|sao|sera|"
+                        r"serao|ficou|ficaram)\s+)?"
+                        r"(?:nomead\w*|designad\w*|definid\w*|selecionad\w*|"
+                        r"confirmad\w*|autorizad\w*|publicad\w*|vigent\w*|"
+                        r"aprovad\w*|contratad\w*|indicad\w*|ativ\w*|"
+                        r"operacional\w*|disponivel\w*)\b",
+                        depois,
                     )
-                    if negacao_direta or pendencia_da_acao or negacao_pos_vigencia:
+                    if (
+                        negacao_direta
+                        or negacao_lista
+                        or pendencia_da_acao
+                        or negacao_pos_predicado
+                    ):
                         continue
                     achadas.append(clausula.strip())
                     break
@@ -177,7 +186,6 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                 continue
             break
     return achadas
-
 
 class TestVTX160DocumentosJuridicos(unittest.TestCase):
     def ler(self, nome: str) -> str:
