@@ -61,3 +61,16 @@ retenção por categoria, fornecedores/regiões/instrumentos, conferência do
 inventário contra a implementação real, revisão por advogado e aprovação
 expressa do Samuel. Até lá, minutas não vigentes e piloto sem dado pessoal
 real.
+
+## Portão executável contra ativação contraditória (19/12/2026)
+
+O contrato `tests/test_vtx160_documentos_juridicos.py` recusa, de forma
+fail-closed, qualquer afirmação neste pacote que contradiga o estado de
+minuta: nenhuma cláusula pode afirmar publicação, vigência, aprovação do
+Samuel ou de advogado, encarregado nomeado, fornecedor confirmado, coleta
+ou tratamento de dado real, conformidade declarada, base legal ou retenção
+definida, contrato assinado, piloto em operação ou VTX-083 ativada enquanto
+os portões acima seguem pendentes. Item de checklist desmarcado e cláusula
+negada ou pendente continuam sendo prosa de portão legítima. Fechar qualquer
+desses itens exige a evidência e a decisão nomeadas acima, nunca só trocar o
+texto da minuta.

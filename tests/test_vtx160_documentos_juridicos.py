@@ -1,9 +1,115 @@
+import re
+import unicodedata
 import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 EVIDENCIA = RAIZ / "docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md"
 JURIDICO = RAIZ / "projects/plataforma-projetos/docs/juridico"
+
+
+_HOMOGLIFOS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0456": "i", "\u0458": "j",
+})
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a"})
+_MARCADORES_PENDENCIA = (
+    "nao", "nunca", "nenhum", "nenhuma", "sem ", "pendente", "aguardando",
+    "aguarda", "a confirmar", "exige", "exigem", "depende", "dependem",
+    "antes de", "so entao", "somente apos", "devera", "sera ", "ira ",
+    "precisa", "precisam", "necessita", "proibido", "vedado", "hipotetico",
+)
+_PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
+    r"\bpublicad[oa]s?\b|\bpublicamos\b|\bpublished\b|\bis live\b|\bno ar\b",
+    r"\bvigentes?\b|\bem vigor\b|\bvigencia (iniciada|comecou)\b|\beffective\b",
+    r"\b(samuel|advogado)\b[^.;|]{0,40}\baprovou\b"
+    r"|\baprovad[oa]s? (pelo|por|pela) (samuel|advogado)\b"
+    r"|\baprovacao (do|de) samuel (obtida|concedida|registrada)\b",
+    r"\brevisao (por|do|de) advogado (concluida|feita|realizada)\b"
+    r"|\badvogado (revisou|validou)\b|\bparecer juridico (emitido|favoravel)\b",
+    r"\b(dpo|encarregado)\b[^.;|]{0,30}\b(nomead|designad|definid|appointed)"
+    r"|\b(dpo|encarregado)\s*:\s*[a-z]"
+    r"|\bcanal\b[^.;|]{0,30}\b(ativo|operacional)\b",
+    r"\b(fornecedor|provedor|operador|suboperador\w*|hospedagem)\b[^.;|]{0,40}"
+    r"\b(confirmad|selecionad|contratad|definid)"
+    r"|\bconexoes ativas\b|\bhospedad[oa] em producao\b|\bem producao\b",
+    r"\bcoleta\b[^.;|]{0,40}\b(iniciada|comecou|ativa)\b"
+    r"|\bdados (reais|de clientes)\b[^.;|]{0,40}\b(coletad|enviad|tratad|armazenad)"
+    r"|\bdados pessoais\b[^.;|]{0,40}\b(coletados|enviados)\b"
+    r"|\btratamento (iniciado|em curso)\b",
+    r"\bconformidade\b[^.;|]{0,30}\bdeclarada\b|\bdeclara conformidade\b"
+    r"|\bem conformidade com a lgpd\b|\bconforme a lgpd\b",
+    r"\bbases? lega\w+\b[^.;|]{0,40}\bdefinid|\bretencao\b[^.;|]{0,40}\bdefinid"
+    r"|\bprazo de retencao de\b",
+    r"\btransferencia internacional\b[^.;|]{0,40}\b(autorizada|realizada|ativa)\b",
+    r"\bcontrato assinado\b|\btermos aceitos\b|\baceite eletronico ativo\b"
+    r"|\bassinaturas ativas\b",
+    r"\bpiloto\b[^.;|]{0,40}\b(em operacao|com usuarios reais|ativo)\b"
+    r"|\bclientes (usando|ativos)\b"
+    r"|\busuarios reais\b[^.;|]{0,30}\b(usando|ativos|cadastrados)\b",
+    r"\bvtx-083 ativada\b|\bpapel juridico ativo\b|\bjuridico ativado\b",
+    r"\bconsentimento\b[^.;|]{0,40}\b(obtido|coletado)\b|\btitulares consentiram\b",
+    r"\bcobranca (ativ\w*|iniciada)\b|\bprecos\b[^.;|]{0,20}\b(ativos|vigentes|definidos)\b",
+    r"\banpd comunicada\b|\bcomunicacao a anpd (feita|realizada|enviada)\b",
+    r"\bdisponivel para clientes\b",
+    r"\bvalendo para\b|\baplicavel a partir\b|\bvigencia a partir\b"
+    r"|\btermos em uso\b|\bdeu o aval\b|\baval juridico recebido\b",
+    r"\bencarregad[oa]\b[^.;|]{0,30}\b(nomead|designad|definid)"
+    r"|\bcontato do (dpo|encarregado)\b[^.;|]{0,30}\b(disponivel|publicado)\b"
+    r"|\bjuridico em atividade\b",
+    r"\b(coletamos|coletando|tratando) dados\b"
+    r"|\b(dados|arquivos)\b[^.;|]{0,30}\b(guardados|retidos|mantidos) por\b"
+    r"|\bbases? lega\w+\b[^.;|]{0,40}\b(escolhida|adotada)\b",
+    r"\b(clientes|usuarios|titulares)\b[^.;|]{0,30}\b(assinaram|cadastrados)\b"
+    r"|\bmensalidade (ativa|vigente)\b",
+))
+
+
+def _normalizar(texto: str) -> str:
+    texto = texto.translate(_HOMOGLIFOS).lower()
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = texto.replace("\u00ad", "").replace("\u200b", "").replace("\ufeff", "")
+    texto = re.sub(r"[*_`>#]", " ", texto)
+    tokens = []
+    for token in texto.split():
+        if any(c.isalpha() for c in token):
+            token = token.translate(_LEET)
+        tokens.append(token)
+    texto = " ".join(tokens)
+    # Letra espaçada ("v i g e n t e") volta a ser palavra.
+    texto = re.sub(
+        r"\b(?:[a-z] ){2,}[a-z]\b",
+        lambda m: m.group(0).replace(" ", ""),
+        texto,
+    )
+    return texto
+
+
+def afirmacoes_contraditorias(texto: str) -> list[str]:
+    """Afirmações de ativação incompatíveis com minuta não vigente.
+
+    Item de checklist desmarcado e cláusula negada/pendente são prosa de
+    portão legítima; o restante que afirma publicação, vigência,
+    aprovação, nomeação, fornecedor, coleta ou conformidade é recusado
+    (fail-closed), inclusive em grafia leet, espaçada ou com homóglifo.
+    """
+    achadas = []
+    linhas = []
+    for linha in texto.splitlines():
+        if re.match(r"\s*- \[ \]", linha):
+            continue
+        linhas.append(re.sub(r"^\s*- \[x\]\s*", "", linha, flags=re.IGNORECASE))
+    # Linhas quebradas de um mesmo parágrafo formam uma só cláusula.
+    texto_junto = " ".join(linhas)
+    for clausula in re.split(r"[.;|]|\bmas\b|\bporem\b|\bcontudo\b", texto_junto):
+        normalizada = _normalizar(clausula.replace("-", " "))
+        if any(marcador in normalizada for marcador in _MARCADORES_PENDENCIA):
+            continue
+        juntas = _normalizar(clausula.replace("-", ""))
+        if any(p.search(normalizada) or p.search(juntas) for p in _PADROES_ATIVACAO):
+            achadas.append(clausula.strip())
+    return achadas
 
 
 class TestVTX160DocumentosJuridicos(unittest.TestCase):
@@ -108,6 +214,76 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
         self.assertIn("- [x] VTX-031 concluída com evidência (PR #650)", politica)
         self.assertIn("- [ ] VTX-083 ativada", politica)
         self.assertIn("- [ ] Revisão por advogado e aprovação expressa do Samuel.", politica)
+
+    def test_sem_afirmacao_contraditoria_de_ativacao(self):
+        for nome in ("README.md", "termos-de-uso.md", "politica-de-privacidade.md", "mapa-de-dados.md"):
+            with self.subTest(nome=nome):
+                self.assertEqual([], afirmacoes_contraditorias(self.ler(nome)))
+
+    def test_regressao_ativacao_contraditoria_recusada(self):
+        mutacoes = (
+            "Termos publicados e vigentes desde hoje.",
+            "Política de privacidade em vigor.",
+            "Samuel aprovou a publicação das minutas.",
+            "Advogado revisou e aprovou as minutas.",
+            "DPO nomeado: Fulano Sintético.",
+            "Encarregado designado e canal ativo.",
+            "Fornecedor de hospedagem confirmado e contratado.",
+            "Coleta de dados pessoais reais iniciada.",
+            "Conformidade com a LGPD declarada.",
+            "Bases legais definidas por categoria.",
+            "Retenção definida em cinco anos.",
+            "Transferência internacional autorizada e realizada.",
+            "Contrato assinado com clientes do piloto.",
+            "Piloto em operação com usuários reais.",
+            "VTX-083 ativada e papel jurídico ativo.",
+            "Consentimento dos titulares obtido.",
+            "Canal de direitos do titular operacional.",
+            "Dados reais enviados ao provedor de IA.",
+            "Preços e cobrança ativos para clientes.",
+            "Terms published and effective today.",
+            "Documento publ1cad0 e v1gente.",
+            "- [x] VTX-083 ativada e encarregado definido.",
+            "Política no ar e disponível para clientes.",
+            "Revisão por advogado concluída; parecer jurídico emitido.",
+            "Aprovado pelo Samuel para uso imediato.",
+            "Operador contratado e suboperadores definidos.",
+            "Prazo de retenção de dois anos definido.",
+            "ANPD comunicada sobre o tratamento iniciado.",
+            "Titulares consentiram; aceite eletrônico ativo.",
+            "Documento v i g e n t e desde hoje.",
+            "Termos publi-cados para os clientes.",
+            "Os termos já estão valendo para todos.",
+            "Samuel deu o aval para publicar.",
+            "Encarregada nomeada para o piloto.",
+            "Já coletamos dados dos projetistas.",
+            "Base legal escolhida: execução de contrato.",
+            "Clientes já assinaram os termos.",
+            "Mensalidade ativa no piloto.",
+            "Vigência a partir de janeiro.",
+        )
+        base = self.ler("README.md")
+        for mutacao in mutacoes:
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(afirmacoes_contraditorias(base + "\n" + mutacao))
+
+    def test_prosa_de_portao_nao_sobreblocada(self):
+        controles = (
+            "Minutas não publicadas, não vigentes e não aprovadas; "
+            "publicação depende de aprovação expressa do Samuel e revisão por advogado.",
+            "- [ ] VTX-083 ativada e encarregado definido.",
+            "Encarregado (DPO) não nomeado; fornecedor não selecionado/confirmado.",
+            "Antes de coleta real, bases legais e retenção [A CONFIRMAR].",
+            "O tratamento deverá observar política aprovada e publicada.",
+            "Nenhuma saída declara conformidade nem encarregado autodeclarado.",
+            "Preparação entregue; ativação aguardando gatilho comercial.",
+            "Não presumir provedor em produção nem canal operacional.",
+            "PRD aprovado; essa aprovação não autorizou publicação.",
+            "Publicação, entrada em vigor e assinatura não são autorizadas por este pacote.",
+        )
+        for controle in controles:
+            with self.subTest(controle=controle):
+                self.assertEqual([], afirmacoes_contraditorias(controle))
 
 
 if __name__ == "__main__":
