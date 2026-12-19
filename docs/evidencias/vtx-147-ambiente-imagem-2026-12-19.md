@@ -109,3 +109,16 @@ administrativa. Produtor não revisa nem mescla o próprio pacote;
 ao abrir pela vaga, revisor independente sincroniza em união se a
 main avançar e dá veredito na HEAD final exata com CI integral
 verde.
+
+## Sincronização da vaga (orquestrador, 13:36)
+
+Fila zerada após o merge do #837; pacote aberto pela vaga do
+orquestrador sobre a main `1df7fc502f569194d1a5397bd45c8e9f41d916c6`,
+sincronizado em união sem reversão: arquivos do #837 preservados,
+diário com as entradas VTX-300 e VTX-147, INDEX/mestre em união e
+frequência em união com 670 ids únicos. Pacotes anteriores citados
+sem branch pronta (método 1 PR, evento JSON, registros por projeto,
+concepção chat/HTML, exclusão do gerador de previsão, kanban/Gantt)
+não tinham branch/HEAD pronta no estado nem nas branches recentes;
+VTX-250 segue atrás, sem disjunção. Abertura não é revisão nem
+veredito: revisor independente será despachado pelo orquestrador.
