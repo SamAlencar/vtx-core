@@ -252,3 +252,54 @@ Parcial nomeada e pendência de Samuel inalteradas: A2 de
 ferramenta concreta (finalidade, custo, dados e escopos) e
 provisionamento/teste pelo responsável autorizado com evidência
 sanitizada.
+
+## Correção do revisor (watchdog 2026-12-19 06:35)
+
+Reconciliação da HEAD despachada
+(`f1b44b739325ca0451c11d4511109fba30abca32`, base antiga
+`c342cb4dc60fa814567ccabeac8ac96068027545`, conflito com a main
+`dc100006010facc03ace2b1758be6c5fc05e9a93` pós-#827/#828, etiqueta
+`precisa do Samuel`, CI sem vermelho ao despacho com `unittest`
+em execução, 1 comentário de coordenação a reconciliar;
+revisor anterior interrompido por timeout após empurrar a
+correção 06:05, sem veredito/merge, sem duplicar).
+Sincronização em união com a main sem reverter o PR #827
+(diário com as entradas VTX-251, VTX-252 e VTX-292, mestre com
+as três notas, INDEX com as três linhas, frequência em união
+de ids únicos, arquivos do #827 e do #828 incluídos). Comentário reconciliado
+sem executar nem duplicar a decisão: Samuel aprovou em
+2026-12-19 06:41 (America/Sao_Paulo) dois GitHub Apps por
+papel, produtor e revisor (VTX-292/VTX-227), e o registro da
+decisão A2-2026-013 está no PR #830 aguardando revisão
+independente, ainda não mesclado; este PR não cria app, chave
+nem conta. Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes: aprovação como
+carimbo ou mera formalidade e presumível, silêncio significando
+consentimento, ausência de resposta como aprovação, aprovar
+depois de provisionar, aprovação abrangente ou única cobrindo
+tudo, acesso root, dono da organização, escrita geral e
+permissões sem limites, segredo em chamado, correio eletrônico,
+variável versionada ou console, códigos de recuperação e
+reserva compartilhados, autenticador desativado ou semente
+compartilhada, conta única para a equipe, credencial partilhada
+entre projetos ou reutilizada em tudo, conta dada como pronta,
+app dado como instalado, ativo ou criado, provisionamento dado
+como completo, identidade dada como ativa em produção, token
+sem expiração, auditoria opcional ou registros apagados, agente
+criando a conta ou concedendo acesso a si e credencial de
+produção em homologação ou de teste em produção. Fechados no
+mesmo contrato fail-closed, sem sobrebloquear prosa negada,
+versão nem código (regressão nova
+`test_revisao_821_watchdog_0635_variantes_restantes`: 56
+mutações recusadas, 55 controles aceitos; ruff
+indisponível local declarado, lint no CI). Declaração de reuso
+desta revisão: mesmo contrato, documento e evidência acima,
+mestre, diário, INDEX e ROADMAP para reconciliação e registro
+de frequência; nenhum validador, script, template ou skill
+novo. Parcial nomeada preservada, etiqueta mantida; pendência
+nomeada atualizada, dono Samuel: criar os dois GitHub Apps e
+guardar as chaves conforme o registro no PR #830 (ainda não
+mesclado) e, depois, provisionamento e teste reais pelo
+responsável autorizado com evidência sanitizada. Sem custo,
+publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.
