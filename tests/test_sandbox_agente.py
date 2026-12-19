@@ -38,7 +38,7 @@ class TestSandboxAgente(unittest.TestCase):
                 return subprocess.CompletedProcess(
                     command,
                     0,
-                    stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode(),
+                    stdout=json.dumps({"Id": "sha256:" + "c" * 64, "RepoDigests": [DIGEST], "Config": {"Env": ["PATH=/usr/local/bin", "PYTHON_VERSION=3.12.0"], "Volumes": None}}).encode(),
                 )
             if command[1] == "run":
                 cidfile = Path(
@@ -1990,7 +1990,7 @@ class TestSandboxAgente(unittest.TestCase):
                 return subprocess.CompletedProcess(
                     command,
                     0,
-                    stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode(),
+                    stdout=json.dumps({"Id": "sha256:" + "c" * 64, "RepoDigests": [DIGEST], "Config": {"Env": ["PATH=/usr/local/bin", "PYTHON_VERSION=3.12.0"], "Volumes": None}}).encode(),
                 )
             if command[1] == "run":
                 cidfile = Path(

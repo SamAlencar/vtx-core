@@ -82,3 +82,17 @@ inventário priorizado que destrava VTX-078/079/080. Frequência
 declarada não prova desuso. Sem A2, custo, publicação, segredo, dado
 real ou pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio pacote.
+
+## Nota de sincronização (2026-12-19)
+
+Com autorização expressa de Samuel em 2026-12-19 para trabalhar da
+árvore baixada e enviar pela API helper, o pacote do produtor
+(HEAD `10fed0522f0bc9d0dc5525cc6bf3e3542844ee0d`, atrás 26) foi
+sincronizado em união sem reversão sobre a main
+`194ab589c62c20548c4ed48485c70a3761d5b500` (merge do PR #843,
+VTX-311, incorporado em união durante a sincronização): arquivos dos merges
+intermediários preservados, diário/INDEX/mestre só com a nota da
+VTX-076, frequência em união com 684 ids únicos e ROADMAP fora do
+diff (status inalterado). Nenhum PR foi aberto por esta sincronização — o pacote
+segue pronto para a vaga do orquestrador, parcial nomeada, com a
+pendência de coleta até 2027-01-13 inalterada.

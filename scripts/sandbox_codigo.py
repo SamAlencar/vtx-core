@@ -20,6 +20,62 @@ _IMAGE_DIGEST = re.compile(
     r"@sha256:[0-9a-f]{64}$"
 )
 _CONTAINER_ID = re.compile(r"^[0-9a-f]{64}$")
+_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+# Variáveis da configuração da imagem são herdadas pelo contêiner: as
+# flags só sobrescrevem HOME/PATH/PYTHONNOUSERSITE/PYTHONDONTWRITEBYTECODE.
+# Nome que redireciona carregamento de código, interpretador, confiança
+# ou credencial recusa a imagem, em vez de confiar no ambiente dela.
+_ENV_PROIBIDAS = frozenset({
+    "ALL_PROXY", "ANT_OPTS", "BASHOPTS", "BASH_ENV", "CARGO_HOME", "CC",
+    "CLASSPATH", "CURL_CA_BUNDLE", "CURL_HOME", "CXX", "DOCKER_CONFIG",
+    "ENV", "GCONV_PATH", "GIT_DIR", "GIT_EXEC_PATH", "GIT_SSL_CAINFO",
+    "GIT_SSH", "GIT_SSH_COMMAND", "GIT_TEMPLATE_DIR", "GIT_WORK_TREE",
+    "GLIBC_TUNABLES", "GOFLAGS", "GOPROXY", "GRADLE_OPTS", "HTTPS_PROXY",
+    "HTTP_PROXY", "IFS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
+    "KRB5_CONFIG", "KUBECONFIG", "LD", "MAVEN_OPTS", "NODE_EXTRA_CA_CERTS",
+    "DOTNET_STARTUP_HOOKS", "NPM_CONFIG_REGISTRY", "PIP_EXTRA_INDEX_URL",
+    "PIP_FIND_LINKS", "PIP_INDEX_URL", "PIP_TRUSTED_HOST",
+    "NODE_OPTIONS", "NODE_PATH", "NODE_REPL_EXTERNAL_MODULE", "OPENSSL_CONF",
+    "OPENSSL_ENGINES", "OPENSSL_MODULES", "PERL5DB", "PERL5LIB", "PERL5OPT",
+    "PERL5PERLRC", "PS4", "PYTHONBREAKPOINT", "PYTHONEXECUTABLE",
+    "PYTHONHOME", "PYTHONINSPECT", "PYTHONPATH", "PYTHONSAFEPATH",
+    "PYTHONSTARTUP", "PYTHONUSERBASE", "REQUESTS_CA_BUNDLE", "RUBYLIB",
+    "RUBYOPT", "RUSTC_WORKSPACE_WRAPPER", "RUSTC_WRAPPER", "SBT_OPTS",
+    "SHELLOPTS", "SSH_ASKPASS", "SSLKEYLOGFILE", "SSL_CERT_DIR",
+    "SSL_CERT_FILE", "SUDO_ASKPASS", "TMPDIR", "WGETRC", "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME", "ZDOTDIR", "_JAVA_OPTIONS",
+    # Continuação da revisão: execução via editor/pager/askpass, casa de
+    # toolchain, confiança desligada, índice alternativo e URL com
+    # credencial embutida são a mesma classe de redirecionamento.
+    "APP_KEY", "AWS_CA_BUNDLE", "BROWSER", "BUNDLE_GEMFILE", "BUNDLE_PATH",
+    "CARGO", "CONNECTION_STRING", "DATABASE_URL", "DOCKER_CERT_PATH",
+    "DOCKER_HOST", "DOCKER_TLS_VERIFY", "DOTNET_ROOT", "EDITOR",
+    "ENCRYPTION_KEY", "FTP_PROXY", "GEM_HOME", "GEM_PATH", "GIT_ASKPASS",
+    "GIT_COMMON_DIR", "GIT_EDITOR", "GIT_EXTERNAL_DIFF", "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_PAGER", "GIT_PROXY_COMMAND", "GIT_SEQUENCE_EDITOR",
+    "GIT_SSL_NO_VERIFY", "GNUPGHOME", "GNUPG_HOME", "GOCACHE", "GODEBUG",
+    "GOENV", "GOMODCACHE", "GOPATH", "GOROOT", "GOSUMDB", "GOTOOLCHAIN",
+    "HISTFILE", "INPUTRC", "JAVA_HOME", "JAVA_OPTS", "JDK_HOME", "JRE_HOME",
+    "LESSCLOSE", "LESSOPEN", "LOCPATH", "MAKEFLAGS", "MALLOC_TRACE",
+    "MANPAGER", "MASTER_KEY", "MFLAGS", "NODE_COMPILE_CACHE",
+    "NODE_TLS_REJECT_UNAUTHORIZED", "NODE_V8_COVERAGE",
+    "NPM_CONFIG_CACHE", "NPM_CONFIG_PREFIX", "NPM_CONFIG_USERCONFIG",
+    "PAGER", "PERLLIB", "PHP_INI_SCAN_DIR", "PHPRC", "PIP_CACHE_DIR",
+    "PIP_CONFIG_FILE", "PKG_CONFIG", "PKG_CONFIG_PATH", "PROMPT_COMMAND",
+    "PYTHONHTTPSVERIFY", "PYTHONPYCACHEPREFIX", "REDIS_URL", "RSYNC_PROXY",
+    "RUSTDOCFLAGS", "RUSTFLAGS", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN",
+    "SHELL", "SIGNING_KEY", "SOCKS_PROXY", "SSH_AUTH_SOCK",
+    "UV_DEFAULT_INDEX", "UV_EXTRA_INDEX_URL", "UV_FIND_LINKS",
+    "UV_INDEX_URL", "UV_TRUSTED_HOST", "VIRTUAL_ENV", "VISUAL",
+    "XDG_RUNTIME_DIR",
+})
+_ENV_PREFIXOS_PROIBIDOS = ("CORECLR_", "DYLD_", "GIT_CONFIG_", "LD_")
+_ENV_TRECHOS_PROIBIDOS = (
+    "ACCESS_KEY", "APIKEY", "API_KEY", "BEARER", "COOKIE", "CREDENTIAL",
+    "MNEMONIC", "PASSCODE", "PASSWORD", "PASSPHRASE", "PASSWD",
+    "PRIVATE_KEY", "SECRET", "SESSION", "SSH_KEY", "TOKEN",
+)
 _MAX_SOURCE_BYTES = 1024 * 1024
 
 
@@ -45,6 +101,41 @@ def _run(
 
 
 
+def _validar_config_imagem(env: object, volumes: object) -> None:
+    """Recusa ambiente/volume herdados da configuração da imagem.
+
+    ``Config.Volumes`` criaria volume anônimo gravável fora do único
+    mount permitido e dos limites de tmpfs. ``Config.Env`` é herdado:
+    só os nomes sobrescritos pelas flags são neutros; carregador
+    dinâmico, caminho de módulo, proxy, confiança ou nome de segredo
+    na imagem recusam, sem ecoar nome nem valor. Variável comum de
+    imagem aprovada (``PYTHON_VERSION``, ``GPG_KEY``, ``LANG``) passa.
+    """
+    if volumes is not None and volumes != {}:
+        raise SandboxError("imagem declara volume; único mount é o do runner")
+    if env is None:
+        return
+    if not isinstance(env, list):
+        raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
+    vistos: set[str] = set()
+    for entrada in env:
+        if not isinstance(entrada, str) or "=" not in entrada:
+            raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
+        nome = entrada.split("=", 1)[0]
+        if not _ENV_NAME.fullmatch(nome) or nome in vistos:
+            raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
+        vistos.add(nome)
+        maiusculo = nome.upper()
+        if (
+            maiusculo in _ENV_PROIBIDAS
+            or maiusculo.startswith(_ENV_PREFIXOS_PROIBIDOS)
+            or any(trecho in maiusculo for trecho in _ENV_TRECHOS_PROIBIDOS)
+        ):
+            raise SandboxError(
+                "imagem declara variável de ambiente proibida no sandbox"
+            )
+
+
 def validar_imagem_local(docker_bin: str, imagem_digest: str) -> str:
     """Confirma o digest no inventário local e retorna o ID imutável.
 
@@ -61,29 +152,35 @@ def validar_imagem_local(docker_bin: str, imagem_digest: str) -> str:
     digest = imagem_digest.rsplit("@", 1)[1]
     image_id = ""
     for alvo in (imagem_digest, digest):
+        # JSON integral do inspect: imagem importada localmente pode não
+        # trazer Config/Env/Volumes, e campo ausente no template faria o
+        # inspect inteiro falhar; aqui ausente vira None e tipo
+        # inesperado recusa fail-closed.
         inspected = _run(
-            [
-                docker_bin,
-                "image",
-                "inspect",
-                "--format",
-                "{{.Id}} {{json .RepoDigests}}",
-                alvo,
-            ],
+            [docker_bin, "image", "inspect", "--format", "{{json .}}", alvo],
             timeout=5,
             stdout=subprocess.PIPE,
         )
         if inspected.returncode != 0:
             continue
         try:
-            id_local, _, digests_json = (inspected.stdout or b"").decode().partition(" ")
-            digests = json.loads(digests_json or "[]")
+            dados = json.loads((inspected.stdout or b"").decode())
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise SandboxError("resposta inválida ao inspecionar digest local") from exc
+        if not isinstance(dados, dict):
+            raise SandboxError("resposta inválida ao inspecionar digest local")
+        id_local = dados.get("Id")
+        digests = dados.get("RepoDigests")
+        config = dados.get("Config")
+        if config is not None and not isinstance(config, dict):
+            raise SandboxError("resposta inválida ao inspecionar digest local")
+        env = config.get("Env") if isinstance(config, dict) else None
+        volumes = config.get("Volumes") if isinstance(config, dict) else None
         if id_local == digest or (
             isinstance(digests, list) and imagem_digest in digests
         ):
-            image_id = id_local
+            _validar_config_imagem(env, volumes)
+            image_id = id_local if isinstance(id_local, str) else ""
             break
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
         raise SandboxError("imagem digestada não está disponível localmente")
