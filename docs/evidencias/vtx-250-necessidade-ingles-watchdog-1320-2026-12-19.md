@@ -3,7 +3,10 @@
 Data: 19/12/2026 (produtor nos bastidores, watchdog das 13:20,
 America/Sao_Paulo, regra da vaga do orquestrador de Samuel das
 11:00 refinada às 11:08, 11:18 e 11:19). Pacote pronto para a
-vaga, sem PR aberto pelo produtor.
+vaga, sem PR aberto pelo produtor. Sincronizado em união
+sem reversão sobre a `main` `1df7fc50` pós-merge do #837
+(VTX-300), que entrou durante a escrita; arquivos do #837
+preservados como estão.
 
 ## Aceite conferido
 

@@ -1113,6 +1113,94 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Lote 76 (19/12/2026, watchdog 09:50): atribuicao em
+        # prosa com qualificador entre rotulo e separador,
+        # webhook generico /services/T.../B.../opaco e formato
+        # Google OAuth escapavam; valor opaco misto recusa.
+        for valor in (
+            "sen" + "ha do usuario: " + opaco + "xyz",
+            "sen" + "ha da conta: " + opaco + "xyz",
+            "to" + "ken de acesso: " + opaco + "xyz",
+            "pass" + "word for the account: " + opaco + "xyz",
+            "api " + "key do servico: " + opaco + "xyz",
+            "cha" + "ve de acesso do cliente: " + opaco + "xyz",
+            "seg" + "redo do webhook: " + opaco + "xyz",
+            "sen" + "ha temporaria: " + opaco + "xyz",
+            "to" + "ken pessoal de acesso: " + opaco + "xyz",
+            "cred" + "encial do banco: " + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a" * 28),
+            "1//" + "0" + ("a" * 30),
+            # Revisao lote 76: plural, qualificador longo/curto/
+            # com digito/hifen/apostrofo, outro separador, valor
+            # entre parenteses/colchetes ou com simbolo inicial,
+            # webhook com -_ e Google curto escapavam.
+            "sen" + "ha do usuario administrador do sistema: "
+            + opaco + "xyz",
+            "sen" + "ha x: " + opaco + "xyz",
+            "to" + "ken de acesso v2: " + opaco + "xyz",
+            "sen" + "ha do usuario-2: " + opaco + "xyz",
+            "pass" + "word for the user's account: " + opaco + "xyz",
+            "sen" + "has do usuario: " + opaco + "xyz",
+            "to" + "kens de acesso: " + opaco + "xyz",
+            "cred" + "enciais do banco: " + opaco + "xyz",
+            "seg" + "redos do webhook: " + opaco + "xyz",
+            "cha" + "ves de acesso do cliente: " + opaco + "xyz",
+            "sen" + "ha do usuario - " + opaco + "xyz",
+            "sen" + "ha do usuario -> " + opaco + "xyz",
+            "sen" + "ha do usuario \u00e9 " + opaco + "xyz",
+            "sen" + "ha do usuario (" + opaco + "xyz)",
+            "sen" + "ha do usuario: (" + opaco + "xyz)",
+            "sen" + "ha do usuario: [" + opaco + "xyz]",
+            "sen" + "ha do usuario: <" + opaco + "xyz>",
+            "sen" + "ha do usuario: !" + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/" + ("A1-_" * 6),
+            "GOC" + "SPX-" + ("a1" * 8),
+            "1//" + "0" + ("a1" * 8),
+            # Revisao watchdog 10:20: qualificador mais longo,
+            # com digito inicial ou ligado por _ . / - , ( ),
+            # separador ; | / >> ::, valor entre chaves ou com
+            # simbolo repetido, webhook com segmento extra e
+            # Google mais curto escapavam.
+            "sen" + "ha do usuario administrador do sistema "
+            "principal da empresa: " + opaco + "xyz",
+            "sen" + "ha 2 do usuario: " + opaco + "xyz",
+            "sen" + "ha do_usuario: " + opaco + "xyz",
+            "sen" + "ha do.usuario: " + opaco + "xyz",
+            "sen" + "ha (do usuario): " + opaco + "xyz",
+            "sen" + "ha, do usuario: " + opaco + "xyz",
+            "sen" + "ha-do-usuario: " + opaco + "xyz",
+            "sen" + "ha do usuario; " + opaco + "xyz",
+            "sen" + "ha do usuario | " + opaco + "xyz",
+            "sen" + "ha do usuario / " + opaco + "xyz",
+            "sen" + "ha do usuario >> " + opaco + "xyz",
+            "sen" + "ha do usuario:: " + opaco + "xyz",
+            "sen" + "ha do usuario: {" + opaco + "xyz}",
+            "sen" + "ha do usuario: !!" + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/extra/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a1" * 5),
+            "1//" + "0" + ("a1" * 5),
+            # Revisao transicao 1 PR por vez: qualificador
+            # ainda mais longo, rotulo sinonimo restante,
+            # webhook com dois segmentos extras, Google curto.
+            "sen" + "ha do usuario administrador do sistema "
+            "de producao da empresa cliente final hoje agora: "
+            + opaco + "xyz",
+            "pass" + "code do usuario: " + opaco + "xyz",
+            "cod" + "igo de acesso do usuario: " + opaco + "xyz",
+            "priv" + "ate key do servidor: " + opaco + "xyz",
+            "acc" + "ess key do servico: " + opaco + "xyz",
+            "cha" + "ve de api do servico: " + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/x/y/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a1" * 3),
+            "1//" + "0" + ("a1" * 3),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -1268,6 +1356,35 @@ class TestCatalogoCoringa(unittest.TestCase):
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",
+            # Lote 76 sem sobrebloqueio: prosa de credencial sem
+            # valor opaco misto e webhook de documentacao passam.
+            "token de acesso: documentado",
+            "senha do usuario: deve ser trocada",
+            "rotacao de token: a cada 90 dias",
+            "https://example.invalid/docs/webhooks/guia",
+            # Revisao lote 76 sem sobrebloqueio.
+            "senhas do usuario: politica definida",
+            "senha do usuario administrador: deve ser trocada",
+            "token de acesso v2: documentado",
+            "contagem de tokens de acesso: 12 ativos",
+            "senha do usuario: alterada em 2026",
+            "tokens e utilitarios do stack (VTX-023)",
+            "token dedicado (VTX-305) pendente de criacao",
+            # Revisao watchdog 10:20 sem sobrebloqueio.
+            "senha do usuario administrador do sistema: "
+            "deve ser trocada",
+            "token de acesso; documentado",
+            "senha do usuario | politica definida",
+            "senha do usuario: {pendente}",
+            "contagem de senhas do usuario: 12 ativas",
+            # Revisao transicao 1 PR por vez sem sobrebloqueio.
+            "pass" + "code do usuario: deve ser trocado",
+            "cod" + "igo de acesso do usuario: documentado",
+            "priv" + "ate key do servidor: nao versionar",
+            "acc" + "ess key do servico: pendente de criacao",
+            "cha" + "ve de api do servico: documentada",
+            "sen" + "ha do usuario administrador do sistema "
+            "de producao: deve ser trocada",
             {
                 "config": {
                     "pin": "1.2.3",

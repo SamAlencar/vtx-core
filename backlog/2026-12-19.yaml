@@ -1459,6 +1459,116 @@ tarefas:
       guardar as chaves como segredos; depois provisionamento e
       teste real com evidência sanitizada. Sem conta, credencial,
       permissão, custo ou trava administrativa ativados.
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada (não concluída), lote 76 do produtor
+      watchdog das 09:50 de 2026-12-19 sobre a main 5c726095
+      (merge do #833 VTX-030/VTX-302); fila reconfirmada pela
+      API antes de produzir: 3 PRs abertos (#836 VTX-203, #830
+      VTX-292/VTX-227, #821 VTX-292), abaixo do teto WIP de 4
+      de Samuel (14:49), área disjunta de
+      VTX-203/292/227/030/302/285/162/062 e da frente produtora
+      do ChatGPT. Nenhuma das 36 pendentes do ROADMAP fecha
+      integral agora sem decisão/evidência de Samuel, coleta
+      VTX-076, validação comercial ou concepção aprovada;
+      contagem reverificada na main atual (135 completos, 10
+      pendentes, 0 sem registro, 75 recursos) e passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu
+      atribuição em prosa com qualificador entre rótulo e
+      separador, webhook genérico /services/T.../B.../opaco e
+      formatos Google OAuth escapando do validador do
+      catálogo. Correção fail-closed no mesmo validador, sem
+      sobrebloquear prosa sem valor, contagem nem webhook de
+      documentação; regressão 13 recusadas/4 controles novos,
+      suíte do arquivo 33/33 local, validar_catalogo ok,
+      py_compile ok, ruff indisponível local declarado,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-76-atribuicao-prosa-2026-12-19.md,
+      INDEX/mestre só nota VTX-300/frequência em união, ROADMAP
+      fora do diff (status inalterado). Parcial nomeada
+      preservada; pendência inalterada: 10 bloqueados intactos
+      (6 exclusões da matriz do lote 36, dono Samuel revogar,
+      A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/
+      VTX-285). Sem A2 executada, custo, publicação, segredo,
+      dado real/pessoal ou mudança administrativa; só
+      sintético. Produtor não mescla nem revisa o próprio PR;
+      branch congelada após abrir. Revisor sincroniza em união
+      sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e
+      dá veredito.
+      Revisão corretora independente (watchdog 09:50, PR #837, HEAD
+      despachada `8c52ded4` atrás 0 da main `5c726095`, etiqueta
+      `precisa do Samuel`, 0 comentários): sondagem limitada de
+      variantes do mesmo mecanismo só com sintético reproduziu escapes
+      — rótulo no plural, qualificador longo (mais de três palavras),
+      curto, com dígito, hífen ou apóstrofo, separador
+      traço/seta/`é`/`is` ou valor entre parênteses/colchetes/ângulos
+      ou com símbolo inicial, webhook genérico com `-`/`_` no opaco e
+      formato Google OAuth mais curto — fechados fail-closed no mesmo
+      validador, sem sobrebloquear prosa sem valor, contagem,
+      referência a tarefa (`token dedicado (VTX-305)`, `tokens e
+      utilitários do stack (VTX-023)`) nem webhook de documentação
+      (regressão nova 21 recusadas/7 controles, suíte do arquivo 33/33
+      local no archive da HEAD, `validar_catalogo.py` 135/10/0,
+      `validar_backlog.py`/`validar_index.py` ok, `py_compile` ok, ruff
+      indisponível local declarado, lint no CI). Declaração de reuso do
+      revisor: reaproveitados e úteis `scripts/validar_catalogo.py`,
+      `tests/test_catalogo_coringa.py`, esta evidência,
+      `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+      `backlog/2026-12-19.yaml` e
+      `registro/frequencia-acesso/2026-12.jsonl`; lacuna só ruff local.
+      ROADMAP fora do diff/paridade no gate qualidade. VTX-300 segue
+      parcial nomeada/em andamento, 10 bloqueados intactos (6 exclusões
+      A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético.
+      Revisão corretora independente (watchdog 10:20, PR #837, HEAD despachada
+      `ce44fea6` atrás 0 da main `5c726095`, etiqueta `precisa do Samuel`, 0
+      comentários/reviews, CI 20 verdes + `unittest` em execução, sem
+      vermelho; revisor anterior encerrado por timeout após avançar a HEAD,
+      sem veredito/merge, reconciliado sem duplicar): sondagem limitada de
+      variantes do mesmo mecanismo só com sintético reproduziu escapes —
+      qualificador ainda mais longo (mais de seis palavras), começando com
+      dígito ou ligado por `_`, `.`, `/`, `-`, vírgula ou parênteses,
+      separador `;`, `|`, `/`, `>>` ou `::`, valor entre chaves ou com símbolo
+      inicial repetido, webhook genérico com segmento intermediário extra e
+      formato Google OAuth ainda mais curto — fechados fail-closed no mesmo
+      validador, sem sobrebloquear prosa sem valor, contagem, referência a
+      tarefa nem webhook de documentação (regressão nova 17 recusadas/5
+      controles, suíte do arquivo 33/33 local no archive da HEAD despachada,
+      `validar_catalogo.py` 135/10/0, `validar_backlog.py`/`validar_index.py`
+      ok, `py_compile` ok, ruff indisponível local declarado, lint no CI).
+      Declaração de reuso do revisor: reaproveitados e úteis
+      `scripts/validar_catalogo.py`, `tests/test_catalogo_coringa.py`, esta
+      evidência, `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+      `backlog/2026-12-19.yaml` e `registro/frequencia-acesso/2026-12.jsonl`;
+      lacuna só ruff local. ROADMAP fora do diff/paridade no gate qualidade.
+      VTX-300 segue parcial nomeada/em andamento, 10 bloqueados intactos (6
+      exclusões A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança administrativa;
+      só sintético.
+      Revisão corretora independente transição 1 PR por vez
+      (2026-12-19, ordem de Samuel das 11:00): sincronização em
+      união sem reversão só após os merges confirmados do #821
+      VTX-292 e do #836 VTX-203, sobre a main 1d27274a (mestre só
+      nota VTX-300, diário uma entrada em andamento,
+      INDEX/frequência em união, arquivos dos merges preservados,
+      ROADMAP fora do diff); sondagem limitada só com sintético
+      reproduziu qualificador ainda mais longo, rótulo sinônimo
+      restante (passcode, codigo de acesso, private key, access key,
+      chave de api), webhook com dois segmentos extras e Google
+      OAuth ainda mais curto, fechados fail-closed no mesmo
+      validador sem sobrebloquear prosa sem
+      valor/contagem/referência a tarefa (regressão nova 9
+      recusadas/6 controles, suíte do arquivo 33/33 local,
+      validar_catalogo 135/10/0, validadores ok, ruff indisponível
+      local declarado); evidência com declaração de reuso do revisor
+      e frequência do revisor em união. Parcial nomeada/etiqueta
+      preservadas, 10 bloqueados intactos.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -1499,4 +1609,6 @@ tarefas:
       de metadados. Produtor não revisa nem mescla o próprio
       pacote; orquestrador abre pela vaga sincronizando em união
       se a main avançar, com CI integral e veredito na HEAD
-      final exata.
+      final exata. Sincronizado em união sem reversão sobre a
+      main 1df7fc50 pós-merge do #837, frequência em união de
+      670 ids únicos.
