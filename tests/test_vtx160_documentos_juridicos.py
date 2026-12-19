@@ -139,10 +139,10 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
                     antes = limpa[max(0, achado.start() - 48):achado.start()]
+                    depois = limpa[achado.end():achado.end() + 90]
                     # Só negação direta ou marcador prospectivo ligado à
                     # mesma ação suprime o achado; pendência alheia separada
-                    # por vírgula (ex.: "DPO pendente, termos publicados")
-                    # nunca pode esconder uma afirmação positiva.
+                    # por vírgula nunca esconde afirmação positiva.
                     negacao_direta = re.search(
                         r"\b(?:nao|nunca|sem)\s+"
                         r"(?:(?:esta|estao|foi|foram|e|sera|serao|"
@@ -150,13 +150,22 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         antes,
                     )
                     pendencia_da_acao = re.search(
-                        r"\b(?:devera|deverao|deve|devem|precisa|precisam|"
-                        r"necessita|necessitam|aguardando|aguarda|aguardam|"
-                        r"pendente|pendentes|a confirmar|antes de|depende|"
-                        r"dependem|sera|serao|ira|irao)\b[^,;|]{0,48}$",
+                        r"\b(?:nenhum|nenhuma|devera|deverao|deve|devem|"
+                        r"precisa|precisam|necessita|necessitam|aguardando|"
+                        r"aguarda|aguardam|pendente|pendentes|a confirmar|"
+                        r"antes de|depende|dependem|sera|serao|ira|irao|"
+                        r"presumir|presuma|presumam)\b[^,;|]{0,48}$",
                         antes,
                     )
-                    if negacao_direta or pendencia_da_acao:
+                    negacao_pos_vigencia = (
+                        "em vigor" in dentro
+                        and re.search(
+                            r"\bnao\s+(?:sao|esta|estao|foi|foram|e|sera|serao|"
+                            r"autorizad[oa]s?|permitid[oa]s?)\b",
+                            depois,
+                        )
+                    )
+                    if negacao_direta or pendencia_da_acao or negacao_pos_vigencia:
                         continue
                     achadas.append(clausula.strip())
                     break
