@@ -264,8 +264,26 @@ página.
   (protocol-relative, `mailto:`, `tel:`, formulário, iframe, script,
   meta refresh, meta de robô específico ou fora do conjunto do modelo
   em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline,
-  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo
-  e caractere zero-width partindo promessa ou dado pessoal),
+  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo,
+  caractere zero-width, homóglifo cirílico/grego/armênio e `ø`/`ł`/`đ`,
+  leet inclusive com símbolo (`€`, `@`, `$`, `!`), letra espaçada,
+  palavra partida por espaço ou separador (`-`, `.`, `_`, `/`, `*`, `+`,
+  `~`, `:`, `|`, `\\`, travessão, marcador) partindo promessa, sinônimo
+  ou inglês de superlativo (referência do setor, nota 10, sem
+  concorrência, `world-class`, `five-star`, `best-selling`, `no. 1`),
+  e-mail ofuscado `[at]`/`[dot]`/`{at}`/`{dot}` ou `at`/`dot` por
+  extenso, telefone com pontos, barras, DDD colado ou `0800`, CEP
+  pontuado, RG e CREA/CAU com letra antes do número, IP inclusive
+  espaçado e IPv6, domínio espaçado ou com `[dot]`/`dot` em TLD
+  restante (`.tech`, `.blog`, `.store`, `.pro`, `.design`), handle
+  curto ou com `_` fora do exemplo, separador `=`/`;`/`,` partindo
+  promessa, sinônimo restante (líderes, menor preço, topo do ranking,
+  risco zero, preço por extenso, estrelas) e inglês restante
+  (`industry leader`, `top choice`, `best-in-class`), registro de
+  conselho rotulado (OAB/CRM e afins), contato rotulado curto
+  (WhatsApp/`4003`), IP hexadecimal e domínio espaçado em TLD
+  setorial (`.advocacia`, `.arquitetura`), escape CSS de
+  `url()`/`@import` e animação SMIL trocando destino),
   dado pessoal ou registro profissional em qualquer formatação,
   promessa ou superlativo visível e avaliação, preço, credencial,
   vínculo ou chave fora do conjunto do JSON-LD (inclusive com chave

@@ -65,3 +65,42 @@ varredura por cláusula normalizada dos contratos de portão recentes
 Lacuna: nenhum contrato recusava cláusula contraditória ao lado da
 presença das intenções — fechada neste pacote. Skills/base/scripts/
 templates consultados registrados na frequência do produtor.
+
+## Revisão corretora independente (PR #820, watchdog 02:20)
+
+HEAD do produtor `1caaf01b437af36cc667c0e6b21f9f4da2673f81` reconfirmada
+pela API com etiqueta `precisa do Samuel` e 0 comentários; CI com
+`lint-python` vermelho — log do job: 16 erros RUF001 (homóglifo literal
+na tabela e numa mutação). Correção: homóglifos como escape Unicode.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético:
+30/33 escapavam da HEAD do produtor — negação distante ou de outro
+segmento liberando a cláusula ("sem dúvida, silêncio aprova", "proibido
+ontem, hoje silêncio aprova", "não é vedado presumir aprovação"),
+sinônimos (quem cala consente, consentimento, aval, falta de objeção,
+produtor integrando a própria alteração, prompt bem/longo e detalhado,
+A2 dispensando aprovação ou sem aval, insistir/relembrar o adiado,
+direto na branch principal ou para main, merge automático, auto-merge
+está liberado, libere o auto-merge, concluído sem prova, pronto sem
+evidência, inglês restante) e invisível (zero-width, hífen suave,
+letra pontuada). Fechado no mesmo contrato fail-closed: negação só
+conta no mesmo segmento (vírgula/" e "/" mas ") e perto do trecho,
+"não é proibido/vedado" tratado como permissão, padrões por sinônimo e
+remoção de invisível na normalização; regressão nova
+`test_revisao_820_variantes_restantes` (29 mutações recusadas, 8
+controles negados aceitos), sem sobrebloquear a prosa negada legítima
+das 7 superfícies. A seção do documento foi reescrita na forma negada,
+para a enumeração do proibido não se autoacusar. Sincronização em
+união sobre a main pós-merge do #817 (diário, mestre só nota VTX-309,
+INDEX e frequência em união; arquivos da VTX-158 preservados), sem
+reversão. Suíte do arquivo 9/9 local em árvore simulada (teste de
+GERIDOS/inventário fora da simulação), `py_compile`/YAML/JSONL ok;
+ruff indisponível local declarado, lint no CI. Parcial nomeada e
+etiqueta preservadas; pendência de Samuel inalterada: prova real no
+editor com pedido curto (VTX-279/VTX-062).
+
+Declaração de reuso da revisão: reaproveitados o contrato e as
+superfícies deste PR, o documento do fluxo e o formato de varredura por
+cláusula dos portões recentes; lacuna de negação distante/sinônimo
+fechada neste pacote. Skills/base/scripts/templates consultados
+registrados na frequência do revisor.

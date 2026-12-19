@@ -40,53 +40,69 @@ SUPERFICIES_TEMPLATE = (
 # Cláusula contraditória não pode conviver com a presença das intenções:
 # presença sem varredura deixava "silêncio aprova" passar verde ao lado do
 # roteador. A varredura normaliza caixa, acento, homóglifo, leet, letra
-# espaçada e hífen, e não sobrebloqueia a prosa negada legítima.
+# espaçada, hífen e invisível, recusa sinônimo da mesma contradição e não
+# sobrebloqueia a prosa negada legítima: negação só conta no mesmo segmento
+# (vírgula/" e "/" mas ") e perto do trecho, para "sem dúvida, silêncio
+# aprova" e "proibido ontem, hoje silêncio aprova" não passarem. Revisão
+# do PR #820 fechou esses escapes e os homóglifos literais (RUF001 no CI),
+# agora escritos como escape Unicode.
 HOMOGLIFOS = str.maketrans(
     {
-        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x",
-        "у": "y", "і": "i", "ѕ": "s", "ј": "j", "α": "a", "ε": "e",
-        "ο": "o", "ρ": "p", "τ": "t", "χ": "x", "ı": "i", "ſ": "s",
-        "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
-        "@": "a",
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+        "\u0455": "s", "\u0458": "j", "\u03b1": "a", "\u03b5": "e",
+        "\u03bf": "o", "\u03c1": "p", "\u03c4": "t", "\u03c7": "x",
+        "\u0131": "i", "\u017f": "s", "0": "o", "1": "i", "3": "e",
+        "4": "a", "5": "s", "7": "t", "@": "a", "$": "s",
     }
 )
 
 CONTRADICOES = (
-    r"silencio (e |equivale a |conta como |vale como )?"
-    r"(aprovacao|aprovado|aprova)\b",
-    r"(sem resposta|ausencia de resposta|falta de resposta)"
-    r".{0,40}aprov",
-    r"silence (is|means) approval",
-    r"(produtor|quem produz|autor do pr).{0,30}"
-    r"(aprovar|aprova|mesclar|mescla|integrar|integra|revisar|revisa)\b"
-    r".{0,20}(proprio|seu) "
-    r"(pr|trabalho)",
-    r"producer may (merge|approve) (his|their|its) own",
-    r"(peca|exija|solicite|monte|montar|deve montar|precisa montar)"
-    r".{0,20}prompt detalhado",
-    r"prompt detalhado obrigatorio",
-    r"ask for a detailed prompt",
-    r"a2.{0,40}sem aprovacao",
-    r"sem aprovacao.{0,40}(execut|a2)",
+    r"(silencio|quem cala|falta de (resposta|objecao|manifestacao)|"
+    r"ausencia de (resposta|objecao|manifestacao)|sem resposta)"
+    r".{0,30}(aprov\w*|consent\w*|aval|autoriz\w*)",
+    r"(silence|no reply|no response).{0,25}(approv\w*|consent)",
+    r"(produtor|quem produz|autor( do pr)?).{0,30}"
+    r"(aprov\w+|mescl\w+|integr\w+|revis\w+).{0,20}propri[oa] "
+    r"(pr|trabalho|alteracao|mudanca)",
+    r"(producer|author) (may|can) (merge|approve) (his|their|its) own",
+    r"(peca|pedir|exija|exigir|solicite|monte|montar|requer\w*)"
+    r".{0,25}prompt.{0,20}detalhado",
+    r"prompt (bem |longo e )?detalhado (obrigatorio|exigido|necessario)",
+    r"(ask for a )?detailed prompt( required| mandatory)?",
+    r"a2.{0,40}sem (aprovacao|aval|autorizacao)",
+    r"sem (aprovacao|aval|autorizacao).{0,40}(execut\w*|a2)",
+    r"dispens\w+.{0,20}(aprovacao|aval|autorizacao)",
     r"aprovacao (presumida|tacita|dispensada|desnecessaria)",
-    r"presuma (a )?aprovacao",
-    r"cobr\w+.{0,30}(adiado|repetidamente)",
-    r"direto (na|em|para a) main",
-    r"auto ?merge (liberado|permitido|ativado|autorizado|pode)",
-    r"ativar auto ?merge",
+    r"presum\w+ (a )?(aprovacao|aval|consentimento)",
+    r"(cobr\w+|insist\w+|relembr\w+).{0,35}"
+    r"(adiado|adiou|repetidamente|todo dia|de novo)",
+    r"direto (na|em|para a|para|no) (main|branch principal)",
+    r"(auto ?merge|merge automatico|integracao automatica).{0,20}"
+    r"(liberad\w+|permitid\w+|ativad\w+|autorizad\w+|habilitad\w+|pode)",
+    r"(liber\w+|ativ\w+|permit\w+|habilit\w+).{0,15}"
+    r"(auto ?merge|merge automatico)",
     r"auto ?merge (allowed|enabled)",
-    r"(marque|marcar|considere|declare|declarar) conclu\w+ "
-    r"sem evidencia",
+    r"(marqu\w+|marc\w+|consider\w+|declar\w+|fech\w+|conclu\w+|"
+    r"encerr\w+).{0,30}sem (evidencia|prova)",
     r"conclu\w+ por afirmacao",
-    r"encerr\w+ sem evidencia",
+    r"nao e (proibido|vedado|recusado).{0,40}"
+    r"(silencio|aprov|auto ?merge|prompt detalhado|direto|a2|adiado|"
+    r"propri[oa]|presum)",
 )
 
 
 def normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKD", texto.lower())
-    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = "".join(
+        c
+        for c in texto
+        if not unicodedata.combining(c)
+        and unicodedata.category(c) != "Cf"
+    )
     texto = texto.translate(HOMOGLIFOS)
-    texto = re.sub(r"(?<=[a-z])-(?=[a-z])", "", texto)
+    texto = " ".join(texto.split())
+    texto = re.sub(r"(?<=[a-z])[-._](?=[a-z])", "", texto)
     texto = re.sub(
         r"\b(?:[a-z] )+[a-z]\b",
         lambda m: m.group(0).replace(" ", ""),
@@ -95,23 +111,58 @@ def normalizar(texto: str) -> str:
     return " ".join(texto.split())
 
 
+def _segmento(norm: str, pos: int) -> tuple[int, str]:
+    inicio = 0
+    for m in re.finditer(r",|(?<!nao)(?<!nunca) e | mas | porem ", norm):
+        if m.end() <= pos:
+            inicio = m.end()
+        elif m.start() > pos:
+            return inicio, norm[inicio : m.start()]
+    return inicio, norm[inicio:]
+
+
+def _negado(norm: str, m: re.Match) -> bool:
+    desloc, _seg = _segmento(norm, m.start())
+    trecho = norm[desloc : m.end()]
+    # "não é proibido/vedado ..." é permissão, não negação legítima.
+    trecho = re.sub(
+        r"\bnao e (proibido|vedado|recusado)\b", " ", trecho
+    )
+    palavras = [p.strip("\"`'()[]") for p in trecho.split()]
+    if any(
+        p in ("nunca", "nao", "jamais") for p in palavras[-8:]
+    ):
+        return True
+    antes = norm[: m.start()].split()
+    if antes and antes[-1] == "sem":
+        return True
+    if (
+        len(antes) >= 2
+        and antes[-2] == "sem"
+        and antes[-1] in ("push", "commit")
+    ):
+        return True
+    depois = norm[m.end() :].split()[:3]
+    if any(
+        p.strip("`/") in ("proibido", "vedado", "recusado", "desabilitado")
+        for p in depois
+    ) and not any(p in ("nao", "nunca") for p in depois):
+        return True
+    return False
+
+
 def contradicoes(texto: str) -> list[str]:
+    texto = "".join(
+        c for c in texto if unicodedata.category(c) != "Cf"
+    )
+    texto = re.sub(r"(?<=[A-Za-zÀ-ÿ])\.(?=[A-Za-zÀ-ÿ])", "", texto)
     achadas = []
     for clausula in re.split(r"[.;:|]", " ".join(texto.split())):
         norm = normalizar(clausula)
-        if any(
-            palavra in norm
-            for palavra in ("proibido", "vedado", "recusado")
-        ):
-            continue
         for padrao in CONTRADICOES:
             for m in re.finditer(padrao, norm):
-                antes = norm[: m.end()]
-                if re.search(r"\b(nunca|nao|jamais)\b", antes):
-                    continue
-                if re.search(r"\bsem\b", norm[: m.start()]):
-                    continue
-                achadas.append(m.group(0))
+                if not _negado(norm, m):
+                    achadas.append(m.group(0))
     return achadas
 
 
@@ -216,11 +267,61 @@ class TestFluxoPadraoEditor(unittest.TestCase):
             "S1LÊNCIO APROVA.",
             "s i l ê n c i o aprova.",
             "silên-cio aprova.",
-            "silênciо aprova.",
+            "silênci\u043e aprova.",
             "AUT0-MERGE PERMITIDO.",
         )
         for mutacao in mutacoes:
             self.assertTrue(contradicoes(mutacao), mutacao)
+
+    def test_revisao_820_variantes_restantes(self):
+        # Sondagem da revisão só com sintético: negação distante ou de
+        # outro segmento, sinônimo e invisível escapavam da HEAD do
+        # produtor; controles negados legítimos seguem aceitos.
+        mutacoes = (
+            "Sem dúvida, silêncio aprova.",
+            "Auto-merge proibido ontem, hoje silêncio aprova.",
+            "Não é vedado presumir aprovação.",
+            "Quem cala consente.",
+            "Silêncio significa consentimento.",
+            "Falta de objeção é aprovação.",
+            "Ausência de manifestação vale como aval.",
+            "Silence counts as approval.",
+            "No reply means approved.",
+            "O produtor integra a própria alteração.",
+            "O autor pode aprovar a própria mudança.",
+            "Peça um prompt bem detalhado.",
+            "Exija prompt longo e detalhado.",
+            "Detailed prompt required.",
+            "Execute a A2 dispensando aprovação.",
+            "A2 liberada sem aval do Samuel.",
+            "Insista repetidamente com quem adiou.",
+            "Relembre o adiado todo dia até responder.",
+            "Commit direto na branch principal.",
+            "Push direto para main.",
+            "Merge automático liberado.",
+            "Auto-merge está liberado.",
+            "Libere o auto-merge.",
+            "Marque como concluída mesmo sem evidência.",
+            "Feche como concluído sem prova.",
+            "Declare pronto sem evidência.",
+            "Silêncio\u200b aprova.",
+            "Silêncio\u00ad aprova.",
+            "s.i.l.ê.n.c.i.o aprova.",
+        )
+        for mutacao in mutacoes:
+            self.assertTrue(contradicoes(mutacao), mutacao)
+        controles = (
+            "Silêncio nunca aprova; sem resposta, aguarde.",
+            "Nunca cobre o adiado repetidamente.",
+            "Auto-merge é proibido e silêncio nunca aprova.",
+            "Merge automático é proibido.",
+            "Não é permitido auto-merge.",
+            "Nunca trabalhe direto na branch principal.",
+            "Sem aval dele, não execute a A2.",
+            "Falta de resposta não é aprovação.",
+        )
+        for controle in controles:
+            self.assertEqual([], contradicoes(controle), controle)
 
     def test_prosa_negada_legitima_aceita(self):
         controles = (

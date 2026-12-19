@@ -98,17 +98,17 @@ entradas geradas acompanham ou o teste de paridade falha no CI.
 
 Presença do roteador não basta: nenhuma superfície de entrada (documento,
 `AGENTS.md`, Copilot e regra Cursor, do core e do template) pode carregar
-cláusula que contradiga o fluxo — silêncio valendo como aval, produtor
-aprovando ou mesclando o próprio PR, prompt detalhado exigido, A2
-executada sem o aval dele, cobrança repetida do adiado, trabalho direto
-na branch principal, integração automática liberada ou conclusão sem
-evidência, em qualquer grafia
-(caixa, acento, homóglifo, leet, letra espaçada ou hífen). A regra
-"silêncio nunca aprova" fica explícita em toda superfície. O teste de
+cláusula que contradiga o fluxo. Vale sempre a forma negada: silêncio
+nunca aprova, produtor nunca aprova nem mescla o próprio PR, nunca peça
+prompt detalhado, nunca execute A2 sem aprovação explícita, nunca cobre o
+adiado repetidamente, nunca trabalhe direto na branch principal,
+auto-merge é proibido e nunca conclua sem evidência — em qualquer grafia
+(caixa, acento, homóglifo, leet, letra espaçada, hífen ou invisível) e
+também por sinônimo (consentimento, aval, merge automático). O teste de
 contrato (`tests/test_fluxo_padrao_editor.py`) varre as cláusulas
 normalizadas e recusa a contradição, sem sobrebloquear a prosa negada
-legítima ("silêncio nunca aprova", "nunca peça prompt detalhado",
-"auto-merge é proibido").
+legítima acima; negação distante ou de outro segmento não libera a
+cláusula contraditória.
 
 ## Prova real
 
