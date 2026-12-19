@@ -60,7 +60,28 @@ arquivo fora do conjunto exato dos cinco documentos, definição de papel
 administrativo em `agents/`, entrada no roteamento automático e texto
 que declare ativação, execução externa, conformidade, contato ou
 documento, preço ou alíquota, ou credencial atribuída — inclusive em
-grafia com acento, caractere invisível ou largura cheia. A ativação
+grafia com acento, caractere invisível ou largura cheia, dígito como
+letra, letra espaçada, hífen entre palavras ou homóglifo, e inclusive
+ativação por estado ou atendimento, execução já feita, conformidade
+por sinônimo, CEP/RG/handle e preço por mês, honorários, parcela ou
+por extenso, inclusive atendimento já feito, execução por terceiro e
+credencial por login ou usuário, inclusive pleno funcionamento,
+execução já feita, conformidade dita total e preço ao mês, inclusive
+operação de setor ou equipe já declarada, execução já encaminhada ou
+emitida, encarregado dito em exercício, handle de rede profissional,
+preço mensal por extenso e credencial com valor sem separador
+clássico, inclusive atendimento de equipe, operação comercial dita
+iniciada,
+execução já contratada ou paga, conformidade dita no plural ou
+adequação concluída, handle sem arroba, preço, parcela ou
+investimento por extenso em mil, credencial com valor só em
+letras, trabalho e atendimento ditos já em curso, execução
+dita já feita, responsável pela privacidade dito nomeado,
+percentual por extenso e credencial, segredo ou chave
+privada com valor só em letras, valendo ou rodando
+ditos dos papéis, operação dita já em curso, execução dita já feita
+ou sem aprovação, conformidade dita garantida em inglês e
+preço mensal em inglês. A ativação
 legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 
