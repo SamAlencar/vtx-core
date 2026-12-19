@@ -27,7 +27,7 @@ EVIDENCIA = (
     ROOT
     / "docs/evidencias/vtx-300-lote-66-endurecimento-validador-2026-12-17.md"
 )
-HOJE = date(2026, 12, 17)
+HOJE = date(2026, 12, 18)
 BLOQUEADOS = (
     "knowledge/engenharia/bim/versionamento-ifc.md",
     "knowledge/engenharia/ia/funcoes-de-dominio.md",
@@ -94,7 +94,7 @@ class TestVtx300Lote66(unittest.TestCase):
         )
 
     def test_revisado_em_futuro_ou_nao_canonico_recusado(self):
-        for valor in ("2026-12-18", "2999-01-01"):
+        for valor in ("2026-12-19", "2999-01-01"):
             erros = validar([registro(revisado_em=valor)])
             self.assertTrue(
                 any("revisado_em no futuro" in erro for erro in erros), valor
@@ -198,7 +198,7 @@ class TestVtx300Lote66(unittest.TestCase):
         pendentes = [x for x in documentos if x.get("curadoria") == "pendente"]
         completos = [x for x in documentos if x.get("curadoria") != "pendente"]
         self.assertEqual(
-            (len(documentos), len(completos), len(pendentes)), (144, 134, 10)
+            (len(documentos), len(completos), len(pendentes)), (145, 135, 10)
         )
         self.assertEqual(
             {x["caminho"] for x in pendentes}, set(BLOQUEADOS)

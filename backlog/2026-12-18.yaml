@@ -3481,6 +3481,24 @@ tarefas:
       sobre a main atual e aguarda CI integral na HEAD final
       exata para veredito e merge; VTX-252 segue parcial
       nomeada pelo escopo de clientes.
+  - id: VTX-309
+    titulo: "Fluxo padrão no editor — pedido curto, aviso de aprovação e entrada nos projetos"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), decisão e despacho de Samuel em
+      2026-12-18: roteador de intenção, aviso de aprovação, protocolos de
+      sessão e encerramento em knowledge/processos/fluxo-padrao-editor.md,
+      entrada do core e espelhos Cursor/Copilot, template de projeto com
+      regra GERIDOS/inventário, entrada própria no vtx-acompanhamento em
+      PR daquele repositório e paridade em
+      tests/test_fluxo_padrao_editor.py. Evidência e declaração de reuso
+      em docs/evidencias/vtx-309-fluxo-padrao-editor-2026-12-18.md.
+      Pendente com dono Samuel: prova real no editor com pedido curto
+      (VTX-279/VTX-062). Sem custo, MCP, credencial ou publicação novos.
+      Produtor não mescla nem revisa o próprio PR; branch congelada após
+      abrir.
   - id: VTX-076
     titulo: Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts
     area: Automação

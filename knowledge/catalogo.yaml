@@ -2597,3 +2597,22 @@ documentos:
       - scripts/validar_decisoes_canal.py
       - tests/test_canal_decisoes.py
       - docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md
+
+  - caminho: knowledge/processos/fluxo-padrao-editor.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-18"
+    revisar_em_dias: 30
+    evidencia: "VTX-309 parcial nomeada em 2026-12-18 por decisão de Samuel: roteador de intenção, aviso de aprovação, protocolos de sessão e encerramento na entrada do core, espelhos Cursor/Copilot, template de projeto com regra GERIDOS e entrada no vtx-acompanhamento; testes tests/test_fluxo_padrao_editor.py e evidência docs/evidencias/vtx-309-fluxo-padrao-editor-2026-12-18.md. Experimental até a prova real de Samuel no editor com pedido curto (VTX-279/VTX-062)."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Fluxo padrão de Samuel direto com agente no editor: pedido curto roteado por intenção, aprovação por aviso com pedido estruturado registrado, sessão e encerramento com registro completo sozinho."
+      quando: "Ao abrir sessão com Samuel no editor, ao preparar aviso de aprovação, ou ao criar/atualizar a entrada de um repositório de projeto."
+      nao_carregar_por_padrao: "Não carregar inteiro em tarefa comum de agente sem Samuel na sessão; a entrada resume e aponta."
+    referencias:
+      - knowledge/processos/canal-decisoes.md
+      - knowledge/processos/cartao-de-partida.md
+      - tests/test_fluxo_padrao_editor.py
+      - docs/evidencias/vtx-309-fluxo-padrao-editor-2026-12-18.md

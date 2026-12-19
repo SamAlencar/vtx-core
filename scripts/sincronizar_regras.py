@@ -64,6 +64,10 @@ GERIDOS = (
         "docs/instrucoes-de-uso.md",
     ),
     (
+        "templates/projeto/.cursor/rules/fluxo-padrao-editor.mdc",
+        ".cursor/rules/fluxo-padrao-editor.mdc",
+    ),
+    (
         "templates/projeto/.cursor/rules/assuntos/testes-api.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
     ),

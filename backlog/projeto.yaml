@@ -4461,3 +4461,35 @@ tarefas:
     rotação real, provisionamento, deploy ou revogação nesta parcial.
     Sem token, segredo, dado pessoal, publicação, custo ou mudança
     administrativa.
+- id: VTX-309
+  titulo: Fluxo padrão no editor — pedido curto, aviso de aprovação e entrada nos projetos
+  fase: F9
+  area: Integração VS Code
+  prioridade: 42
+  status: em andamento
+  tamanho: G
+  entregavel: knowledge/processos/fluxo-padrao-editor.md + entrada no vtx-acompanhamento
+  depende_de:
+  - VTX-279
+  - VTX-062
+  notas: >-
+    Origem: decisão de Samuel em 2026-12-18 — fluxo padrão é ele direto com
+    agente no Cursor/VS Code com pedido curto, sem prompt detalhado nem
+    intermediário, e sendo avisado da necessidade de aprovação com tudo
+    preparado e pedido registrado; despacho autorizado por ele no mesmo
+    dia. Parcial nomeada: roteador de intenção, aviso de aprovação
+    (A2-2026-012; até a plataforma estar pronta, aviso no chat com a fila
+    inteira quando ele pedir, sem cobrar adiado), protocolos de sessão e
+    encerramento na entrada do core e espelhos Cursor/Copilot, template de
+    projeto com regra GERIDOS, entrada própria no vtx-acompanhamento e
+    paridade testada. Pendente com dono Samuel: prova real no editor com
+    pedido curto (VTX-279/VTX-062), critério de fechamento. Aceite:
+    pedido curto classifica intenção e descobre papel, documentos e
+    ressalvas sem Samuel citar arquivo ou regra; toda aprovação vira
+    pedido estruturado registrado e aviso com contexto, opções e
+    recomendação, e os agentes retomam citando o registro; encerramento
+    registra sozinho decisão/backlog, evidência, testes/CI, PR para
+    revisão independente, frequência de acesso e declaração de reuso;
+    projeto do template nasce com entrada e paridade falha no CI se
+    divergir; prova real registrada fecha a tarefa. Sem custo, MCP,
+    credencial ou publicação novos.

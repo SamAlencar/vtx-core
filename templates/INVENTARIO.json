@@ -10,6 +10,7 @@
         ".cursor/rules/assuntos/testes-api.mdc",
         ".cursor/rules/economia-de-contexto.mdc",
         ".cursor/rules/eficiencia-de-tokens.mdc",
+        ".cursor/rules/fluxo-padrao-editor.mdc",
         ".cursor/rules/stacks/comum.mdc",
         ".cursor/rules/stacks/python.mdc",
         ".cursor/rules/stacks/react-native.mdc",

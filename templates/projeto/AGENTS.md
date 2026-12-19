@@ -21,6 +21,23 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
    e peça ao Orquestrador, sem inventar conteúdo) e mapa de codebase em
    `docs/CODEBASE_MAP.md` (crie quando o código existir); leitura sob demanda.
 
+## Pedido curto do Samuel (fluxo padrão no editor)
+
+Samuel pede curto, em linguagem natural, e é avisado quando uma aprovação
+dele é necessária; ele não monta prompt detalhado. Da frase sozinha,
+classifique a intenção — aprovar desenho, executar tarefa, revisar PR,
+começar projeto, corrigir algo ou mostrar a fila de aprovações — e descubra
+papel, documentos e ressalvas deste repositório e do `vtx-core`
+(documento do fluxo padrão no editor, no core). Decisão dele vira
+pedido estruturado registrado e aviso com contexto, opções, trade-off,
+custo, reversibilidade e recomendação; silêncio nunca aprova; com a decisão
+registrada, retome citando o registro, sem ele repetir a tarefa. Sessão:
+confirme em uma linha o que entendeu, branch própria, resultado visível a
+cada rodada quando houver tela. Encerramento: registre sozinho
+decisão/backlog reconciliados, evidência, testes e CI, PR para revisão
+independente, frequência de acesso e declaração de reuso. Pendência que
+depender de Samuel fica nomeada com dono e a tarefa segue parcial visível.
+
 ## Governança A0–A3
 
 - **A0:** decide e executa o que é reversível, dentro do escopo aprovado e sem custo. O commit é o registro.
