@@ -1569,6 +1569,33 @@ tarefas:
       local declarado); evidência com declaração de reuso do revisor
       e frequência do revisor em união. Parcial nomeada/etiqueta
       preservadas, 10 bloqueados intactos.
+      Lote 77 parcial nomeada (não concluída), produtor Devi nos
+      bastidores pós-merge do #838 em 2026-12-19 14:21, regra da
+      vaga do orquestrador (sem abrir PR); fila reconfirmada pela
+      API antes de produzir: 0 PRs abertos, main 15daa4e1, pacote
+      VTX-250 abrindo pela vaga e VTX-076 pronto atrás, intocados.
+      Nenhuma das 36 pendentes fecha integral agora sem
+      decisão/evidência de Samuel, coleta VTX-076, validação
+      comercial ou concepção aprovada; follow-up nomeado do lote
+      76 executado: sondagem só com sintético reproduziu sinônimo
+      de rótulo (codigo secreto, seed phrase, mnemonic, frase
+      semente/mnemonica, ssh key/chave ssh, totp sozinho, cookie
+      de sessao) e separador ~ @ # , . entre rótulo e valor opaco
+      misto escapando do validador do catálogo; correção
+      fail-closed no mesmo validador, sem sobrebloquear prosa sem
+      valor (regressão nova 24 recusadas/12 controles, suíte do
+      arquivo 33/33 local, validar_catalogo 135/10/0, ruff
+      indisponível local declarado, CI integral na revisão
+      independente da HEAD exata). Evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-300-lote-77-sinonimos-separadores-2026-12-19.md,
+      INDEX/mestre só nota VTX-300/frequência em união, ROADMAP
+      fora do diff. Pacote pronto para a vaga atrás de VTX-250 e
+      VTX-076; produtor não revisa/mescla o próprio pacote.
+      Pendência nomeada inalterada: 10 bloqueados (6 exclusões
+      A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"

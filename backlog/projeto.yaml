@@ -4234,6 +4234,16 @@ tarefas:
     mais curto fechados fail-closed no mesmo validador, sem sobrebloquear prosa sem valor. Parcial
     nomeada inalterada, 10 bloqueados intactos (6 exclusões A2-2026-003 dono Samuel revogar;
     VTX-251/147/292/285).
+    Lote 77 parcial nomeada (não concluída), 2026-12-19, produtor nos bastidores pós-merge do #838
+    pela regra da vaga do orquestrador (main 15daa4e1, fila zerada, VTX-250 abrindo pela vaga e
+    VTX-076 pronto atrás, sem PR aberto pelo produtor): follow-up nomeado do lote 76 — sinônimo de
+    rótulo (codigo secreto, seed phrase, mnemonic, frase semente/mnemonica, ssh key/chave ssh, totp
+    sozinho, cookie de sessao) e separador ~ @ # , . com valor opaco misto fechados fail-closed no
+    mesmo validador, sem sobrebloquear prosa sem valor (24 recusadas/12 controles, suíte 33/33
+    local, validar_catalogo 135/10/0, ruff indisponível local declarado); evidência com declaração
+    de reuso em docs/evidencias/vtx-300-lote-77-sinonimos-separadores-2026-12-19.md. Parcial
+    nomeada inalterada, 10 bloqueados intactos (6 exclusões A2-2026-003 dono Samuel revogar;
+    VTX-251/147/292/285).
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6
