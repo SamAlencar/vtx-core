@@ -105,3 +105,27 @@ gerador de ROADMAP e padrão de reconciliação deste pacote;
 consultados skill `github_official_change`, conector GitHub VTX
 e estado das frentes. Parcial nomeada inalterada, dono Samuel:
 sessão real nos editores (VTX-279).
+
+## Correção do revisor redespachado (PR 840)
+
+O revisor anterior foi interrompido após a correção acima, sem
+veredito nem merge; o revisor redespachado reconfirmou a HEAD
+`e40fe31a` pela API (0 comentários, etiqueta preservada) e, em
+sondagem limitada só com sintético, achou invisíveis restantes
+aceitos: preenchedores Hangul (U+115F/U+1160/U+3164/U+FFA0),
+braille em branco (U+2800), não atribuído e não-caractere
+(U+0378/U+FDD0, categoria Cn), uso privado (U+E000, Co),
+substituto de objeto (U+FFFC) e o combinante invisível CGJ
+(U+034F). Correção fail-closed no mesmo validador (categorias
+Cn/Co e conjunto explícito dos sem glifo), sem sobrebloquear
+seletor de variação de emoji, marca combinante comum nem espaço
+especial, e sem eco no CLI para argumento extra, opção sem valor
+ou `--tarefa=` fora do formato (conferido na sondagem).
+Regressões: 8 variantes no teste de controle/invisível e 1 teste
+de controle aceito; suíte do arquivo 19/19 local, validadores
+ok, ruff indisponível local declarado, CI integral na HEAD
+final exata. Declaração de reuso: reaproveitados roteador,
+suíte, evidência e padrão de reconciliação deste pacote;
+consultados skill `github_official_change`, conector GitHub VTX
+e estado das frentes. Parcial nomeada inalterada, dono Samuel:
+sessão real nos editores (VTX-279).

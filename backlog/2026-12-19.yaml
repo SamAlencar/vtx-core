@@ -1714,3 +1714,13 @@ tarefas:
       argumento recusado no CLI e editor não textual em
       TypeError, sem sobrebloquear controles; suíte 18/18
       local, validadores ok, ruff indisponível local declarado.
+      Revisor redespachado no PR 840 (revisor anterior
+      interrompido sem veredito/merge, HEAD e40fe31a
+      reconfirmada, 0 comentários): sondagem sintética fechando
+      invisíveis restantes aceitos (preenchedores Hangul,
+      braille em branco, não atribuído/não-caractere, uso
+      privado, substituto de objeto e CGJ) fail-closed no mesmo
+      validador, sem sobrebloquear emoji/combinante/espaço
+      especial; suíte 19/19 local, validadores ok, ruff
+      indisponível local declarado, CI integral na HEAD final
+      exata. Parcial nomeada e etiqueta preservadas.

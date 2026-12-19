@@ -116,10 +116,24 @@ class TestRoteadorPapel(unittest.TestCase):
             "implementar\u200bAPI",
             "implementar\u2028API",
             "implementar\u2029API",
+            "implementar\u3164API",
+            "implementar\uffa0API",
+            "implementar\u2800API",
+            "implementar\u0378API",
+            "implementar\ufdd0API",
+            "implementar\ue000API",
+            "implementar\ufffcAPI",
+            "implementar\u034fAPI",
         ):
             with self.subTest(pedido=repr(pedido)):
                 with self.assertRaises(ValueError):
                     rotear(pedido)
+
+    def test_pedido_com_emoji_e_marca_combinante_e_aceito(self):
+        # Controle sem sobrebloqueio: seletor de variação, marca
+        # combinante e espaço especial seguem aceitos.
+        result = rotear("implementar \u2764\ufe0f e\u0301\u00a0API")
+        self.assertIn("pedido_caracteres", result)
 
     def test_tarefa_fora_do_formato_e_recusada_sem_eco(self):
         for tarefa in (278, "vtx-278", "VTX-278\nlinha falsa", "VTX-27"):

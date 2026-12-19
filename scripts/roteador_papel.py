@@ -50,6 +50,11 @@ EDITOR_CONTEXT = {
 PLANNING_ROLES = {"produto", "arquiteto", "orquestrador"}
 LIMITE_PEDIDO = 2000
 PADRAO_TAREFA = re.compile(r"^VTX-\d{3}$")
+# Sem glifo próprio, mas fora das categorias de controle/formato:
+# preenchedores Hangul, braille em branco, substituto de objeto e o
+# combinante invisível CGJ. Seletor de variação de emoji e marca
+# combinante comum seguem aceitos.
+INVISIVEIS = frozenset("\u034f\u115f\u1160\u2800\u3164\uffa0\ufffc")
 
 
 def _validar_pedido(query):
@@ -61,7 +66,11 @@ def _validar_pedido(query):
             f"pedido passa do limite de {LIMITE_PEDIDO} caracteres"
         )
     for caractere in query:
-        if unicodedata.category(caractere) in {"Cc", "Cf", "Cs", "Zl", "Zp"}:
+        # Cn: não atribuído/não-caractere; Co: uso privado, sem
+        # glifo padronizado. Ambos invisíveis na prática.
+        if caractere in INVISIVEIS or unicodedata.category(
+            caractere
+        ) in {"Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp"}:
             raise ValueError(
                 "pedido contém caractere de controle ou invisível"
             )
