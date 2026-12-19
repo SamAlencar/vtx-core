@@ -120,7 +120,6 @@ A declaração de reuso permanece: contrato e pacote jurídico reaproveitados; l
 
 Parcial nomeada e etiqueta `precisa do Samuel` preservadas. Pendências exclusivas de Samuel inalteradas: gatilho/ativação VTX-083, encarregado e canal, bases legais/retenção, fornecedores/instrumentos, conferência do inventário real, advogado e aprovação expressa. Sem A2, custo, publicação, segredo ou dado real/pessoal.
 
-
 ## Revisão watchdog 03:20 — diagnóstico e sincronização
 
 A CI na HEAD anterior `dabcb6f12a5e6d8a19d3f76e95e3b1ca5043e3c5` terminou com 2 falhas no unittest: (1) controles legítimos em forma negativa/explicativa no README foram tratados como ativação positiva; (2) a allowlist VTX-187 exigia o tamanho/hash da origem externa `SamAlencar/plataforma-projetos`, mas a revisão havia substituído indevidamente pelos valores do README espelhado no repositório atual. Correções: negação coordenada `nem`, construções `não significa`/`não se presume` e marcadores de negação no mesmo segmento ampliados, com regressões sintéticas para os controles legítimos; manifesto restaurado ao valor original da origem externa (6056 bytes, blob `c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c`). O README local permanece com o novo texto de portão, mas não é tratado como atualização da origem externa.
