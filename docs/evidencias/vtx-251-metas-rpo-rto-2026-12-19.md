@@ -67,3 +67,12 @@ Declaração de reuso do revisor: reaproveitados
 `backlog/decisoes.yaml`, diário de 2026-12-19, mestre, documento
 operacional e INDEX; lacuna encontrada foi só a citação estruturada
 ausente, sem mecanismo novo.
+
+Continuação da revisão: o `unittest` dessa HEAD ficou vermelho em
+dois testes de validação do registro de frequência porque a entrada
+do produtor trazia o campo extra `reuso_declarado`, fora do esquema;
+campo removido sem alterar o restante da entrada, todas as entradas
+validadas contra `registro/frequencia-acesso/esquema.json`. Com o
+merge do PR #828, sincronização em união sem reversão com a main
+atual (diário, mestre, INDEX e frequência em união, 601 ids únicos),
+parcial nomeada e etiqueta preservadas.
