@@ -3816,6 +3816,85 @@ tarefas:
       reexecução, achados são os SHAs públicos citados no diário e
       na evidência, fingerprints exatos no .gitleaksignore sem
       afrouxar regra, teste montando rótulos em tempo de execução.
+
+  - id: VTX-161
+    titulo: Programa alpha com 5 a 10 projetistas
+    area: Validação
+    status: aguardando
+    responsavel: agente-produtor-vtx
+    notas: >
+      Parcial nomeada (não concluída), produtor Devi rodada
+      watchdog das 23:20 de 2026-12-18, sobre a main
+      0e0a38f66e6b024d8cf4600a8e94518f2ecd9a20, fila com 2 PRs
+      abertos (#812 VTX-285, #763 VTX-227) abaixo do teto WIP
+      de 4 de Samuel (14:49), área disjunta dessas frentes e
+      sem duplicar a frente produtora do ChatGPT. Nenhuma das
+      38 pendentes do ROADMAP fecha integral agora sem decisão
+      ou evidência de Samuel, coleta, validação comercial ou
+      concepção aprovada; passo executável sem A2 na VTX-161:
+      endurecimento fail-closed do portão de preparação, só
+      com sintético. Sondagem reproduziu declaração de programa
+      ativado/turma formada, convites enviados, dados reais
+      coletados com sessões realizadas e resultados do alpha,
+      termo vigente/termos assinados, recrutamento sem
+      aprovação do Samuel e preço fechado com resultado
+      garantido mantendo o contrato anterior verde; correção
+      no mesmo contrato, sem sobrebloquear prosa de preparação
+      (programa não ativado, nenhum projetista convidado,
+      nenhum dado real coletado, termo não vigente, convite
+      modelo sem enviar, preço a confirmar, exemplo sintético).
+      Checklist corrigido: dependência VTX-084 já concluída no
+      mestre, sem ativar o programa. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-161-endurecimento-preparacao-2026-12-18.md,
+      frequência do produtor em união de ids únicos, ROADMAP
+      fora do diff (status inalterado, paridade no gate
+      qualidade). Ruff indisponível local declarado; suíte do
+      arquivo e CI integral na HEAD exata na revisão
+      independente. Pendências nomeadas inalteradas, dono
+      Samuel: gatilho comercial/decisão de ativar, termo
+      revisado por advogado e aprovado, produto testável e
+      turma real de 5 a 10 projetistas. Sem A2 executada,
+      custo, publicação, convite, contato, segredo ou dado
+      real/pessoal; só sintético. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI
+      integral na HEAD final exata e dá veredito. Revisão
+      corretora independente do PR #813: sondagem sintética
+      de 41 variantes reproduziu escapes da HEAD do produtor
+      (só 2 recusadas) e fechou no mesmo contrato (40
+      recusadas; chamar no WhatsApp sem declarar contato
+      feito segue fora), sem sobrebloquear prosa de portão
+      nem ampliar escopo; suíte do arquivo 13/13 local em
+      árvore simulada, ruff indisponível local declarado,
+      lint e CI integral na HEAD final exata. Parcial
+      nomeada preservada, pendências de Samuel inalteradas:
+      gatilho comercial/decisão de ativar, termo revisado
+      por advogado e aprovado, produto testável e turma
+      real de 5 a 10 projetistas. Sem A2 executada, custo,
+      publicação, convite, contato, segredo ou dado
+      real/pessoal; só sintético.
+
+      Revisão corretora watchdog 23:50 do PR #813: unittest
+      vermelho diagnosticado pelo log do job (2 registros de
+      frequência novos com tipo de lacuna fora do enum vigente,
+      corrigido para o valor válido do esquema, sem apagar
+      registro), sincronização em união sobre a main
+      bd5bb816 pós-#763 sem reversão (diário, mestre, INDEX e
+      frequência em união de ids únicos; arquivos da VTX-227 da
+      main preservados como estão) e sondagem limitada de 24
+      variantes do mesmo mecanismo só com sintético, todas
+      escapando da HEAD despachada, fechadas no mesmo contrato
+      fail-closed sem sobrebloquear prosa de preparação, com
+      regressão nova; suíte do arquivo local em árvore simulada,
+      ruff indisponível local declarado, lint e CI integral na
+      HEAD final exata. Parcial nomeada preservada, pendências
+      de Samuel inalteradas: gatilho comercial/decisão de
+      ativar, termo revisado por advogado e aprovado, produto
+      testável e turma real de 5 a 10 projetistas. Sem A2
+      executada, custo, publicação, convite, contato, segredo
+      ou dado real/pessoal; só sintético.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
