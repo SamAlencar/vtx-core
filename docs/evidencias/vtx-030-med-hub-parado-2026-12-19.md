@@ -73,3 +73,7 @@ mestre, diário, INDEX e registro de frequência consultados e
 úteis para reconciliar sem duplicar; lacuna: nenhuma nova, só
 faltava o registro de frequência desta reconfirmação, incluído em
 união neste mesmo PR.
+
+Ressincronização em união sem reversão sobre a main pós-#825
+(VTX-162 parcial nomeada preservada), frequência em união de ids
+únicos e parcial nomeada inalterada.
