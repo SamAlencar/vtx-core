@@ -66,3 +66,27 @@ lido, impresso ou registrado neste pacote.
 - Lacuna: não há inventário versionado de repositórios de clientes
   nem automação de inclusão na matriz; é exatamente a pendência
   nomeada acima, não uma afirmação de cobertura futura.
+
+## Revisão independente (PR #828, watchdog 06:35)
+
+Revisor corretor independente conferiu o registro da decisão de
+Samuel das 06:37 neste PR (corpo e evidência) e a pendência
+restante: mecanismo de inclusão automática e acesso de leitura a
+repositório privado de cliente autorizado por Samuel (A2) na
+criação, com a primeira varredura sanitizada. Como a pendência
+exige Samuel, a etiqueta existente `precisa do Samuel` foi
+aplicada ao PR. A branch, atrás da main pós-#827 e com conflito,
+foi sincronizada em união sem reversão (mestre só a nota da
+VTX-252, diário uma entrada `em andamento`, frequência em união
+de ids únicos) e a linha desta evidência foi registrada no
+`knowledge/INDEX.md`. ROADMAP fora do diff: status inalterado,
+paridade no gate `qualidade`. Parcial nomeada preservada, não
+concluída; nenhum valor de segredo lido, impresso ou registrado,
+só metadados sanitizados já existentes.
+
+Declaração de reuso do revisor: reaproveitados esta evidência, a
+nota do mestre da VTX-252 e o padrão de sincronização em união
+dos PRs anteriores, úteis para corrigir sem reverter a main;
+consultados o corpo do PR #828 e o INDEX. Lacuna: segue sem
+inventário versionado de repositórios de clientes nem automação
+de inclusão na matriz, exatamente a pendência nomeada acima.
