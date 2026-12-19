@@ -547,8 +547,8 @@ diário, INDEX e ROADMAP para reconciliação e registro de
 frequência em união; nenhum validador, script, template ou
 skill novo. Parcial nomeada preservada, etiqueta mantida;
 pendência nomeada inalterada, dono Samuel: criar os dois
-GitHub Apps e guardar as chaves conforme o registro no PR
-#830 (ainda não mesclado) e, depois, provisionamento e teste
-reais pelo responsável autorizado com evidência sanitizada.
+GitHub Apps e guardar as chaves conforme o registro no
+PR #830 (ainda não mesclado) e, depois, provisionamento e
+teste reais pelo responsável autorizado com evidência sanitizada.
 Sem custo, publicação, segredo, dado real ou pessoal ou
 mudança administrativa neste PR; só sintético.
