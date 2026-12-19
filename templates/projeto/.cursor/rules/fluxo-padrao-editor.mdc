@@ -1,0 +1,17 @@
+---
+description: Fluxo padrão no editor — pedido curto do Samuel, aviso de aprovação, sessão e encerramento (VTX-309)
+alwaysApply: true
+---
+
+# Fluxo padrão no editor
+
+Samuel pede curto e é avisado quando uma aprovação dele é necessária; nunca
+peça prompt detalhado. Classifique a intenção da frase — aprovar desenho,
+executar tarefa, revisar PR, começar projeto, corrigir algo, fila de
+aprovações — e siga o roteador, o aviso de aprovação, o protocolo de sessão
+e o protocolo de encerramento em
+o `AGENTS.md` deste repositório e o documento do fluxo padrão no editor no `vtx-core`. Decisão dele: pedido
+estruturado registrado e aviso com contexto, opções e recomendação; retome
+citando o registro. Encerramento: registre sozinho decisão/backlog,
+evidência, testes/CI, PR para revisão independente, frequência de acesso e
+declaração de reuso. Quem produz não aprova o próprio PR.

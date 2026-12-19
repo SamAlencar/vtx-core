@@ -22,7 +22,7 @@ spec = importlib.util.spec_from_file_location(
 vc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vc)
 
-HOJE = date(2026, 12, 17)
+HOJE = date(2026, 12, 18)
 SEGREDO = "ghp_" + "sintetico" * 4
 
 
@@ -258,9 +258,9 @@ class Lote67Test(unittest.TestCase):
         pendentes = [
             item for item in documentos if item.get("curadoria") == "pendente"
         ]
-        self.assertEqual(len(documentos), 144)
+        self.assertEqual(len(documentos), 145)
         self.assertEqual(len(pendentes), 10)
-        self.assertEqual(len(documentos) - len(pendentes), 134)
+        self.assertEqual(len(documentos) - len(pendentes), 135)
         erros = vc.validar_documentos(catalogo, root=ROOT, hoje=HOJE)
         self.assertEqual(erros, [])
         recursos = vc.carregar_yaml_estrito(

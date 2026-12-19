@@ -130,6 +130,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
+| pedir curto no editor ou avisar aprovação necessária | [Fluxo padrão no editor](processos/fluxo-padrao-editor.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | conceber a interface com o cliente (formulário de concepção de UI) | [Concepção de UI com formulários dinâmicos](processos/concepcao-ui-formularios.md) |
 | coordenar tarefas concorrentes, filas e locks | [Concorrência e filas](processos/concorrencia-e-filas.md) (VTX-297) |
@@ -191,6 +192,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |
 | 17 | [Governança e aprovações (humano no circuito)](processos/governanca-e-aprovacoes.md) | Processos | v1 | 2026-10-19 |
 | 126 | [Canal de decisões por registro estruturado](processos/canal-decisoes.md) | Processos | v1 | 2026-12-17 |
+| 127 | [Fluxo padrão no editor: pedido curto e aviso de aprovação](processos/fluxo-padrao-editor.md) | Processos | v1 | 2026-12-18 |
 | 18 | [Arquitetura de software (estilos, C4, ADRs)](engenharia/arquitetura-de-software.md) | Engenharia | v1 | 2026-10-20 |
 | 19 | [Padrões de projeto e DDD](engenharia/padroes-de-projeto-ddd.md) | Engenharia | v1 | 2026-10-20 |
 | 20 | [Pesquisa de domínio e base de conhecimento do projeto do cliente](processos/pesquisa-de-dominio.md) | Processos | v1 | 2026-10-21 |

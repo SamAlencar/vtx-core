@@ -9,3 +9,4 @@ A fonte manda: `AGENTS.md`. Este arquivo é só a superfície do Copilot; diverg
 - Passagem por artefato, um dono por etapa, quem produz não aprova o próprio trabalho. PR pequeno, com testes e CI verde.
 - Sem segredo ou dado pessoal em prompt, commit ou chat. Sem produção e sem serviço pago sem A2.
 - Regras por arquivo em `.github/instructions/` espelham as do Cursor em `.cursor/rules/`; mudou uma, avise no PR para a outra acompanhar.
+- Pedido curto do Samuel: classifique a intenção (aprovar desenho, executar tarefa, revisar PR, começar projeto, corrigir algo, fila de aprovações) pelo roteador do `AGENTS.md`; ele é avisado da necessidade de aprovação, com pedido estruturado registrado, contexto, opções e recomendação, e os agentes retomam citando o registro. Ao encerrar, registre sozinho decisão/backlog, evidência, testes/CI, PR para revisão independente, frequência de acesso e declaração de reuso.
