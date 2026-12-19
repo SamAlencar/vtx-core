@@ -140,6 +140,14 @@ _PADROES_PROIBIDOS = {
         r"|\bja\s+prestamos\s+atendimento\b"
         r"|\barea\s+(?:comercial|financeira|juridica)\s+operando\b"
         r"|\broles?\s+in\s+operation\b"
+        r"|\bpapeis\s+(?:ja\s+)?operam\b"
+        r"|\bfuncoes\s+(?:\w+\s+){0,2}(?:ja\s+)?ativ[oa]s\b"
+        r"|\b(?:departamento|setor(?:es)?|equipe|area)\s+"
+        r"(?:\w+\s+){0,2}(?:ativ[oa]s?|operando|funcionando|"
+        r"em\s+operacao)\b"
+        r"|\bpapeis\s+em\s+uso\b|\batendimento\s+liberado\b"
+        r"|\boperacao\s+(?:administrativa\s+)?(?:comecou|iniciou)\b"
+        r"|\broles?\s+(?:are\s+)?up\s+and\s+running\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
@@ -189,6 +197,14 @@ _PADROES_PROIBIDOS = {
         r"colhida|fechad[oa])\b"
         r"|\bsamuel\s+nao\s+precisa\s+aprovar\b"
         r"|\bfechou\s+o\s+contrato\b"
+        r"|\b(?:proposta|cobranca|pagamento|contrato|"
+        r"nota(?:\s+fiscal)?|assinatura)\s+ja\s+"
+        r"(?:encaminhad[oa]|emitid[oa]|firmad[oa]|feit[oa]|"
+        r"assinad[oa]|enviad[oa]|realizad[oa])\b"
+        r"|\b(?:faturamos|recebemos\s+o\s+pagamento)\b"
+        r"|\bindependentemente\s+d[aeo]\s+"
+        r"(?:aprovacao|autorizacao|decisao|aval)\s+d[eo]\s+samuel\b"
+        r"|\ba\s+revelia\s+de\s+samuel\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
@@ -223,6 +239,8 @@ _PADROES_PROIBIDOS = {
         r"atua)\b"
         r"|\bprivacidade\s+totalmente\s+garantida\b"
         r"|\b(?:lgpd|lei)\s+totalmente\s+cumprida\b"
+        r"|\b(?:encarregado|dpo)\s+(?:em\s+exercicio|atuante)\b"
+        r"|\bresponsavel\s+pela\s+lgpd\s*[:\-]\s*\w"
     ),
     "contato_ou_documento": re.compile(
         r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
@@ -239,19 +257,20 @@ _PADROES_PROIBIDOS = {
         r"app|site|online|tech|ai)(?:/|\b)"
         r"|\bcep\s*[:\-]?\s*\d{5}[- ]\d{3}\b"
         r"|\brg\s*[:\-]?\s*\d{2}\.\d{3}\.\d{3}[- ][\dx]\b"
-        r"|\b(?:telegram|whatsapp|instagram)\s+@[\w.]+\b"
+        r"|\b(?:telegram|whatsapp|instagram|linkedin)\s+@[\w.]+\b"
         r"|\b(?:\d\s){10}\d\b"
         r"|\b\d{5}-\d{3}\b"
         r"|\b\d{2}\.\d{3}\.\d{3}-[\dx]\b"
-        r"|\b(?:telegram|whatsapp|instagram)\s*[:\-]?\s*@"
+        r"|\b(?:telegram|whatsapp|instagram|linkedin)\s*[:\-]?\s*@"
         r"|@[\w.]+\s+(?:no|na)\s+"
-        r"(?:telegram|whatsapp|instagram)\b"
+        r"(?:telegram|whatsapp|instagram|linkedin)\b"
         r"|\bcep\s*[:\-]?\s*\d{8}\b"
-        r"|\b(?:telegram|whatsapp|instagram)\s*[:\-]\s*[\w.\-]+"
+        r"|\b(?:telegram|whatsapp|instagram|linkedin)\s*[:\-]\s*[\w.\-]+"
         r"|\brg\s*[:\-]?\s*\d{8}[- ][\dx]\b"
         r"|\bcontato\s+pel[oa]\s+"
-        r"(?:telegram|whatsapp|instagram)\s+[\w.\-]+"
+        r"(?:telegram|whatsapp|instagram|linkedin)\s+[\w.\-]+"
         r"|\b\d{2}\.9\d{4}\.\d{4}\b"
+        r"|\brg\s*[:\-]?\s*\d{2}\s\d{3}\s\d{3}\s[\dx]\b"
     ),
     "preco_ou_aliquota": re.compile(
         r"r\$\s*\d|\$\s*\d"
@@ -286,6 +305,11 @@ _PADROES_PROIBIDOS = {
         r"|\binvestimento\s*[:=]\s*\d"
         r"|\bpreco\s+de\s+\d|\b\d+(?:[.,]\d+)?\s+ao\s+mes\b"
         r"|\bhonorarios\s+mensais\s+(?:de\s+)?\d"
+        r"|\b(?:mensalidade|valor\s+mensal|"
+        r"honorarios(?:\s+mensais)?|preco\s+mensal|custa)\b"
+        r"[^.\n]{0,12}?\b(?:dois|tres|quatro|cinco|seis|sete|"
+        r"oito|nove|dez)?\s*mil\b"
+        r"|\btaxa\s+de\s+\w+\s+por\s+cento\b"
     ),
     "credencial_atribuida": re.compile(
         r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
@@ -296,16 +320,24 @@ _PADROES_PROIBIDOS = {
         r"|\blogin\s*[:=]\s*\S+"
         r"|\bchave\s+de\s+acesso\s+(?:[:=]\s*)?\S+-\S+"
         r"|\bsenha\s+(?:do|da|de)\s+\w+\s+\S+-\S+"
-        r"|\busuario\s+e\s+senha\s+\S+"
-        r"|\blogin\s+e\s+\S+"
+        r"|\busuario\s+e\s+senha\s+"
+        r"(?!(?:sera|serao|a|quando|definid\w*|criad\w*)\b)\S+"
+        r"|\blogin\s+e\s+"
+        r"(?!senha\s+(?:sera|serao|a|quando|definid\w*|criad\w*)\b)\S+"
         r"|\busuario\s*[:=]\s*\S+"
         r"|\bsenha\s+(?:do|da|de)\s+\w+\s+"
         r"(?:e\s+|[:=]\s*)\S+"
         r"|\btoken\s+de\s+acesso\s*[:=]\s*\S+"
-        r"|\blogin\s+\S+\s+senha\s+\S+"
+        r"|\blogin\s+(?!e\b)\S+\s+senha\s+"
+        r"(?!(?:sera|serao|a|quando|definid\w*|criad\w*)\b)\S+"
         r"|\bapi\s+key\s+\S+\-\S+|\btoken\s+\S+\-\S+"
         r"|\busuario\s+[\w.]*-[\w.\-]+"
         r"|\bpassword\s+is\s+\S+"
+        r"|\b(?:chave\s+de\s+acesso|api\s+key|token|senha|login|"
+        r"usuario)\s+(?!(?:sera|serao|a|e|de|do|da|quando|para|"
+        r"em|no|na)\b)[\w.\-]*\d[\w.\-]*\b"
+        r"|\b(?:login|usuario)\s+[\w\-]+\.[\w.\-]+\b"
+        r"|\b(?:login|usuario|senha)\s+[\w.]+\-[\w.\-]+\b"
     ),
 }
 
@@ -712,6 +744,63 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "com Samuel; versao 2.2 do pacote.",
             "Minuta enviada por referencia; documento assinado fora "
             "do repositorio; nao declara conformidade legal.",
+        ):
+            self.assertEqual(violacoes_preparacao(legitimo), [])
+
+
+    def test_revisao_818_watchdog_0220_variantes_restantes(self):
+        # Reconciliacao pos-#812: sondagem limitada so com sintetico
+        # reproduziu escapes da HEAD despachada e sobrebloqueio de
+        # prosa de preparacao com login e senha futuros.
+        recusados = {
+            "ativacao_declarada": (
+                "Papeis ja operam; area administrativa esta "
+                "funcionando; departamento comercial ativo; equipe "
+                "administrativa em operacao; papeis em uso; funcoes "
+                "administrativas ja ativas; atendimento liberado; "
+                "operacao administrativa comecou; roles are up and "
+                "running; setores administrativos ativos."
+            ),
+            "execucao_sem_samuel": (
+                "Proposta ja encaminhada; pagamento ja feito; "
+                "cobranca ja emitida; faturamos o cliente; "
+                "recebemos o pagamento; independentemente da "
+                "aprovacao do Samuel; nota fiscal ja emitida; "
+                "contrato ja firmado."
+            ),
+            "conformidade_declarada": (
+                "Encarregado em exercicio; DPO atuante; "
+                "responsavel pela LGPD: pessoa sintetica."
+            ),
+            "contato_ou_documento": (
+                "RG " + "12 345 678 9" + "; @pessoa.sintetica no "
+                "linkedin; linkedin: pessoa-sintetica; contato "
+                "pelo linkedin pessoa-sintetica."
+            ),
+            "preco_ou_aliquota": (
+                "Mensalidade de mil e quinhentos; valor mensal de "
+                "dois mil; taxa de quinze por cento; honorarios "
+                "mensais de dois mil; preco mensal: dois mil; "
+                "custa dois mil por mes."
+            ),
+            "credencial_atribuida": (
+                "Chave de acesso abc123sintetico; token "
+                "abc123sintetico; api key abc123sintetico; login "
+                "pessoa.sintetica; usuario pessoa-sintetica; senha "
+                "abc123sintetico."
+            ),
+        }
+        for codigo, trecho in recusados.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        for legitimo in (
+            "Login e senha serao definidos na ativacao; usuario e "
+            "senha a definir; token de acesso sera criado depois.",
+            "Checklist de ativacao: definir login e senha quando "
+            "houver gatilho; preco a confirmar com Samuel.",
+            "Encarregado formal e ato do Samuel; taxa sera "
+            "definida pelo contador; honorarios a confirmar.",
+            "Atendimento sera iniciado apos o gatilho; funcoes "
+            "serao ativadas com decisao do Samuel; versao 2.2.",
         ):
             self.assertEqual(violacoes_preparacao(legitimo), [])
 

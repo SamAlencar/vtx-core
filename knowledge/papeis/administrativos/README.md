@@ -66,7 +66,11 @@ ativação por estado ou atendimento, execução já feita, conformidade
 por sinônimo, CEP/RG/handle e preço por mês, honorários, parcela ou
 por extenso, inclusive atendimento já feito, execução por terceiro e
 credencial por login ou usuário, inclusive pleno funcionamento,
-execução já feita, conformidade dita total e preço ao mês. A ativação
+execução já feita, conformidade dita total e preço ao mês, inclusive
+operação de setor ou equipe já declarada, execução já encaminhada ou
+emitida, encarregado dito em exercício, handle de rede profissional,
+preço mensal por extenso e credencial com valor sem separador
+clássico. A ativação
 legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 
