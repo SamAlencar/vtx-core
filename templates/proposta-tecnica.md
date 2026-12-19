@@ -87,12 +87,12 @@ Pedido fora da seção 3 ou premissa da seção 5 que não se confirma não é a
 
 ## 11. Checklist antes de enviar
 
-- [ ] Nenhum campo `{{ }}` nem placeholder em outra grafia (`[A CONFIRMAR]`, `TODO`, `<preencher>`) e nenhuma nota de preenchimento no texto enviado
+- [ ] Nenhum campo `{{ }}` nem placeholder em outra grafia (`[A CONFIRMAR]`, `[preencher]`, `a preencher`, `TODO`, `<preencher>`) e nenhuma nota de preenchimento no texto enviado
 - [ ] Todo entregável tem critério de aceite verificável, número e nome idênticos no escopo e na estimativa, e aparece em exatamente um marco
 - [ ] Fora de escopo lista o que o cliente poderia supor incluído
 - [ ] Premissas, dependências e decisões do cliente têm responsável e efeito se falharem
 - [ ] Somar as colunas da estimativa e conferir o PERT de cada linha e do total
-- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário em qualquer formato (símbolo, por extenso ou como investimento/custo)
+- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário em qualquer formato (símbolo, código de moeda, por extenso ou como preço/valor/custo/honorários com qualquer separador)
 - [ ] Riscos que movem a faixa estão nomeados, não embutidos em folga escondida
 
 ## 12. Registro de revisão
