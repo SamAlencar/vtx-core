@@ -13,7 +13,10 @@ que `objetos.extrair` produz) devolve `erros` e nenhum diff parcial, para
 ninguém aplicar ou destacar metade de uma versão. Sem a checagem de tipos,
 um snapshot editado pela IA com `psets` em texto, `andar` sem referência ou
 valor de propriedade aninhado/NaN passava como "alterado" e só quebrava —
-ou era ignorado em silêncio — na volta ao IFC. Texto com NUL ou surrogate
+ou era ignorado em silêncio — na volta ao IFC. Inteiro fora da faixa
+segura do JSON (além de ±(2**53-1)) também é recusado: o visualizador
+lê o snapshot com `JSON.parse`, onde esse inteiro perde precisão em
+silêncio e o diff destacaria/aplicaria um valor diferente do aprovado. Texto com NUL ou surrogate
 isolado também é recusado: não é armazenável no Postgres `jsonb` da camada
 nem codificável em UTF-8, então aceitá-lo só adiaria a falha para depois do
 diff. Referência de snapshot completo exige `nome` (como `extrair` produz;
@@ -45,14 +48,17 @@ def _sanitizar_erro(texto) -> str:
     # Controle C0/C1/DEL, surrogate, separador de linha/parágrafo, bidi,
     # marca invisível (zero-width, word joiner, BOM, soft hyphen, filler
     # hangul/braille), seletor de variação e tag não vão para a
-    # camada/log: além de não armazenável (NUL/surrogate), quebra de
+    # camada/log: além de não armazenável (NUL/surrogate), não
+    # atribuído (Cn) e uso privado (Co) ecoados são glifo sem
+    # significado compartilhado — escondem o que entrou no erro do
+    # mesmo jeito que invisível; quebra de
     # linha (inclusive NEL)/ANSI ecoado forja linha de log, bidi inverte
     # a leitura da mensagem e invisível esconde o que foi ecoado. Texto
     # comum (acento, pontuação) passa intacto. Formato (categoria
     # Cf inteira: árabe/siríaco/egípcio/shorthand/musical além dos
     # já listados) e especiais/não-caracteres também não passam.
     return "".join(
-        "?" if (unicodedata.category(c) == "Cf"
+        "?" if (unicodedata.category(c) in ("Cf", "Cn", "Co")
                 or ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
                 or 0xFFF0 <= ord(c) <= 0xFFF8
                 or ord(c) in (0xFFFE, 0xFFFF)
@@ -106,13 +112,16 @@ def valor_json_valido(valor) -> bool:
 
     Objeto aninhado, NaN/Infinity (JSON inválido no Postgres `jsonb`) e
     tipos Python fora do JSON não têm ida e volta: recusar é fail-closed.
+    Inteiro além de ±(2**53-1) também não: é a faixa segura do JSON
+    consumido pelo visualizador (`JSON.parse` arredondaria em silêncio,
+    e dois inteiros distintos virariam o mesmo número no diff visual).
     """
     if valor is None or isinstance(valor, bool):
         return True
     if isinstance(valor, str):
         return texto_json_valido(valor)
     if isinstance(valor, int):
-        return True
+        return -(2**53 - 1) <= valor <= 2**53 - 1
     if isinstance(valor, float):
         return math.isfinite(valor)
     if isinstance(valor, list):

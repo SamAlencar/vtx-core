@@ -1751,3 +1751,40 @@ tarefas:
       especial; suíte 19/19 local, validadores ok, ruff
       indisponível local declarado, CI integral na HEAD final
       exata. Parcial nomeada e etiqueta preservadas.
+  - id: VTX-152
+    titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
+    area: "Domínio BIM"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi nos bastidores,
+      watchdog das 15:47 de 2026-12-19 sobre a main c4a764b3, regra
+      da vaga do orquestrador (produção em paralelo sem abrir PR);
+      fila reconfirmada pela API antes de produzir: único PR aberto
+      #842 VTX-310 em frente ativa intocada, pacotes VTX-076 (aguarda
+      aprovação expressa de Samuel), VTX-154, VTX-252, VTX-287 e
+      VTX-030 prontos atrás da vaga, área disjunta de todos e da
+      plataforma de acompanhamento. Sondagem só com sintético
+      reproduziu inteiro de propriedade além de ±(2**53-1) aceito no
+      diff (perderia precisão em silêncio no JSON.parse do
+      visualizador e a volta receberia valor diferente do aprovado)
+      e erro ecoando não atribuído (Cn) e uso privado (Co).
+      Correção fail-closed no mesmo validador/sanitizador de
+      core/vtx_ifc/diff_objetos.py, reusado por objetos.aplicar, sem
+      sobrebloquear o limite exato, inteiro comum nem acento
+      combinante; regressões novas 2 testes, suíte do arquivo 17/17
+      local, py_compile ok, ruff indisponível local declarado, CI
+      integral na revisão independente da HEAD exata. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-152-inteiro-seguro-erro-watchdog-1547-2026-12-19.md,
+      INDEX, mestre só nota VTX-152 e frequência em união de ids
+      únicos reconciliados; ROADMAP fora do diff (status inalterado).
+      Pendência nomeada inalterada, donos Samuel/Eng: Speckle em
+      Docker com imagens aprovadas/pinadas por Samuel e comparação
+      That Open × Speckle, modelos reais do Eng (TM-261/TM-264),
+      validador do tek-catalog (TK-032) e decisão final viável/não
+      viável. Sem A2, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa; só sintético. Produtor não
+      revisa nem mescla o próprio pacote; orquestrador abre pela
+      vaga após os pacotes prontos, sincronizando em união sem
+      reversão se a main avançar.

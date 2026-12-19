@@ -7,7 +7,7 @@ tek-catalog/tek-model é a parte 3 da VTX-152.
 import copy
 import unittest
 
-from vtx_ifc.diff_objetos import _erro, diferenca
+from vtx_ifc.diff_objetos import _erro, diferenca, valor_json_valido
 
 
 def objeto(gid, nome="Parede", **kw):
@@ -235,6 +235,40 @@ class TestDiferenca(unittest.TestCase):
         self.assertEqual(legitimo["mensagem"],
                          "Parede ção — 1,5 m² (exemplo): inválido "
                          "cafe\u0301.")
+
+    def test_inteiro_fora_da_faixa_segura_json_recusado(self):
+        # Inteiro além de ±(2**53-1) perde precisão no JSON.parse do
+        # visualizador: dois valores distintos virariam o mesmo número
+        # e o diff aprovaria/aplicaria valor diferente do snapshot.
+        limite = 2**53 - 1
+        for valor in (limite + 1, -limite - 1, 10**400, [limite + 1]):
+            with self.subTest(valor=str(valor)[:24]):
+                self.assertFalse(valor_json_valido(valor))
+                depois = [objeto("a", psets={"P": {"x": valor}})]
+                d = diferenca([objeto("a")], depois)
+                self.assertTrue(d["erros"])
+                self.assertEqual(d["alterados"], [])
+        # Controles: o limite exato e inteiro comum seguem válidos e
+        # a edição dentro da faixa aparece no diff.
+        for valor in (limite, -limite, 0, [limite, -limite]):
+            self.assertTrue(valor_json_valido(valor))
+        d = diferenca([objeto("a")],
+                      [objeto("a", psets={"P": {"x": limite}})])
+        self.assertEqual(d["erros"], [])
+        self.assertEqual(d["alterados"][0]["campos"], ["psets"])
+
+    def test_erro_nao_ecoa_nao_atribuido_nem_uso_privado(self):
+        # Cn (não atribuído, incl. não-caractere) e Co (uso privado)
+        # ecoados são glifo sem significado compartilhado: escondem o
+        # que entrou no erro gravado, como invisível. Acento
+        # combinante legítimo segue intacto (controle no teste acima).
+        for invisivel in ("\u0378", "\ud7ff", "\U0010ffff",
+                          "\ue000", "\uf8ff", "\U000f0000"):
+            with self.subTest(invisivel=repr(invisivel)):
+                erro = _erro(f"a{invisivel}b", "falha_aplicacao",
+                             f"msg{invisivel}fim")
+                self.assertIsNone(erro["globalid"])
+                self.assertNotIn(invisivel, erro["mensagem"])
 
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
