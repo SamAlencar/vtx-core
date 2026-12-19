@@ -7,7 +7,7 @@ watchdog das 13:05 de 2026-12-19 (America/Sao_Paulo), regra da vaga
 do orquestrador: pacote inteiro sem abrir PR, aguardando a vaga.
 Base inicial: main `9b51c3dc1cfca2b9c5bc8cb12a364341754778e3`,
 com #836 VTX-203 e #837 VTX-300 abertos; durante a produção o
-#836 mesclou e o pacote foi sincronizado em união sobre a main
+O PR #836 mesclou e o pacote foi sincronizado em união sobre a main
 `1d27274a8a23c988d7602ece1244577c5a2ffcc0`, restando o #837
 VTX-300 na fila, compartilhando backlog/diário/INDEX/frequência,
 sem disjunção, nenhum PR novo. Área disjunta e fora dos pacotes
@@ -122,3 +122,38 @@ concepção chat/HTML, exclusão do gerador de previsão, kanban/Gantt)
 não tinham branch/HEAD pronta no estado nem nas branches recentes;
 VTX-250 segue atrás, sem disjunção. Abertura não é revisão nem
 veredito: revisor independente será despachado pelo orquestrador.
+
+## Revisão independente (revisor corretor, 2026-12-19)
+
+HEAD despachada `c7935a75c05a9d49698c13bfd496b14309fdde78` sobre a
+main `1df7fc502f569194d1a5397bd45c8e9f41d916c6`, único PR aberto,
+etiqueta `precisa do Samuel`, sem comentário nem veredito anterior.
+CI vermelho corrigido no mesmo PR: `lint-markdown` MD018 na linha
+inicial desta evidência que começava com o número do PR mesclado.
+
+Sondagem limitada só com sintético da mesma classe (ambiente herdado
+da imagem) reproduziu variantes ainda aceitas e fechadas fail-closed
+no mesmo validador, sem ecoar nome nem valor: caminho/base do
+interpretador (`PYTHONUSERBASE`, `PYTHONSAFEPATH`, `CLASSPATH`),
+configuração e executável do git (`GIT_CONFIG_*`, `GIT_EXEC_PATH`,
+`GIT_TEMPLATE_DIR`, `GIT_DIR`/`GIT_WORK_TREE`), confiança
+(`SSL_CERT_FILE`/`SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`,
+`CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`, `OPENSSL_MODULES`), índice de
+pacote (`PIP_INDEX_URL` e afins, `NPM_CONFIG_REGISTRY`,
+`GOPROXY`/`GOFLAGS`), carregador e
+opções de build (`GLIBC_TUNABLES`, `GCONV_PATH`, `MAVEN_OPTS`/
+`GRADLE_OPTS`/`SBT_OPTS`/`ANT_OPTS`, `DOTNET_STARTUP_HOOKS`/`CORECLR_*`,
+`CC`/`CXX`/`LD`, `RUSTC_WRAPPER`), redirecionamento de temporário e
+configuração (`TMPDIR`, `XDG_CONFIG_HOME`/`XDG_DATA_HOME`,
+`KUBECONFIG`, `DOCKER_CONFIG`, `KRB5_CONFIG`, `CURL_HOME`, `WGETRC`,
+`CARGO_HOME`) e sinônimo de segredo sem separador (`APIKEY`,
+`SSH_KEY`, `SESSION`, `COOKIE`, `BEARER`, `MNEMONIC`). Controles de
+imagem aprovada seguem aceitos (`PATH`, `HOME`, `LANG`,
+`PYTHON_VERSION`, `GPG_KEY`, `PYTHON_GET_PIP_SHA256`); regressão
+ampliada no mesmo teste. Declaração de reuso do revisor: mesmos
+arquivos do produtor (validador, testes do sandbox com Docker
+simulado, guia, validadores de backlog/INDEX); lacuna procurada:
+contrato anterior para essas variantes — não havia. `ruff`
+indisponível local declarado; lint e CI integral/ensaio Docker real
+na HEAD final exata. Parcial nomeada preservada, pendência dono
+Samuel inalterada: imagem aprovada, agente real e VTX-279.

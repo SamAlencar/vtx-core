@@ -164,8 +164,21 @@ class TestSandboxExecucao(unittest.TestCase):
             "NODE_OPTIONS=--require=/workspace/x.js",
             "JAVA_TOOL_OPTIONS=-javaagent:/tmp/x.jar",
             "GIT_SSH_COMMAND=ssh -i /tmp/x", "HTTPS_PROXY=http://x.invalid",
+            # Variantes da mesma classe fechadas na revisao independente:
+            # interpretador, config/exec do git, confianca, indice de
+            # pacote, carregador e sinonimo de segredo.
+            "PYTHONUSERBASE=/workspace", "CLASSPATH=/workspace",
+            "GIT_CONFIG_COUNT=1", "GIT_EXEC_PATH=/workspace",
+            "SSL_CERT_FILE=/workspace/ca.pem",
+            "PIP_INDEX_URL=https://x.invalid",
+            "NPM_CONFIG_REGISTRY=https://x.invalid",
+            "GLIBC_TUNABLES=x", "MAVEN_OPTS=x", "TMPDIR=/workspace",
+            "DOTNET_STARTUP_HOOKS=/workspace/x.dll",
+            "OPENSSL_MODULES=/workspace", "KUBECONFIG=/workspace/cfg",
             "APP_API_KEY=sintetico", "APP_TOKEN=sintetico",
             "DB_PASSWORD=sintetico", "AWS_ACCESS_KEY_ID=sintetico",
+            "APP_APIKEY=sintetico", "SSH_KEY=sintetico",
+            "SESSION_COOKIE=sintetico",
         ]
         for entrada in proibidas:
             with self.subTest(entrada=entrada.split("=")[0]):
