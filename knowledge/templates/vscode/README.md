@@ -107,6 +107,7 @@ Estado aprovado, travado por `scripts/validar_mcp.py` (fail-closed, coberto por 
 - `.vscode/mcp.json` e `templates/projeto/.vscode/mcp.json` contêm exatamente `{"servers": {}}` — sem servidor, sem `inputs`, sem segredo versionado.
 - `.cursor/environment.json` e `templates/web-next/.cursor/environment.json` mantêm `disableAllMcpServers: true`, para o agente de nuvem não ligar servidor nenhum por fora do arquivo versionado.
 - Qualquer divergência (servidor adicionado, chave extra, arquivo ausente ou ilegível, ambiente liberado) reprova o validador nomeando a superfície e o portão A2.
+- A árvore inteira é varrida (endurecimento de 2026-12-18): arquivo de configuração MCP fora das superfícies aprovadas — `.cursor/mcp.json`, `.mcp.json` na raiz, variante de caixa ou de cliente, mesmo vazio — reprova como superfície não registrada, e todo `.cursor/environment.json` novo precisa manter `disableAllMcpServers: true`. A leitura é estrita: chave JSON duplicada, constante não JSON (`NaN`/`Infinity`), arquivo acima de 64 KiB ou link simbólico na superfície reprovam sem ecoar conteúdo. Exemplo de configuração MCP em documentação usa outro nome de arquivo, para não virar superfície.
 
 Portão de adoção, quando Samuel decidir adotar um servidor somente-leitura (tudo no mesmo PR, com etiqueta "precisa do Samuel"):
 

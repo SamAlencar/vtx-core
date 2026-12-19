@@ -3816,3 +3816,42 @@ tarefas:
       reexecução, achados são os SHAs públicos citados no diário e
       na evidência, fingerprints exatos no .gitleaksignore sem
       afrouxar regra, teste montando rótulos em tempo de execução.
+  - id: VTX-282
+    titulo: "MCP mínimo somente-leitura aprovado"
+    area: "Integração VS Code"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 23:50 de
+      2026-12-18 sobre a main bd5bb816, fila com 2 PRs abertos (#813
+      VTX-161 e #812 VTX-285, áreas disjuntas não tocadas) abaixo do
+      teto WIP de 4; nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão ou evidência de Samuel, coleta da VTX-076,
+      validação comercial ou concepção aprovada. Passo executável sem A2
+      da VTX-282: sondagem só com sintético reproduziu superfície MCP
+      nova fora da lista aprovada passando verde (.cursor/mcp.json e
+      .mcp.json com servidor declarado, ambiente de nuvem novo sem
+      disableAllMcpServers), chave JSON duplicada escondendo servidor ou
+      liberação atrás do último valor, constante não JSON aceita e link
+      simbólico na superfície lendo conteúdo fora da raiz. Correção
+      fail-closed no mesmo scripts/validar_mcp.py: varredura da árvore
+      reprova superfície MCP não registrada mesmo vazia e ambiente novo
+      sem desligamento, sem sobrebloquear ambiente novo desligado,
+      environment.json fora de .cursor nem arquivo .bak; leitura estrita
+      sem chave duplicada nem constante não JSON, teto de 64 KiB e link
+      simbólico recusado. Regressões novas com 2 testes (8/8 no arquivo
+      em árvore simulada), mapa do VS Code atualizado, evidência com
+      declaração de reuso em docs/evidencias/vtx-282-superficie-nao-
+      registrada-2026-12-18.md, INDEX, mestre só a nota da VTX-282,
+      frequência do produtor em união de ids únicos, ROADMAP fora do
+      diff (status aguardando inalterado). Ruff indisponível local
+      declarado; suíte completa no CI do PR. Pendência nomeada
+      inalterada, dono Samuel: decidir adotar servidor MCP somente-
+      leitura concreto (A2, com pin, riscos, remoção e credencial se
+      houver) ou manter o MCP vazio em definitivo; sem isso a VTX-282
+      não fecha. Sem A2 executada, custo, publicação, segredo, dado real
+      ou pessoal ou mudança administrativa; só sintético. Produtor não
+      revisa nem mescla o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main avançar
+      (mestre, diário e frequência), aguarda CI integral na HEAD final
+      exata e dá veredito.

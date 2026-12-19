@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,88 @@ class TestMcpVazioAprovado(unittest.TestCase):
                 (raiz / relativo).write_text("null", encoding="utf-8")
             problemas = validar_mcp.validar(raiz)
             self.assertEqual(len(problemas), 4)
+
+    def test_superficie_nova_fora_da_lista_falha_fechado(self):
+        # Sondagem watchdog 23:50 de 2026-12-18, só com sintético: o
+        # validador só lia as superfícies conhecidas, então um
+        # .cursor/mcp.json (Cursor) ou .mcp.json na raiz com servidor
+        # passava verde sem A2; ambiente de nuvem novo sem
+        # disableAllMcpServers também. Superfície nova reprova mesmo
+        # vazia (não registrada); ambiente novo desligado é legítimo.
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(Path(tmp), {"servers": {}}, {"disableAllMcpServers": True})
+            for relativo, conteudo in (
+                (".cursor/mcp.json", '{"mcpServers": {"x": {"command": "npx"}}}'),
+                (".mcp.json", '{"mcpServers": {"x": {"command": "npx"}}}'),
+                ("templates/projeto/.cursor/mcp.json", '{"mcpServers": {}}'),
+                ("templates/novo/.vscode/MCP.JSON", '{"servers": {}}'),
+                ("claude_desktop_config.json", '{"mcpServers": {}}'),
+            ):
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                problemas = validar_mcp.validar(raiz)
+                self.assertEqual(len(problemas), 1, relativo)
+                self.assertIn("não registrada", problemas[0], relativo)
+                caminho.unlink()
+            ambiente = raiz / "templates/novo/.cursor/environment.json"
+            ambiente.parent.mkdir(parents=True, exist_ok=True)
+            ambiente.write_text('{"name": "novo"}', encoding="utf-8")
+            problemas = validar_mcp.validar(raiz)
+            self.assertEqual(len(problemas), 1)
+            self.assertIn("disableAllMcpServers", problemas[0])
+            # Controles legítimos: ambiente novo desligado, arquivo que
+            # não é superfície MCP e environment.json fora de .cursor.
+            ambiente.write_text('{"disableAllMcpServers": true}', encoding="utf-8")
+            (raiz / "templates/novo/environment.json").write_text(
+                '{"name": "app"}', encoding="utf-8"
+            )
+            (raiz / ".vscode/mcp.json.bak").write_text(
+                '{"servers": {"x": {}}}', encoding="utf-8"
+            )
+            self.assertEqual(validar_mcp.validar(raiz), [])
+
+    def test_json_nao_estrito_e_link_falham_fechado(self):
+        # Mesma sondagem: chave duplicada escondia servidor/liberação
+        # atrás do último valor, NaN passava como JSON e link simbólico
+        # para fora da raiz lia conteúdo não versionado, tudo verde.
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(Path(tmp), {"servers": {}}, {"disableAllMcpServers": True})
+            casos = (
+                (".vscode/mcp.json", '{"servers": {"x": {}}, "servers": {}}'),
+                (
+                    ".cursor/environment.json",
+                    '{"disableAllMcpServers": false, "disableAllMcpServers": true}',
+                ),
+                (".cursor/environment.json", '{"disableAllMcpServers": true, "x": NaN}'),
+                (".vscode/mcp.json", '{"servers": {}, "x": Infinity}'),
+                (".vscode/mcp.json", '{"servers": {}}' + " " * (64 * 1024)),
+            )
+            originais = {
+                relativo: (raiz / relativo).read_text(encoding="utf-8")
+                for relativo in {caso[0] for caso in casos}
+            }
+            for relativo, conteudo in casos:
+                (raiz / relativo).write_text(conteudo, encoding="utf-8")
+                problemas = validar_mcp.validar(raiz)
+                self.assertEqual(len(problemas), 1, conteudo[:60])
+                (raiz / relativo).write_text(originais[relativo], encoding="utf-8")
+            fora = Path(tmp) / "fora.json"
+            fora.write_text('{"servers": {}}', encoding="utf-8")
+            alvo = raiz / ".vscode/mcp.json"
+            alvo.unlink()
+            os.symlink(fora, alvo)
+            problemas = validar_mcp.validar(raiz)
+            self.assertEqual(len(problemas), 1)
+            self.assertIn("link simbólico", problemas[0])
+            alvo.unlink()
+            os.symlink(raiz / "templates/projeto/.vscode/mcp.json", alvo)
+            problemas = validar_mcp.validar(raiz)
+            self.assertEqual(len(problemas), 1)
+            self.assertIn("link simbólico", problemas[0])
+            alvo.unlink()
+            alvo.write_text('{"servers": {}}', encoding="utf-8")
+            self.assertEqual(validar_mcp.validar(raiz), [])
 
     def test_registro_de_adocao_riscos_e_remocao(self):
         mapa = (RAIZ / "knowledge/templates/vscode/README.md").read_text(encoding="utf-8")
