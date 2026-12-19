@@ -61,7 +61,7 @@ def _validar_pedido(query):
             f"pedido passa do limite de {LIMITE_PEDIDO} caracteres"
         )
     for caractere in query:
-        if unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}:
+        if unicodedata.category(caractere) in {"Cc", "Cf", "Cs", "Zl", "Zp"}:
             raise ValueError(
                 "pedido contém caractere de controle ou invisível"
             )
@@ -106,7 +106,9 @@ def _destino_canonico(query, intencoes, ranked):
 def rotear(query, editor=None, tarefa_id=None):
     query = _validar_pedido(query)
     tarefa_id = _validar_tarefa(tarefa_id)
-    if editor not in {None, "cursor", "vscode"}:
+    if editor is not None and (
+        not isinstance(editor, str) or editor not in {"cursor", "vscode"}
+    ):
         raise ValueError("editor deve ser cursor ou vscode")
 
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -189,12 +191,12 @@ def rotear(query, editor=None, tarefa_id=None):
             result["pacote_da_tarefa"] = pacote(
                 tarefa_id, projeto["tarefas"], responsavel=role
             )
-        except SystemExit as erro:
+        except SystemExit:
             # pacote() sinaliza recusa com SystemExit; aqui vira erro
             # estruturado, sem ecoar entrada além do ID já validado.
             raise ValueError(
                 f"pacote da tarefa {tarefa_id} recusado"
-            ) from erro
+            ) from None
     else:
         result["comando_pacote_da_tarefa"] = (
             "python scripts/pacote_contexto.py <ID-da-tarefa>"
@@ -202,8 +204,17 @@ def rotear(query, editor=None, tarefa_id=None):
     return result
 
 
+class _ParserSemEco(argparse.ArgumentParser):
+    """Erro de uso sem ecoar o argumento recusado (pode ser segredo)."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        print("erro: argumentos inválidos", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _ParserSemEco(description=__doc__)
     parser.add_argument("pedido", help="pedido em linguagem natural")
     parser.add_argument("--editor", choices=("cursor", "vscode"))
     parser.add_argument("--tarefa", help="ID opcional do backlog para montar o pacote")

@@ -4,16 +4,16 @@ Data: 19/12/2026 (produtor Devi nos bastidores, watchdog das
 14:20, America/Sao_Paulo, regra da vaga do orquestrador de
 Samuel das 11:00 refinada às 11:08, 11:18 e 11:19). Pacote
 pronto para a vaga, sem PR aberto pelo produtor, sobre a
-`main` `474f9ecf215f8d6278031da05254eb6a84dbebdb` (merge do
-#839 VTX-250 parcial nomeada), fila reconfirmada pela API
+`main` `474f9ecf215f8d6278031da05254eb6a84dbebdb` (merge do PR
+839, VTX-250 parcial nomeada), fila reconfirmada pela API
 antes de produzir (0 PRs abertos; pacotes VTX-076, VTX-300
 lote 77 e VTX-154 aguardando atrás, área disjunta desta).
 
 ## Aceite conferido
 
 Mestre: VTX-278 "Roteador de papel por intenção", `em
-andamento`, entregável `knowledge/processos/roteador-de-papel.md`
-+ script. Aceite: dado o pedido em linguagem natural, indicar
+andamento`, entregável `knowledge/processos/roteador-de-papel.md` + script.
+Aceite: dado o pedido em linguagem natural, indicar
 papel, prompt e pacote de contexto; validar os dois adaptadores
 e registrar a limitação do teste automatizado. A sessão
 interativa real segue no piloto VTX-279 (dono Samuel), por isso
@@ -75,3 +75,33 @@ VTX (somente leitura nesta sondagem) e o arquivo de estado das
 frentes. Lacuna: nenhum validador de entrada reutilizável entre
 scripts do núcleo — a validação ficou local ao roteador; ruff
 local não encontrado.
+
+## Correção do revisor independente (PR 840)
+
+Revisão independente da HEAD despachada encontrou CI vermelho
+(`lint-markdown` nesta evidência e `qualidade` por paridade do
+ROADMAP: a entrada de diário `em andamento` recoloca a VTX-278
+entre as pendentes do gerador, então o ROADMAP foi regenerado
+pelo gerador no mesmo diff, sem edição manual) e, em sondagem
+limitada só com sintético, variantes restantes da mesma classe:
+
+- separador de linha/parágrafo Unicode (U+2028/U+2029, categorias
+  Zl/Zp) era aceito apesar do pedido de uma linha — recusado;
+- erro de uso do CLI ecoava o argumento recusado (valor inválido
+  de `--editor` e argumento desconhecido voltavam para o stderr,
+  onde um segredo colado apareceria em log) — erro genérico sem
+  eco, código 2, `--help` preservado;
+- `editor` não textual não-hashável caía em `TypeError` sem
+  estrutura — vira o mesmo `ValueError` dos demais recusados;
+- a recusa do pacote não encadeia mais a exceção original.
+
+Controles sem sobrebloqueio: pedido normal, fallback, limite
+exato e seletor de variação de emoji seguem aceitos. Regressões
+novas do revisor: 2 testes e 2 variantes no teste de controle;
+suíte do arquivo 18/18 local, validadores ok, ruff indisponível
+local declarado, CI integral na HEAD final exata. Declaração de
+reuso do revisor: reaproveitados roteador, suíte, evidência,
+gerador de ROADMAP e padrão de reconciliação deste pacote;
+consultados skill `github_official_change`, conector GitHub VTX
+e estado das frentes. Parcial nomeada inalterada, dono Samuel:
+sessão real nos editores (VTX-279).

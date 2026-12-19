@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import sys
 import unittest
@@ -112,6 +114,8 @@ class TestRoteadorPapel(unittest.TestCase):
             "implementar\nAPI",
             "implementar\u202eAPI",
             "implementar\u200bAPI",
+            "implementar\u2028API",
+            "implementar\u2029API",
         ):
             with self.subTest(pedido=repr(pedido)):
                 with self.assertRaises(ValueError):
@@ -133,6 +137,27 @@ class TestRoteadorPapel(unittest.TestCase):
         self.assertEqual(
             main(["implementar API", "--tarefa", "vtx-278"]), 2
         )
+
+    def test_cli_argumento_invalido_sem_eco(self):
+        # Valor inválido/desconhecido pode ser segredo colado: o erro
+        # de uso do CLI não ecoa o argumento recusado.
+        for argv in (
+            ["implementar API", "--editor", "sintetico-segredo-xyz"],
+            ["implementar API", "--desconhecido", "sintetico-segredo-xyz"],
+        ):
+            with self.subTest(argv=argv[1]):
+                erro = io.StringIO()
+                with contextlib.redirect_stderr(erro):
+                    with self.assertRaises(SystemExit) as ctx:
+                        main(argv)
+                self.assertEqual(ctx.exception.code, 2)
+                self.assertNotIn("sintetico-segredo-xyz", erro.getvalue())
+
+    def test_editor_nao_texto_e_recusado(self):
+        for editor in (["cursor"], {"editor": "cursor"}, 123):
+            with self.subTest(editor=repr(editor)):
+                with self.assertRaises(ValueError):
+                    rotear("implementar API", editor=editor)
 
     def test_editor_invalido_e_recusado(self):
         with self.assertRaises(ValueError):

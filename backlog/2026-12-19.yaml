@@ -1704,3 +1704,13 @@ tarefas:
       nem mescla o próprio pacote; orquestrador abre pela vaga
       após VTX-076, VTX-300 lote 77 e VTX-154, sincronizando em
       união se a main avançar.
+      Revisão independente no PR 840 (HEAD despachada 5518bf86
+      reconfirmada pela API, etiqueta precisa do Samuel
+      preservada): CI vermelho corrigido no mesmo PR
+      (lint-markdown da evidência e ROADMAP regenerado pelo
+      gerador, pois esta entrada em andamento recoloca a
+      VTX-278 entre as pendentes) e sondagem sintética fechando
+      separador de linha/parágrafo Unicode aceito, eco do
+      argumento recusado no CLI e editor não textual em
+      TypeError, sem sobrebloquear controles; suíte 18/18
+      local, validadores ok, ruff indisponível local declarado.
