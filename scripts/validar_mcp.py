@@ -18,7 +18,8 @@ porque superfície não registrada é adoção sem portão; e todo
 true`. Servidor declarado dentro de arquivo de ajustes de outro cliente
 (`.vscode/settings.json`, `.gemini/settings.json`, `.zed/settings.json`,
 `.claude/settings.json`, `.amp/settings.json`, `opencode.json`,
-`crush.json`, `.codex/config.toml`, `.continue/config.yaml`) também
+`crush.json`/`.crush.json`, `.codex/config.toml`,
+`.continue/config.yaml`/`config.json`) também
 reprova, sem reprovar o arquivo de ajustes legítimo sem servidor. A
 leitura é estrita: chave JSON duplicada, constante não JSON
 (`NaN`/`Infinity`), arquivo acima do teto ou link simbólico na superfície
@@ -74,8 +75,11 @@ _DIRETORIOS_CONFIG = frozenset(
 )
 _ARQUIVOS_CONFIG = frozenset(
     {"config.toml", "settings.json", "settings.local.json", "config.yaml",
-     "config.yml", "mcpservers"}
+     "config.yml", "config.json", "mcpservers"}
 )
+# Ajustes na raiz de qualquer pasta: dentro de link genérico também ligam.
+_AJUSTES_RAIZ = frozenset({"opencode.json", "opencode.jsonc", "crush.json",
+                          ".crush.json"})
 
 
 def _normalizar(nome: str) -> str:
@@ -145,29 +149,50 @@ def _ler_json(raiz: Path, relativo: str, problemas: list[str]):
 def _link_esconde_superficie(caminho: Path) -> bool:
     """Link de diretório cujo alvo guarda superfície MCP fora da varredura.
 
-    A varredura não desce em link; um diretório ligado que contém
-    `.cursor/mcp.json`, `.vscode/mcp.json`, nome MCP na raiz do alvo ou
+    A varredura não desce em link; um diretório ligado que contém, em
+    qualquer subpasta, nome MCP, arquivo de ajustes que declara servidor
+    (`opencode.json`, `crush.json`, `.continue/config.json` e afins) ou
     `.cursor/environment.json` ligaria servidor ao ser aberto como
     workspace. Link para conteúdo sem superfície MCP é legítimo; alvo
-    ilegível ou quebrado não dá para conferir e reprova (fail-closed).
+    ilegível, quebrado ou grande demais para conferir reprova
+    (fail-closed). Profundidade e total de entradas têm teto para o link
+    não virar varredura sem fim; ciclo de links é cortado pelo alvo real.
     """
-    try:
-        entradas = list(caminho.iterdir())
-    except OSError:
-        return True
-    for entrada in entradas:
-        nome = _normalizar(entrada.name)
-        if nome in NOMES_MCP:
+    pilha = [(caminho, 0)]
+    visitados: set[str] = set()
+    entradas_vistas = 0
+    while pilha:
+        diretorio, profundidade = pilha.pop()
+        try:
+            real = str(diretorio.resolve())
+            entradas = list(diretorio.iterdir())
+        except (OSError, RuntimeError):
             return True
-        if nome in _DIRETORIOS_CONFIG:
+        if real in visitados:
+            continue
+        visitados.add(real)
+        entradas_vistas += len(entradas)
+        if entradas_vistas > 4096:
+            return True
+        pai = _normalizar(diretorio.name)
+        for entrada in entradas:
+            nome = _normalizar(entrada.name)
+            if nome in NOMES_MCP or nome in _AJUSTES_RAIZ:
+                return True
+            if nome == "environment.json" and pai == ".cursor":
+                return True
+            if pai in _DIRETORIOS_CONFIG and nome in _ARQUIVOS_CONFIG:
+                return True
+            if pai == "mcpservers":
+                return True
             try:
-                filhos = {_normalizar(f.name) for f in entrada.iterdir()}
+                eh_diretorio = entrada.is_dir()
             except OSError:
                 return True
-            if filhos & NOMES_MCP or filhos & _ARQUIVOS_CONFIG or (
-                nome == ".cursor" and "environment.json" in filhos
-            ):
-                return True
+            if eh_diretorio and nome not in IGNORAR:
+                if profundidade >= 6:
+                    return True
+                pilha.append((entrada, profundidade + 1))
     return False
 
 
@@ -181,12 +206,14 @@ def _tipo_ajustes(nome: str, pai: str, avo: str) -> str | None:
         return pai
     if nome in {"opencode.json", "opencode.jsonc"}:
         return "opencode"
-    if nome == "crush.json":
+    if nome in {"crush.json", ".crush.json"}:
         return "crush"
     if nome == "config.toml" and pai == ".codex":
         return "codex"
     if nome in {"config.yaml", "config.yml"} and pai == ".continue":
         return "continue"
+    if nome == "config.json" and pai == ".continue":
+        return "continue-json"
     return None
 
 
@@ -260,6 +287,11 @@ def _declara_servidor_json(tipo: str, dados) -> bool:
         )
     if tipo in {".gemini", ".claude"}:
         return _objeto_nao_vazio(dados.get("mcpServers"))
+    if tipo == "continue-json":
+        servidores = dados.get("mcpServers")
+        return _objeto_nao_vazio(servidores) or (
+            isinstance(servidores, list) and bool(servidores)
+        )
     if tipo == ".amp":
         return _objeto_nao_vazio(dados.get("amp.mcpServers"))
     if tipo == ".zed":
@@ -272,14 +304,18 @@ def _declara_servidor_json(tipo: str, dados) -> bool:
 # Reserva para JSONC (comentário/vírgula final) e chave duplicada, em que a
 # leitura estrita falha mas o editor aceita: só a declaração não vazia
 # reprova, ajuste legítimo com comentário continua passando.
+# Espaço ou comentário JSONC entre chave, dois-pontos e objeto não muda
+# a declaração para o editor: "mcpServers": /* nota */ {"x": ...}.
+_SEP = r"(?:\s|//[^\n]*|/\*(?:.|\n)*?\*/)*"
 _PADROES_JSONC = {
-    ".vscode": (r'"mcp\.servers"\s*:\s*\{\s*"',),
-    ".gemini": (r'"mcpServers"\s*:\s*\{\s*"',),
-    ".claude": (r'"mcpServers"\s*:\s*\{\s*"',),
-    ".amp": (r'"amp\.mcpServers"\s*:\s*\{\s*"',),
-    ".zed": (r'"context_servers"\s*:\s*\{\s*"',),
-    "opencode": (r'"mcp"\s*:\s*\{\s*"',),
-    "crush": (r'"mcp"\s*:\s*\{\s*"',),
+    ".vscode": (rf'"mcp\.servers"{_SEP}:{_SEP}\{{{_SEP}"',),
+    ".gemini": (rf'"mcpServers"{_SEP}:{_SEP}\{{{_SEP}"',),
+    ".claude": (rf'"mcpServers"{_SEP}:{_SEP}\{{{_SEP}"',),
+    ".amp": (rf'"amp\.mcpServers"{_SEP}:{_SEP}\{{{_SEP}"',),
+    ".zed": (rf'"context_servers"{_SEP}:{_SEP}\{{{_SEP}"',),
+    "opencode": (rf'"mcp"{_SEP}:{_SEP}\{{{_SEP}"',),
+    "crush": (rf'"mcp"{_SEP}:{_SEP}\{{{_SEP}"',),
+    "continue-json": (rf'"mcpServers"{_SEP}:{_SEP}(?:\{{{_SEP}"|\[{_SEP}[{{"])',),
 }
 
 
@@ -318,7 +354,7 @@ def _declara_servidor(raiz: Path, relativo: str, tipo: str) -> bool | None:
             if valor:
                 return valor not in {"[]", "{}"}
             for seguinte in linhas[indice + 1 :]:
-                if not seguinte.strip():
+                if not seguinte.strip() or seguinte.lstrip().startswith("#"):
                     continue
                 indentacao = len(seguinte) - len(seguinte.lstrip())
                 return indentacao > len(achado.group(1)) or (
@@ -344,9 +380,12 @@ def _declara_servidor(raiz: Path, relativo: str, tipo: str) -> bool | None:
             return True
         if tipo == ".vscode":
             # "servers" só conta dentro do objeto "mcp" que o precede.
-            mcp = re.search(r'"mcp"\s*:\s*\{', texto)
+            mcp = re.search(rf'"mcp"{_SEP}:{_SEP}\{{', texto)
             return bool(
-                mcp and re.search(r'"servers"\s*:\s*\{\s*"', texto[mcp.end() :])
+                mcp
+                and re.search(
+                    rf'"servers"{_SEP}:{_SEP}\{{{_SEP}"', texto[mcp.end() :]
+                )
             )
         return False
     return _declara_servidor_json(tipo, dados)

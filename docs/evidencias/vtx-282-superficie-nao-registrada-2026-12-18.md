@@ -152,6 +152,35 @@ frequência da VTX-076; nenhum mecanismo paralelo. Lacuna inalterada:
 inventário versionado de superfícies MCP por cliente fora do validador
 não existe — a lista segue nele, nomeada aqui.
 
+Reconciliação do watchdog das 01:05 de 2026-12-19 (revisores anteriores
+expiraram por timeout após empurrar correções até a HEAD sincronizada
+sobre a main pós-#815, sem veredito/merge; etiqueta e 0 comentários
+reconfirmados): sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes restantes — comentário JSONC entre a
+chave e o objeto da declaração (`"mcpServers": /* nota */ {"x": ...}`,
+inclusive dentro do objeto `mcp` do VS Code), declaração no
+`.continue/config.json` (objeto ou lista) e no `.crush.json`,
+comentário YAML entre a chave `mcpServers:` e a lista do Continue, e
+link de diretório genérico escondendo arquivo de ajustes
+(`opencode.json`, `.crush.json`, `.continue/config.json`) ou subpasta
+com superfície (`sub/.cursor/mcp.json`), porque a conferência do link
+só olhava o primeiro nível. Fechado no mesmo validador, sem
+sobrebloquear declaração vazia com comentário, `mcpServers: []`,
+ajuste legítimo dos clientes novos, chave YAML seguida de outra chave
+nem link para documentação sem superfície; a conferência do link
+desce em subpastas com teto de profundidade/entradas e corte de ciclo,
+e alvo grande demais para conferir reprova (fail-closed nomeado).
+Regressão nova `test_revisao_814_0105_comentarios_e_ajustes_restantes`
+(8 recusados, 5 controles, 4 links e 1 link legítimo), suíte do
+arquivo 11/11 local em árvore simulada, `py_compile` ok, ruff
+indisponível local declarado (lint no CI), modo 100755 do validador a
+conferir na árvore da branch. Declaração de reuso desta reconciliação:
+reaproveitados o validador, os testes, o mapa e a evidência da própria
+VTX-282 e o instrumento de frequência da VTX-076; nenhum mecanismo
+paralelo. Lacuna inalterada: inventário versionado de superfícies MCP
+por cliente fora do validador não existe — a lista segue nele, nomeada
+aqui.
+
 ## Pendência nomeada
 
 Dono: Samuel. Decidir adotar um servidor MCP somente-leitura concreto

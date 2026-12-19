@@ -4017,3 +4017,14 @@ tarefas:
       indisponível local declarado, modo 100755 conferido. Parcial
       nomeada, aguardando e etiqueta preservados; pendência inalterada,
       dono Samuel (A2 ou MCP vazio definitivo).
+      Reconciliação watchdog 01:05 de 2026-12-19 (revisores anteriores
+      por timeout sem veredito/merge, HEAD sincronizada pós-#815):
+      sondagem sintética de variantes do mesmo mecanismo reproduziu
+      comentário JSONC/YAML entre chave e valor, declaração em
+      .continue/config.json e .crush.json e link genérico escondendo
+      ajuste ou subpasta com superfície passando verdes; fechado no
+      mesmo validador sem sobrebloquear ajuste legítimo, regressão
+      nova 8 recusados/5 controles/4 links, suíte 11/11 local em
+      árvore simulada, ruff indisponível local declarado. Parcial
+      nomeada, aguardando e etiqueta preservados; pendência
+      inalterada, dono Samuel (A2 ou MCP vazio definitivo).

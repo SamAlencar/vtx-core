@@ -310,6 +310,64 @@ class TestMcpVazioAprovado(unittest.TestCase):
             (raiz / ".continue/mcpServers").unlink()
             self.assertEqual(validar_mcp.validar(raiz), [])
 
+    def test_revisao_814_0105_comentarios_e_ajustes_restantes(self):
+        # Reconciliação watchdog 01:05 de 2026-12-19, só com sintético:
+        # comentário JSONC entre chave e objeto, .continue/config.json,
+        # .crush.json, comentário YAML entre a chave e a lista e link
+        # genérico escondendo ajuste ou subpasta com superfície passavam
+        # verdes na HEAD anterior. Ajuste legítimo não sobrebloqueia.
+        recusados = (
+            (".vscode/settings.json", '// c\n{"mcp.servers": /* c */ {"x": {}},}'),
+            (".vscode/settings.json", '// c\n{"mcp": /* c */ {"servers": {"x": {}}},}'),
+            (".gemini/settings.json", '// c\n{"mcpServers":\n// c\n{"x": {}},}'),
+            ("opencode.jsonc", '{"mcp": /* c */ {"x": {}},}'),
+            (".continue/config.json", '{"mcpServers": {"x": {"command": "npx"}}}'),
+            (".continue/config.json", '{"mcpServers": [{"name": "x"}]}'),
+            (".crush.json", '{"mcp": {"x": {"command": "npx"}}}'),
+            (".continue/config.yaml", "mcpServers:\n# comentario\n  - name: x\n"),
+        )
+        legitimos = (
+            (".vscode/settings.json", '// c\n{"mcp.servers": /* c */ {},}'),
+            (".continue/config.json", '{"mcpServers": []}'),
+            (".continue/config.json", '{"models": []}'),
+            (".crush.json", '{"options": {}}'),
+            (".continue/config.yaml", "mcpServers:\n# comentario\noutra: 1\n"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(
+                Path(tmp) / "raiz", {"servers": {}}, {"disableAllMcpServers": True}
+            )
+            for relativo, conteudo in recusados:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(len(validar_mcp.validar(raiz)), 1, relativo)
+                caminho.unlink()
+            for relativo, conteudo in legitimos:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(validar_mcp.validar(raiz), [], relativo)
+                caminho.unlink()
+            for nome, relativo, conteudo in (
+                ("opencode", "opencode.json", '{"mcp": {"x": {}}}'),
+                ("crush", ".crush.json", '{"mcp": {"x": {}}}'),
+                ("continue", ".continue/config.json", '{"mcpServers": {"x": {}}}'),
+                ("subpasta", "sub/.cursor/mcp.json", '{"mcpServers": {"x": {}}}'),
+            ):
+                fora = Path(tmp) / ("fora-" + nome)
+                alvo = fora / relativo
+                alvo.parent.mkdir(parents=True, exist_ok=True)
+                alvo.write_text(conteudo, encoding="utf-8")
+                os.symlink(fora, raiz / "atalho")
+                self.assertEqual(len(validar_mcp.validar(raiz)), 1, nome)
+                (raiz / "atalho").unlink()
+            docs = Path(tmp) / "docs"
+            (docs / "sub").mkdir(parents=True)
+            (docs / "sub" / "a.md").write_text("x", encoding="utf-8")
+            os.symlink(docs, raiz / "atalho-docs")
+            self.assertEqual(validar_mcp.validar(raiz), [])
+
     def test_registro_de_adocao_riscos_e_remocao(self):
         mapa = (RAIZ / "knowledge/templates/vscode/README.md").read_text(encoding="utf-8")
         for trecho in (
