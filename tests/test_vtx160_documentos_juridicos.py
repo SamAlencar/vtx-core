@@ -189,8 +189,8 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         depois,
                     )
                     vigencia_legal = bool(
-                        re.search(r"\\bprazos? legais?\\b[^;|]{0,30}$", antes)
-                        and re.search(r"\\bvigentes?\\b", dentro)
+                        re.search(r"\bprazos? legais?\b[^;|]{0,30}$", antes)
+                        and re.search(r"\bvigentes?\b", dentro)
                     )
                     if (
                         negacao_direta
