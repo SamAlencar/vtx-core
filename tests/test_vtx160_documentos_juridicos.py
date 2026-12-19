@@ -161,6 +161,13 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"presumir|presuma|presumam)\b[^;|]{0,180}$",
                         antes,
                     )
+                    negacao_no_predicado = re.search(
+                        r"\bnao\b[^,;|]{0,48}\b(?:nomead\w*|designad\w*|"
+                        r"definid\w*|selecionad\w*|confirmad\w*|autorizad\w*|"
+                        r"publicad\w*|vigent\w*|aprovad\w*|contratad\w*|"
+                        r"indicad\w*|ativ\w*|operacional\w*|disponivel\w*)\b",
+                        dentro,
+                    )
                     negacao_pos_predicado = re.search(
                         r"\bnao\s+(?:(?:esta|estao|foi|foram|e|sao|sera|"
                         r"serao|ficou|ficaram)\s+)?"
@@ -174,6 +181,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         negacao_direta
                         or negacao_lista
                         or pendencia_da_acao
+                        or negacao_no_predicado
                         or negacao_pos_predicado
                     ):
                         continue
