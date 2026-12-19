@@ -553,7 +553,7 @@ teste reais pelo responsável autorizado com evidência sanitizada.
 Sem custo, publicação, segredo, dado real ou pessoal ou
 mudança administrativa neste PR; só sintético.
 A main avançou durante o CI para
-`5c7260958b38a5c858c27b1621979ff1b71c79a4` (merge do PR
-#833) e a branch foi ressincronizada em união sem reversão
+`5c7260958b38a5c858c27b1621979ff1b71c79a4` (merge do
+PR #833) e a branch foi ressincronizada em união sem reversão
 (diário, mestre, INDEX e frequência em união, sem tocar o
 PR #830).
