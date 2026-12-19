@@ -80,3 +80,36 @@ só sintético. Pendência nomeada inalterada, dono Samuel: gatilho
 comercial (3 clientes pagantes ou antecipação decidida por ele),
 termo revisado por advogado e aprovado, produto testável e turma
 real de 5 a 10 projetistas.
+
+## Revisão corretora independente (watchdog 03:20)
+
+Revisor independente (não o produtor) reconciliou pela API a HEAD
+despachada, sem veredito/merge anterior, e sondou variantes
+restantes do mesmo mecanismo só com sintético: escapavam alpha em
+curso/em andamento/funcionando/iniciado, inscrições liberadas,
+cadastros abertos, turma rodando e inglês restante (enrollments
+open, cohort started); falamos/conversamos/procuramos projetistas,
+mensagens mandadas, contato realizado, designers contacted;
+opiniões/avaliações/relatos coletados, tempos/métricas apurados,
+participantes testaram, sessões feitas, feedback collected;
+adesão assinada, consentimento obtido, termo aplicado, aceites
+recebidos, consents obtained; sem o consentimento/a concordância
+do Samuel, sem ouvir o Samuel, à revelia dele, dispensada a
+anuência, without his approval; mensalidade por extenso, plano
+mensal/custo com valor, valor por extenso em reais, economia
+assegurada, lucro garantido, prometemos economia, valor por mês,
+monthly fee e guaranteed savings. Correção fail-closed nos mesmos
+seis códigos, espelhada na seção 9 do documento, sem sobrebloquear
+prosa negada/futura de preparação (regressão nova
+`test_revisao_822_watchdog_0320_variantes_restantes`, 56 mutações
+conferidas uma a uma/11 controles; suíte do arquivo 16/16 local em
+árvore simulada, `py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Reuso desta revisão: contrato e
+pacote da VTX-161 já mesclados e neste PR (normalização só para
+detectar, códigos sem eco, controles de prosa legítima), documento,
+evidência, INDEX, mestre/diário e frequência em união; skill
+`github_official_change` e conector `custom.github-vtx`
+consultados e úteis. Lacuna: validador genérico de portão segue
+não achado, sem criar abstração nova. Parcial nomeada, etiqueta e
+pendências de Samuel inalteradas; CI integral verde na HEAD final
+exata, veredito nessa HEAD e merge ficam registrados no PR.
