@@ -191,7 +191,7 @@ NOTA_SENSIVEL = re.compile(
     r"|placa[\s_-]?veiculo|renavam|chassi|vin"
     r"|registro[\s_-]?aluno|telefone[\s_-]?contato"
     r"|email[\s_-]?contato|endereco[\s_-]?completo"
-    r"|swift|banco[\s_-]?codigo|codigo[\s_-]?banco"
+    r"|codigo[\s_-]?swift|swift[\s_-]?bic|banco[\s_-]?codigo|codigo[\s_-]?banco"
     r"|chave[\s_-]?pix[\s_-]?aleatoria|cpf[\s_-]?titular"
     r"|cnpj[\s_-]?empresa|numero[\s_-]?documento"
     r"|documento[\s_-]?identidade|certidao[\s_-]?nascimento"
@@ -2564,7 +2564,7 @@ class TestVtx187Migracao(unittest.TestCase):
             "ver exemplo.ikea depois",
             "ver exemplo.shell depois",
             "ver exemplo.total depois",
-            "swift: exemplo",
+            "codigo_swift: exemplo",
             "banco_codigo: exemplo",
             "codigo_banco: exemplo",
             "chave_pix_aleatoria: exemplo",
