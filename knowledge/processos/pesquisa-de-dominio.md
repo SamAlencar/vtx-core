@@ -1,6 +1,6 @@
 # Pesquisa de domínio e base de conhecimento do projeto do cliente
 
-> VTX-130 · Fase F1 · Base de Conhecimento. Etapa padrão de todo projeto de cliente, **depois da [entrevista](fluxos/entrevista-cliente.md) e antes do PRD** ([etapa 0.5 do SOP](fluxo-entre-agentes.md)). Os agentes aprendem o assunto do cliente o bastante para escrever requisitos certos e montam a base em `projects/<p>/conhecimento/`. Exemplo real: [pesquisa do med-hub](../../projects/med-hub/conhecimento/pesquisa-dominio.md).
+> VTX-130 · Fase F1 · Base de Conhecimento. Etapa padrão de todo projeto de cliente, **depois da [entrevista](fluxos/entrevista-cliente.md) e antes do PRD** ([etapa 0.5 do SOP](fluxo-entre-agentes.md)). Os agentes aprendem o assunto do cliente o bastante para escrever requisitos certos e montam a base em `projects/<p>/conhecimento/`. Exemplo real: `conhecimento/pesquisa-dominio.md` no repositório privado `SamAlencar/4medco-med-hub`.
 
 ## 1. Conceitos essenciais
 - **Domínio** = a área de negócio do cliente (ex.: contabilidade médica, projetos de engenharia). Não é tecnologia.

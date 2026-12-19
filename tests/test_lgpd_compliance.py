@@ -66,9 +66,14 @@ class TestLgpdCompliance(unittest.TestCase):
         self.assertIn("https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm", texto)
         self.assertRegex(texto, r"https://www\.gov\.br/anpd/")
 
+    @unittest.skipUnless(
+        PRD.is_file(),
+        "PRD migrado em 2026-12-19 (VTX-187) para o repositório privado "
+        "SamAlencar/4medco-med-hub; conteúdo conferido lá e no manifesto",
+    )
     def test_med_hub_base_legal_por_dado(self):
         texto = _texto()
-        self.assertIn("projects/med-hub/docs/produto/PRD.md", texto)
+        self.assertIn("SamAlencar/4medco-med-hub", texto)
         secao = texto.split("## 3. Exemplo", 1)[1].split("## 4.", 1)[0]
         self.assertIn("Base legal", secao)
         # Uma linha por dado da tabela §8 do PRD (primeira coluna, sem negrito).

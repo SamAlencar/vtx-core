@@ -86,7 +86,7 @@ Funcionalidade: <título curto>
 
 ## Exemplo
 
-HU-04 do [PRD do med-hub](../../projects/med-hub/docs/produto/PRD.md) (épico A, incremento 1 no [plano](../../projects/med-hub/docs/plano.md)), com os campos deste modelo:
+HU-04 do PRD do med-hub (`docs/produto/PRD.md` no repositório privado `SamAlencar/4medco-med-hub`) (épico A, incremento 1 no plano (`docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub`)), com os campos deste modelo:
 
 | Campo | Valor |
 |---|---|

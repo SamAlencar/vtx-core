@@ -9,6 +9,11 @@ PLANO = RAIZ / "projects/med-hub/docs/plano.md"
 README = RAIZ / "projects/med-hub/README.md"
 
 
+@unittest.skipUnless(
+    PLANO.is_file(),
+    "plano migrado em 2026-12-19 (VTX-187) para o repositório privado "
+    "SamAlencar/4medco-med-hub; conteúdo conferido lá e no manifesto",
+)
 class TestMedHubPlano(unittest.TestCase):
     def setUp(self) -> None:
         self.assertTrue(PLANO.is_file(), "falta projects/med-hub/docs/plano.md")

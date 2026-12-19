@@ -197,7 +197,7 @@ Exercício sintético completo nos testes Vitest do template
 ## 5. Fontes
 
 - Briefing de plataforma-projetos e lacunas F13:
-  `projects/plataforma-projetos/docs/lacunas-vtx.md`.
+  `docs/lacunas-vtx.md` no repositório privado `SamAlencar/plataforma-projetos`.
 - Módulos do template: `templates/web-next/modulos/auth-supabase/` e
   `templates/web-next/modulos/dados-com-rls/` (VTX-200).
 - Dependências concluídas: VTX-100 (Supabase) e VTX-025 (modelagem de
