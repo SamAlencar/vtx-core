@@ -334,7 +334,10 @@ ponto e vírgula/dois-pontos com ponto, ponto+espaço+colchete
 simples, pontuação soletrada, ditado sem colchetes e
 barra/hífen/underline/ponto+espaço com TLD palavra seguem
 ambíguos com prosa/código e cobertos pela revisão humana
-amostral.
+amostral. Ressincronização em união pós-#819 sem reversão (o
+#819 mesclou antes do merge deste PR; veredito anterior na
+HEAD pré-sincronização substituído por veredito na HEAD final
+sincronizada, merge sequencial).
 
 ## Parcial nomeada e limites de Samuel
 
