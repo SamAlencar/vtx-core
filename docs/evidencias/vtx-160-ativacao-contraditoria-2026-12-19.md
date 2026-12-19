@@ -132,7 +132,6 @@ Parcial nomeada/etiqueta preservadas. Pendências de Samuel inalteradas: gatilho
 
 A API confirmou a main `43862a7dce98f4d01367f696a585744d66c91077`, com três commits novos após a união anterior, incluindo a parcial VTX-161. União refeita com a main atual como primeiro pai e a HEAD VTX-160 anterior como segundo pai. Preservadas as alterações de VTX-161 (backlog diário/mestre, evidência, INDEX, documento e testes), as alterações VTX-160 reaplicadas nos arquivos sobrepostos e os três IDs de frequência VTX-160 acrescentados sem duplicar os registros de VTX-161/VTX-309. Frequência final reconciliada: 583 IDs únicos. ROADMAP não alterado. A CI anterior foi invalidada pela nova base; aguardar CI integral na nova HEAD. Reuso: VTX-160 reaproveitada, VTX-161/manifesto/CI consultados; nenhum validador genérico novo.
 
-
 ## Revisão corretora watchdog 05:05 — diagnóstico, união e correções
 
 A API confirmou a main fa792bb8dc2d5c8a94dc225d6712b0376aa3d3c3 e a HEAD anterior do PR 661b910653fa7eca032029e12fdacdc027aa996c. A comparação apontou 24 commits exclusivos do PR e 19 exclusivos da main, com base comum em 43862a7dce98f4d01367f696a585744d66c91077. A sincronização preserva os dois históricos como pais do commit de união; os arquivos da main são a base e somente os deltas VTX-160 são reaplicados.
