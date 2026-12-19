@@ -736,6 +736,28 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar. Correção do revisor independente do PR 827 (CI vermelho de lint corrigido; caminho SCP %2d e duração no teto estourando a cronologia fechados fail-closed, regressão nova, evidência e documento espelhados, frequência do revisor em união); parcial nomeada e pendência do Samuel inalteradas.
+      Incremento produtor watchdog 17:21 sobre a main 29cb31f16
+      (parcial nomeada, em andamento preservado; único PR aberto
+      #846 VTX-076 em revisão, intocado; pacotes VTX-154/252/287/
+      030/152/147/051/310 prontos atrás, nenhum duplicado):
+      sondagem só com sintético reproduziu URL do manifesto com
+      bidi/largura zero/uso privado/não atribuído aceita em todas
+      as formas e na config do espelho; correção fail-closed no
+      mesmo validador, sem sobrebloquear acento combinante nem
+      percent-encoding no caminho (regressão nova 9 recusadas/4
+      controles + config plantada, suíte do arquivo 42/42 local,
+      py_compile ok, ruff indisponível local declarado, CI
+      integral na revisão independente da HEAD exata). Evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-251-url-invisivel-watchdog-1721-2026-12-19.md,
+      documento operacional/INDEX/mestre só nota VTX-251
+      reconciliados, frequência em união, ROADMAP pelo gerador
+      idêntico ao da main. Pendência nomeada inalterada, dono
+      Samuel: manifesto real, destino externo independente em
+      operação, classes B-E e restauração operacional completa.
+      Sem A2/custo/publicação/segredo/dado real ou pessoal; só
+      sintético. Pacote pronto para a vaga, sem PR aberto pelo
+      produtor.
       Decisão de Samuel em 2026-12-19 06:38 (A2-2026-014):
       metas de backup RPO de 24 h (perder no máximo um dia) e
       RTO de 24 h (voltar em no máximo um dia), destino espelho

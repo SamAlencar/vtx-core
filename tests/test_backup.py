@@ -1332,5 +1332,55 @@ class TestRetencao(unittest.TestCase):
                 self.assertTrue(saude["alertas"], total)
 
 
+    def test_produtor_watchdog_1721_url_invisivel(self):
+        # Invisível/bidi/uso privado/não atribuído na URL do
+        # manifesto faz a origem lida divergir da real sem sinal
+        # visível (host, caminho, forma SCP/SSH e caminho local);
+        # a mesma grafia plantada na config do espelho recusa antes
+        # de qualquer operação do Git. Acento combinante, seletor
+        # de variação e percent-encoding no caminho seguem aceitos.
+        recusadas = [
+            "repo https://host.invalid/repo\u202egit.git\n",
+            "repo https://ho\u200bst.invalid/repo.git\n",
+            "repo git@host.invalid:org/repo\u2060.git\n",
+            "repo ssh://git@host.invalid/org/\ufeffrepo.git\n",
+            "repo /tmp/repo\u202e.git\n",
+            "repo https://host.invalid/repo\ue000.git\n",
+            "repo https://host.invalid/repo\u0378.git\n",
+            "repo https://host.invalid/repo\u3164.git\n",
+            "repo https://host.invalid/repo\u00ad.git\n",
+        ]
+        aceitas = [
+            "repo https://host.invalid/org/repo%20um.git\n",
+            "repo git@host.invalid:org/repo.git\n",
+            "repo /tmp/reposit\u00f3rio.git\n",
+            "repo /tmp/repo\u0301.git\n",
+        ]
+        with tempfile.TemporaryDirectory() as temporario:
+            manifesto = Path(temporario) / "repos.txt"
+            for conteudo in recusadas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=ascii(conteudo)), \
+                        self.assertRaises(ValueError):
+                    ler_manifesto(manifesto)
+            for conteudo in aceitas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=ascii(conteudo)):
+                    self.assertEqual(len(ler_manifesto(manifesto)), 1)
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _trabalho = criar_origem(raiz)
+            destino = raiz / "destino"
+            destino.mkdir()
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            config = destino / "teste.git" / "config"
+            texto = config.read_text(encoding="utf-8")
+            config.write_text(
+                texto.replace(str(remoto), str(remoto) + "\u200b"),
+                encoding="utf-8",
+            )
+            with self.assertRaises(RuntimeError):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+
 if __name__ == "__main__":
     unittest.main()

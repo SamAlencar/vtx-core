@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -27,6 +28,27 @@ SHA256_VALIDO = re.compile(r"^[0-9a-f]{64}$")
 # (strftime %Y%m%dT%H%M%S.%fZ): strptime sozinho aceita mês de um
 # dígito e microssegundo curto, grafia que o script nunca produz.
 CARIMBO_CANONICO = re.compile(r"^\d{8}T\d{6}\.\d{6}Z$")
+# Invisíveis fora das categorias recusadas abaixo: preenchedores
+# Hangul, braille em branco, substituto de objeto e o combinante
+# invisível CGJ. Seletor de variação de emoji e marca combinante
+# comum seguem aceitos (mesmo contrato do roteador de papel).
+INVISIVEIS = frozenset("\u034f\u115f\u1160\u2800\u3164\uffa0\ufffc")
+
+
+def _tem_disfarce(texto: str) -> bool:
+    """Controle ou invisível disfarçando a origem declarada.
+
+    Cn (não atribuído/não-caractere) e Co (uso privado) não têm
+    glifo padronizado; Cf cobre bidi, largura zero e tags; Zl/Zp
+    quebram a linha sem espaço visível. Na URL do manifesto e na
+    config do espelho, qualquer um faz a origem lida divergir da
+    origem real sem sinal visível.
+    """
+    return any(
+        c in INVISIVEIS
+        or unicodedata.category(c) in {"Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp"}
+        for c in texto
+    )
 
 
 @dataclass(frozen=True)
@@ -45,7 +67,7 @@ def executar(comando: list[str], *, cwd: Path | None = None) -> str:
 def validar_url(url: str, numero: int) -> None:
     if "?" in url or "#" in url:
         raise ValueError(f"Parâmetros e fragmentos não são permitidos na URL da linha {numero}.")
-    if url != url.strip() or any(ord(c) < 32 or ord(c) == 127 for c in url):
+    if url != url.strip() or _tem_disfarce(url):
         raise ValueError(f"URL Git inválida na linha {numero}.")
     if url.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", url):
         return
@@ -265,9 +287,7 @@ def _validar_config_espelho(espelho: Path, nome: str) -> None:
         vistas.add(completa)
         bruto = chave.group(2)
         if completa == "remote.origin.url":
-            if bruto is None or not bruto.strip() or any(
-                ord(c) < 32 or ord(c) == 127 for c in bruto
-            ):
+            if bruto is None or not bruto.strip() or _tem_disfarce(bruto):
                 _config_fora_do_perfil(nome, completa)
             continue
         permitidos = _CONFIG_ESPELHO_VALORES.get(completa)

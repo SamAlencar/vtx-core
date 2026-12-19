@@ -40,7 +40,11 @@ usuário/host também recusa (o Git decodifica depois da validação:
 `%2d` vira `-`, `%3a` injeta senha no userinfo SSH, `%40` confunde o
 host), bem como usuário SSH vazio; caminho SCP começando com `%2d`
 idem (decodifica para `-`), e `%` no restante do caminho segue
-legítimo.
+legítimo. Controle ou invisível (bidi, largura zero, uso privado,
+não atribuído e afins) em qualquer posição da URL também recusa,
+inclusive caminho local e a `remote.origin.url` da config do
+espelho: a origem lida não pode divergir da real sem sinal visível;
+acento combinante e percent-encoding no caminho seguem aceitos.
 
 Exemplo de manifesto local:
 
