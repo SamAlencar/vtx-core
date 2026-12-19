@@ -736,10 +736,9 @@ documentos:
     proprietario: agente-orquestrador
     revisado_em: "2026-12-16"
     revisar_em_dias: 90
-    evidencia: "VTX-248 concluída com evidência no mestre (documento, tests/test_previsao_backlog.py e docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: previsão por throughput dos diários, não promessa de data."
+    evidencia: "VTX-030/VTX-248 com evidência no mestre e docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md; curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: método de estimativa como insumo; gerador de previsão removido por decisão de Samuel em 2026-12-19, previsão é própria de Devi."
     referencias:
       - docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md
-      - tests/test_previsao_backlog.py
       - knowledge/processos/scrum-kanban-agentes.md
       - knowledge/gestao/gestao-de-projetos.md
       - knowledge/templates/retrospectiva.md

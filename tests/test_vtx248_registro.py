@@ -21,16 +21,26 @@ class TestVTX248Rastreabilidade(unittest.TestCase):
         ids = [item["id"] for item in itens]
         self.assertEqual(len(ids), len(set(ids)))
         encontrados = [item for item in itens if item.get("tarefa") == "VTX-248"]
-        self.assertEqual(
-            {item["papel"] for item in encontrados}, {"produtor", "revisor"}
-        )
         for registro in encontrados:
             self.assertEqual(validar_registro_acesso(registro), [])
             self.assertEqual(registro["origem"], "declarado")
+        # Registros históricos do PR #662 (2026-12-17) e o da remoção do
+        # gerador de previsão por decisão de Samuel (2026-12-19).
+        historicos = [item for item in encontrados if item.get("pr") == 662]
+        self.assertEqual(
+            {item["papel"] for item in historicos}, {"produtor", "revisor"}
+        )
+        for registro in historicos:
             self.assertEqual(registro["data"], "2026-12-17")
-            self.assertEqual(registro["pr"], 662)
+        remocao = [
+            item
+            for item in encontrados
+            if item["id"] == "2026-12-19-vtx-248-produtor-remocao-gerador-previsao"
+        ]
+        self.assertEqual(len(remocao), 1)
+        self.assertEqual(remocao[0]["data"], "2026-12-19")
         produtor = next(
-            item for item in encontrados if item["papel"] == "produtor"
+            item for item in historicos if item["papel"] == "produtor"
         )
         self.assertIn(
             "scripts/arsenal/medir_uso.py",

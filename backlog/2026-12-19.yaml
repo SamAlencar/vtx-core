@@ -1791,3 +1791,24 @@ tarefas:
       evidência; backlog/SCHEMA e gerador de ROADMAP consultados; nenhuma
       lacuna nova. Sem A2 executada além da autorização de registro, sem
       custo, publicação, segredo ou dado real.
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Registro de remoção, sem reabrir a tarefa: Samuel decidiu em
+      2026-12-19 às 10:51 (America/Sao_Paulo) que não quer previsão
+      do gerador, quer a previsão própria de Devi, e mandou excluir
+      os scripts e demais arquivos do gerador de previsão.
+      Removidos scripts/previsao_backlog.py e
+      tests/test_previsao_backlog.py; scripts/gerar_roadmap.py não
+      gera mais a seção de previsão e o ROADMAP foi regenerado sem
+      ela; referências ativas ajustadas em
+      knowledge/gestao/estimativas.md, knowledge/catalogo.yaml e
+      knowledge/processos/metricas-software-house.md; pergunta do
+      piloto em projects/sandbox-trail-code/scripts/medir_ab.py
+      substituída. Histórico em diários e evidências preservado. VTX-030 segue parcial nomeada
+      (med-hub parado, aceite e retrospectiva não inferidos); esta
+      remoção não a fecha. Evidência em
+      docs/evidencias/vtx-248-remocao-gerador-previsao-2026-12-19.md.

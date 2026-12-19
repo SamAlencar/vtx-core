@@ -56,7 +56,7 @@ Protocolo fixo, mesmo ponto de chegada nos dois braços (localizar a definição
 | `gerar_conteudo` em `scripts/gerar_roadmap.py` | 2 | 591 | 2 | 343 |
 | `verificar` em `scripts/verificar_painel.py` | 2 | 4.056 | 2 | 579 |
 | `executar` em `scripts/sandbox_codigo.py` | 2 | 2.408 | 2 | 457 |
-| `prever` em `scripts/previsao_backlog.py` | 2 | 2.975 | 2 | 562 |
+| `prever` no antigo gerador de previsão (removido em 2026-12-19 por decisão de Samuel; linha é medição histórica; pergunta substituída em `medir_ab.py` por `montar_evento`, nova corrida não é comparável linha a linha) | 2 | 2.975 | 2 | 562 |
 | `validar_documentos` em `scripts/validar_catalogo.py` | 2 | 2.554 | 2 | 352 |
 | `_deps_ok` em `scripts/proxima_tarefa.py` | 2 | 433 | 2 | 330 |
 | **Total (8 perguntas)** | **16** | **19.925** | **16** | **3.563** |
