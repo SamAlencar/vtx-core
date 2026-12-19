@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -5,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from roteador_papel import rotear
+from roteador_papel import LIMITE_PEDIDO, main, rotear
 
 
 class TestRoteadorPapel(unittest.TestCase):
@@ -84,6 +85,53 @@ class TestRoteadorPapel(unittest.TestCase):
         self.assertEqual(
             result["documento_principal"],
             "knowledge/processos/cartao-de-partida.md",
+        )
+
+    def test_pedido_nao_e_ecoado_na_saida(self):
+        # Segredo sintético colado no pedido não pode voltar no JSON,
+        # que costuma ir para log/transcrição; só o tamanho sai.
+        result = rotear(
+            "implementar API token sintetico-abcdefghij",
+            editor="cursor",
+        )
+        self.assertNotIn("pedido", result)
+        self.assertNotIn("sintetico-abcdefghij", json.dumps(result))
+        self.assertEqual(result["pedido_caracteres"], 42)
+
+    def test_pedido_gigante_e_recusado(self):
+        with self.assertRaises(ValueError):
+            rotear("api " * (LIMITE_PEDIDO // 4 + 1))
+
+    def test_pedido_no_limite_e_aceito(self):
+        result = rotear("a" * LIMITE_PEDIDO)
+        self.assertEqual(result["pedido_caracteres"], LIMITE_PEDIDO)
+
+    def test_pedido_com_controle_ou_invisivel_e_recusado(self):
+        for pedido in (
+            "implementar\x00API",
+            "implementar\nAPI",
+            "implementar\u202eAPI",
+            "implementar\u200bAPI",
+        ):
+            with self.subTest(pedido=repr(pedido)):
+                with self.assertRaises(ValueError):
+                    rotear(pedido)
+
+    def test_tarefa_fora_do_formato_e_recusada_sem_eco(self):
+        for tarefa in (278, "vtx-278", "VTX-278\nlinha falsa", "VTX-27"):
+            with self.subTest(tarefa=repr(tarefa)):
+                with self.assertRaises(ValueError) as ctx:
+                    rotear("implementar API", tarefa_id=tarefa)
+                self.assertNotIn("linha falsa", str(ctx.exception))
+
+    def test_tarefa_inexistente_vira_erro_estruturado(self):
+        with self.assertRaises(ValueError):
+            rotear("implementar API", tarefa_id="VTX-999")
+
+    def test_cli_recusa_sem_traceback(self):
+        self.assertEqual(main(["   "]), 2)
+        self.assertEqual(
+            main(["implementar API", "--tarefa", "vtx-278"]), 2
         )
 
     def test_editor_invalido_e_recusado(self):

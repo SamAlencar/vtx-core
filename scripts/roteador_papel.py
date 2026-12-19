@@ -7,6 +7,9 @@ Somente leitura: não inicia agentes, editores, PRs ou ações externas.
 """
 import argparse
 import json
+import re
+import sys
+import unicodedata
 from pathlib import Path
 
 from validar_index import buscar, score, tokens, validar
@@ -45,6 +48,34 @@ EDITOR_CONTEXT = {
     },
 }
 PLANNING_ROLES = {"produto", "arquiteto", "orquestrador"}
+LIMITE_PEDIDO = 2000
+PADRAO_TAREFA = re.compile(r"^VTX-\d{3}$")
+
+
+def _validar_pedido(query):
+    """Pedido curto de uma linha, sem controle nem invisível; sem eco."""
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("pedido deve ser texto não vazio")
+    if len(query) > LIMITE_PEDIDO:
+        raise ValueError(
+            f"pedido passa do limite de {LIMITE_PEDIDO} caracteres"
+        )
+    for caractere in query:
+        if unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}:
+            raise ValueError(
+                "pedido contém caractere de controle ou invisível"
+            )
+    return query.strip()
+
+
+def _validar_tarefa(tarefa_id):
+    if tarefa_id is None:
+        return None
+    if not isinstance(tarefa_id, str) or not PADRAO_TAREFA.fullmatch(
+        tarefa_id
+    ):
+        raise ValueError("tarefa deve usar o formato VTX-NNN")
+    return tarefa_id
 
 
 def _destino_canonico(query, intencoes, ranked):
@@ -73,8 +104,8 @@ def _destino_canonico(query, intencoes, ranked):
 
 
 def rotear(query, editor=None, tarefa_id=None):
-    if not isinstance(query, str) or not query.strip():
-        raise ValueError("pedido deve ser texto não vazio")
+    query = _validar_pedido(query)
+    tarefa_id = _validar_tarefa(tarefa_id)
     if editor not in {None, "cursor", "vscode"}:
         raise ValueError("editor deve ser cursor ou vscode")
 
@@ -123,7 +154,9 @@ def rotear(query, editor=None, tarefa_id=None):
         path for path in context if (ROOT / path).is_file()
     ))
     result = {
-        "pedido": query,
+        # O pedido não é ecoado: pode conter segredo colado por engano
+        # e a saída costuma ir para log/transcrição. Só o tamanho sai.
+        "pedido_caracteres": len(query),
         "editor": editor,
         "papel": role,
         "prompt": prompt,
@@ -152,9 +185,16 @@ def rotear(query, editor=None, tarefa_id=None):
         from pacote_contexto import pacote
 
         projeto, _ = carregar(ROOT / "backlog")
-        result["pacote_da_tarefa"] = pacote(
-            tarefa_id, projeto["tarefas"], responsavel=role
-        )
+        try:
+            result["pacote_da_tarefa"] = pacote(
+                tarefa_id, projeto["tarefas"], responsavel=role
+            )
+        except SystemExit as erro:
+            # pacote() sinaliza recusa com SystemExit; aqui vira erro
+            # estruturado, sem ecoar entrada além do ID já validado.
+            raise ValueError(
+                f"pacote da tarefa {tarefa_id} recusado"
+            ) from erro
     else:
         result["comando_pacote_da_tarefa"] = (
             "python scripts/pacote_contexto.py <ID-da-tarefa>"
@@ -168,12 +208,16 @@ def main(argv=None):
     parser.add_argument("--editor", choices=("cursor", "vscode"))
     parser.add_argument("--tarefa", help="ID opcional do backlog para montar o pacote")
     args = parser.parse_args(argv)
-    print(json.dumps(
-        rotear(args.pedido, editor=args.editor, tarefa_id=args.tarefa),
-        ensure_ascii=False,
-        indent=2,
-    ))
+    try:
+        resultado = rotear(
+            args.pedido, editor=args.editor, tarefa_id=args.tarefa
+        )
+    except ValueError as erro:
+        print(f"erro: {erro}", file=sys.stderr)
+        return 2
+    print(json.dumps(resultado, ensure_ascii=False, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

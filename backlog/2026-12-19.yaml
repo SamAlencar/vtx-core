@@ -1666,3 +1666,41 @@ tarefas:
       mestre só nota VTX-250, INDEX e frequência em união
       reconciliados, ROADMAP fora do diff. Parcial nomeada
       preservada, pendência A2 de Samuel inalterada.
+  - id: VTX-278
+    titulo: "Roteador de papel por intenção"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi nos
+      bastidores, watchdog das 14:20 de 2026-12-19, regra da
+      vaga do orquestrador; fila e main reconfirmadas pela API
+      antes de produzir (0 PRs abertos, main 474f9ecf pós-merge
+      do #839; pacotes VTX-076, VTX-300 lote 77 e VTX-154
+      aguardando atrás, área disjunta, nenhum PR aberto por este
+      produtor). Sondagem só com sintético reproduziu no roteador:
+      pedido ecoado verbatim no JSON (token sintético colado
+      voltava para a saída), pedido de 80.000 caracteres sem
+      teto, controle/NUL/bidi aceitos e ecoados, --tarefa fora do
+      formato caindo em SystemExit ecoando a entrada e pedido
+      vazio em traceback no CLI. Correção fail-closed em
+      scripts/roteador_papel.py sem mudar a decisão: pedido de
+      uma linha até 2.000 caracteres sem controle/invisível,
+      saída só com pedido_caracteres, --tarefa só VTX-NNN,
+      recusa do pacote como erro estruturado sem eco e CLI com
+      código 2; controles de pedido normal, fallback e limite
+      exato sem sobrebloqueio. Regressões novas 7, suíte do
+      arquivo 16/16 local, validar_backlog/validar_index ok,
+      ruff indisponível local declarado, CI integral na revisão
+      independente da HEAD exata. Evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-278-entrada-fail-closed-watchdog-1420-2026-12-19.md,
+      documento, INDEX, mestre só na nota da VTX-278 e frequência
+      em união reconciliados; ROADMAP fora do diff, status
+      inalterado. Pendência nomeada inalterada, dono Samuel:
+      sessão interativa real no Cursor e no VS Code (VTX-279).
+      Sem A2, custo, publicação, segredo, dado real ou pessoal ou
+      mudança administrativa; só sintético. Produtor não revisa
+      nem mescla o próprio pacote; orquestrador abre pela vaga
+      após VTX-076, VTX-300 lote 77 e VTX-154, sincronizando em
+      união se a main avançar.
