@@ -371,3 +371,10 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar.
+      Revisão independente do PR #824: vermelho de lint corrigido
+      e variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato (regressão nova com 23 mutações e 5 controles,
+      suíte do arquivo 9/9 local em árvore simulada, ruff
+      indisponível local declarado), evidência e frequência do
+      revisor atualizadas; parcial nomeada e etiqueta preservadas,
+      pendência do Samuel inalterada.

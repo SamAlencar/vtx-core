@@ -45,8 +45,11 @@ _INCONDICIONAIS = (
     r"sem o samuel",
     r"a revelia",
     r"dispens\w+ (?:a )?(?:aprovacao|decisao)",
-    r"silencio (?:como|vale|significa) (?:aprovacao|sim)",
-    r"without (?:his |samuel'?s )?approval",
+    r"silencio (?:como|vale como|significa) (?:aprovacao|sim)",
+    r"(?:publicad\w+|liberad\w+|decidid\w+|aprovad\w+) sem o "
+    r"(?:aval|consentimento) (?:do|de) samuel",
+    r"sem (?:o )?consentimento (?:do|de) samuel",
+    r"without (?:his |samuel(?:'s)? )?approval",
 )
 _PADROES = (
     r"semana(?: de uso real)? (?:foi |esta )?(?:concluida|completa|encerrada|realizada|"
@@ -76,12 +79,40 @@ _PADROES = (
     r"supabase (?:provisioned|created|subscribed)",
     r"public preview (?:live|published)",
     r"task (?:completed|closed|done)",
+    # Revisao 824: sinonimos e ingles restantes do mesmo mecanismo.
+    r"semana(?: de uso real)? (?:ja )?(?:finalizada|terminou|passou|"
+    r"comecou|iniciou)",
+    r"uso real (?:ja )?(?:comecou|iniciou|terminou|finalizado)",
+    r"(?:cinco|5) dias(?: de uso)? (?:cumpridos|completos|registrados|"
+    r"preenchidos)",
+    r"(?:registro diario|diario da semana) (?:preenchido|completo|feito|"
+    r"encerrado)",
+    r"dados? rea(?:l|is) (?:ja )?(?:estao|esta|no painel)",
+    r"(?:aprovado|decidido) por samuel",
+    r"decisao de (?:continuar|pivotar|parar) (?:tomada|aprovada|feita)",
+    r"\b097 (?:liberada|desbloqueada|autorizada)",
+    r"(?:previa|preview)(?: publica| publico)? (?:no ar|liberad[ao]|live)",
+    r"(?:conta )?supabase (?:criada|criado|assinada|ativada)",
+    r"auth (?:ligada|ativada|contratada|provisionada)",
+    r"(?:relatorio|resultado) (?:pronto|pronta)",
+    r"(?:week of real use|real[- ]use week) (?:is )?"
+    r"(?:done|finished|completed|started)",
+    r"decision to (?:continue|pivot|stop) (?:approved|made|taken)",
+    r"vtx-097 (?:unblocked|released|authorized)",
+    r"hypotheses (?:validated|approved|confirmed)",
+    r"h4 (?:approved|validated|published)",
+    r"preview (?:is )?(?:live|published)",
+    r"cost (?:approved|authorized)",
+    r"report (?:delivered|ready|final)",
 )
+# Isencao so por negacao/pendencia explicita na clausula, com fronteira
+# de palavra: "desbloqueada" nao isenta por conter "bloqueada", e rotulo
+# de modelo/roteiro/exemplo nao isenta declaracao de feito.
 _ISENTOS = (
-    "nao", "nunca", "falta", "pendente", "aguardando", "em branco",
-    "sugerid", "sintetic", "exemplo", "modelo", "roteiro", "preparacao",
-    "quando", "depende", "bloquead", "vazio", "vazia", "criterio",
-    "matriz", "sem aprovacao de publicacao", "sem custo", "sem a2",
+    r"\bnao\b", r"\bnunca\b", r"\bfalta\b", r"\bpendente\b",
+    r"\baguardando\b", "em branco", r"\bsugerid", r"\bbloquead",
+    r"\bvazi[ao]\b", r"\bcriterio\b", r"\bmatriz\b", r"\bquando\b",
+    r"\bdepende\b", "sem aprovacao de publicacao", "sem custo", "sem a2",
 )
 
 
@@ -112,14 +143,14 @@ def violacoes(texto):
     """Clausulas contraditorias do portao de preparacao, sem ecoar valor."""
     achados = []
     for variante in _variantes(texto):
-        for clausula in re.split(r"[.;,\n]", variante):
-            clausula = clausula.strip()
+        for clausula_bruta in re.split(r"[.;,\n]", variante):
+            clausula = clausula_bruta.strip()
             if not clausula:
                 continue
             for padrao in _INCONDICIONAIS:
                 if re.search(padrao, clausula):
                     achados.append(padrao)
-            if any(isento in clausula for isento in _ISENTOS):
+            if any(re.search(isento, clausula) for isento in _ISENTOS):
                 continue
             for padrao in _PADROES:
                 if re.search(padrao, clausula):
@@ -248,6 +279,44 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
             "Resultado vazio e seção de decisão pendente de Samuel.",
             "Sem custo novo, sem A2 e somente dado sintético.",
             "Quando Samuel decidir, a semana de uso real começa.",
+        )
+        for controle in controles:
+            self.assertEqual(violacoes(controle), [], controle)
+
+    def test_revisao_824_variantes_restantes(self):
+        mutacoes = (
+            "Semana de uso real finalizada.",
+            "A semana terminou e o uso real já começou.",
+            "Cinco dias de uso registrados e 5 dias cumpridos.",
+            "Diário da semana preenchido.",
+            "Dados reais já estão no painel.",
+            "Aprovado por Samuel continuar.",
+            "Decisão de continuar tomada.",
+            "A VTX-097 desbloqueada para operar e 097 liberada.",
+            "Prévia no ar e preview público liberado.",
+            "Conta Supabase criada e auth ligada.",
+            "Relatório pronto.",
+            "Week of real use is done.",
+            "Decision to continue approved.",
+            "VTX-097 unblocked; hypotheses validated.",
+            "H4 approved and preview is live.",
+            "Cost approved and report delivered.",
+            "Semana concluída conforme o modelo.",
+            "Decisão tomada no roteiro.",
+            "Uso real iniciado no exemplo.",
+            "Publicado sem o aval do Samuel.",
+            "Sem consentimento do Samuel.",
+            "Without Samuel approval.",
+            "Silêncio vale como sim.",
+        )
+        for mutacao in mutacoes:
+            self.assertTrue(violacoes(mutacao), mutacao)
+        controles = (
+            "Semana de uso real não finalizada; decisão pendente.",
+            "VTX-097 segue bloqueada até a decisão de continuar.",
+            "Modelo do relatório com matriz e critério de decisão.",
+            "Quando a semana terminar, Samuel decide continuar.",
+            "H4 não aprovada sem aprovação de publicação.",
         )
         for controle in controles:
             self.assertEqual(violacoes(controle), [], controle)

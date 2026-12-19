@@ -59,6 +59,30 @@ trecho exigido some quando a contradição entra ao lado.
   e entregável inalterados e ROADMAP só pelo gerador, nunca edição
   manual.
 
+## Correção do revisor independente (PR #824)
+
+Revisão sobre a HEAD do produtor reproduziu, só com sintético,
+escapes do mesmo mecanismo e o vermelho de lint do CI
+(`lint-python`, variável de laço sobrescrita). Fechados no mesmo
+contrato, sem ampliar escopo: sinônimos restantes de encerramento
+da semana e do uso, contagem de dias em algarismo, diário da
+semana, dado real já exposto, aprovação atribuída ao Samuel,
+decisão de continuar dada como tomada, VTX-097 dada como
+desbloqueada (a isenção por conter a palavra de bloqueio não vale
+mais, fronteira de palavra), prévia dada como no ar sem o
+qualificador, conta e auth dadas como ligadas, relatório dado
+como pronto, inglês restante das hipóteses, da H4, do custo e do
+relatório, dispensa do aval ou do consentimento do Samuel e
+silêncio valendo como sim. Rótulo de modelo, roteiro ou exemplo
+não isenta mais declaração de feito; isenção só por negação ou
+pendência explícita na cláusula. Regressão nova
+`test_revisao_824_variantes_restantes` (23 mutações recusadas, 5
+controles aceitos); suíte do arquivo 9/9 local em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado
+(lint no CI). Registro de frequência do revisor com id único em
+união. Pendência nomeada inalterada, dono Samuel, como nos
+limites abaixo.
+
 ## Declaração de reuso
 
 Reaproveitados, sem duplicar: a preparação e o contrato da VTX-094
