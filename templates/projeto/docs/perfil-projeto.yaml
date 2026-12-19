@@ -1,4 +1,16 @@
-# Perfil inicial conservador; ajuste conforme escopo e evidências do projeto.
+# Perfil/manifesto do projeto: é o que a plataforma de acompanhamento lê.
+# Ajuste conforme escopo e evidências do projeto. Sem dado de cliente nem segredo.
+nome: "PREENCHER: nome do projeto"
+slug: "PREENCHER: slug-sem-espacos"
+repositorio: "PREENCHER: dono/nome"
 tipo_projeto: interno
 risco: baixo
 etapa: planejamento
+registros:
+  fluxo: "backlog/projeto.yaml#fluxo"  # etapas do kanban/gráfico; fonte única no backlog
+  backlog: backlog/projeto.yaml
+  diario: "backlog/AAAA-MM-DD.yaml"
+  decisoes: backlog/decisoes.yaml
+  aprovacoes: registro/aprovacoes.yaml
+  evidencias: docs/evidencias/
+  frequencia_acesso: "registro/frequencia-acesso/AAAA-MM.jsonl"

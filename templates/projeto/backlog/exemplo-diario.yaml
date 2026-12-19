@@ -1,0 +1,10 @@
+# Exemplo de diário. Uso real: copiar para backlog/AAAA-MM-DD.yaml do dia
+# e citar só as tarefas cujo status mudou. Não editar este exemplo.
+data: "AAAA-MM-DD"
+tarefas:
+  - id: PRJ-001
+    titulo: "Texto curto"
+    area: "Produto"
+    status: "em andamento"
+    responsavel: "agente-produtor"
+    notas: "O que foi feito, evidência e próximo passo."

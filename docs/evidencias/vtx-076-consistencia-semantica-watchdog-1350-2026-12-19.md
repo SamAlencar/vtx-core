@@ -96,3 +96,29 @@ VTX-076, frequência em união com 684 ids únicos e ROADMAP fora do
 diff (status inalterado). Nenhum PR foi aberto por esta sincronização — o pacote
 segue pronto para a vaga do orquestrador, parcial nomeada, com a
 pendência de coleta até 2027-01-13 inalterada.
+
+## Nota de abertura pela vaga (2026-12-19, pós-merge do #845)
+
+O orquestrador abriu este pacote pela vaga após o merge do PR #845
+(VTX-248), com a fila do `vtx-core` reconfirmada zerada pela API
+imediatamente antes da escrita e a main atual
+`29cb31f161a2fdd40af945c6cb38e877e4368f1b`. Sincronização em união sem
+reversão a partir do HEAD do produtor
+`00a6a31d937365b45c3704f8c488b23e3e47da82` (atrás 6): arquivos dos
+merges #844/#845 preservados, diário/INDEX/mestre só com a nota da
+VTX-076, frequência em união com 692 ids únicos sem perder nenhum id da
+main, ROADMAP regenerado só pelo gerador e fora do diff se idêntico.
+Disjunção declarada ao abrir: o PR #58 aberto no `vtx-acompanhamento`
+(correção da base B da plataforma, frente ativa do chat principal) é de
+outro repositório, com arquivos disjuntos deste pacote do core, e segue
+intocado. Parcial nomeada preservada (`em andamento`, coleta até
+2027-01-13); o abridor não revisa, não dá veredito e não mescla —
+revisor independente será despachado pelo orquestrador para a HEAD
+exata. Sem A2, custo, publicação, segredo, dado real ou pessoal ou
+mudança administrativa; só sintético.
+Validação local na árvore sincronizada: `tests.test_medicao_arsenal`
+37/37, coleta inteira 692 válidos/0 inválidos sob as regras novas,
+`validar_backlog.py`/`validar_index.py` ok, ROADMAP regenerado pelo
+gerador (39 pendentes) e idêntico ao da main, fora do diff; ruff
+indisponível local, declarado — lint e CI integral na revisão
+independente da HEAD exata.

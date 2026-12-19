@@ -1,5 +1,17 @@
 # Changelog — template api
 
+## 1.12.0 — 2026-12-19
+
+- Método de integração 1 PR por vez no `AGENTS.md` do esqueleto: produção em paralelo em áreas disjuntas, pacotes
+  inteiros prontos sem abrir PR, só 1 PR aberto por vez por
+  repositório sobre a branch principal atual, orquestrador
+  controlando a vaga, revisão independente e CI verde na HEAD
+  exata (decisões de Samuel em 2026-12-19; fonte canônica: SOP
+  entre agentes, §4.1, no `vtx-core`).
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar a seção nova para o `AGENTS.md` do
+  projeto manualmente na próxima sincronização de regras.
+
 ## 1.11.10 — 2026-12-18
 
 - Follow-up do PR #794 (VTX-154, parcial nomeada): migração aditiva `20261218120000_vtx154_indirecao_restante.sql` fecha referência catalogada restante (aggregate, método de acesso, collation, event trigger, servidor estrangeiro, linguagem, opfamily, range, estatística comum, trigger, configuração/mapa de busca textual) como semente da inspeção e executor por indireção (`instance_eval`/`spawn`/`IO.popen`/`load`/`require` do PL/Ruby, `open` com pipe/`do`/`require` do PL/Perl, `getattr(os/subprocess/pty, ...)` do PL/Python, `import(...)` dinâmico/`apply(eval, ...)` do PL/V8, `interp`/`namespace eval` e `apply` do PL/Tcl, `source`/`pipe`/`.Call`/`.External` do PL/R, `require`/`loadlib` do Lua) abortando fail-closed com varredura v4, sem sobrebloquear bloco `do { }`, `open` de leitura, `getattr` comum, import estático, `Reflect.apply` comum, `namespace current` nem literal comum. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).

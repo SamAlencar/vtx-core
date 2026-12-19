@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera knowledge/ROADMAP.md a partir do backlog e da previsão VTX-248.
+"""Gera knowledge/ROADMAP.md a partir do backlog.
 
 Usa o status efetivo (diário mais recente, senão o mestre). Uso: python scripts/gerar_roadmap.py
 """
@@ -8,14 +8,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from backlog_lib import carregar
-from previsao_backlog import prever, secao_markdown
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def gerar_conteudo() -> str:
     """Retorna o ROADMAP completo sem gravar; permite testar paridade com o arquivo versionado."""
-    projeto, dias = carregar(os.path.join(RAIZ, "backlog"))
+    projeto, _dias = carregar(os.path.join(RAIZ, "backlog"))
     nomes = {f["id"]: f["nome"] for f in projeto.get("fases", [])}
     excluidos = {"concluído", "cancelado"}
     tarefas = sorted(
@@ -27,9 +26,8 @@ def gerar_conteudo() -> str:
         "",
         "Gerado por `scripts/gerar_roadmap.py` a partir do status efetivo do backlog (mestre + diários).",
         "Só entram tarefas ainda não concluídas nem canceladas, em ordem de prioridade. Próxima: `python scripts/proxima_tarefa.py`.",
-        "Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses (P, M ou G; VTX-248).",
+        "Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses (P, M ou G). Sem previsão gerada: Samuel decidiu em 2026-12-19 que previsão é própria de Devi, não do gerador.",
     ]
-    out += secao_markdown(prever(projeto, dias), nomes)
     fase_atual = None
     for i, tarefa in enumerate(tarefas, 1):
         if tarefa["fase"] != fase_atual:
