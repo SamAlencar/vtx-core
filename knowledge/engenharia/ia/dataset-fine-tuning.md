@@ -235,7 +235,13 @@ lista (inclusive leet, acento/homóglifo e letra separada no TLD);
 separador misto colado que não é prosa (ponto+hífen/underline,
 `_-`, `-_`, ponto+símbolo, símbolo+ponto, ponto+colchete) e TLD
 soletrado letra a letra com separador colado ou ponto espaçado
-(c.o.m, c/o/m, `[c][o][m]`) também recusam; extensão de arquivo do
+(c.o.m, c/o/m, `[c][o][m]`), separador misto com ponto/símbolo
+dos dois lados (.-., .-_, |.|, ~.~), misto colado em colchete
+(.-[rótulo], |.[rótulo], espaço antes do ponto+colchete, ponto
+espaçado+colchete), colchete envolvendo ponto+rótulo
+((.rótulo), .[.rótulo], aninhado), colchete duplo após ponto e
+TLD soletrado após ponto+espaço (. c o m) também recusam;
+extensão de arquivo do
 fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
 xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,
 java, map e afins), versão, dimensão, medida, abreviatura com
@@ -244,7 +250,8 @@ seguinte, barra/hífen/underline de prosa, placeholder, atribuição
 e prosa com "ponto com" seguem aceitos, e o domínio ditado sem
 colchetes, barra/hífen/underline/ponto+espaço com TLD palavra,
 símbolo único/duplo de prosa, atribuição ou código com TLD
-palavra, pontuação soletrada, rótulo final começando com dígito
+palavra, ponto+espaço+colchete simples (. (rótulo), nota de
+rodapé), pontuação soletrada, rótulo final começando com dígito
 e pontuação de frase, ambíguos com prosa/código, ficam para a
 revisão humana amostral acima.
 

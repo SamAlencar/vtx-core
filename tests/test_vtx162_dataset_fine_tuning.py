@@ -1695,6 +1695,66 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_revisao_825_watchdog_0635_misto_e_colchete(self):
+        # Revisao 06:35 do PR #825 (revisor anterior interrompido
+        # por timeout apos avancar a HEAD, sem veredito/merge,
+        # reconciliado sem duplicar; sincronizacao em uniao pos-827
+        # sem reversao): sondagem sintetica reproduziu separador
+        # misto com ponto/simbolo dos dois lados (.-., .-_, |.|,
+        # ~.~), misto colado em colchete (.-[rotulo], |.[rotulo],
+        # espaco antes do ponto+colchete, ponto espacado+colchete),
+        # colchete envolvendo ponto+rotulo ((.rotulo), .[.rotulo],
+        # aninhado), colchete duplo apos ponto e TLD soletrado apos
+        # ponto+espaco (. c o m) passando verdes com rotulo final
+        # generico. Correcao no mesmo contrato fail-closed, sem
+        # sobrebloquear parenteses de prosa, valor (.5), arquivo
+        # entre parenteses, frase seguinte nem placeholder. Ponto+
+        # espaco+colchete simples (. (rotulo), nota de rodape),
+        # simbolo unico/duplo de prosa e pontuacao soletrada
+        # seguem ambiguos para a revisao humana.
+        for texto in (
+            "Ver exemplo.-.africa da parede.",
+            "Ver exemplo.-_africa da parede.",
+            "Ver exemplo|.|africa da parede.",
+            "Ver exemplo~.~africa da parede.",
+            "Ver exemplo(.africa) da parede.",
+            "Ver exemplo[.africa] da parede.",
+            "Ver exemplo{.africa} da parede.",
+            "Ver exemplo<.africa> da parede.",
+            "Ver exemplo( .africa ) da parede.",
+            "Ver exemplo.[.africa] da parede.",
+            "Ver exemplo[(.africa)] da parede.",
+            "Ver exemplo. ((africa)) da parede.",
+            "Ver exemplo .[africa] da parede.",
+            "Ver exemplo. .[africa] da parede.",
+            "Ver exemplo . .[africa] da parede.",
+            "Ver exemplo.-[africa] da parede.",
+            "Ver exemplo|.[africa] da parede.",
+            "Ver exemplo. c o m da parede.",
+            "Ver exemplo. x y z da parede.",
+            "Ver exemplo. c  o  m da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Aula (online) da parede.",
+            "Nota [verificar] da parede.",
+            "Item (1.5) da parede.",
+            "Secao (a.b) da parede.",
+            "Valor (.5) da parede.",
+            "Arquivo (.py) e (.ifc) da parede.",
+            "Criar parede. (Com cota) da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Placeholder [NOME] e [PROJETO] da parede.",
+            "Ver e.g. parede alta da sala.",
+            "Arquivo parede.ifc e nota.md da parede.",
+            "Marcar ponto com a parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

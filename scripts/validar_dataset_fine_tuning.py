@@ -478,10 +478,19 @@ _SEP_SIMBOLO_NU = r"(?:[^\w\s,;:()[\]{}<>\"'/\-=+~^!?$%|\\&]+)"
 # prosa nem atribuicao (ponto+hifen/underline, hifen/underline
 # +ponto, _-, -_, ponto+simbolo nao-prosa, simbolo+ponto e
 # ponto+colchete, inclusive .[.] e .[rotulo]) tambem esconde o
-# dominio nu com rotulo final generico e passava verde.
+# dominio nu com rotulo final generico e passava verde. Revisao
+# 06:35: misto com ponto dos dois lados ou simbolo dos dois
+# lados (.-., .-_, |.|, ~.~), misto colado em colchete
+# (.-[rotulo], |.[rotulo], espaco antes do ponto+colchete e
+# ponto espacado+colchete) idem.
 _SEP_MISTO_NU = (
-    r"(?:\.+[-_]|[-_]\.+|_-|-_|\.+[|\\~^]|[|\\~^]\.+"
-    r"|\.+[\(\[\{<]\s*\.\s*[\)\]\}>]|\.+[\(\[\{<])"
+    r"(?:\.+[-_][._-]|[-_]\.+[-_]|\.+[|\\~^]\.+"
+    r"|[|\\~^]\.+[|\\~^]|\.+[-_]|[-_]\.+|_-|-_"
+    r"|\.+[|\\~^]|[|\\~^]\.+"
+    r"|\.+[\(\[\{<]\s*\.\s*[\)\]\}>]|\.+[\(\[\{<]"
+    r"|\.+[-_][\(\[\{<]|[|\\~^]\.+[\(\[\{<]"
+    r"|\s+\.+[\(\[\{<]|\.+\s+\.+[\(\[\{<]"
+    r"|\s+\.+\s+\.+[\(\[\{<])"
 )
 # TLD soletrado letra a letra com separador colado ou ponto
 # espacado (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m, [c][o][m])
@@ -609,7 +618,12 @@ PADROES_IDENTIFICADOR = (
     # (.-, ._, _-, -_, .|, |., .[rotulo], .[.]) e TLD soletrado
     # letra a letra (c.o.m, c/o/m, [c][o][m]) tambem recusam no
     # mesmo contrato, sem sobrebloquear abreviatura de uma letra,
-    # secao a.b.c, arquivo, versao nem prosa.
+    # secao a.b.c, arquivo, versao nem prosa. Revisao 06:35:
+    # misto com ponto/simbolo dos dois lados (.-., |.|), colchete
+    # envolvendo ponto+rotulo ((.rotulo), .[.rotulo]), colchete
+    # duplo apos ponto e soletrado apos ponto+espaco (. c o m)
+    # idem, sem sobrebloquear parenteses de prosa, valor (.5),
+    # arquivo entre parenteses nem frase seguinte.
     (
         "dominio",
         re.compile(
@@ -621,7 +635,9 @@ PADROES_IDENTIFICADOR = (
             + _SEP_DOMINIO_NU
             + r"[\w-]+)?\b"
             + r"|"
+            + r"(?:"
             + _SEP_PONTO_NU
+            + r"|\.+\s+)"
             + r"(?:[^\W\d_]\s+){1,}[^\W\d_](?!\w)"
             + r"|"
             + _SEP_SIMBOLO_NU
@@ -641,7 +657,13 @@ PADROES_IDENTIFICADOR = (
             + r"[\w-]+)?\b"
             + r"|[\(\[\{<]"
             + _ROTULO_FINAL_GENERICO
-            + r"[\)\]\}>](?!\w))"
+            + r"[\)\]\}>](?!\w)"
+            + r"|\.?[\(\[\{<]+\s*\.+\s*"
+            + _ROTULO_FINAL_GENERICO
+            + r"\s*[\)\]\}>]+(?!\w)"
+            + r"|\.+\s*[\(\[\{<]{2,}\s*"
+            + _ROTULO_FINAL_GENERICO
+            + r"\s*[\)\]\}>]{2,}(?!\w))"
             + r"|\b[\w-]{2,}"
             + _SOLETRADO_NU
             + r")",

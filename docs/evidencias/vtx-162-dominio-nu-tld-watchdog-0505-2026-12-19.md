@@ -203,6 +203,48 @@ sem colchetes e barra/hífen/underline/ponto+espaço com TLD
 palavra seguem ambíguos com prosa/código e cobertos pela revisão
 humana amostral.
 
+## Revisão corretora independente (PR #825, watchdog 06:35)
+
+Revisor anterior interrompido por timeout após avançar a HEAD até
+`4ddbe8f0` (correção de lint-markdown MD052 sobre a revisão
+06:05, CI 22/22 verde nessa HEAD), sem veredito/merge;
+reconciliado sem duplicar, com sincronização em união pós-#827
+sem reversão (diário, mestre, INDEX e frequência em união).
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada: separador
+misto com ponto/símbolo dos dois lados (`exemplo.-.africa`,
+`.-_africa`, `|.|africa`, `~.~africa`), misto colado em
+colchete (`.-[africa]`, `|.[africa]`, ` .[africa]`,
+`. .[africa]`, ` . .[africa]`), colchete envolvendo
+ponto+rótulo (`(.africa)`, `[.africa]`, `{.africa}`,
+`<.africa>`, `( .africa )`, `.[.africa]`, `[(.africa)]`),
+colchete duplo após ponto (`. ((africa))`) e TLD soletrado
+após ponto+espaço (`. c o m`, `. x y z`, `. c  o  m`) passavam
+verdes com rótulo final genérico. Correção no mesmo contrato
+fail-closed, sem segundo parser: separador misto estendido,
+colchete com ponto+rótulo (aninhado inclusive) e soletrado
+após ponto+espaço recusam, sem sobrebloquear parênteses de
+prosa (`aula (online)`, `nota [verificar]`), valor `(.5)`,
+arquivo entre parênteses (`(.py)`, `(.ifc)`), frase seguinte
+(`parede. (Com cota)`, `parede. Com cota`) nem placeholder.
+Regressão nova `test_revisao_825_watchdog_0635_misto_e_colchete`
+(20 mutações sintéticas recusadas, 12 controles aceitos);
+suíte do arquivo 41/41 verde local em árvore simulada,
+`py_compile`/YAML/JSONL ok, `ruff` indisponível local declarado (lint
+pelo CI na HEAD final exata). Declaração de reuso da revisão:
+skill `github_official_change` e conector `custom.github-vtx`
+úteis; knowledge §4, esta evidência, INDEX, mestre e diário
+reaproveitados; validador e suíte canônicos corrigidos sem
+segundo parser; nenhum template se aplicava; lacuna: catálogo
+canônico de TLDs segue inexistente na knowledge e a correção
+genérica dispensa depender dele, `ruff` local indisponível.
+Limite nomeado: ponto+espaço+colchete simples (`. (rótulo)`,
+nota de rodapé), símbolo único/duplo de prosa, atribuição ou
+código com TLD palavra, pontuação soletrada, ditado sem
+colchetes e barra/hífen/underline/ponto+espaço com TLD palavra
+seguem ambíguos com prosa/código e cobertos pela revisão
+humana amostral.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
@@ -215,6 +257,7 @@ acesso restrito) e qualidade/VTX-163 (lote real validado e evals).
 Limite nomeado fora desta HEAD: domínio ditado sem colchetes,
 barra/hífen/underline/ponto+espaço com TLD palavra, símbolo
 único/duplo de prosa, atribuição ou código com TLD palavra,
+ponto+espaço+colchete simples (. (rótulo), nota de rodapé),
 pontuação soletrada, rótulo final começando com dígito e
 pontuação de frase ambíguos com prosa/código, cobertos pela
 revisão humana amostral. Esta
