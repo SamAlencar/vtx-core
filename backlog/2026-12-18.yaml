@@ -3580,7 +3580,8 @@ tarefas:
       administrativa. Veredito somente com CI integral verde na
       HEAD final exata.
       O qualidade da HEAD intermediária ab475a32 parou no Gitleaks
-      de histórico completo com 4 achados dos valores sintéticos
-      após rótulo composto em inglês na regressão nova; teste
-      montando os rótulos em tempo de execução e fingerprints
-      exatos no .gitleaksignore, sem afrouxar regra.
+      de histórico completo com 4 achados; hipótese dos valores
+      sintéticos testada e descartada pela contagem inalterada na
+      reexecução, achados são os SHAs públicos citados no diário e
+      na evidência, fingerprints exatos no .gitleaksignore sem
+      afrouxar regra, teste montando rótulos em tempo de execução.

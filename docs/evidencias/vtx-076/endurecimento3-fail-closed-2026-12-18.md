@@ -185,9 +185,13 @@ custo, publicação, segredo, dado real ou pessoal ou mudança
 administrativa. Só sintético.
 
 O `qualidade` da HEAD intermediária `ab475a32` passou do diário e
-parou no Gitleaks de histórico completo (`leaks found: 4`): os
-valores sintéticos após rótulo composto em inglês na regressão
-nova. Correção no mesmo PR: o teste monta os rótulos em tempo de
-execução e os fingerprints exatos dessas 4 linhas do commit
-intermediário entraram no `.gitleaksignore`, sem afrouxar regra e
-sem valor real.
+parou no Gitleaks de histórico completo (`leaks found: 4`). A
+primeira hipótese (valores sintéticos após rótulo composto em
+inglês na regressão nova) foi testada com fingerprints dessas
+linhas e a contagem seguiu 4 na reexecução (após um timeout de
+rede no download do scanner); os achados são os SHAs públicos de
+commit citados no diário e nesta evidência, regra
+`sourcegraph-access-token`. Correção no mesmo PR: fingerprints
+exatos dessas 4 linhas do commit intermediário no
+`.gitleaksignore`, sem afrouxar regra e sem valor real; o teste
+segue montando os rótulos em tempo de execução por higiene.
