@@ -165,3 +165,34 @@ validador, script, template ou skill novo. Parcial nomeada e
 pendência de Samuel inalteradas: A2 de ferramenta concreta
 (finalidade, custo, dados e escopos) e provisionamento/teste
 pelo responsável autorizado com evidência sanitizada.
+
+## Correção do revisor (watchdog 2026-12-19 05:05)
+
+Reconciliação da HEAD despachada
+(`ad9547b4de3bcbb85f640fcdd9ea0d76b7839070`, base antiga, conflito
+com a main `fa792bb8dc2d5c8a94dc225d6712b0376aa3d3c3` pós-#823,
+CI 22/22 verde nessa HEAD, 0 comentários/reviews, etiqueta
+`precisa do Samuel`; revisor anterior interrompido antes de
+qualquer escrita externa, sem duplicar): sincronização em união
+com a main sem reverter o PR #823 (diário com as entradas VTX-172
+e VTX-292, mestre com as duas notas, INDEX com as duas linhas,
+frequência em união de ids únicos, arquivos do #823 incluídos).
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes restantes: aprovação como
+formalidade/automática/por silêncio ou presumida e sem objeção
+como consentimento, privilégio máximo para todos, segundo fator
+desnecessário/dispensado, mesma senha/login único/repartição
+entre agentes, token eterno ou sem expiração em inglês,
+apagamento de logs após prazo e rotação desnecessária. Fechados
+no mesmo contrato fail-closed, sem sobrebloquear prosa negada,
+versão nem código (regressão nova
+`test_revisao_821_watchdog_0505_variantes_restantes`:
+32 mutações recusadas, 15 controles aceitos;
+ruff indisponível local declarado, lint no CI). Declaração de
+reuso desta revisão: mesmo contrato, documento e evidência
+acima, mestre/diário/INDEX/ROADMAP para reconciliação e registro
+de frequência; nenhum validador, script, template ou skill novo.
+Parcial nomeada e pendência de Samuel inalteradas: A2 de
+ferramenta concreta (finalidade, custo, dados e escopos) e
+provisionamento/teste pelo responsável autorizado com evidência
+sanitizada.

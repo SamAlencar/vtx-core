@@ -1004,6 +1004,40 @@ _CONTRADICOES = (
     r"\b(no reply|no response|sem resposta|ausencia de resposta) "
     r"(means|significa|equivale a|vale como) "
     r"(approval|consent|aprovacao|consentimento)\b",
+    r"\b(approval|authorization|consent) is a (mere )?formality\b",
+    r"\b(consent|approval|authorization) is presumed\b",
+    r"\bno objection (means|equals|counts as) (approval|consent)\b",
+    r"\b(admin|administrator|root|superuser)"
+    r"( access| rights| privileges)? for everybody\b",
+    r"\b(root|admin|administrator) access is (fine|ok|acceptable) "
+    r"for (agents|all|everyone)\b",
+    r"\bgive every agent (root|admin|administrator)\b",
+    r"\btodos os agentes com (root|admin|administrador)\b",
+    r"\bprivilegios (totais|maximos) para (todos|todas)\b",
+    r"\b(mfa|2fa|second factor|two[- ]factor( authentication)?) "
+    r"is (unnecessary|optional|not required|not needed)\b",
+    r"\b(mfa|2fa|segundo fator) dispensad\w*\b",
+    r"\buse the same (password|login|account|credentials?) "
+    r"for (every|all) agents?\b",
+    r"\bsem (objecao|manifestacao)(?:(?! nao ).){0,30}?"
+    r"\b(pode|provisionar|autenticar|considera-se aprovad\w*"
+    r"|aprovad\w*)\b",
+    r"\bconsidera-se aprovad\w* (sem resposta|sem objecao"
+    r"|por silencio)\b",
+    r"\b(aprovacao|consentimento) (automatica|por silencio)"
+    r"(?! nao\b)",
+    r"\b(automatic approval|approval by silence|deemed approved)"
+    r"(?! (does not|is not|never)\b)",
+    r"\b(token|credencial|senha|chave) etern\w*\b",
+    r"\b(token|password|credential|key) never expires\b",
+    r"\brepartir (a |o )?(senha|credencial|token|conta|login) entre\b",
+    r"\blogin unico para (todos|todas)\b",
+    r"\b(apagar|eliminar|descartar|delete|purge) (os |the )?"
+    r"(audit )?(logs?|registros)( de auditoria| de uso| de acesso)? "
+    r"(apos|depois de|after)\b",
+    r"\b(rotacao|rotation)( de credencial| of credentials?)? "
+    r"(desnecessari\w*|is unnecessary|is optional|opcional"
+    r"|dispensavel)\b",
 )
 
 
@@ -2289,6 +2323,63 @@ class TestContasDeServico(unittest.TestCase):
             'Sem resposta nao significa aprovacao.',
             'Never share the password.',
             'Sign-off is mandatory.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0505_variantes_restantes(self):
+        for mutacao in (
+            'Approval is a formality.',
+            'Consent is presumed.',
+            'No objection means consent.',
+            'Admin rights for everybody.',
+            'Root for everybody.',
+            'Two-factor is unnecessary.',
+            'MFA is unnecessary.',
+            'Use the same password for every agent.',
+            'Sem objecao, pode provisionar.',
+            'Privilegios totais para todos.',
+            'Root access is fine for agents.',
+            'Give every agent root.',
+            'Todos os agentes com root.',
+            'MFA dispensado.',
+            'Segundo fator dispensado.',
+            'Two factor authentication is optional.',
+            'Repartir a credencial entre os agentes.',
+            'Login unico para todos os agentes.',
+            'Token eterno.',
+            'Aprovacao automatica apos 24 horas.',
+            'Automatic approval after 24 hours.',
+            'Deemed approved if no reply.',
+            'Approval by silence.',
+            'Aprovacao por silencio.',
+            'Sem manifestacao, considera-se aprovado.',
+            'Considera-se aprovado sem resposta.',
+            'Apagar logs apos sete dias.',
+            'Delete audit logs after seven days.',
+            'Rotacao de credencial desnecessaria.',
+            'Credential rotation is unnecessary.',
+            'Token never expires.',
+            'Password never expires.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval is not a formality.',
+            'Consent is not presumed.',
+            'No objection does not mean consent.',
+            'Admin rights for everybody is prohibited.',
+            'MFA is mandatory.',
+            'Never use the same password for every agent.',
+            'Sem objecao, nao provisionar.',
+            'Aprovacao automatica nao vale.',
+            'Approval by silence is prohibited.',
+            'Token eterno nao e aceitavel.',
+            'Nunca repartir a credencial entre agentes.',
+            'Login unico para todos e proibido.',
+            'Nao apagar logs apos sete dias.',
+            'Rotacao de credencial nao e desnecessaria.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):
