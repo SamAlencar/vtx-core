@@ -345,9 +345,10 @@ Reconciliação da HEAD despachada
 CI sem vermelho ao despacho com `unittest` em execução; revisor
 anterior interrompido por timeout após a correção 07:05, sem
 veredito/merge, sem duplicar). Sincronização em união com a main
-sem reverter o PR #829 (diário com as entradas VTX-251 e VTX-292,
+sem reverter os PRs #829 e #819 (diário com as entradas VTX-251,
+VTX-160 e VTX-292,
 mestre com as duas notas, INDEX com as duas linhas, frequência em
-união de 613 ids únicos, arquivos do #829 incluídos). Sondagem
+união de 622 ids únicos, arquivos do #829 incluídos). Sondagem
 limitada de variantes do mesmo mecanismo, só com sintético,
 reproduziu escapes restantes ligados aos dois GitHub Apps por
 papel: apps dados como já criados ou instalados, chave do app
