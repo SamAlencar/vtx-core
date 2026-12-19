@@ -204,3 +204,6 @@ Reconfirmação pela API: PR #810 permaneceu aberto na HEAD `b6a4bbfb17b3e9d5005
 A sondagem limitada foi restrita a entradas sintéticas do mesmo validador: caminhos com classes glob, metacaracteres, separadores Unicode e nomes reservados; grafias de rótulos compostos/plurais/numerados/qualificados, atribuição e contato/URL disfarçados. Os testes existentes cobrem recusas e controles legítimos (rotas dinâmicas, acentos latinos, prosa e caminhos válidos); não foi ampliado o escopo funcional. O código e os testes VTX-076 foram preservados, o esquema espelho e o registro de frequência foram unidos com a main, e a declaração de reuso permanece explícita.
 
 Parcial nomeada preservada: VTX-076 continua `em andamento`; coleta até 2027-01-13, VTX-078/079/080 dependentes, sem ROADMAP regenerado ou alterado. Sem A2, custo, publicação, dado real/pessoal ou mudança administrativa. A CI integral será aguardada na HEAD final exata antes do veredito e merge.
+
+
+A sincronização em união foi gravada no commit `2aa3b63164bdb327829bee85805476ce315fc9f2`, com os pais da HEAD revisada e da main `3ce1e336ea1632ac2171c4630b5c12f37f98538b`. A árvore preserva os arquivos VTX-309 da main e as alterações VTX-076; `.gitleaksignore` herdado da main contém os fingerprints exatos necessários para os achados cross-branch desta branch.
