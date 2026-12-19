@@ -785,6 +785,7 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
+    decisoes_a2: ["A2-2026-013"]
     notas: |
       Parcial nomeada (não concluída), rodada watchdog das 02:20 de
       2026-12-19 sobre a main dc2f8b9223b2ff1b247cb3713f227a83f1ec32ac;
