@@ -31,7 +31,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode()
+                    command, 0, stdout=(f"sha256:{'c' * 64} " + json.dumps([DIGEST]) + " " + json.dumps(['PATH=/usr/local/bin', 'PYTHON_VERSION=3.12.0']) + " null").encode()
                 )
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
@@ -73,7 +73,7 @@ class TestSandboxExecucao(unittest.TestCase):
             if command[1] == "info":
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
-                return subprocess.CompletedProcess(command, 0, stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode())
+                return subprocess.CompletedProcess(command, 0, stdout=(f"sha256:{'c' * 64} " + json.dumps([DIGEST]) + " " + json.dumps(['PATH=/usr/local/bin', 'PYTHON_VERSION=3.12.0']) + " null").encode())
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
                 cidfile.write_text(CONTAINER_ID, encoding="ascii")
@@ -100,7 +100,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=f"sha256:{'d' * 64} []".encode()
+                    command, 0, stdout=f"sha256:{'d' * 64} [] null null".encode()
                 )
             self.fail("não deveria iniciar contêiner")
 
@@ -121,7 +121,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 if command[-1] == DIGEST:  # name@digest não resolve local
                     return subprocess.CompletedProcess(command, 1)
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=f"sha256:{'a' * 64} []".encode()
+                    command, 0, stdout=f"sha256:{'a' * 64} [] null null".encode()
                 )
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
@@ -136,6 +136,62 @@ class TestSandboxExecucao(unittest.TestCase):
         run_command = next(command for command in calls if command[1] == "run")
         self.assertIn("sha256:" + "a" * 64, run_command)
         self.assertNotIn(DIGEST, run_command)
+
+    def test_ambiente_e_volume_da_imagem_falham_fechado(self):
+        # Config.Env/Volumes da imagem sao herdados pelo container: as
+        # flags so sobrescrevem HOME/PATH/PYTHONNOUSERSITE/
+        # PYTHONDONTWRITEBYTECODE. Nome que redireciona codigo,
+        # interpretador ou credencial, volume declarado e entrada
+        # malformada recusam sem ecoar nome/valor; variavel comum de
+        # imagem aprovada passa.
+        def validar(env, volumes=None):
+            def run(command, **kwargs):
+                if command[1] == "info":
+                    return subprocess.CompletedProcess(command, 0)
+                saida = (
+                    f"sha256:{'c' * 64} " + json.dumps([DIGEST])
+                    + " " + json.dumps(env) + " " + json.dumps(volumes)
+                )
+                return subprocess.CompletedProcess(
+                    command, 0, stdout=saida.encode()
+                )
+            with patch("sandbox_codigo.subprocess.run", side_effect=run):
+                return sandbox_codigo.validar_imagem_local("docker", DIGEST)
+
+        proibidas = [
+            "LD_PRELOAD=/tmp/x.so", "ld_library_path=/tmp",
+            "PYTHONPATH=/workspace", "PYTHONSTARTUP=/workspace/x.py",
+            "NODE_OPTIONS=--require=/workspace/x.js",
+            "JAVA_TOOL_OPTIONS=-javaagent:/tmp/x.jar",
+            "GIT_SSH_COMMAND=ssh -i /tmp/x", "HTTPS_PROXY=http://x.invalid",
+            "APP_API_KEY=sintetico", "APP_TOKEN=sintetico",
+            "DB_PASSWORD=sintetico", "AWS_ACCESS_KEY_ID=sintetico",
+        ]
+        for entrada in proibidas:
+            with self.subTest(entrada=entrada.split("=")[0]):
+                with self.assertRaises(sandbox_codigo.SandboxError) as erro:
+                    validar(["PATH=/usr/bin", entrada])
+                self.assertNotIn("sintetico", str(erro.exception))
+        for env, volumes in (
+            (["PATH=/usr/bin"], {"/dados": {}}),
+            (["PATH=/usr/bin"], ["/dados"]),
+            (["SEM_IGUAL"], None),
+            (["1NOME=x"], None),
+            (["LANG=C", "LANG=C.UTF-8"], None),
+            ("PATH=/usr/bin", None),
+        ):
+            with self.subTest(env=env, volumes=volumes):
+                with self.assertRaises(sandbox_codigo.SandboxError):
+                    validar(env, volumes)
+        self.assertEqual(
+            validar([
+                "PATH=/usr/local/bin", "HOME=/root", "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.12.0", "GPG_KEY=ABCDEF",
+                "PYTHON_GET_PIP_SHA256=abc",
+            ], {}),
+            "sha256:" + "c" * 64,
+        )
+        self.assertEqual(validar(None), "sha256:" + "c" * 64)
 
     def test_symlink_e_arquivo_vazio_sao_rejeitados(self):
         link = Path(self.temporary.name) / "link.py"
