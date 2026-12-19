@@ -42,24 +42,35 @@ _NUMERO_EXTENSO = (
 # ou quantia por extenso, número com moeda, quantia composta por extenso e
 # preço/valor/investimento/custo (com qualificador) com número ou extenso.
 # A palavra isolada (fronteira declarada) não é valor e não dispara.
-_MOEDA_EXTENSO = r"(?:reais|dólares|dolares|euros|libras|francos|pesos|ienes)"
+_MOEDA_EXTENSO = (
+    r"(?:real|reais|dólar|dólares|dolar|dolares|euros?|libras?|francos?|"
+    r"pesos?|ienes?|iene)"
+)
 _CODIGO_MOEDA = r"(?:USD|EUR|BRL|GBP|CHF|JPY|CAD|AUD|CNY|ARS|MXN)"
 PADROES_MONETARIOS = (
-    r"(?:R\$|US\$|U\$|\$|€|£|¥|₹|₽|₩|\b" + _CODIGO_MOEDA + r")\s*(?:\d|"
+    r"(?i)(?:R\$|US\$|U\$|\$|€|£|¥|₹|₽|₩|\b" + _CODIGO_MOEDA + r")\s*(?:\d|"
     + _NUMERO_EXTENSO + r"\b)",
-    r"\d[\d.,]*k?\s*(?:" + _MOEDA_EXTENSO + r"|" + _CODIGO_MOEDA + r")\b",
-    r"\b(?:" + _NUMERO_EXTENSO + r"|e|de)(?:\s+(?:" + _NUMERO_EXTENSO + r"|e|de))*"
+    r"(?i)\d[\d.,]*k?\s*(?:" + _MOEDA_EXTENSO + r"|" + _CODIGO_MOEDA + r")\b",
+    # Símbolo depois da quantia ("1000€") também é valor monetário.
+    r"\d[\d.,]*k?\s*(?:€|£|¥|₹|₽|₩|\$)(?!\d)",
+    r"(?i)\b(?:" + _NUMERO_EXTENSO + r"|e|de)(?:\s+(?:" + _NUMERO_EXTENSO + r"|e|de))*"
     r"\s+" + _MOEDA_EXTENSO + r"\b",
-    r"\b" + _MOEDA_EXTENSO + r"\s+\d",
+    r"(?i)\b" + _MOEDA_EXTENSO + r"\s+\d",
     # Sinônimo comercial com qualificador livre e separador qualquer
     # (ou nenhum): "preço fechado: 5000", "custo 5000", "honorários de
     # dez mil" não escapam; a palavra isolada sem quantia não dispara.
-    r"\b(?:preço|valor|investimento|custo|honorários?|mensalidade|parcela)"
+    # Caixa, plural e grafia sem acento não escondem ("Valor: 5000",
+    # "preços: 5000", "preco: 5000"); quantia em horas é estimativa,
+    # não valor monetário, e não dispara.
+    r"(?i)\b(?:preços?|precos?|valor(?:es)?|investimentos?|custos?|"
+    r"honorários?|honorarios?|mensalidades?|parcelas?|orçamentos?|"
+    r"orcamentos?|cobranças?|cobrancas?|pagamentos?)"
     r"(?:/hora)?"
     r"(?:\s+(?:total|final|estimado|aproximado|fechado|mensal|anual|único|"
-    r"bruto|líquido|por\s+hora))*"
-    r"\s*(?::|=|-|–|de)?\s*(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d|"
-    + _NUMERO_EXTENSO + r"\b)",
+    r"bruto|líquido|acordado|contratado|inicial|operaciona(?:l|is)|"
+    r"à\s+vista|a\s+vista|de\s+tabela|com\s+desconto|por\s+hora))*"
+    r"\s*(?::|=|-|\u2013|\u2014|\||de)?\s*(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
+    + _NUMERO_EXTENSO + r"\b)(?![\d.,])(?!\s*horas?\b)",
 )
 
 # Placeholder restante em qualquer grafia comum, não só o campo do template.
@@ -79,8 +90,15 @@ PADROES_PLACEHOLDER = (
     r"(?i)\[preencher",
     r"(?i)\ba preencher\b",
     r"(?i)\ba combinar\b",
-    r"(?i)\ba ser definido\b",
-    r"\bTBC\b",
+    r"(?i)\ba ser definid[oa]s?\b",
+    r"(?i)\bTBC\b",
+    r"(?i)\bpor (?:definir|preencher|combinar)\b",
+    r"(?i)\bà combinar\b",
+    r"(?i)\bdefinir depois\b",
+    r"(?i)\binserir aqui\b",
+    r"(?i)\((?:preencher|inserir|completar)[^)\n]*\)",
+    r"(?i)\[(?:nome|cliente|empresa|data|preencher|inserir|completar)[^\]\n]*\]",
+    r"_{3,}",
     r"\{[A-Za-zÀ-ÿ][^{}\n]*\}",
     r"\blorem\b",
 )
@@ -118,14 +136,15 @@ def _formatar(valor: float) -> str:
 
 
 def _celulas(linha: str) -> list[str]:
-    return [celula.strip() for celula in linha.strip().strip("|").split("|")]
+    limpa = linha.strip().lstrip(">").strip()
+    return [celula.strip() for celula in limpa.strip("|").split("|")]
 
 
 def _linhas_estimativa(texto: str) -> list[list[str]]:
     linhas = []
     for linha in texto.splitlines():
-        # Espaços opcionais e indentação: linha assim não esconde o entregável.
-        if re.match(r"\s*\| ?\d+ ?\|", linha):
+        # Espaços, indentação e citação: linha assim não esconde o entregável.
+        if re.match(r"\s*>?\s*\| *\d+ *\|", linha):
             linhas.append(_celulas(linha))
     return linhas
 
@@ -225,7 +244,7 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         # Cada entregável aparece em exatamente um marco, com demonstração.
         cobertos: list[int] = []
         for linha in _secao_simulacao(self.evidencia, "### 6. Abordagem e marcos").splitlines():
-            if re.match(r"\s*\| ?Marco \d+", linha):
+            if re.match(r"(?i)\s*>?\s*\| *Marco +\d+", linha):
                 celulas = _celulas(linha)
                 self.assertEqual(len(celulas), 3)
                 self.assertTrue(all(celulas), linha)
@@ -311,6 +330,80 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
             "preço e negociação ficam fora deste documento",
             "sem valor monetário em qualquer formato",
             "custo de mudança de escopo é tratado na seção 9",
+        ):
+            self.assertFalse(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+
+    def test_revisao_815_variantes_restantes_recusadas(self):
+        # Sondagem sintética do revisor (watchdog 23:50): caixa, plural,
+        # sem acento, sinônimo restante, moeda singular/código minúsculo,
+        # símbolo após a quantia e placeholder restante escapavam.
+        monetarios = (
+            "PREÇO: 5000",
+            "Valor: 5000",
+            "Custo total: 5000",
+            "preços: 5000",
+            "valores de 5000",
+            "custos: 5000",
+            "preco: 5000",
+            "honorarios: 5000",
+            "orçamento: 5000",
+            "orçamento de dez mil",
+            "cobrança de 5000",
+            "pagamento de 5000",
+            "preço acordado: 5000",
+            "valor contratado: 5000",
+            "investimento inicial: 5000",
+            "preço à vista: 5000",
+            "preço de tabela: 5000",
+            "preço \u2014 5000",
+            "preço | 5000",
+            "100 usd",
+            "usd 100",
+            "100 euro",
+            "100 dólar",
+            "100 libra",
+            "mil real",
+            "1000€",
+            "1000¥",
+            "1000 $",
+        )
+        for texto in monetarios:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+        placeholders = (
+            "tbc",
+            "a ser definida",
+            "por definir",
+            "por preencher",
+            "(preencher)",
+            "[nome do cliente]",
+            "___",
+            "inserir aqui",
+            "à combinar",
+            "definir depois",
+        )
+        for texto in placeholders:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
+            )
+        # Linha com espaços largos ou em citação continua conferida.
+        for linha in (
+            "|  5  |Extra|1|2|3|2,0|Três pontos|",
+            "> |5|Extra|1|2|3|2,0|Três pontos|",
+        ):
+            self.assertEqual(len(_linhas_estimativa(linha)), 1, linha)
+            self.assertEqual(_linhas_estimativa(linha)[0][1], "Extra")
+        # Fronteira declarada e estimativa em horas não disparam.
+        for texto in (
+            "Preço, condições comerciais, contrato e negociação ficam fora",
+            "valores e premissas do projeto",
+            "custos operacionais do cliente não entram",
+            "orçamento de horas da estimativa",
+            "orçamento de 40 horas de execução",
+            "pagamento do marco depende do aceite",
         ):
             self.assertFalse(
                 any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto

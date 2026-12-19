@@ -3633,6 +3633,10 @@ tarefas:
     fronteira declarada, evidência com declaração de reuso em
     docs/evidencias/vtx-261-variantes-restantes-2026-12-18.md; segue
     em andamento até Samuel revisar template e proposta simulada.
+    Revisão independente corrigiu lint vermelho (RUF001/MD038) e
+    variantes restantes (caixa/plural/sem acento, sinônimo, moeda e
+    placeholder restantes, linha escondida) no mesmo contrato, sem
+    sobrebloquear a fronteira sem quantia nem a estimativa em horas.
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6

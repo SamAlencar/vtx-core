@@ -37,8 +37,8 @@ passavam verdes, embora violem o checklist da seção 11 do template
    fora da lista (`100 francos`, `dez libras`) e símbolo (`¥ 1000`).
 3. Placeholder em outra grafia: `[preencher]`, `{preencher}`,
    `a preencher`, `a combinar`, `a ser definido` e `TBC`.
-4. Linha de estimativa indentada (`  |5|Extra|...`) escondida da soma
-   e da correspondência escopo × estimativa × marcos, porque a leitura
+4. Linha de estimativa indentada com dois espaços (`|5|Extra|...`)
+   escondida da soma e da correspondência escopo × estimativa × marcos, porque a leitura
    da linha exigia a barra na primeira coluna.
 
 ## Correção
@@ -77,6 +77,37 @@ formato" e "custo de mudança de escopo" sem quantia seguem limpos):
 - Sem A2 executada, custo, publicação, segredo, dado real ou pessoal
   ou mudança administrativa; só sintético.
 
+## Correção do revisor independente
+
+Revisão independente (watchdog 23:50) sobre a HEAD despachada, com a
+main inalterada em `0a5e266f` e os PRs #814/#812 intocados:
+
+- CI vermelho diagnosticado pelos logs dos jobs: `lint-python`
+  (RUF001, travessão literal na regex) e `lint-markdown` (MD038,
+  espaço dentro de code span nesta evidência). Corrigidos sem afrouxar
+  regra: travessão como escape na regex e code span reescrito.
+- Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+  reproduziu escapes restantes: sinônimo comercial em caixa alta ou
+  inicial, plural e sem acento (`PREÇO: 5000`, `Valor: 5000`,
+  `preços: 5000`, `preco: 5000`), sinônimo restante (`orçamento`,
+  `cobrança`, `pagamento` com quantia), qualificador restante
+  (acordado, contratado, inicial, à vista, de tabela), separador
+  travessão ou barra, código de moeda minúsculo, moeda por extenso no
+  singular e símbolo depois da quantia (`1000€`); placeholder `tbc`
+  minúsculo, `a ser definida`, `por definir`/`por preencher`,
+  `(preencher)`, `[nome do cliente]`, `___`, `inserir aqui`,
+  `à combinar` e `definir depois`; linha de estimativa com espaços
+  largos ou em citação escondida da soma.
+- Fechado no mesmo contrato fail-closed, com regressão nova
+  `test_revisao_815_variantes_restantes_recusadas` (27 monetárias, 10
+  placeholders, 2 linhas escondidas), sem sobrebloquear a fronteira
+  declarada sem quantia nem a estimativa em horas (`orçamento de 40
+  horas de execução` segue limpo). Checklist do template espelhado com
+  os sinônimos restantes.
+- Verificação do revisor: suíte do arquivo 12/12 local em árvore
+  simulada, `py_compile` ok, ruff indisponível localmente (declarado),
+  lint e CI integral na HEAD final exata do PR como gate.
+
 ## Declaração de reuso
 
 - Reaproveitados sem duplicar: `templates/proposta-tecnica.md`,
@@ -90,7 +121,9 @@ formato" e "custo de mudança de escopo" sem quantia seguem limpos):
 - Lacuna: o contrato anterior era incompleto nas grafias acima; não
   foi achado validador genérico de proposta reutilizável, e o padrão
   de padrões do próprio arquivo foi estendido sem duplicar.
-- Nenhuma skill externa consultada; nenhum script novo.
+- Revisor: reaproveitou o mesmo contrato, o template e esta evidência;
+  consultou os logs dos jobs de lint do CI e o registro de frequência;
+  nenhuma skill externa, nenhum script ou validador novo.
 
 ## Pendência nomeada
 

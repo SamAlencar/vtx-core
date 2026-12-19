@@ -3926,9 +3926,20 @@ tarefas:
       docs/evidencias/vtx-261-variantes-restantes-2026-12-18.md,
       INDEX, mestre só a nota da VTX-261 e frequência do produtor
       registrada; ROADMAP fora do diff (status inalterado).
-      Pendência nomeada inalterada, dono Samuel: revisar o template
-      e a proposta simulada (aceite); calibração contra prazo real
-      segue na VTX-030. Sem A2 executada, custo, publicação, segredo
+      Revisão independente (watchdog 23:50): lint-python e
+      lint-markdown vermelhos diagnosticados pelos logs (RUF001
+      travessão literal; MD038 espaço em code span) e corrigidos sem
+      afrouxar regra; sondagem sintética de variantes restantes
+      (caixa/plural/sem acento, sinônimo e qualificador restantes,
+      moeda singular/código minúsculo/símbolo após a quantia,
+      placeholder restante e linha escondida) fechada no mesmo
+      contrato com regressão nova, sem sobrebloquear a fronteira sem
+      quantia nem a estimativa em horas, suíte 12/12 local em árvore
+      simulada, ruff indisponível local declarado, CI integral na
+      HEAD final exata e veredito nessa HEAD antes do merge como
+      parcial nomeada. Pendência nomeada inalterada, dono Samuel:
+      revisar o template e a proposta simulada (aceite); calibração
+      contra prazo real segue na VTX-030. Sem A2 executada, custo, publicação, segredo
       ou dado real/pessoal; só sintético. Produtor não revisa nem
       mescla o próprio PR; branch congelada após abrir. Revisor
       sincroniza em união sem reversão se a main avançar, aguarda CI
