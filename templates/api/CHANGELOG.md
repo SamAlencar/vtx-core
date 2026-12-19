@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.11 — 2026-12-19
+
+- Endurecimento fail-closed da URL assinada VTX-154 (parcial nomeada): a URL entregue precisa apontar para a chave pedida (últimos segmentos do caminho decodificados e sem caixa; no adaptador Supabase, `<bucket>/<projeto>/<objeto>`), recusando URL de outro bucket/objeto mesmo com `path` correto, sufixo após a chave e chave só na query, sem sobrebloquear o prefixo do provedor nem chave em caixa alta; erros de autorizar/reservar/emitir/resolver são normalizados sem eco, atravessando só mensagens de domínio conhecidas e exatas. Persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+
 ## 1.11.10 — 2026-12-18
 
 - Follow-up do PR #794 (VTX-154, parcial nomeada): migração aditiva `20261218120000_vtx154_indirecao_restante.sql` fecha referência catalogada restante (aggregate, método de acesso, collation, event trigger, servidor estrangeiro, linguagem, opfamily, range, estatística comum, trigger, configuração/mapa de busca textual) como semente da inspeção e executor por indireção (`instance_eval`/`spawn`/`IO.popen`/`load`/`require` do PL/Ruby, `open` com pipe/`do`/`require` do PL/Perl, `getattr(os/subprocess/pty, ...)` do PL/Python, `import(...)` dinâmico/`apply(eval, ...)` do PL/V8, `interp`/`namespace eval` e `apply` do PL/Tcl, `source`/`pipe`/`.Call`/`.External` do PL/R, `require`/`loadlib` do Lua) abortando fail-closed com varredura v4, sem sobrebloquear bloco `do { }`, `open` de leitura, `getattr` comum, import estático, `Reflect.apply` comum, `namespace current` nem literal comum. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).

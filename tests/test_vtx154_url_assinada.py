@@ -19,6 +19,9 @@ DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
     ROOT / "docs/evidencias/vtx-154-endurecimento-url-assinada-2026-12-17.md"
 )
+EVIDENCIA_VINCULADA = (
+    ROOT / "docs/evidencias/vtx-154-url-vinculada-erros-2026-12-19.md"
+)
 
 
 class TestUrlAssinadaVTX154(unittest.TestCase):
@@ -37,6 +40,11 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
         adaptador = ADAPTADOR.read_text(encoding="utf-8")
         self.assertIn("opções do adaptador inválidas", adaptador)
         self.assertIn("lerEnvelope", adaptador)
+        # URL entregue vinculada à chave pedida e erros sem eco.
+        orquestracao = ORQUESTRACAO.read_text(encoding="utf-8")
+        self.assertIn("caminhoApontaParaChave", orquestracao)
+        self.assertIn("erroSeguro", orquestracao)
+        self.assertIn("caminhoApontaParaBucketEChave", adaptador)
 
     def test_testes_sinteticos_cobrem_as_variantes(self):
         fonte_url = TESTE_URL.read_text(encoding="utf-8")
@@ -46,6 +54,8 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
             "relógio malformado não desliga",
             "content-type com CR/LF",
             "não cunha download de outro projeto",
+            "URL assinada vinculada à chave e erros sem eco",
+            "normaliza erro de dependência sem ecoar",
         ):
             self.assertIn(trecho, fonte_url)
         fonte_adaptador = TESTE_ADAPTADOR.read_text(encoding="utf-8")
@@ -54,6 +64,7 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
             "não devolve objeto de outro projeto",
             "bucket fora do padrão",
             "relógio malformado falha fechado",
+            "URL do provedor vinculada a bucket e chave",
         ):
             self.assertIn(trecho, fonte_adaptador)
 
@@ -65,6 +76,11 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
         self.assertIn("parcial nomeada", evidencia)
         self.assertIn("Samuel", evidencia)
         self.assertIn("Declaração de reuso", evidencia)
+        vinculada = EVIDENCIA_VINCULADA.read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", vinculada)
+        self.assertIn("Samuel", vinculada)
+        self.assertIn("Declaração de reuso", vinculada)
+        self.assertIn("1.11.11", texto)
 
     def test_backlog_mantem_parcial_sem_fechamento(self):
         mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")
@@ -77,6 +93,10 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertEqual(diario.count("- id: VTX-154"), 1)
+        diario_19 = (ROOT / "backlog/2026-12-19.yaml").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(diario_19.count("- id: VTX-154"), 1)
 
 
 if __name__ == "__main__":

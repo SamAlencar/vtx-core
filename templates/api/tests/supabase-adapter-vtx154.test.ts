@@ -26,12 +26,12 @@ function cliente(
     data: nome === "vtx_storage_reservar_upload" ? reserva : (opcoes.liberar ?? true),
     error: null,
   }));
-  const createSignedUrl = vi.fn(async () => ({
-    data: { signedUrl: "https://storage.invalid/download/signed-token-sintetico" }, error: null,
+  const createSignedUrl = vi.fn(async (caminho: string) => ({
+    data: { signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${caminho}?token=sintetico` }, error: null,
   }));
   const createSignedUploadUrl = vi.fn(async (caminho: string) => ({
     data: {
-      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+      signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${caminho}?token=sintetico`,
       token: "token-sintetico",
       path: opcoes.uploadPath ?? caminho,
     },
@@ -74,7 +74,7 @@ describe("adaptador Supabase Storage VTX-154", () => {
     await expect(deps.criarUrlAssinada({
       objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
     })).resolves.toEqual({
-      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+      signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${chave}?token=sintetico`,
       expiresAt: agora / 1000 + 7200,
     });
     expect(service.storageFrom).toHaveBeenCalledWith("vtx-project-files");
@@ -136,7 +136,7 @@ describe("adaptador Supabase Storage VTX-154", () => {
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
     await expect(deps.autorizarLeitura({ projectId: projeto, requestedBy: usuario })).resolves.toBeUndefined();
     await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
-      .resolves.toEqual({ signedUrl: "https://storage.invalid/download/signed-token-sintetico", expiresAt: agora / 1000 + 300 });
+      .resolves.toEqual({ signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${chave}?token=sintetico`, expiresAt: agora / 1000 + 300 });
     expect(service.createSignedUrl).toHaveBeenCalledWith(chave, 300, { download: false });
     await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 301, download: false }))
       .rejects.toThrow("validade ou chave de download inválida");
@@ -306,5 +306,47 @@ describe("correção do revisor VTX-154 (variantes do mesmo mecanismo)", () => {
     await deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario });
     expect(legitimo.from).toHaveBeenCalled();
     expect(intruso.from).not.toHaveBeenCalled();
+  });
+});
+
+describe("URL do provedor vinculada a bucket e chave VTX-154 (watchdog 14:20)", () => {
+  const outraChave = "77777777-7777-4777-8777-777777777777/88888888-8888-4888-8888-888888888888";
+
+  it("recusa signedUrl de outro bucket/objeto mesmo com path correto, no upload e no download", async () => {
+    const service = cliente();
+    service.createSignedUploadUrl.mockResolvedValueOnce({
+      data: {
+        signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/outro-bucket/${outraChave}?token=sintetico`,
+        token: "token-sintetico", path: chave,
+      },
+      error: null,
+    });
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
+
+    service.createSignedUrl.mockResolvedValueOnce({
+      data: { signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${outraChave}?token=sintetico` },
+      error: null,
+    });
+    await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
+      .rejects.toThrow("operação de armazenamento indisponível");
+  });
+
+  it("recusa sufixo após a chave e aceita o prefixo do provedor com bucket e chave", async () => {
+    const service = cliente();
+    service.createSignedUrl.mockResolvedValueOnce({
+      data: { signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${chave}/extra?token=sintetico` },
+      error: null,
+    });
+    const deps = criarDependenciasSupabase(cliente("viewer").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
+      .rejects.toThrow("operação de armazenamento indisponível");
+    await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
+      .resolves.toEqual({
+        signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${chave}?token=sintetico`,
+        expiresAt: agora / 1000 + 300,
+      });
   });
 });
