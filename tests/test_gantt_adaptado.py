@@ -40,7 +40,8 @@ def evento(papel="orquestrador", **kw):
     e = {"versao":1,"idempotencia":"gantt-1","data":"2026-12-19","tarefa":"PRJ-001",
          "autor":{"papel":papel,"nome":"orq"},
          "plano":{"previsto":FAIXA,"recurso":"frente-a"}}
-    e.update(kw); return e
+    e.update(kw)
+    return e
 
 class TestEventoPlano(unittest.TestCase):
     def test_so_orquestrador_e_janela(self):
