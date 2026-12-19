@@ -4386,9 +4386,6 @@ tarefas:
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
   fase: F8
-- id: VTX-303
-  titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
-  fase: F8
   area: Qualidade
   prioridade: 130
   status: concluído
