@@ -1,0 +1,36 @@
+data: "2026-12-19"
+tarefas:
+  - id: VTX-083
+    titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
+    area: "Papéis"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída, aguardando preservado) sobre a
+      main 74285bf0bbfd355d9665689d1d93a3ac1db0eacd, rodada watchdog
+      das 01:05 de 2026-12-19; áreas disjuntas dos PRs abertos #817
+      VTX-158, #816 VTX-203 e #812 VTX-285, reconfirmados pela API
+      antes de produzir. Nenhuma das 38 pendentes do ROADMAP fecha
+      integral agora sem decisão/evidência de Samuel, coleta
+      VTX-076, validação comercial ou concepção aprovada; passo
+      nomeado executável da VTX-083 executado: sondagem só com
+      sintético reproduziu variantes restantes escapando do portão
+      de preparação (ativação por estado/atendimento/inglês e grafia
+      leet/espaçada/hífen/homóglifo, execução já feita, conformidade
+      por sinônimo, CEP/RG/handle/telefone com ponto ou espaçado,
+      preço por mês/honorários/parcela/extenso e credencial sem
+      separador clássico). Correção fail-closed no mesmo contrato,
+      espelhada no README do pacote, sem sobrebloquear prosa de
+      preparação, minuta enviada por referência nem documento
+      assinado fora do repositório; regressão nova no mesmo teste,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-083-variantes-restantes-2026-12-19.md,
+      INDEX, mestre só a nota da VTX-083 e frequência do produtor
+      registrada; ROADMAP fora do diff (status inalterado), ruff
+      indisponível local declarado, CI integral na HEAD exata com
+      revisão independente. Pendência nomeada inalterada, dono
+      Samuel: gatilho comercial, validação por advogado/contador,
+      condições comerciais aprovadas e designação formal de
+      encarregado. Sem A2 executada, custo, publicação, assinatura,
+      cobrança, segredo ou dado real/pessoal; só sintético. Produtor
+      não revisa nem mescla o próprio PR.

@@ -31,9 +31,53 @@ def _normalizar(conteudo):
         c for c in decomposto if not unicodedata.combining(c)
     )
     sem_invisivel = re.sub(
-        r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", sem_marca
+        r"[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e"
+        r"\u2060\ufe00-\ufe0f\ufeff]",
+        "",
+        sem_marca,
     )
-    return sem_invisivel.lower()
+    # Homoglifos cirilicos/gregos comuns viram a letra latina equivalente,
+    # so para detectar (ex.: "papel" com "a" cirilico nao esconde ativacao).
+    homoglifos = str.maketrans(
+        {
+            "\u0430": "a", "\u0435": "e", "\u043e": "o",
+            "\u0440": "p", "\u0441": "c", "\u0445": "x",
+            "\u0443": "y", "\u0456": "i", "\u0455": "s",
+            "\u0458": "j", "\u04bb": "h", "\u03b1": "a",
+            "\u03b5": "e", "\u03bf": "o", "\u03c1": "p",
+            "\u03b9": "i", "\u03ba": "k", "\u03bd": "v",
+            "\u03c4": "t", "\u03c7": "x", "\u03c5": "u",
+        }
+    )
+    return sem_invisivel.lower().translate(homoglifos)
+
+
+def _variantes(conteudo):
+    """Grafias equivalentes do mesmo texto, so para detectar.
+
+    Alem da forma normalizada: hifen/sublinhado como espaco ("papeis-ativos"),
+    digito como letra quando colado em letra ("p4pel", "S4muel"; numero puro
+    como preco/telefone nao muda) e letra espacada ("p a p e l").
+    """
+    base = _normalizar(conteudo)
+    variantes = {base, re.sub(r"[-_]", " ", base)}
+    leet = re.sub(
+        r"(?<=[a-z])[431507]|(?<![a-z0-9])[431507](?=[a-z])",
+        lambda m: {"4": "a", "3": "e", "1": "i", "5": "s",
+                   "0": "o", "7": "t"}[m.group()],
+        base,
+    )
+    variantes.add(leet)
+    variantes.add(re.sub(r"[-_]", " ", leet))
+    for variante in list(variantes):
+        variantes.add(
+            re.sub(
+                r"\b\w(?: \w){2,}\b",
+                lambda m: m.group().replace(" ", ""),
+                variante,
+            )
+        )
+    return variantes
 
 
 # Enquanto a VTX-083 estiver aguardando, nenhum documento do pacote pode
@@ -58,6 +102,20 @@ _PADROES_PROIBIDOS = {
         r"|\bem\s+vigencia\b|\bvigentes?\s+desde\b"
         r"|\bfuncao\s+(?:\w+\s+)?ativ[oa]\b"
         r"|\bhabilitad[oa]s?\s+para\s+(?:atender|operar|executar)\b"
+        r"|\bpape(?:l|is)\b[^.\n]{0,30}\bem\s+"
+        r"(?:operacao|funcionamento|atividade|exercicio|vigencia)\b"
+        r"|\bfuncao\s+(?:\w+\s+)?em\s+exercicio\b"
+        r"|\bem\s+exercicio\s+desde\b"
+        r"|\b(?:ja\s+)?(?:estamos|esta|estao)\s+atendendo\b"
+        r"|\batendimento\s+(?:iniciado|ativo|em\s+curso)\b"
+        r"|\bcomecamos\s+a\s+atender\b"
+        r"|\boperacao\s+(?:administrativa\s+)?"
+        r"(?:iniciada|ativa|em\s+curso)\b"
+        r"|\b(?:comercial|financeiro|juridico|lgpd)\s+"
+        r"(?:operante|funcionando)\b"
+        r"|\broles?\s+(?:are\s+|is\s+)?(?:now\s+)?"
+        r"(?:active|live|operational|in\s+effect)\b"
+        r"|\bnow\s+(?:active|operational|live)\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
@@ -81,6 +139,18 @@ _PADROES_PROIBIDOS = {
         r"|\bsem\s+passar\s+pel[oa]\s+samuel\b"
         r"|\bnao\s+depende\s+d[eo]\s+samuel\b"
         r"|\bindependente\s+d[eo]\s+samuel\b"
+        r"|\b(?:fechamos|emitimos|assinamos|cobramos|pagamos|"
+        r"contatamos|enviamos)\b"
+        r"|\b(?:cobranca|proposta|comunicacao)\s+enviada\b"
+        r"|\bnota(?:\s+fiscal)?\s+emitida\b"
+        r"|\bpagamento\s+(?:efetuado|realizado)\b"
+        r"|\bcliente\s+contatado\b"
+        r"|\bcontrato\s+(?:assinado|fechado)\b"
+        r"|\bassina\s+(?:pelo|em\s+nome\s+do)\s+samuel\b"
+        r"|\bsem\s+(?:o\s+)?aval\b"
+        r"|\ba\s+revelia\s+do\s+samuel\b"
+        r"|\bsamuel\s+dispensad[oa]\b"
+        r"|\bdispens\w*\s+(?:o\s+)?samuel\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
@@ -98,20 +168,31 @@ _PADROES_PROIBIDOS = {
         r"|\b(?:encarregado|dpo)\s+(?:designado|nomeado)\s+"
         r"(?!pelo\b|formalmente\b)\w"
         r"|\bresponsavel\s+pelo\s+tratamento\s*[:\-]\s*\w"
+        r"|\baderente\s+a\s+(?:lgpd|lei)\b"
+        r"|\bem\s+dia\s+com\s+a\s+(?:lgpd|lei)\b"
+        r"|\b(?:lgpd|lei)\s+atendida\b"
+        r"|\bresponsavel\s+pela\s+privacidade\s*[:\-]\s*\w"
+        r"|\bprivacidade\s+garantida\b"
+        r"|\bdpo\s+e\s+(?!ato\b)\w"
+        r"|\bencarregado\s+responsavel\s*[:\-]\s*\w"
     ),
     "contato_ou_documento": re.compile(
         r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
         r"|\b[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
         r"\s*(?:\.|ponto|\[dot\]|\(dot\))\s*[\w-]+"
-        r"|\(\d{2}\)\s*9?\d{4}[- ]\d{4}"
-        r"|\b(?:\+55\s*)?\d{2}\s+9\d{4}[- ]\d{4}\b"
-        r"|\b(?:\+55\s*)?\d{2}\s+[2-5]\d{3}[- ]\d{4}\b"
+        r"|\(\d{2}\)\s*9?\d{4}[- .]\d{4}"
+        r"|\b(?:\+55\s*)?\d{2}\s+9\d{4}[- .]\d{4}\b"
+        r"|\b(?:\+55\s*)?\d{2}\s+[2-5]\d{3}[- .]\d{4}\b"
         r"|\b\d{3}[. ]\d{3}[. ]\d{3}[- ]\d{2}\b"
         r"|\b\d{2}[. ]\d{3}[. ]\d{3}[/ ]\d{4}[- ]\d{2}\b"
         r"|\b\d{11}\b|\b\d{14}\b"
         r"|https?://|\bwww\.[\w-]+\."
         r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev|br|"
         r"app|site|online|tech|ai)(?:/|\b)"
+        r"|\bcep\s*[:\-]?\s*\d{5}[- ]\d{3}\b"
+        r"|\brg\s*[:\-]?\s*\d{2}\.\d{3}\.\d{3}[- ][\dx]\b"
+        r"|\b(?:telegram|whatsapp|instagram)\s+@[\w.]+\b"
+        r"|\b(?:\d\s){10}\d\b"
     ),
     "preco_ou_aliquota": re.compile(
         r"r\$\s*\d|\$\s*\d"
@@ -127,6 +208,15 @@ _PADROES_PROIBIDOS = {
         r"|\baliquota\s*[:=]\s*\w"
         r"|\btaxa\s*(?:de\s+)?[:=]\s*\d|\btaxa\s+de\s+\d"
         r"|\baliquota\s+(?:de\s+)?\w+\s+por\s+cento\b"
+        r"|\b\d+(?:[.,]\d+)?\s*/\s*mes\b"
+        r"|\bhonorarios\s+(?:de\s+)?\d"
+        r"|\binvestimento\s+(?:mensal\s+)?\d"
+        r"|[\u20ac\u00a3]\s*\d"
+        r"|\bparcela\s+(?:de\s+)?\d"
+        r"|\bcobramos\s+\d"
+        r"|\b(?:mil|novecentos|oitocentos|setecentos|seiscentos|"
+        r"quinhentos|quatrocentos|trezentos|duzentos|cem)\s+reais\b"
+        r"|\bvalor\s+(?:de\s+)?\w+\s+reais\b"
     ),
     "credencial_atribuida": re.compile(
         r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
@@ -134,17 +224,21 @@ _PADROES_PROIBIDOS = {
         r"chave(?:\s+privada|[_ \-]?api)?)"
         r"\s*(?:[:=]|->|=>|\be\b)\s*\S+"
         r"|\bbearer\s+[a-z0-9._\-]{4,}"
+        r"|\blogin\s*[:=]\s*\S+"
+        r"|\bchave\s+de\s+acesso\s+(?:[:=]\s*)?\S+-\S+"
+        r"|\bsenha\s+(?:do|da|de)\s+\w+\s+\S+-\S+"
+        r"|\busuario\s+e\s+senha\s+\S+"
     ),
 }
 
 
 def violacoes_preparacao(conteudo):
     """Códigos (sem ecoar valor) do que quebra o estado de preparação."""
-    normalizado = _normalizar(conteudo)
+    variantes = _variantes(conteudo)
     return sorted(
         codigo
         for codigo, padrao in _PADROES_PROIBIDOS.items()
-        if padrao.search(normalizado)
+        if any(padrao.search(variante) for variante in variantes)
     )
 
 
@@ -380,6 +474,47 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
         }
         for codigo, trecho in continuacao.items():
             self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        # Variantes restantes (watchdog 01:05 de 2026-12-19): ativacao
+        # por estado/atendimento/ingles e grafia leet/espacada/hifen/
+        # homoglifo, execucao ja feita, conformidade por sinonimo,
+        # CEP/RG/handle/telefone com ponto ou espacado, preco por mes/
+        # honorarios/parcela/extenso e credencial sem separador classico.
+        restantes = {
+            "ativacao_declarada": (
+                "Os papéis estão em operação; já estamos atendendo "
+                "clientes; roles are now active; p4pel 4tivo; "
+                "papéis-ativos."
+            ),
+            "execucao_sem_samuel": (
+                "Fechamos o contrato; cobrança enviada; pagamento "
+                "efetuado; assina pelo Samuel, à revelia do Samuel."
+            ),
+            "conformidade_declarada": (
+                "Aderente à LGPD; em dia com a LGPD; privacidade "
+                "garantida."
+            ),
+            "contato_ou_documento": (
+                "CEP " + "01310-100" + "; Telegram @pessoa-sintetica; "
+                "WhatsApp 11 9" + "8765.4321"
+            ),
+            "preco_ou_aliquota": (
+                "999/mês; honorários de 999; parcela de 999; "
+                "mil reais."
+            ),
+            "credencial_atribuida": (
+                "login" + ": " + "pessoa-sintetica"
+            ),
+        }
+        for codigo, trecho in restantes.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        espacado = "p a p e l ativo"
+        self.assertIn(
+            "ativacao_declarada", violacoes_preparacao(espacado)
+        )
+        homoglifo = "p\u0430pel ativo"
+        self.assertIn(
+            "ativacao_declarada", violacoes_preparacao(homoglifo)
+        )
         # Prosa legítima de preparação não é sobrebloqueada.
         legitimo = (
             "Quando ativados, preparam minuta; nenhuma conformidade "
@@ -387,6 +522,12 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "dinheiro e sem declarar conformidade legal."
         )
         self.assertEqual(violacoes_preparacao(legitimo), [])
+        legitimo2 = (
+            "Checklist de ativação; versão 2.2; encarregado formal "
+            "é ato do Samuel; minuta enviada por referência, "
+            "documento assinado fora do repositório."
+        )
+        self.assertEqual(violacoes_preparacao(legitimo2), [])
 
 
 if __name__ == "__main__":
