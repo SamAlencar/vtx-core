@@ -4597,3 +4597,32 @@ tarefas:
     Reconciliação watchdog 02:50: sinônimo/inglês restante e negação
     parentética fechados no mesmo contrato (regressão 19/5), sem
     sobrebloquear prosa negada; parcial nomeada preservada.
+- id: VTX-310
+  titulo: Automações de agente no VS Code e no Cursor — quadro do dia, manutenção da base e retrospectiva
+  fase: F9
+  area: Integração VS Code
+  prioridade: 136
+  status: em andamento
+  tamanho: M
+  entregavel: .github/automations + .cursor/automations no core e no template de projeto
+  depende_de: []
+  notas: >-
+    Origem: decisão de Samuel em 2026-12-19 aprovando gerar as três
+    automações de agente e servir VS Code e Cursor. Parcial nomeada:
+    arquivos .automation.md somente-leitura idênticos nas quatro
+    superfícies, README de importação, teste de paridade e esqueleto
+    projeto 1.3.0; evidência
+    docs/evidencias/vtx-310-automacoes-editor-2026-12-19.md. Bolinhas
+    de status no painel (diária e semanal; verde em dia, amarela
+    atenção, vermelha desatualizada) registradas na concepção: status
+    via registro estruturado de execução aplicado pelo orquestrador
+    como evento, painel só lê e nunca inventa verde; sem redesenho
+    antes do desenho aprovado. Pendente com dono Samuel: importar e
+    ativar no VS Code e configurar no Cursor, com uma execução manual
+    revisada em cada editor; Cursor não tem importação de arquivo do
+    repositório documentada. Aceite: três automações no formato
+    oficial, prompt somente-leitura sem escrita, merge ou despacho,
+    paridade testada entre editores e template, instrução de
+    importação e ativação real registrada nos dois editores fecha a
+    tarefa. Sem custo novo assumido: execução na nuvem do Cursor pode
+    consumir uso do plano e só ativa por Samuel.

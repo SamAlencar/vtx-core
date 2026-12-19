@@ -14,15 +14,15 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F1 — Processo e operação de agentes | 2 (2) | 22/12/2026 | 28/12/2026 | 1 (1) | 2 dias | — |
 | F3 — Segurança e operação | 4 (4) | 26/12/2026 | 08/01/2027 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 2 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 3 (4) | 22/12/2026 | 29/12/2026 | 1 (1) | 2 dias | 1 |
+| F9 — Integração com Cursor e VS Code e operação | 4 (5) | 26/12/2026 | 09/01/2027 | 1 (1) | 2 dias | 1 |
 | F11 — Plataforma de acompanhamento (projeto interno) | 4 (4) | 24/12/2026 | 03/01/2027 | 3 (3) | 2 a 6 dias | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 23/12/2026 | 31/12/2026 | 4 (4) | 2 a 4 dias | 1 |
 | F8 — Consolidação e validação | 3 (4) | 25/12/2026 | 05/01/2027 | — | — | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 25/12/2026 | 07/01/2027 | 2 (2) | 2 a 6 dias | — |
 
-- **Geral, só executáveis (25 tarefas; 28 unidades de esforço):** otimista 26/12/2026, realista 08/01/2027.
-- **Fora dos pilotos (F11/F13), só executáveis (18 tarefas; 20 unidades de esforço):** otimista 24/12/2026, realista 02/01/2027. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (37 tarefas; 40 unidades de esforço), se todas as liberações viessem na data-base:** otimista 28/12/2026, realista 16/01/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (26 tarefas; 29 unidades de esforço):** otimista 26/12/2026, realista 09/01/2027.
+- **Fora dos pilotos (F11/F13), só executáveis (19 tarefas; 21 unidades de esforço):** otimista 24/12/2026, realista 03/01/2027. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Backlog inteiro (38 tarefas; 41 unidades de esforço), se todas as liberações viessem na data-base:** otimista 28/12/2026, realista 17/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -130,3 +130,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 35. **VTX-305** (M) Canal de decisões — função de servidor validando Access e abrindo PR → `vtx-acompanhamento/functions + docs/evidencias`
 36. **VTX-306** (M) Canal de decisões — cartão de decisão na plataforma → `vtx-acompanhamento/web + docs/evidencias`
 37. **VTX-308** (M) Canal de decisões — ensaio ponta a ponta e runbook de rotação → `docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md + docs/runbooks/rotacao-token-canal-decisoes.md`
+
+## F9 — Integração com Cursor e VS Code e operação
+
+38. **VTX-310** (M) Automações de agente no VS Code e no Cursor — quadro do dia, manutenção da base e retrospectiva → `.github/automations + .cursor/automations no core e no template de projeto`

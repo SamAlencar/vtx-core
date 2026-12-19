@@ -247,6 +247,38 @@ GERIDOS = (
         ".cursor/skills/writing-plans/SKILL.md",
         ".cursor/skills/writing-plans/SKILL.md",
     ),
+    (
+        "templates/projeto/.cursor/automations/README.md",
+        ".cursor/automations/README.md",
+    ),
+    (
+        "templates/projeto/.cursor/automations/manutencao-da-base.automation.md",
+        ".cursor/automations/manutencao-da-base.automation.md",
+    ),
+    (
+        "templates/projeto/.cursor/automations/quadro-do-dia.automation.md",
+        ".cursor/automations/quadro-do-dia.automation.md",
+    ),
+    (
+        "templates/projeto/.cursor/automations/retrospectiva-de-etapa.automation.md",
+        ".cursor/automations/retrospectiva-de-etapa.automation.md",
+    ),
+    (
+        "templates/projeto/.github/automations/README.md",
+        ".github/automations/README.md",
+    ),
+    (
+        "templates/projeto/.github/automations/manutencao-da-base.automation.md",
+        ".github/automations/manutencao-da-base.automation.md",
+    ),
+    (
+        "templates/projeto/.github/automations/quadro-do-dia.automation.md",
+        ".github/automations/quadro-do-dia.automation.md",
+    ),
+    (
+        "templates/projeto/.github/automations/retrospectiva-de-etapa.automation.md",
+        ".github/automations/retrospectiva-de-etapa.automation.md",
+    ),
     ("templates/VERSION", ".vtx/template-version"),
 )
 
