@@ -265,12 +265,18 @@ página.
   meta refresh, meta de robô específico ou fora do conjunto do modelo
   em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline,
   URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo,
-  caractere zero-width, homóglifo cirílico/grego/armênio, leet, letra
-  espaçada ou separador (`-`, `.`, `_`, `/`, `*`) partindo promessa,
-  sinônimo ou inglês de superlativo, e-mail ofuscado `[at]`/`[dot]` ou
-  `at`/`dot` por extenso, telefone com pontos ou barras, CEP/RG/CREA
-  rotulados, IP inclusive espaçado, domínio espaçado ou com
-  `[dot]`/`dot`, handle fora do exemplo, escape CSS de
+  caractere zero-width, homóglifo cirílico/grego/armênio e `ø`/`ł`/`đ`,
+  leet inclusive com símbolo (`€`, `@`, `$`, `!`), letra espaçada,
+  palavra partida por espaço ou separador (`-`, `.`, `_`, `/`, `*`, `+`,
+  `~`, `:`, `|`, `\\`, travessão, marcador) partindo promessa, sinônimo
+  ou inglês de superlativo (referência do setor, nota 10, sem
+  concorrência, `world-class`, `five-star`, `best-selling`, `no. 1`),
+  e-mail ofuscado `[at]`/`[dot]`/`{at}`/`{dot}` ou `at`/`dot` por
+  extenso, telefone com pontos, barras, DDD colado ou `0800`, CEP
+  pontuado, RG e CREA/CAU com letra antes do número, IP inclusive
+  espaçado e IPv6, domínio espaçado ou com `[dot]`/`dot` em TLD
+  restante (`.tech`, `.blog`, `.store`, `.pro`, `.design`), handle
+  curto ou com `_` fora do exemplo, escape CSS de
   `url()`/`@import` e animação SMIL trocando destino),
   dado pessoal ou registro profissional em qualquer formatação,
   promessa ou superlativo visível e avaliação, preço, credencial,

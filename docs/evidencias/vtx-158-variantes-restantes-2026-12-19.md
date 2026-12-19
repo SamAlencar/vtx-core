@@ -76,6 +76,42 @@ CI). Regra espelhada na §6 do documento. Parcial nomeada preservada:
 VTX-158 não concluída, `aguardando` e etiqueta mantidos, pendência de
 Samuel inalterada.
 
+## Revisão complementar (watchdog 01:50, pós-#816)
+
+Revisor anterior expirou por timeout após empurrar a correção e a
+sincronização pós-#814 (HEAD `c12fcdf2`, CI 20 verdes + `unittest` em
+execução), sem veredito/merge; reconciliado sem duplicar e
+ressincronizado em união sobre a main `766cadb0` pós-#816 (diário com
+VTX-203 e VTX-158, mestre só a nota da VTX-158 sobre a da VTX-203,
+INDEX com as duas linhas, frequência em união, ROADMAP da main pelo
+gerador, arquivos da VTX-203 preservados). Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu escapes
+restantes da HEAD despachada e fechou no mesmo contrato fail-closed:
+palavra partida por espaço e separadores restantes (`+`, `~`, `:`,
+`|`, barra invertida, travessão, marcador, parênteses), `ø`/`ł`/`đ`,
+leet com símbolo (`€`, `@`, `$`, `!`), sinônimos restantes
+(referência do setor, destaque absoluto, nota 10/dez, sem
+concorrência, top de linha, único no mercado, primeira escolha,
+número um) e inglês (`world-class`, `leading firm`, `unbeatable`,
+`cheapest`, `fastest`, `five-star`, `award winner`, `money-back`,
+`first choice`, `best-selling`, `highly rated`, `no. 1`, `perfect
+rating`), e-mail `{at}`/`{dot}`, telefone com DDD colado e `0800`,
+CEP pontuado, RG sem rótulo, CAU com letra antes do número, IPv6,
+domínio `dot`/`[dot]` em TLD restante e handle curto ou com `_` — sem
+sobrebloquear prosa legítima (excelência no processo, referência
+bibliográfica, etapa premium, `leading paragraph`), nota/rótulo de
+exemplo nem o modelo íntegro (regressão nova
+`test_revisao_817_watchdog_0150_variantes_restantes`, 7 mutações e 2
+controles; suíte do arquivo local em árvore simulada, `py_compile`/
+YAML/JSONL ok, ruff indisponível local declarado, lint no CI).
+Fronteira declarada: `excelência`/`premium` isolados e homóglifo
+exótico fora da tabela seguem prosa possível, não promessa mecânica.
+Regra espelhada na §6 do documento. Declaração de reuso desta
+revisão: mesmo validador, documento §6, evidência e registros de
+frequência reaproveitados; nenhuma skill, script ou template novo foi
+necessário. Parcial nomeada preservada: VTX-158 não concluída,
+`aguardando` e etiqueta mantidos, pendência de Samuel inalterada.
+
 ## Restante nomeado (parcial)
 
 - Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes

@@ -111,6 +111,27 @@ _PROMESSAS = (
     r"\brisk[- ]free\b",
     r"\bpadrao ouro\b",
     r"\bgold standard\b",
+    r"referencia (do|no) (setor|mercado|segmento)",
+    r"destaque absoluto",
+    r"\bnota (10|dez)\b",
+    r"sem concorrencia",
+    r"top de linha",
+    r"unico (no|do) (mercado|setor|segmento)",
+    r"primeira escolha",
+    r"numero um\b",
+    r"world[- ]class",
+    r"leading (firm|company|provider|brand|studio)",
+    r"\bunbeatable\b",
+    r"\bcheapest\b",
+    r"\bfastest\b",
+    r"five[- ]?stars?\b",
+    r"award winner",
+    r"money[- ]back",
+    r"first choice",
+    r"best[- ]selling",
+    r"highly rated",
+    r"\bno\.?\s*1\b",
+    r"perfect rating",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -121,13 +142,13 @@ _DADOS_PESSOAIS = (
     r"\(?\b\d{2}\)?\s?[2-5]\d{3}[- ]\d{4}\b",
     r"\(?\b\d{2}\)?[- ]9[ -]?\d{4}[- ]\d{4}\b",
     r"\(?\b\d{2}\)?[- ][2-5]\d{3}[- ]\d{4}\b",
-    r"\b\d{3}[ .]\d{3}[ .]\d{3}[- ]\d{2}\b",
+    r"\b\d{3}[ .]\d{3}[ .]\d{3}[- /]\d{2}\b",
     r"[\w.+-]+\s*(\(arroba\)|arroba)\s*[\w-]+\s*(\(ponto\)|ponto)\s*\w+",
     r"\b\d{10,}\b",
-    r"\b(crea|cau)\b[-\s/]*([a-z]{2}\b)?[-\s/]*(n[ºo°.]?|numero)?[-\s:]*\d",
-    r"[\w.+-]+\s*[\[(]\s*(at|arroba)\s*[\])]\s*[\w-]+\s*([\[(\s*(dot|ponto)\s*[\])]|\.)\s*\w+",
-    r"\(?\b\d{2}\)?[.\- ]9\d{4}[.\- ]\d{4}\b",
-    r"\(?\b\d{2}\)?[.\- ][2-5]\d{3}[.\- ]\d{4}\b",
+    r"\b(crea|cau)\b[-\s/]*([a-z]{2}\b)?[-\s/]*(n[ºo°.]?|numero)?[-\s:]*(?:[a-z]\s*)?\d",
+    r"[\w.+-]+\s*[\[({]\s*(at|arroba)\s*[\])}]\s*[\w-]+\s*([\[({]\s*(dot|ponto)\s*[\])}]|\.)\s*\w+",
+    r"\(?\b\d{2}\)?[.\- ]?9\d{4}[.\- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[.\- ]?[2-5]\d{3}[.\- ]\d{4}\b",
     r"\bcep\b[-\s:]*\d{5}-?\d{3}\b",
     r"\brg\b[-\s:]*\d",
     r"\b\d{2}\.\d{3}\.\d{3}-[\dx]\b",
@@ -137,7 +158,12 @@ _DADOS_PESSOAIS = (
     r"\b\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\b",
     r"(?<![\w@])@(?!media\b|import\b|context\b|type\b|graph\b|id\b"
     r"|font-face\b|keyframes\b|supports\b|charset\b|namespace\b|page\b"
-    r"|exemplo(?![a-z])|ficticio(?![a-z]))[a-z][a-z0-9._]{2,}\b",
+    r"|exemplo(?![a-z])|ficticio(?![a-z]))[_a-z][a-z0-9._-]{1,}\b",
+    r"\b\d{2}\.\d{3}-\d{3}\b",
+    r"\b\d{8}-[\dx]\b",
+    r"\b0800[ -]?\d{3,4}[ -]?\d{4}\b",
+    r"\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b",
+    r"\b[0-9a-f]{1,4}::[0-9a-f:]*\b",
 )
 _ATRIBUTOS_URL = {
     "action",
@@ -212,6 +238,7 @@ _HOMOGLIFOS = str.maketrans(
         "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
         "\u03c5": "u", "\u03c7": "x", "\u03c9": "w", "\u03b2": "b", "\u03b7": "n", "\u0561": "a",
         "\u0565": "e", "\u0585": "o", "\u0570": "h", "\u057d": "s", "\u0578": "n",
+        "\u00f8": "o", "\u0142": "l", "\u0111": "d",
     }
 )
 
@@ -251,9 +278,17 @@ def _variantes_promessa(bruto):
     espacado_apos_primeira = re.sub(
         padrao_espacado, _juntar_apos_primeira, bruto
     )
-    junto = re.sub(r"(?<=[a-z])[-._/*](?=[a-z])", "", bruto)
-    variantes = {bruto, espacado, espacado_apos_primeira, junto}
-    leet = str.maketrans("431057", "aeiost")
+    junto = re.sub(r"(?<=[a-z])[-._/*+~:|\\\u2014\u2013\u2022\u00b7'\"()\[\]{}<>](?=[a-z])", "", bruto)
+    partido = re.sub(r"\b([a-z]{2,}) ([a-z]{2,})\b", r"\1\2", bruto)
+    partido_curto = re.sub(r"\b([a-z]) ([a-z]{2,})\b", r"\1\2", bruto)
+    variantes = {
+        bruto, espacado, espacado_apos_primeira, junto, partido,
+        partido_curto,
+    }
+    leet = str.maketrans(
+        {"4": "a", "3": "e", "1": "i", "0": "o", "5": "s", "7": "t",
+         "\u20ac": "e", "@": "a", "$": "s", "!": "i", "8": "b", "9": "g"}
+    )
     variantes |= {v.translate(leet) for v in list(variantes)}
     return variantes
 
@@ -636,12 +671,12 @@ def validar_modelo(texto_html):
         erros.append(f"domínio fora do exemplo no modelo: {dominio}")
     if re.search(
         r"\b[a-z0-9-]+\s+\.\s+"
-        r"(com|net|org|br|xyz|io|dev|app|site|online|info)\b",
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob)\b",
         bruto,
     ) or re.search(
-        r"\b[a-z0-9-]+\s*(?:[\[(]\s*(?:dot|ponto)\s*[\])]"
+        r"\b[a-z0-9-]+\s*(?:[\[(]\s*(?:dot|ponto)\s*[\])]\s*"
         r"|\s+(?:dot|ponto)\s+)"
-        r"(com|net|org|br|xyz|io|dev|app|site|online|info)\b",
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob)\b",
         bruto,
     ):
         erros.append("domínio espaçado fora do exemplo no modelo")
@@ -1044,6 +1079,70 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
                 "Canal de contato aprovado",
                 "Versão 2.2, etapa 1/2 do processo. "
                 "Canal de contato aprovado",
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0150_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "palavra partida e separadores restantes": self.html.replace(
+                ancora,
+                "o mel hor, m+e+l+h+o+r, m~e~l~h~o~r, "
+                "m|e|l|h|o|r, melh\u00f8r.",
+            ),
+            "leet com simbolo": self.html.replace(
+                ancora, "o m\u20aclhor, g@r@ntido, garant!do."
+            ),
+            "sinonimos restantes": self.html.replace(
+                ancora,
+                "referência do setor, destaque absoluto, nota 10, "
+                "sem concorrência, top de linha, único no mercado, "
+                "primeira escolha, número um.",
+            ),
+            "ingles restantes": self.html.replace(
+                ancora,
+                "world-class, leading firm, unbeatable, cheapest, "
+                "fastest, five-star, award winner, money-back, "
+                "first choice, best-selling, highly rated, no. 1, "
+                "perfect rating.",
+            ),
+            "email chaves e telefone colado": self.html.replace(
+                registro,
+                "contato {at} escritorio-real {dot} com, "
+                "telefone (11)98765.4321 e 0800 123 4567. "
+                + registro,
+            ),
+            "cep pontuado rg cau ipv6": self.html.replace(
+                registro,
+                "CEP 01.310-100, documento 12345678-9, CAU A123456, "
+                "servidor 2001:db8::1. " + registro,
+            ),
+            "dominio tld restante e handle curto": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real dot tech, outro-real [dot] store, "
+                "@_escritorioreal. Canal de contato aprovado",
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa legitima restante": self.html.replace(
+                ancora,
+                "busca por excelência no processo, referência "
+                "bibliográfica de exemplo, etapa premium descrita, "
+                "leading paragraph de exemplo.",
+            ),
+            "nota e rotulo de exemplo": self.html.replace(
+                registro,
+                "nota de exemplo, CEP de exemplo e CREA/CAU quando "
+                "exibido. " + registro,
             ),
         }
         for nome, controle in controles.items():

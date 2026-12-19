@@ -1,5 +1,70 @@
 data: "2026-12-19"
 tarefas:
+  - id: VTX-203
+    titulo: "Template de app Expo (só quando houver cliente de app)"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 00:35 de
+      2026-12-19 sobre a main 0a5e266f; fila reconfirmada pela API
+      antes de produzir e imediatamente antes da escrita: 3 PRs
+      abertos (#815 VTX-261, #814 VTX-282, #812 VTX-285, com
+      revisores), abaixo do teto WIP de 4 de Samuel (14:49), área
+      disjunta. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2 executado: sondagem só com nomes sintéticos
+      via git check-ignore reproduziu a mesma classe de credencial
+      livre em outra grafia no esqueleto app-expo 1.0.1 (JSON do
+      Firebase Admin SDK, conta de serviço com sublinhado/sem
+      separador, propriedades de assinatura Android, backup de
+      editor de credencial, chave privada genérica/SSH,
+      credentials/secrets em YAML/TOML, auth/token, .netrc/.envrc).
+      Correção fail-closed: 28 padrões novos com classes de caixa no
+      .gitignore do template (esqueleto 1.0.2), alinhados ao
+      templates/projeto, sem sobrebloquear .env.example nem arquivos
+      do esqueleto; teste de contrato ampliado, negação só
+      !.env.example. Evidência com declaração de reuso em
+      docs/evidencias/vtx-203-endurecimento2-credenciais-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-203, frequência do
+      produtor em união de ids únicos, ROADMAP regenerado pelo gerador na
+      revisão (virada de data do diário novo; status inalterado). Sondagem sintética
+      21/21 ignorados depois e arquivos do esqueleto livres,
+      py_compile/YAML/JSON ok, ruff indisponível local declarado;
+      suíte do arquivo e CI integral na HEAD exata na revisão
+      independente. Pendências nomeadas inalteradas, dono Samuel:
+      demanda real de cliente de app (Samuel/comercial) e build de
+      preview EAS em conta real com aprovação A2 (Samuel). Sem A2
+      executada, custo, publicação, conta nova, segredo ou dado
+      real/pessoal; só sintético. Produtor não mescla nem revisa o
+      próprio PR; branch congelada após abrir. Revisor sincroniza em
+      união sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.
+      Revisão independente (watchdog 00:35): sondagem limitada só com
+      nomes sintéticos reproduziu qualificador antes/depois da mesma
+      classe e grafias restantes livres (my-credentials.json,
+      auth-token.json, firebase_adminsdk, service.account.json,
+      google-services com sufixo, propriedades com qualificador,
+      jceks/bks/keytab, backup .orig/.swp, _netrc/.npmrc/.pypirc/
+      .git-credentials/.htpasswd, credentials/secrets sem extensão,
+      .envrc.local); corrigido fail-closed no mesmo .gitignore com
+      padrões novos exigidos pelo teste de contrato, sem
+      sobrebloquear .env.example nem o esqueleto; qualidade vermelho
+      era só a virada de data da previsão, ROADMAP regenerado pelo
+      gerador. Parcial nomeada/etiqueta preservadas, pendências de
+      Samuel inalteradas.
+      Revisão complementar (watchdog 01:05): revisor anterior expirou
+      após a correção e a sincronização pós-#815, sem veredito,
+      reconciliado sem duplicar; sondagem sintética reproduziu singular
+      e sinônimo em português da mesma classe, extensão/formato/backup
+      restantes, chave SSH sem extensão, .yarnrc/.authinfo/netrc e
+      local*.properties livres; corrigido fail-closed no mesmo
+      .gitignore com padrões exigidos pelo teste de contrato, sem
+      sobrebloquear .env.example, esqueleto, firebase.json,
+      gradle.properties nem documentação .md. Parcial nomeada/etiqueta
+      preservadas, pendências de Samuel inalteradas.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
@@ -47,3 +112,14 @@ tarefas:
       nova 7 mutações/2 controles, suíte 15/15 local simulada,
       ruff indisponível local declarado; parcial nomeada e
       pendência de Samuel preservadas.
+      Revisão complementar (watchdog 01:50): revisor anterior
+      expirou após a sincronização pós-#814, sem veredito,
+      reconciliado sem duplicar; ressincronização em união sobre
+      a main pós-#816 sem reversão e variantes restantes do mesmo
+      mecanismo fechadas no mesmo contrato (palavra partida,
+      separadores restantes, leet com símbolo, sinônimos/inglês
+      restantes, e-mail {at}/{dot}, telefone DDD colado/0800, CEP
+      pontuado, RG, CAU com letra, IPv6, domínio dot em TLD
+      restante, handle curto/_), regressão nova 7 mutações/2
+      controles, sem sobrebloquear prosa legítima; parcial
+      nomeada e pendência de Samuel preservadas.
