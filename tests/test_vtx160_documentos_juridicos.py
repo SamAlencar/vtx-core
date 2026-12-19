@@ -146,8 +146,9 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     # assinado, aviso vigente...". Mantida dentro da mesma
                     # cláusula; ponto-e-vírgula/ponto encerram o escopo.
                     negacao_lista = re.search(
-                        r"\bnao\s+(?:e|constitui|representa|declara|ha)\b"
-                        r"[^;|]{0,180}$",
+                        r"\bnao\s+(?:e|constitui|representa|declara|ha|significa|"
+                        r"se presume|se presumem)\b"
+                        r"[^;|]{0,500}$",
                         antes,
                     )
                     # Marcador prospectivo/pendente deve alcançar a ação
@@ -158,11 +159,12 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"precisa|precisam|necessita|necessitam|aguardando|"
                         r"aguarda|aguardam|pendente|pendentes|a confirmar|"
                         r"antes de|depende|dependem|sera|serao|ira|irao|"
-                        r"presumir|presuma|presumam)\b[^;|]{0,180}$",
+                        r"presumir|presuma|presumam|presume|presumem)\b"
+                        r"[^;|]{0,500}$",
                         antes,
                     )
                     negacao_no_predicado = re.search(
-                        r"\bnao\b[^,;|]{0,48}\b(?:nomead\w*|designad\w*|"
+                        r"\b(?:nao|nem)\b[^,;|]{0,80}\b(?:nomead\w*|designad\w*|"
                         r"definid\w*|selecionad\w*|confirmad\w*|autorizad\w*|"
                         r"publicad\w*|vigent\w*|aprovad\w*|contratad\w*|"
                         r"indicad\w*|ativ\w*|operacional\w*|disponivel\w*)\b",
@@ -363,6 +365,9 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Não presumir provedor em produção nem canal operacional.",
             "PRD aprovado; essa aprovação não autorizou publicação.",
             "Publicação, entrada em vigor e assinatura não são autorizadas por este pacote.",
+            "Não se presume papel jurídico formal ativo nem encarregado (DPO) nomeado.",
+            "Item preparado não significa controle implantado nem conformidade declarada.",
+            "O contrato recusa, de forma fail-closed, qualquer afirmação neste pacote que contradiga o estado de minuta: nenhuma cláusula pode afirmar publicação, vigência, aprovação do Samuel ou de advogado, encarregado nomeado, fornecedor confirmado, coleta ou tratamento de dado real, conformidade declarada, base legal ou retenção definida, contrato assinado, piloto em operação ou VTX-083 ativada enquanto os portões acima seguem pendentes.",
         )
         for controle in controles:
             with self.subTest(controle=controle):
