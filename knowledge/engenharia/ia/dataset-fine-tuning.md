@@ -228,11 +228,19 @@ us, uk e afins), subdomínio, caixa alta, punycode, nome interno e
 separador ofuscado com colchetes/parênteses ou ponto espaçado
 (inclusive espaço só antes do ponto, ponto repetido espaçado, TLD
 entre colchetes colados e ponto+espaço com TLD que não é palavra);
-extensão de arquivo do fluxo (ifc, rvt, py, md, json, zip, mov), versão,
-dimensão, medida e prosa com "ponto com" seguem aceitos, e o
-domínio ditado sem colchetes, ponto+espaço com TLD palavra e
-pontuação de frase, ambíguos com prosa, ficam para a revisão
-humana amostral acima.
+enumerar TLD não fecha a classe, então com separador de ponto,
+símbolo que não é prosa nem atribuição ou colchete colado o rótulo
+final genérico com duas ou mais letras recusa sem depender da
+lista (inclusive leet, acento/homóglifo e letra separada no TLD);
+extensão de arquivo do fluxo (ifc, rvt, py, md, json, zip, mov,
+dwg, dxf, pdf, csv, png, xlsx, skp, blend, js, ts, css, html, xml,
+yaml, tar, gz, docx, java, map e afins), versão, dimensão, medida,
+abreviatura com ponto+espaço, frase seguinte, barra/hífen/
+underline de prosa, placeholder, atribuição e prosa com
+"ponto com" seguem aceitos, e o domínio ditado sem colchetes,
+barra/hífen/underline/ponto+espaço com TLD palavra e pontuação de
+frase, ambíguos com prosa, ficam para a revisão humana amostral
+acima.
 
 ## 5. Opção de sair (opt-out) e revogação
 

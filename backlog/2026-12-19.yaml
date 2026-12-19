@@ -517,3 +517,30 @@ tarefas:
       VTX-162/frequência do revisor atualizados com declaração de
       reuso. Parcial nomeada, status aguardando e etiqueta precisa
       do Samuel preservados; pendências inalteradas.
+      Reconciliação da revisão do PR #825 (watchdog 05:35, revisor
+      anterior interrompido por timeout sem veredito/merge, sem
+      duplicar): sondagem sintética reproduziu TLD real fora da
+      lista passando verde com ponto colado (abc/ads/africa/
+      amazon/android/apple/arte/aws/azure/band/casa/data/docs/
+      dot/drive/free/gift/globo/here/hot/ice/inc/ing/ltda/med/
+      meet/meme/office/open/orange/pay/pin/prime/quest/rest/rio/
+      room/safe/search/sky/smart/song/sony/spot/star/talk/
+      target/tickets/total/viva/vivo/wales/you/zero e afins),
+      colchete colado, símbolo, ponto espaçado, leet, homóglifo
+      e letra separada; correção fail-closed com rótulo final
+      genérico no separador de ponto, símbolo não-prosa ou
+      colchete colado, sem enumerar TLD e sem sobrebloquear
+      arquivo do fluxo, versão, abreviatura, frase seguinte nem
+      prosa com barra/hífen/underline (regressão nova 373
+      recusadas/34 controles, suíte do arquivo 39/39 local em
+      árvore simulada, py_compile/YAML/JSONL ok, ruff
+      indisponível local declarado). Evidência/documento §4/
+      INDEX/mestre só nota VTX-162/frequência do revisor
+      atualizados com declaração de reuso. Parcial nomeada,
+      status aguardando e etiqueta precisa do Samuel
+      preservados; pendências inalteradas com Samuel
+      (lançamento/validação comercial/ativação/provedor),
+      advogado + VTX-160, encarregado VTX-083, produto e
+      qualidade/VTX-163. Sem A2, captura, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa; só
+      sintético.

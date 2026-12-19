@@ -291,7 +291,14 @@ _SEP_DOMINIO_NU = (
     + r"|\s+\.+\s+"
     + r"|\s+\.+"
     + r"|(?:\s*\.\s*){2,}"
-    + r"|\.+\s+(?=(?:xyz|cc|tv|uk|io|archi|mobi|biz|gov|edu|xn--)\b)"
+    + r"|\.+\s+(?=(?:xyz|cc|tv|uk|io|archi|mobi|biz|gov|edu|xn--"
+    + r"|abc|ads|aws|bbc|ceo|cpa|cyou|dhl|diy|esq|eus|gal|gdn|gmail"
+    + r"|goo|goog|gop|hsbc|ibm|ieee|imdb|inc|ing|ist|itv|jio|krd"
+    + r"|lat|lds|llc|llp|ltda|med|mit|mlb|mls|mma|nba|nec|nfl|ngo"
+    + r"|nhk|nico|nra|nrw|ntt|nyc|obi|ollo|ong|onl|ooo|ott|ovh|pid"
+    + r"|pnc|pru|pwc|ren|ril|rmit|rsvp|ruhr|rwe|ryukyu|sap|sarl|sas"
+    + r"|saxo|sbi|sbs|scb|sfr|srl|tab|thd|tiaa|tix|tvs|ubs|uol|ups"
+    + r"|vig|xin|yun)\b)"
     + r"|\s*[\(\[\{<]\s*(?:\.|dot|ponto)\s*[\)\]\}>]\s*)"
 )
 # TLDs genericos, setoriais e de pais do dominio nu. Extensao de
@@ -402,7 +409,71 @@ _TLDS = (
     "vision", "vodka", "vote", "voting", "voyage", "watch",
     "webcam", "wow", "wtf", "am", "do", "to", "an", "bv", "sj",
     "bl", "mf", "um", "yu", "zr", "dd", "fx",
+    # Revisao 825 (reconciliacao 05:35): TLD que nao e palavra e
+    # ainda escapava com separador de prosa (barra/hifen/underline)
+    # e ponto+espaco; palavra TLD nesses separadores segue ambigua
+    # com prosa e fica para a revisao humana.
+    "abc", "ads", "aws", "bbc", "ceo", "cpa", "cyou", "dhl", "diy",
+    "esq", "eus", "gal", "gdn", "gmail", "goo", "goog", "gop",
+    "hsbc", "ibm", "ieee", "imdb", "inc", "ing", "ist", "itv",
+    "jio", "krd", "lat", "lds", "llc", "llp", "ltda", "med", "mit",
+    "mlb", "mls", "mma", "nba", "nec", "nfl", "ngo", "nhk", "nico",
+    "nra", "nrw", "ntt", "nyc", "obi", "ollo", "ong", "onl", "ooo",
+    "ott", "ovh", "pid", "pnc", "pru", "pwc", "ren", "ril", "rmit",
+    "rsvp", "ruhr", "rwe", "ryukyu", "sap", "sarl", "sas", "saxo",
+    "sbi", "sbs", "scb", "sfr", "srl", "tab", "thd", "tiaa", "tix",
+    "tvs", "ubs", "uol", "ups", "vig", "xin", "yun",
 )
+
+# Enumerar TLD nao fecha a classe: TLD real fora da lista acima
+# (abc/ads/africa/amazon/android/apple/arte/aws/azure/band/casa/
+# data/docs/dot/drive/free/gift/globo/here/hot/ice/inc/ing/ltda/
+# med/meet/meme/office/open/orange/
+# pay/pin/prime/quest/rest/rio/room/safe/search/sky/smart/song/
+# sony/spot/star/talk/target/tickets/total/viva/vivo/wales/you/
+# zero e centenas de outros) passava verde com ponto colado.
+# Com separador de ponto (colado, espacado ou entre colchetes),
+# simbolo que nao e prosa nem atribuicao (*, #, @, bullet e
+# afins) ou TLD entre colchetes colados, o rotulo final generico
+# com duas ou mais letras recusa sem depender da lista: leet
+# (c0m), acento/homoglifo (cöm, cοm, cоm) e letra separada por
+# hifen/underline (c-o-m, c_o_m) tambem. Extensao de arquivo do
+# fluxo nao e dominio e segue aceita; a lista de extensoes nao
+# intersecta a de TLDs bloqueados (zip/mov/java/map sao arquivo
+# do fluxo, como md/py/rs/sh/pl/js/ts, e nao TLD bloqueado). Barra, hifen, underline e
+# ponto+espaco sao prosa legitima (pedido/acao, parede-alta,
+# codigo_parede, frase seguinte): neles so TLD conhecido ou
+# nao-palavra recusa, e o restante fica para a revisao humana.
+_EXTENSOES_ARQUIVO = (
+    "ifc", "rvt", "py", "md", "json", "rs", "sh", "pl", "zip",
+    "mov", "dwg", "dxf", "pdf", "csv", "tsv", "txt", "png", "jpg",
+    "jpeg", "gif", "svg", "webp", "bmp", "tif", "tiff", "mp4",
+    "mp3", "wav", "ogg", "webm", "avi", "mkv", "doc", "docx",
+    "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "yaml",
+    "yml", "toml", "xml", "html", "htm", "css", "js", "ts", "tsx",
+    "jsx", "mjs", "cjs", "mdx", "json5", "jsonc", "ipynb", "skp",
+    "blend", "nwd", "nwc", "rfa", "rte", "ifczip", "step", "stp",
+    "iges", "igs", "sat", "sab", "dgn", "dwf", "rcp", "rcs", "e57",
+    "las", "laz", "pts", "asc", "tar", "gz", "bz2", "xz", "rar",
+    "iso", "img", "dmg", "apk", "deb", "rpm", "msi", "exe", "dll",
+    "dylib", "bin", "dat", "log", "tmp", "bak", "lock", "cfg",
+    "ini", "bat", "cmd", "java", "class", "jar", "kt", "scala",
+    "php", "rb", "go", "cs", "swift", "sql", "db", "sqlite",
+    "parquet", "avro", "proto", "graphql", "wasm", "map", "3dm",
+    "max", "obj", "stl", "ply", "fbx", "gltf", "glb", "usd",
+    "usdz",
+)
+_ROTULO_FINAL_GENERICO = (
+    r"(?!(?:"
+    + "|".join(sorted(_EXTENSOES_ARQUIVO, key=len, reverse=True))
+    + r")\b)"
+    + r"(?=[\w-]*[^\W\d_][\w-]*[^\W\d_])[^\W\d_][\w-]*"
+)
+_SEP_PONTO_NU = (
+    r"(?:\.+|\s+\.+\s+|\s+\.+|(?:\s*\.\s*){2,}"
+    + r"|\s*[\(\[\{<]\s*(?:\.|dot|ponto)\s*[\)\]\}>]\s*)"
+)
+_SEP_SIMBOLO_NU = r"(?:[^\w\s,;:()[\]{}<>\"'/\-=+~^!?$%|\\&]+)"
 
 # Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
 # grupos de qualquer tamanho, com separador simbolo, palavra ou
@@ -510,11 +581,30 @@ PADROES_IDENTIFICADOR = (
     # ponto+espaco com TLD palavra e pontuacao de frase sao
     # ambiguos com prosa
     # legitima e segue para a revisao humana da secao 4.
+    # Reconciliacao 05:35: enumerar TLD nao fecha a classe (TLD
+    # real fora da lista passava verde); com separador de ponto,
+    # simbolo que nao e prosa/atribuicao ou colchete colado, o
+    # rotulo final generico recusa, exceto extensao de arquivo do
+    # fluxo. Barra/hifen/underline/ponto+espaco seguem so com TLD
+    # conhecido ou nao-palavra, por serem prosa legitima.
     (
         "dominio",
         re.compile(
             r"\b[\w-]+"
             + r"(?:"
+            + _SEP_PONTO_NU
+            + _ROTULO_FINAL_GENERICO
+            + r"(?:"
+            + _SEP_DOMINIO_NU
+            + r"[\w-]+)?\b"
+            + r"|"
+            + _SEP_PONTO_NU
+            + r"(?:[^\W\d_]\s+){1,}[^\W\d_](?!\w)"
+            + r"|"
+            + _SEP_SIMBOLO_NU
+            + _ROTULO_FINAL_GENERICO
+            + r"\b"
+            + r"|"
             + _SEP_DOMINIO_NU
             + r"(?:"
             + "|".join(sorted(_TLDS, key=len, reverse=True))
@@ -522,9 +612,9 @@ PADROES_IDENTIFICADOR = (
             + r"(?:"
             + _SEP_DOMINIO_NU
             + r"[\w-]+)?\b"
-            + r"|[\(\[\{<](?:"
-            + "|".join(sorted(_TLDS, key=len, reverse=True))
-            + r"|xn--[a-z0-9-]+)[\)\]\}>](?!\w))",
+            + r"|[\(\[\{<]"
+            + _ROTULO_FINAL_GENERICO
+            + r"[\)\]\}>](?!\w))",
             re.IGNORECASE,
         ),
     ),

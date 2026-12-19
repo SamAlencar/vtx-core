@@ -108,6 +108,54 @@ segue inexistente na knowledge (lista no próprio validador) e
 ponto+espaço com TLD palavra e pontuação de frase seguem
 ambíguos com prosa e cobertos pela revisão humana amostral.
 
+## Reconciliação da revisão (PR #825, watchdog 05:35)
+
+Revisor anterior interrompido por timeout após empurrar a correção
+acima, sem veredito/merge; reconciliado sem duplicar. Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escape real da HEAD despachada: enumerar TLD não fecha
+a classe — TLD real fora da lista (abc, ads, africa, amazon,
+android, apple, arte, aws, azure, band, casa, data, docs, dot,
+drive, free, gift, globo, here, hot, ice, inc, ing, ltda, med,
+meet, meme, office, open, orange, pay, pin, prime, quest, rest,
+rio, room, safe, search, sky, smart, song, sony, spot, star,
+talk, target, tickets, total, viva, vivo, wales, you, zero e
+centenas de outros) passava verde com ponto colado, além de
+colchete colado, símbolo e ponto espaçado com esses TLDs, leet
+(`c0m`), acento/homóglifo no TLD e letra separada (`c o m`,
+`c-o-m`, `c_o_m`). Correção no mesmo contrato fail-closed, sem
+segundo parser: com separador de ponto (colado, espaçado ou entre
+colchetes), símbolo que não é prosa nem atribuição (`*`, `#`,
+`@`, bullet e afins) ou TLD entre colchetes colados, o rótulo
+final genérico com duas ou mais letras recusa sem depender da
+lista de TLDs; extensão de arquivo do fluxo (ifc, rvt, py, md,
+json, zip, mov, dwg, dxf, pdf, csv, png, xlsx, skp, blend, js,
+ts, css, html, xml, yaml, tar, gz, docx, java, map e afins, sem
+intersectar a lista de TLDs bloqueados) segue aceita, assim como
+versão, medida, abreviatura com ponto+espaço, frase seguinte,
+barra/hífen/underline de prosa, placeholder e atribuição. Barra,
+hífen, underline e ponto+espaço são prosa legítima
+(`pedido/ação`, `parede-alta`, `codigo_parede`, frase seguinte):
+neles só TLD conhecido ou que não é palavra recusa (lista de
+não-palavras ampliada: abc, ads, aws, bbc, ceo, cpa, gmail,
+hsbc, ibm, inc, ing, llc, ltda, med, mit, nba, nec, ngo, nyc,
+ong, onl, ott, ovh, pid, pnc, pwc, ren, rsvp, sap, sas, tab,
+tvs, ubs, uol, ups, vig, xin, yun e afins), e TLD palavra nesses
+separadores, ditado sem colchetes e pontuação de frase seguem
+ambíguos para a revisão humana amostral. Regressão nova
+`test_revisao_825_watchdog_0535_rotulo_final_generico` (373
+mutações sintéticas recusadas, 34 controles aceitos); suíte do
+arquivo 39/39 verde local em árvore simulada,
+`py_compile`/YAML/JSONL ok, `ruff` indisponível local declarado
+(lint pelo CI na HEAD final exata). Declaração de reuso da
+reconciliação: skill `github_official_change` e conector
+`custom.github-vtx` úteis; knowledge §4, esta evidência, INDEX,
+mestre e diário reaproveitados; validador e suíte canônicos
+corrigidos sem segundo parser; nenhum template se aplicava;
+lacuna: catálogo canônico de TLDs segue inexistente na knowledge
+e a correção genérica dispensa depender dele no separador de
+ponto, `ruff` local indisponível.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
@@ -118,8 +166,9 @@ provedor/custo), advogado + VTX-160 e encarregado VTX-083
 anonimizador na origem, vínculo fora do dataset, opt-out, expurgo,
 acesso restrito) e qualidade/VTX-163 (lote real validado e evals).
 Limite nomeado fora desta HEAD: domínio ditado sem colchetes,
-ponto+espaço com TLD palavra e pontuação de frase ambíguos com
-prosa, cobertos pela revisão humana amostral. Esta
+barra/hífen/underline/ponto+espaço com TLD palavra e pontuação
+de frase ambíguos com prosa, cobertos pela revisão humana
+amostral. Esta
 rodada não executou A2, captura, custo, publicação, segredo, dado
 real/pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio PR; correção, veredito e merge são do
