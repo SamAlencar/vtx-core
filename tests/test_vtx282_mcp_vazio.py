@@ -171,6 +171,80 @@ class TestMcpVazioAprovado(unittest.TestCase):
             alvo.write_text('{"servers": {}}', encoding="utf-8")
             self.assertEqual(validar_mcp.validar(raiz), [])
 
+    def test_revisao_814_nomes_restantes_e_declaracao_inline(self):
+        # Revisão independente do PR #814, só com sintético: nomes de
+        # configuração MCP de outros clientes, servidor declarado dentro
+        # de arquivo de ajustes, link de diretório genérico escondendo
+        # superfície, diretório com nome de superfície e nome com
+        # ponto/espaço final (o Windows apaga no checkout) passavam
+        # verdes. Ajuste legítimo sem servidor não pode sobrebloquear.
+        srv = '{"mcpServers": {"x": {"command": "npx"}}}'
+        recusados = (
+            ("mcp_config.json", srv),
+            ("mcp-config.json", srv),
+            ("mcp_settings.json", srv),
+            ("cline_mcp_settings.json", srv),
+            ("mcp-servers.json", srv),
+            ("mcp.json.", srv),
+            ("mcp.json ", srv),
+            (".continue/mcpServers/x.yaml", "name: x\ncommand: npx\n"),
+            (".vscode/settings.json", '{"mcp": {"servers": {"x": {}}}}'),
+            (".vscode/settings.json", '{"mcp.servers": {"x": {}}}'),
+            (
+                ".vscode/settings.json",
+                '{"mcp": {"servers": {"x": {}}}, "mcp": {"servers": {}}}',
+            ),
+            (".gemini/settings.json", srv),
+            (".zed/settings.json", '{"context_servers": {"x": {}}}'),
+            ("opencode.json", '{"mcp": {"x": {"type": "local"}}}'),
+            ("opencode.jsonc", '// comentario\n{"mcp": {"x": {}}}'),
+            (".codex/config.toml", '[mcp_servers.x]\ncommand = "npx"\n'),
+            (".continue/config.yaml", "mcpServers:\n  - name: x\n"),
+        )
+        legitimos = (
+            (".vscode/settings.json", '{"editor.tabSize": 2}'),
+            (".vscode/settings.json", '// comentario\n{"editor.tabSize": 2,}'),
+            (".vscode/settings.json", '{"mcp": {"servers": {}}}'),
+            (".gemini/settings.json", '{"theme": "x"}'),
+            (".zed/settings.json", '{"context_servers": {}}'),
+            ("opencode.json", '{"theme": "x"}'),
+            (".codex/config.toml", 'model = "x"\n'),
+            (".codex/config.toml", "mcp_servers = {}\n"),
+            (".continue/config.yaml", "mcpServers: []\n"),
+            ("docs/exemplo-mcp.json", srv),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(
+                Path(tmp) / "raiz", {"servers": {}}, {"disableAllMcpServers": True}
+            )
+            for relativo, conteudo in recusados:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                problemas = validar_mcp.validar(raiz)
+                self.assertEqual(len(problemas), 1, relativo)
+                caminho.unlink()
+            for relativo, conteudo in legitimos:
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(validar_mcp.validar(raiz), [], relativo)
+                caminho.unlink()
+            (raiz / ".cursor/mcp.json").mkdir(parents=True)
+            self.assertEqual(len(validar_mcp.validar(raiz)), 1)
+            (raiz / ".cursor/mcp.json").rmdir()
+            fora = Path(tmp) / "fora"
+            (fora / ".cursor").mkdir(parents=True)
+            (fora / ".cursor/mcp.json").write_text(srv, encoding="utf-8")
+            os.symlink(fora, raiz / "atalho")
+            self.assertEqual(len(validar_mcp.validar(raiz)), 1)
+            (raiz / "atalho").unlink()
+            docs = Path(tmp) / "docs"
+            docs.mkdir()
+            (docs / "a.md").write_text("x", encoding="utf-8")
+            os.symlink(docs, raiz / "atalho-docs")
+            self.assertEqual(validar_mcp.validar(raiz), [])
+
     def test_registro_de_adocao_riscos_e_remocao(self):
         mapa = (RAIZ / "knowledge/templates/vscode/README.md").read_text(encoding="utf-8")
         for trecho in (

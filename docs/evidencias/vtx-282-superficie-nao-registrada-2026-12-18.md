@@ -86,6 +86,49 @@ próprio validador, nomeada na evidência para o revisor sondar
 variantes do mesmo mecanismo. Nenhum servidor, catálogo ou credencial
 foi criado; o catálogo da VTX-300 não foi tocado.
 
+## Revisão independente (PR #814)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD do produtor passando verdes: nomes de
+configuração MCP de outros clientes (`mcp_config.json` do Windsurf,
+`mcp-config.json` do Copilot CLI, `mcp_settings.json` do Roo/Kilo,
+`cline_mcp_settings.json` do Cline, `mcp-servers.json` e arquivo em
+`.continue/mcpServers/`), servidor declarado dentro de arquivo de
+ajustes (`.vscode/settings.json` com `mcp.servers`/`mcp.servers`,
+inclusive chave duplicada escondendo atrás do último valor,
+`.gemini/settings.json` com `mcpServers`, `.zed/settings.json` com
+`context_servers`, `opencode.json`/`opencode.jsonc` com `mcp`,
+`.codex/config.toml` com `[mcp_servers.x]` e `.continue/config.yaml`
+com `mcpServers`), link de diretório genérico apontando para fora da
+raiz com `.cursor/mcp.json` no alvo (a varredura não desce em link),
+diretório com nome de superfície (`.cursor/mcp.json/`) e nome com
+ponto/espaço final (`mcp.json.`, que o Windows apaga no checkout).
+
+Correção do revisor no mesmo validador, sem ampliar escopo: lista de
+nomes completada; declaração inline conferida por conteúdo nos arquivos
+de ajustes conhecidos (leitura estrita quando é JSON puro, reserva por
+padrão quando é JSONC ou chave duplicada, teto de 1 MiB e link
+recusado), sem reprovar ajuste legítimo sem servidor, com comentário,
+servidores vazios ou `mcpServers: []`; link de diretório só reprova se
+o alvo guarda superfície MCP ou não dá para conferir (link para
+documentação sem superfície passa); nome normalizado sem caixa nem
+ponto/espaço final. Regressão nova
+`test_revisao_814_nomes_restantes_e_declaracao_inline` com 17 recusados,
+10 controles legítimos, diretório-superfície e os dois links; suíte do
+arquivo 9/9 local em árvore simulada, `py_compile`/YAML/JSONL
+conferidos, ruff indisponível local declarado (lint no CI), modo
+100755 do validador conferido na árvore da branch. Fora do fechamento,
+nomeado: superfície dentro de `node_modules`/ambiente virtual (diretório
+de dependência, não superfície versionada; varrer geraria falso
+positivo de pacote), arquivo `.bak` e exemplo com outro nome
+(`docs/exemplo-mcp.json`), controles legítimos do produtor preservados.
+
+Declaração de reuso do revisor: reaproveitados o validador, os testes e
+o mapa da própria VTX-282 e o instrumento de frequência da VTX-076;
+nenhum mecanismo paralelo criado. Lacuna: inventário versionado de
+superfícies MCP por cliente continua sem existir fora do validador —
+a lista de nomes e de arquivos de ajustes ficou nele, nomeada aqui.
+
 ## Pendência nomeada
 
 Dono: Samuel. Decidir adotar um servidor MCP somente-leitura concreto

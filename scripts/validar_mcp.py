@@ -15,7 +15,11 @@ configuração MCP novo fora da lista aprovada (por exemplo
 `.cursor/mcp.json` do Cursor ou `.mcp.json` na raiz) reprova mesmo vazio,
 porque superfície não registrada é adoção sem portão; e todo
 `.cursor/environment.json` novo precisa manter `disableAllMcpServers:
-true`. A leitura é estrita: chave JSON duplicada, constante não JSON
+true`. Servidor declarado dentro de arquivo de ajustes de outro cliente
+(`.vscode/settings.json`, `.gemini/settings.json`, `.zed/settings.json`,
+`opencode.json`, `.codex/config.toml`, `.continue/config.yaml`) também
+reprova, sem reprovar o arquivo de ajustes legítimo sem servidor. A
+leitura é estrita: chave JSON duplicada, constante não JSON
 (`NaN`/`Infinity`), arquivo acima do teto ou link simbólico na superfície
 reprovam sem ecoar conteúdo.
 
@@ -27,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -39,12 +44,33 @@ MCP_VAZIO = {"servers": {}}
 ARQUIVOS_MCP = (".vscode/mcp.json", "templates/projeto/.vscode/mcp.json")
 AMBIENTES_NUVEM = (".cursor/environment.json", "templates/web-next/.cursor/environment.json")
 
-# Nomes de arquivo que ligam servidor MCP num editor/cliente. Qualquer um
-# deles fora de ARQUIVOS_MCP é superfície não registrada (fail-closed).
-NOMES_MCP = frozenset({"mcp.json", ".mcp.json", "claude_desktop_config.json"})
+# Nomes de arquivo que ligam servidor MCP num editor/cliente (VS Code,
+# Cursor, Claude Code/Desktop, Windsurf, Copilot CLI, Cline, Roo/Kilo).
+# Qualquer um deles fora de ARQUIVOS_MCP é superfície não registrada
+# (fail-closed), mesmo vazio; exemplo em documentação usa outro nome.
+NOMES_MCP = frozenset(
+    {
+        "mcp.json",
+        ".mcp.json",
+        "claude_desktop_config.json",
+        "mcp_config.json",
+        "mcp-config.json",
+        "mcp_settings.json",
+        "cline_mcp_settings.json",
+        "mcp-servers.json",
+    }
+)
 # Diretórios que nunca são superfície versionada do repositório.
 IGNORAR = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv"})
 TETO_BYTES = 64 * 1024
+# Arquivo de ajustes legítimo pode ser maior que a superfície mínima.
+TETO_AJUSTES_BYTES = 1024 * 1024
+
+
+def _normalizar(nome: str) -> str:
+    # Caixa não distingue superfície e o Windows apaga ponto/espaço final
+    # no checkout: "mcp.json." vira "mcp.json" na máquina de quem abre.
+    return nome.lower().rstrip(". ")
 
 
 def _sem_duplicadas(pares):
@@ -105,27 +131,185 @@ def _ler_json(raiz: Path, relativo: str, problemas: list[str]):
     return _ILEGIVEL
 
 
-def _descobrir(raiz: Path) -> tuple[list[str], list[str]]:
-    """Superfícies MCP/ambiente encontradas na árvore, fora das aprovadas."""
+def _link_esconde_superficie(caminho: Path) -> bool:
+    """Link de diretório cujo alvo guarda superfície MCP fora da varredura.
+
+    A varredura não desce em link; um diretório ligado que contém
+    `.cursor/mcp.json`, `.vscode/mcp.json`, nome MCP na raiz do alvo ou
+    `.cursor/environment.json` ligaria servidor ao ser aberto como
+    workspace. Link para conteúdo sem superfície MCP é legítimo; alvo
+    ilegível ou quebrado não dá para conferir e reprova (fail-closed).
+    """
+    try:
+        entradas = list(caminho.iterdir())
+    except OSError:
+        return True
+    for entrada in entradas:
+        nome = _normalizar(entrada.name)
+        if nome in NOMES_MCP:
+            return True
+        if nome in {".cursor", ".vscode"}:
+            try:
+                filhos = {_normalizar(f.name) for f in entrada.iterdir()}
+            except OSError:
+                return True
+            if filhos & NOMES_MCP or (
+                nome == ".cursor" and "environment.json" in filhos
+            ):
+                return True
+    return False
+
+
+def _tipo_ajustes(nome: str, pai: str, avo: str) -> str | None:
+    """Cliente cujo arquivo de ajustes pode declarar servidor MCP inline."""
+    if nome == "settings.json" and pai in {".vscode", ".gemini", ".zed"}:
+        return pai
+    if nome in {"opencode.json", "opencode.jsonc"}:
+        return "opencode"
+    if nome == "config.toml" and pai == ".codex":
+        return "codex"
+    if nome in {"config.yaml", "config.yml"} and pai == ".continue":
+        return "continue"
+    return None
+
+
+def _descobrir(raiz: Path) -> tuple[list[str], list[str], list[tuple[str, str]]]:
+    """Superfícies MCP/ambiente/ajustes na árvore, fora das aprovadas."""
     mcp_extra: list[str] = []
     ambientes_extra: list[str] = []
+    ajustes: list[tuple[str, str]] = []
     for diretorio, subdiretorios, arquivos in os.walk(raiz):
         base = Path(diretorio)
         subdiretorios[:] = [nome for nome in subdiretorios if nome not in IGNORAR]
         for nome in list(subdiretorios):
-            # Diretório de configuração como link: a varredura não desce
-            # nele e o editor leria conteúdo fora do versionado.
-            if nome.lower() in {".cursor", ".vscode"} and (base / nome).is_symlink():
-                mcp_extra.append((base / nome).relative_to(raiz).as_posix() + "/")
-        for nome in arquivos:
-            relativo = (base / nome).relative_to(raiz).as_posix()
-            if nome.lower() in NOMES_MCP:
-                if relativo not in ARQUIVOS_MCP:
-                    mcp_extra.append(relativo)
-            elif nome.lower() == "environment.json" and base.name.lower() == ".cursor":
+            caminho = base / nome
+            relativo = caminho.relative_to(raiz).as_posix()
+            normalizado = _normalizar(nome)
+            # Diretório com nome de superfície: malformado, mas o nome
+            # ocupado é a superfície que o editor procuraria.
+            if normalizado in NOMES_MCP:
+                mcp_extra.append(relativo + "/")
+            elif (
+                normalizado == "environment.json"
+                and _normalizar(base.name) == ".cursor"
+            ):
                 if relativo not in AMBIENTES_NUVEM:
                     ambientes_extra.append(relativo)
-    return sorted(mcp_extra), sorted(ambientes_extra)
+            # Diretório como link: a varredura não desce nele e o editor
+            # leria conteúdo fora do versionado ao abrir o alvo.
+            if caminho.is_symlink() and (
+                normalizado in {".cursor", ".vscode"}
+                or _link_esconde_superficie(caminho)
+            ):
+                mcp_extra.append(relativo + "/")
+        for nome in arquivos:
+            caminho = base / nome
+            relativo = caminho.relative_to(raiz).as_posix()
+            normalizado = _normalizar(nome)
+            pai = _normalizar(base.name)
+            avo = _normalizar(base.parent.name) if base.parent != raiz.parent else ""
+            if normalizado in NOMES_MCP:
+                if relativo not in ARQUIVOS_MCP:
+                    mcp_extra.append(relativo)
+            elif normalizado == "environment.json" and pai == ".cursor":
+                if relativo not in AMBIENTES_NUVEM:
+                    ambientes_extra.append(relativo)
+            elif pai == "mcpservers" and avo == ".continue":
+                # Continue: cada arquivo em .continue/mcpServers declara
+                # um servidor; existência já é superfície não registrada.
+                mcp_extra.append(relativo)
+            else:
+                tipo = _tipo_ajustes(normalizado, pai, avo)
+                if tipo is not None:
+                    ajustes.append((relativo, tipo))
+    return sorted(set(mcp_extra)), sorted(set(ambientes_extra)), sorted(ajustes)
+
+
+def _objeto_nao_vazio(valor) -> bool:
+    return isinstance(valor, dict) and bool(valor)
+
+
+def _declara_servidor_json(tipo: str, dados) -> bool:
+    if not isinstance(dados, dict):
+        return False
+    if tipo == ".vscode":
+        mcp = dados.get("mcp")
+        return _objeto_nao_vazio(dados.get("mcp.servers")) or (
+            isinstance(mcp, dict) and _objeto_nao_vazio(mcp.get("servers"))
+        )
+    if tipo == ".gemini":
+        return _objeto_nao_vazio(dados.get("mcpServers"))
+    if tipo == ".zed":
+        return _objeto_nao_vazio(dados.get("context_servers"))
+    if tipo == "opencode":
+        return _objeto_nao_vazio(dados.get("mcp"))
+    return False
+
+
+# Reserva para JSONC (comentário/vírgula final) e chave duplicada, em que a
+# leitura estrita falha mas o editor aceita: só a declaração não vazia
+# reprova, ajuste legítimo com comentário continua passando.
+_PADROES_JSONC = {
+    ".vscode": (r'"mcp\.servers"\s*:\s*\{\s*"',),
+    ".gemini": (r'"mcpServers"\s*:\s*\{\s*"',),
+    ".zed": (r'"context_servers"\s*:\s*\{\s*"',),
+    "opencode": (r'"mcp"\s*:\s*\{\s*"',),
+}
+
+
+def _declara_servidor(raiz: Path, relativo: str, tipo: str) -> bool | None:
+    """True declara servidor, False não declara, None não deu para conferir."""
+    caminho = raiz / relativo
+    if caminho.is_symlink() or not caminho.is_file():
+        return None
+    try:
+        bruto = caminho.read_bytes()
+    except OSError:
+        return None
+    if len(bruto) > TETO_AJUSTES_BYTES:
+        return None
+    texto = bruto.decode("utf-8", errors="replace")
+    if tipo == "codex":
+        if re.search(r"(?m)^\s*\[mcp_servers(?:\.|\])", texto):
+            return True
+        return bool(
+            re.search(r"(?m)^\s*mcp_servers(?:\.|\s*=\s*\{\s*[^}\s])", texto)
+        )
+    if tipo == "continue":
+        linhas = texto.splitlines()
+        for indice, linha in enumerate(linhas):
+            achado = re.match(r"(\s*)mcpServers\s*:\s*(\S.*)?$", linha)
+            if not achado:
+                continue
+            valor = (achado.group(2) or "").strip()
+            if valor:
+                return valor not in {"[]", "{}"}
+            for seguinte in linhas[indice + 1 :]:
+                if not seguinte.strip():
+                    continue
+                indentacao = len(seguinte) - len(seguinte.lstrip())
+                return indentacao > len(achado.group(1)) or (
+                    seguinte.lstrip().startswith("- ")
+                )
+            return False
+        return False
+    try:
+        dados = json.loads(
+            texto,
+            object_pairs_hook=_sem_duplicadas,
+            parse_constant=_constante_invalida,
+        )
+    except (json.JSONDecodeError, ValueError, RecursionError):
+        if any(re.search(padrao, texto) for padrao in _PADROES_JSONC[tipo]):
+            return True
+        if tipo == ".vscode":
+            # "servers" só conta dentro do objeto "mcp" que o precede.
+            mcp = re.search(r'"mcp"\s*:\s*\{', texto)
+            return bool(
+                mcp and re.search(r'"servers"\s*:\s*\{\s*"', texto[mcp.end() :])
+            )
+        return False
+    return _declara_servidor_json(tipo, dados)
 
 
 def validar(raiz: Path) -> list[str]:
@@ -141,7 +325,7 @@ def validar(raiz: Path) -> list[str]:
                 "A2-2026-002); servidor adotado exige A2 do Samuel e registro de "
                 "pin, riscos e remoção no mesmo PR"
             )
-    mcp_extra, ambientes_extra = _descobrir(raiz)
+    mcp_extra, ambientes_extra, ajustes = _descobrir(raiz)
     for relativo in mcp_extra:
         problemas.append(
             f"{relativo}: superfície MCP não registrada; só as aprovadas "
@@ -149,6 +333,20 @@ def validar(raiz: Path) -> list[str]:
             "(A2-2026-002) — superfície nova exige A2 do Samuel e registro "
             "neste validador e no mapa do VS Code no mesmo PR"
         )
+    for relativo, tipo in ajustes:
+        declara = _declara_servidor(raiz, relativo, tipo)
+        if declara:
+            problemas.append(
+                f"{relativo}: servidor MCP declarado em arquivo de ajustes "
+                "fora das superfícies aprovadas (A2-2026-002); adoção exige "
+                "A2 do Samuel e registro de pin, riscos e remoção no mesmo PR"
+            )
+        elif declara is None:
+            problemas.append(
+                f"{relativo}: arquivo de ajustes que pode declarar servidor "
+                "MCP não pôde ser conferido (link, ilegível ou acima do "
+                "teto); restaure arquivo regular conferível (A2-2026-002)"
+            )
     for relativo in AMBIENTES_NUVEM + tuple(ambientes_extra):
         dados = _ler_json(raiz, relativo, problemas)
         if dados is _ILEGIVEL:

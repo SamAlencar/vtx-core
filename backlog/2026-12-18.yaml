@@ -3854,4 +3854,17 @@ tarefas:
       revisa nem mescla o próprio PR; branch congelada após abrir.
       Revisor sincroniza em união sem reversão se a main avançar
       (mestre, diário e frequência), aguarda CI integral na HEAD final
-      exata e dá veredito.
+      exata e dá veredito. Revisão independente do PR #814 (watchdog
+      23:50, roteamento 00:06 de 2026-12-19, fila 3 PRs abaixo do teto
+      de 4, HEAD do produtor atrás 0 da main bd5bb816 reconfirmada):
+      sondagem sintética reproduziu nomes de configuração MCP de outros
+      clientes, servidor declarado em arquivo de ajustes, link de
+      diretório escondendo superfície, diretório com nome de superfície
+      e nome com ponto/espaço final passando verdes; correção do
+      revisor no mesmo validador sem sobrebloquear ajuste legítimo,
+      regressão nova 17 recusados/10 controles, suíte 9/9 local em
+      árvore simulada, ruff indisponível local declarado, modo 100755
+      conferido. Parcial nomeada preservada, status aguardando e
+      etiqueta precisa do Samuel mantidos; pendência inalterada, dono
+      Samuel: adotar servidor somente-leitura concreto via A2 ou manter
+      o MCP vazio em definitivo.
