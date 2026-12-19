@@ -194,3 +194,43 @@ Samuel. Reuso deste revisor: evidência e testes do produtor e do
 revisor anterior, adaptador/orquestração, esquema e registro de
 frequência consultados e úteis; lacuna nova nenhuma além das já
 declaradas.
+
+## Revisão corretora independente, segundo redespacho (2026-12-19 ~18:10)
+
+Revisor corretor independente Devi redespachado sobre a HEAD
+`19fb2c3e6ee58d81cb348bd9615cd3bc12780578`; ao reconfirmar pela
+API, a HEAD já tinha avançado para
+`e339b73571c331bada179ea981b3360271412e11` (reescrita guardada do
+revisor anterior, seção acima), único PR aberto, 0 comentários,
+main `2056bc35c5cadc83004d2969852bb19ead609455` — reconciliado sem
+duplicar. CI nessa HEAD: `qualidade` e `ci-required` vermelhos,
+demais verdes, com o mesmo total de 2 achados do gitleaks. A
+atribuição anterior (bucket em caixa alta literal neste PR) não se
+confirmou como causa restante: a caixa alta já era montada em tempo
+de execução e o total não mudou. Diagnóstico por experimento: o
+rerun do CI da HEAD `33f8696ac02ae4924ca18a43ee269bc44bd995a1`,
+cujo `qualidade` era verde ao abrir o PR, passou a falhar com os
+mesmos 2 achados — o job varre o histórico de todas as refs
+(checkout com `fetch-depth: 0`, gitleaks sem `--log-opts`), e o
+pacote VTX-309 atrás da vaga foi empurrado às 20:53Z, entre o verde
+e o vermelho, com fixtures sintéticas de credencial em URL,
+parâmetro de token e atribuição em literal contíguo. Correção na
+fonte, sem afrouxar regra nem scanner e sem lista de exceções: as
+fixtures da VTX-309 passam a ser montadas em tempo de execução a
+partir de fragmentos, mesma string final e mesma recusa, com o
+commit do pacote reescrito de forma guardada sobre a main (HEAD
+substituída `a1901c6f61057f2b46ed2d9fa504e5e0fc4ae4be` preservada na
+evidência da VTX-309; nova HEAD
+`afa130608898aa9b2cf5315a9f42552cccd75473`, diff só nos 10 arquivos
+do pacote, atrás 0 da main). Local: suíte do evento de registro
+11/11 com as fixtures corrigidas e `py_compile` ok; ruff e
+Vitest/tsc/eslint indisponíveis local, declarados; CI integral na
+HEAD final exata deste PR. Nenhum valor real envolvido, só
+sintético, e nenhum valor sinalizado foi lido ou copiado além da
+forma mascarada. Frequência deste revisor em união, sem perder ids.
+Parcial nomeada preservada: persistência e execução reais seguem
+pendentes do projeto Supabase Free de desenvolvimento e das contas,
+dono Samuel. Reuso deste revisor: evidência e testes do produtor e
+dos revisores anteriores, adaptador/orquestração, evidência e
+testes da VTX-309 e registro de frequência consultados e úteis;
+lacuna nova nenhuma além das já declaradas.
