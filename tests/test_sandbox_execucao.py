@@ -31,7 +31,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=(f"sha256:{'c' * 64} " + json.dumps([DIGEST]) + " " + json.dumps(['PATH=/usr/local/bin', 'PYTHON_VERSION=3.12.0']) + " null").encode()
+                    command, 0, stdout=json.dumps({"Id": "sha256:" + "c" * 64, "RepoDigests": [DIGEST], "Config": {"Env": ["PATH=/usr/local/bin", "PYTHON_VERSION=3.12.0"], "Volumes": None}}).encode()
                 )
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
@@ -73,7 +73,7 @@ class TestSandboxExecucao(unittest.TestCase):
             if command[1] == "info":
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
-                return subprocess.CompletedProcess(command, 0, stdout=(f"sha256:{'c' * 64} " + json.dumps([DIGEST]) + " " + json.dumps(['PATH=/usr/local/bin', 'PYTHON_VERSION=3.12.0']) + " null").encode())
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps({"Id": "sha256:" + "c" * 64, "RepoDigests": [DIGEST], "Config": {"Env": ["PATH=/usr/local/bin", "PYTHON_VERSION=3.12.0"], "Volumes": None}}).encode())
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
                 cidfile.write_text(CONTAINER_ID, encoding="ascii")
@@ -100,7 +100,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=f"sha256:{'d' * 64} [] null null".encode()
+                    command, 0, stdout=json.dumps({"Id": "sha256:" + "d" * 64, "RepoDigests": [], "Config": {"Env": None, "Volumes": None}}).encode()
                 )
             self.fail("não deveria iniciar contêiner")
 
@@ -121,7 +121,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 if command[-1] == DIGEST:  # name@digest não resolve local
                     return subprocess.CompletedProcess(command, 1)
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=f"sha256:{'a' * 64} [] null null".encode()
+                    command, 0, stdout=json.dumps({"Id": "sha256:" + "a" * 64, "RepoDigests": []}).encode()
                 )
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
@@ -148,10 +148,11 @@ class TestSandboxExecucao(unittest.TestCase):
             def run(command, **kwargs):
                 if command[1] == "info":
                     return subprocess.CompletedProcess(command, 0)
-                saida = (
-                    f"sha256:{'c' * 64} " + json.dumps([DIGEST])
-                    + " " + json.dumps(env) + " " + json.dumps(volumes)
-                )
+                saida = json.dumps({
+                    "Id": "sha256:" + "c" * 64,
+                    "RepoDigests": [DIGEST],
+                    "Config": {"Env": env, "Volumes": volumes},
+                })
                 return subprocess.CompletedProcess(
                     command, 0, stdout=saida.encode()
                 )

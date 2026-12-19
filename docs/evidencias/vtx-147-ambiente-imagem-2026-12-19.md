@@ -157,3 +157,16 @@ contrato anterior para essas variantes — não havia. `ruff`
 indisponível local declarado; lint e CI integral/ensaio Docker real
 na HEAD final exata. Parcial nomeada preservada, pendência dono
 Samuel inalterada: imagem aprovada, agente real e VTX-279.
+
+Correção adicional do revisor após o CI da primeira correção: o
+ensaio Docker real (`ensaio-docker-real`) falhou também na HEAD
+despachada — a imagem importada localmente era recusada como
+indisponível, porque o inspect por campos do template
+(`Config.Env`/`Config.Volumes`) não tolera configuração ausente na
+imagem de `docker import`. O inspect passa a pedir o JSON integral
+(`{{json .}}`): `Config`/`Env`/`Volumes` ausentes viram `None`,
+tipo inesperado recusa fail-closed e a validação de ambiente/volume
+segue a mesma; mocks dos dois runners atualizados, incluindo imagem
+local sem `Config` como regressão. Local: 30/30 nos três arquivos de
+teste do sandbox, validadores ok, `ruff` indisponível local
+declarado; ensaio real na HEAD final exata.

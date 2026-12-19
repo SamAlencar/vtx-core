@@ -127,40 +127,35 @@ def validar_imagem_local(docker_bin: str, imagem_digest: str) -> str:
     digest = imagem_digest.rsplit("@", 1)[1]
     image_id = ""
     for alvo in (imagem_digest, digest):
+        # JSON integral do inspect: imagem importada localmente pode não
+        # trazer Config/Env/Volumes, e campo ausente no template faria o
+        # inspect inteiro falhar; aqui ausente vira None e tipo
+        # inesperado recusa fail-closed.
         inspected = _run(
-            [
-                docker_bin,
-                "image",
-                "inspect",
-                "--format",
-                "{{.Id}} {{json .RepoDigests}} {{json .Config.Env}} {{json .Config.Volumes}}",
-                alvo,
-            ],
+            [docker_bin, "image", "inspect", "--format", "{{json .}}", alvo],
             timeout=5,
             stdout=subprocess.PIPE,
         )
         if inspected.returncode != 0:
             continue
         try:
-            id_local, _, resto = (inspected.stdout or b"").decode().partition(" ")
-            decodificador = json.JSONDecoder()
-            valores = []
-            posicao = 0
-            for _ in range(3):
-                while posicao < len(resto) and resto[posicao] == " ":
-                    posicao += 1
-                valor, posicao = decodificador.raw_decode(resto, posicao)
-                valores.append(valor)
-            if resto[posicao:].strip():
-                raise json.JSONDecodeError("excedente", resto, posicao)
-            digests, env, volumes = valores
+            dados = json.loads((inspected.stdout or b"").decode())
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise SandboxError("resposta inválida ao inspecionar digest local") from exc
+        if not isinstance(dados, dict):
+            raise SandboxError("resposta inválida ao inspecionar digest local")
+        id_local = dados.get("Id")
+        digests = dados.get("RepoDigests")
+        config = dados.get("Config")
+        if config is not None and not isinstance(config, dict):
+            raise SandboxError("resposta inválida ao inspecionar digest local")
+        env = config.get("Env") if isinstance(config, dict) else None
+        volumes = config.get("Volumes") if isinstance(config, dict) else None
         if id_local == digest or (
             isinstance(digests, list) and imagem_digest in digests
         ):
             _validar_config_imagem(env, volumes)
-            image_id = id_local
+            image_id = id_local if isinstance(id_local, str) else ""
             break
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
         raise SandboxError("imagem digestada não está disponível localmente")
