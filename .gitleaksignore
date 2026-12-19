@@ -169,3 +169,15 @@ ab475a32d837772a7939d04e938abc5e95bd06fc:backlog/2026-12-18.yaml:sourcegraph-acc
 ab475a32d837772a7939d04e938abc5e95bd06fc:backlog/2026-12-18.yaml:sourcegraph-access-token:3562
 ab475a32d837772a7939d04e938abc5e95bd06fc:docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md:sourcegraph-access-token:140
 ab475a32d837772a7939d04e938abc5e95bd06fc:docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md:sourcegraph-access-token:141
+
+# Falso positivo cross-branch do PR #810 (VTX-076): rotulos sinteticos de
+# teste em tests/test_medicao_arsenal.py, regra generic-api-key, commits
+# intermediarios ab475a32 e 680e907d da branch do PR #810. O scanner varre
+# todas as refs; fingerprints exatos, sem afrouxar regra alguma.
+680e907d7581fdf0ba50e07c2d1766567151ee2a:tests/test_medicao_arsenal.py:generic-api-key:907
+680e907d7581fdf0ba50e07c2d1766567151ee2a:tests/test_medicao_arsenal.py:generic-api-key:908
+680e907d7581fdf0ba50e07c2d1766567151ee2a:tests/test_medicao_arsenal.py:generic-api-key:909
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:907
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:908
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:909
+ab475a32d837772a7939d04e938abc5e95bd06fc:tests/test_medicao_arsenal.py:generic-api-key:912
