@@ -128,7 +128,6 @@ A main avançou para `d955f70a5046f5a1b7473a4860a824981cc9ba37`. União criada c
 
 Parcial nomeada/etiqueta preservadas. Pendências de Samuel inalteradas: gatilho comercial e ativação da VTX-083, encarregado/canal, bases legais/retenção, fornecedores, inventário contra implementação real, advogado e aprovação expressa. Sem A2, custo, publicação, segredo ou dado real/pessoal; só sintético.
 
-
 ## Sincronização watchdog 03:20 — main avançou novamente
 
 A API confirmou a main `43862a7dce98f4d01367f696a585744d66c91077`, com três commits novos após a união anterior, incluindo a parcial VTX-161. União refeita com a main atual como primeiro pai e a HEAD VTX-160 anterior como segundo pai. Preservadas as alterações de VTX-161 (backlog diário/mestre, evidência, INDEX, documento e testes), as alterações VTX-160 reaplicadas nos arquivos sobrepostos e os três IDs de frequência VTX-160 acrescentados sem duplicar os registros de VTX-161/VTX-309. Frequência final reconciliada: 583 IDs únicos. ROADMAP não alterado. A CI anterior foi invalidada pela nova base; aguardar CI integral na nova HEAD. Reuso: VTX-160 reaproveitada, VTX-161/manifesto/CI consultados; nenhum validador genérico novo.
