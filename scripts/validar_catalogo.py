@@ -339,15 +339,35 @@ PADROES_SENSIVEIS = [
         # sem valor opaco misto segue passando.
         r"(?:recovery|backup)[ _-]?phrases?|"
         r"seed[ _-]?words?|"
-        r"c[o\u00f3]digos?[ _-]reserva)"
+        r"c[o\u00f3]digos?[ _-]reserva|"
+        # Follow-up do lote 77 (correcao preparada na revisao
+        # do PR #841, estado das frentes 15:37, nao empurrada
+        # antes do merge): sinonimo proximo restante (pass
+        # phrase, chave de recuperacao/mestra, master key,
+        # verification phrase, mnemonico, frase de
+        # recuperacao, palavras semente, seed sozinho) e
+        # separador restante > travessao/meio-traco/bullet/
+        # ponto medio/aspas angulares ou valor entre aspas
+        # direto apos o rotulo escapavam do mesmo mecanismo;
+        # fechados aqui, prosa sem valor opaco misto passa.
+        r"pass[ _-]?phrases?|"
+        r"chaves?[ _-]de[ _-]recupera[\u00e7c][a\u00e3]o|"
+        r"chaves?[ _-]mestras?|mestras?|"
+        r"master[ _-]?keys?|"
+        r"verification[ _-]?phrases?|"
+        r"mnem[o\u00f4]nicos?|"
+        r"frases?[ _-]de[ _-]recupera[\u00e7c][a\u00e3]o|"
+        r"palavras?[ _-]semente|seed)"
         r"(?:(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
         r"[a-z\u00e0-\u00ff0-9][a-z\u00e0-\u00ff0-9'-]*){0,3}?"
-        r"(?:\s*[:=~@#;,|.!?*+%$^&\\\\]\s*|"
-        r"\s+[-/_]\s+|\s+(?=[(<\[{]))|"
+        r"(?:\s*[:=~@#;,|.!?*+%$^&\\\\>"
+        r"\u2014\u2013\u2022\u00b7\u00ab\u00bb]\s*|"
+        r"\s+[-/_]\s+|\s+(?=[(<\[{\"\'\u00ab]))|"
         r"(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
         r"[a-z\u00e0-\u00ff0-9][a-z\u00e0-\u00ff0-9'-]*){4,16}?"
-        r"(?:\s*[:=~@#;|]\s*|\s+(?=[(<\[{])))"
-        r"[\"\'`(<\[{*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
+        r"(?:\s*[:=~@#;|>\u2014\u2013\u2022\u00b7"
+        r"\u00ab\u00bb]\s*|\s+(?=[(<\[{\"\'\u00ab])))"
+        r"[\"\'`(<\[{\u00ab*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem

@@ -1596,6 +1596,34 @@ tarefas:
       A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
       A2/custo/publicação/segredo/dado real ou pessoal/mudança
       administrativa; só sintético.
+      Lote 78 parcial nomeada (não concluída), follow-up do lote
+      77/PR #841, produtor Devi nos bastidores em 2026-12-19 com
+      autorização expressa de Samuel para a árvore baixada e o
+      envio pela API helper, regra da vaga (sem abrir PR;
+      sincronizado em união sobre a main 194ab589 pós-#843): o
+      #841 mesclou sem a correção preparada pelo revisor
+      (estado das frentes 15:37); sondagem só com sintético
+      reproduziu sinônimo próximo (pass phrase, chave de
+      recuperação/mestra, master key, verification phrase,
+      mnemônico, frase de recuperação, palavras semente, seed
+      sozinho) e separador > travessão/meio-traço/bullet/ponto
+      médio/aspas angulares ou valor entre aspas escapando do
+      validador do catálogo; correção fail-closed no mesmo
+      padrão do lote 77, sem sobrebloquear prosa sem valor
+      (regressão nova 27 recusadas/12 controles, suíte do
+      arquivo 33/33 local, validar_catalogo 135/10/0,
+      validar_backlog/validar_index ok, ROADMAP idêntico ao
+      gerado fora do diff, ruff indisponível local declarado,
+      CI integral na revisão independente da HEAD exata).
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-78-followup-841-sinonimos-separadores-2026-12-19.md,
+      INDEX/mestre só nota VTX-300/frequência em união. Pacote
+      pronto para a vaga do orquestrador; produtor não
+      revisa/mescla o próprio pacote. Pendência nomeada
+      inalterada: 10 bloqueados (6 exclusões A2-2026-003 dono
+      Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"

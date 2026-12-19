@@ -1256,6 +1256,38 @@ class TestCatalogoCoringa(unittest.TestCase):
             "sen" + "ha (" + opaco + "xyz)",
             "sen" + "ha [" + opaco + "xyz]",
             "sen" + "ha {" + opaco + "xyz}",
+            # Follow-up do lote 77 (correcao preparada na
+            # revisao do PR #841, 15:37, nao empurrada antes
+            # do merge): sinonimo proximo restante e separador
+            # > travessao/meio-traco/bullet/ponto medio/aspas
+            # angulares ou valor entre aspas escapavam.
+            "pass" + " phrase: " + opaco + "xyz",
+            "cha" + "ve de recuperacao: " + opaco + "xyz",
+            "cha" + "ve de recupera\u00e7\u00e3o: " + opaco + "xyz",
+            "cha" + "ve mestra: " + opaco + "xyz",
+            "mes" + "tra: " + opaco + "xyz",
+            "mas" + "ter key: " + opaco + "xyz",
+            "verif" + "ication phrase: " + opaco + "xyz",
+            "mnem" + "onico: " + opaco + "xyz",
+            "mnem" + "\u00f4nico: " + opaco + "xyz",
+            "frase" + " de recuperacao: " + opaco + "xyz",
+            "frase" + " de recupera\u00e7\u00e3o: " + opaco + "xyz",
+            "pala" + "vras semente: " + opaco + "xyz",
+            "seed" + ": " + opaco + "xyz",
+            "sen" + "ha > " + opaco + "xyz",
+            "sen" + "ha \u2014 " + opaco + "xyz",
+            "sen" + "ha \u2013 " + opaco + "xyz",
+            "sen" + "ha \u2022 " + opaco + "xyz",
+            "sen" + "ha \u00b7 " + opaco + "xyz",
+            "sen" + "ha \u00ab " + opaco + "xyz \u00bb",
+            "sen" + "ha \u00bb " + opaco + "xyz",
+            "sen" + 'ha "' + opaco + 'xyz"',
+            "sen" + "ha '" + opaco + "xyz'",
+            "sen" + "ha \u00ab" + opaco + "xyz\u00bb",
+            "to" + "ken > " + opaco + "xyz",
+            "seed" + " phrase \u2014 " + opaco + "xyz",
+            "sen" + "ha do usuario > " + opaco + "xyz",
+            "sen" + "ha>" + opaco + "xyz",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1470,6 +1502,21 @@ class TestCatalogoCoringa(unittest.TestCase):
             {"config": {"token_count2": 2}},
             "sen" + "ha do usuario administrador do sistema "
             "de producao: deve ser trocada",
+            # Follow-up do lote 77 sem sobrebloqueio: sinonimo
+            # e separador novos em prosa sem valor opaco misto
+            # e contagem entre aspas angulares passam.
+            "pass phrase: nunca compartilhar",
+            "chave de recuperacao: guardada no cofre",
+            "chave mestra: guardada no cofre",
+            "master key: nao versionar",
+            "verification phrase: documentada",
+            "mnemonico: documentado",
+            "palavras semente: nunca compartilhar",
+            "seed: documentada",
+            "senha \u2014 documentada",
+            "senha \u2022 documentada",
+            "contagem \u00ab11\u00bb registros do lote",
+            'senha "documentada"',
             {
                 "config": {
                     "pin": "1.2.3",
