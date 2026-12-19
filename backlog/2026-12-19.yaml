@@ -132,3 +132,53 @@ tarefas:
       domínio espaçado em TLD setorial), regressão nova 4
       mutações/2 controles, sem sobrebloquear prosa legítima;
       parcial nomeada e pendência de Samuel preservadas.
+  - id: VTX-160
+    titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
+    area: "Jurídico"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 01:50 de
+      2026-12-19 sobre a main 766cadb0; fila reconfirmada pela API
+      antes de produzir: 3 PRs abertos (#818 VTX-083, #817 VTX-158,
+      #812 VTX-285, com revisores), abaixo do teto de trabalho em
+      andamento de 4 de Samuel (14:49), área disjunta, sem duplicar a
+      frente produtora do ChatGPT, que ainda não abriu PR. Nenhuma
+      pendente fecha integral agora sem decisão/evidência de Samuel;
+      passo nomeado executável sem A2 executado: sondagem só com
+      sintético reproduziu 22 afirmações contraditórias de ativação
+      (publicação/vigência, aprovação do Samuel e de advogado, DPO
+      nomeado, fornecedor confirmado, coleta de dado real,
+      conformidade declarada, base legal/retenção definidas, contrato
+      assinado, piloto com usuários reais, VTX-083 ativada,
+      consentimento, cobrança, inglês, leet e checklist marcado)
+      passando verdes no contrato que só exigia a marca de minuta
+      (suíte 9/9 antes). Correção fail-closed no mesmo contrato:
+      varredura por cláusula dos quatro documentos do pacote,
+      normalizando caixa, acento, homóglifo, leet, letra espaçada e
+      hífen, sem sobreblocquear checklist desmarcado nem prosa negada
+      ou pendente; espelho no README do pacote jurídico. Regressão
+      nova com 39 mutações sintéticas recusadas e 10 controles de
+      prosa de portão aceitos, suíte do arquivo 12/12 local em árvore
+      simulada, py_compile ok, ruff indisponível local declarado.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-160-ativacao-contraditoria-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-160, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status
+      inalterado). Pendência nomeada inalterada, dono Samuel: gatilho
+      comercial e ativação da VTX-083, designação de encarregado e
+      canal, bases legais e retenção, fornecedores/instrumentos,
+      inventário contra a implementação real, revisão por advogado e
+      aprovação expressa para publicar/adotar. Sem A2 executada,
+      custo, publicação, assinatura, cobrança, segredo ou dado
+      real/pessoal; só sintético. Produtor não revisa nem mescla o
+      próprio PR; branch congelada após abrir. Revisor sincroniza em
+      união sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.
+      Revisão corretora complementar do PR #819 (02:20): PLW2901 corrigido
+      com variável normalizada separada; falso negativo adicional por
+      pendência alheia antes da afirmação eliminado, mantendo só negação
+      gramatical diretamente ligada ao predicado. Novos casos sintéticos
+      cobrem pendência alheia, publicação autorizada e adoção; registro do
+      revisor permanece em andamento até CI verde na HEAD final e veredito.
