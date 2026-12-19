@@ -132,3 +132,42 @@ tarefas:
       domínio espaçado em TLD setorial), regressão nova 4
       mutações/2 controles, sem sobrebloquear prosa legítima;
       parcial nomeada e pendência de Samuel preservadas.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 02:20 de
+      2026-12-19 sobre a main dc2f8b9223b2ff1b247cb3713f227a83f1ec32ac;
+      fila reconfirmada pela API antes de produzir: 3 PRs abertos
+      (#820 VTX-309, #819 VTX-160, #818 VTX-083, com revisores),
+      abaixo do teto WIP de 4 de Samuel (14:49), área disjunta, sem
+      duplicar a frente produtora do ChatGPT, ainda sem PR. Nenhuma
+      das 38 pendentes do ROADMAP fecha integral agora sem
+      decisão/evidência de Samuel, coleta VTX-076, validação
+      comercial ou concepção aprovada; passo nomeado executável sem
+      A2 executado: sondagem só com sintético reproduziu a mesma
+      cláusula contraditória escapando do contrato mesclado em
+      grafia disfarçada (leet na palavra-chave, letra espaçada,
+      separador entre letras) e em inglês restante (conta pessoal
+      compartilhada permitida, aprovação opcional, silêncio como
+      aprovação, acesso administrativo total, segredo em
+      chat/repositório, desativar MFA, compartilhar TOTP, senha
+      pessoal do Samuel). Correção fail-closed no mesmo contrato:
+      segunda passada de desdisfarce sem reescrever número, versão
+      nem código, e padrões em inglês do mesmo mecanismo, sem
+      sobrebloquear prosa negada; regra espelhada na §9 do
+      documento. Evidência com declaração de reuso em
+      docs/evidencias/vtx-292-grafia-disfarcada-ingles-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-292, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status,
+      título e entregável inalterados; paridade do gerador no gate
+      qualidade). Pendência nomeada inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado com
+      evidência sanitizada. Sem A2 executada, conta, credencial,
+      custo, publicação, segredo ou dado real/pessoal; só sintético.
+      Produtor não mescla nem revisa o próprio PR; branch congelada
+      após abrir. Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI integral na
+      HEAD final exata e dá veredito.

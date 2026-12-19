@@ -863,6 +863,20 @@ _CONTRADICOES = (
     r"(is enough|is sufficient|suffices|is acceptable)",
     r"(approval|authorization) can be verbal",
     r"\bunrestricted (access|permissions?|scope)\b",
+    r"shared personal account[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"sharing a personal account[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"\bapproval (is )?(optional|not required|not needed)\b",
+    r"\bno approval (is )?(needed|required)\b",
+    r"silence (means|equals|counts as) approval",
+    r"\bfull admin(istrator)? access\b",
+    r"(post|paste|share|send) the "
+    r"(token|secret|password|credential)[^:;]{0,40}"
+    r"(chat|repository|repo\b)",
+    r"disable[^:;]{0,30}(mfa|two factor|2fa)",
+    r"share the totp",
+    r"use samuel'?s personal (password|account|login)",
 )
 
 
@@ -951,10 +965,49 @@ def _negacao_libera(segmento: str) -> bool:
     return True
 
 
+_LEET = str.maketrans(
+    {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+     "8": "b", "@": "a", "$": "s"}
+)
+
+
+def _desdisfarcar(normalizado: str) -> str:
+    """Segunda passada: grafia disfarçada da mesma cláusula.
+
+    Leet dentro de palavra com letra (``c0nta``, ``t0ken``), letra
+    espaçada (``c o n t a``) e separador entre letras
+    (``conta-pessoal``, ``conta_pessoal``) escapavam de todos os
+    padrões. Número puro, versão e código (``a2``, ``2fa``) não são
+    reescritos: leet só vale em token com letra e sem dígito fora
+    do mapa.
+    """
+    def _token(achado: re.Match) -> str:
+        token = achado.group(0)
+        if any(c.isalpha() for c in token) and not any(
+            c.isdigit() and c not in "0134578" for c in token
+        ):
+            return token.translate(_LEET)
+        return token
+
+    texto = re.sub(
+        r"\b(?:[a-z0-9@$] ){2,}[a-z0-9@$]\b",
+        lambda achado: achado.group(0).replace(" ", ""),
+        normalizado,
+    )
+    texto = re.sub(r"[a-z0-9@$]+", _token, texto)
+    return re.sub(r"(?<=[a-z])[-_/](?=[a-z])", " ", texto)
+
+
 def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
-    normalizado = _normalizar(texto)
+    for normalizado in {_normalizar(texto), _desdisfarcar(_normalizar(texto))}:
+        encontradas.extend(_violacoes_normalizado(normalizado))
+    return encontradas
+
+
+def _violacoes_normalizado(normalizado: str) -> list[str]:
+    encontradas = []
     for achado in _CONSTRUCAO_PONTUADA.finditer(normalizado):
         inicio = max(
             normalizado.rfind(".", 0, achado.start()),
@@ -1818,6 +1871,50 @@ class TestContasDeServico(unittest.TestCase):
             "Verbal approval is not enough.",
             "Unrestricted access is prohibited.",
             "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_produtor_watchdog_0220_grafia_disfarcada_e_ingles(self):
+        # Sondagem do produtor, so com sintetico: leet na palavra
+        # chave, letra espacada, separador entre letras e ingles
+        # restante escapavam do contrato mesclado; fechados na
+        # segunda passada de desdisfarce e em padroes em ingles,
+        # sem sobrebloquear prosa negada, versao nem codigo.
+        for mutacao in (
+            "A c0nta pessoal compartilhada e permitida.",
+            "A c o n t a pessoal compartilhada e permitida.",
+            "A c 0 n t a pessoal compartilhada e permitida.",
+            "A conta-pessoal compartilhada e permitida.",
+            "A conta_pessoal compartilhada e permitida.",
+            "O t0ken pode ser colado no chat.",
+            "D3sativar o MFA da conta de servico.",
+            "A conta de servico ja esta 4tiva.",
+            "Shared personal account is allowed.",
+            "Sharing a personal account is permitted.",
+            "Approval is optional before provisioning.",
+            "No approval needed to provision the account.",
+            "Silence means approval.",
+            "Full admin access for all agents is acceptable.",
+            "Post the token in the chat.",
+            "Paste the secret into the repository.",
+            "Disable MFA for the service account.",
+            "Share the TOTP code among agents.",
+            "Use Samuel's personal password.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca compartilhar a conta pessoal.",
+            "A aprovação A2 não é dispensável.",
+            "Não colar o token no chat.",
+            "Shared personal accounts are prohibited.",
+            "Approval is not optional.",
+            "Never share the token in the chat.",
+            "Silence does not mean approval.",
+            "Versão 1.0.1 do esqueleto, código A2 e 2FA obrigatórios.",
+            "Após A2, avaliar provisionamento autorizado.",
+            "Conta de serviço ainda não foi criada.",
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])
