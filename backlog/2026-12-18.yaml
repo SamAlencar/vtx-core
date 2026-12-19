@@ -3895,3 +3895,33 @@ tarefas:
       testável e turma real de 5 a 10 projetistas. Sem A2
       executada, custo, publicação, convite, contato, segredo
       ou dado real/pessoal; só sintético.
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), rodada watchdog das 22:50 de
+      2026-12-18, área disjunta de VTX-076/227 em revisão. Nenhuma das
+      38 pendentes do ROADMAP fecha integral agora sem decisão ou
+      evidência de Samuel, coleta, validação comercial ou concepção
+      aprovada; passo nomeado executado na VTX-285. Sondagem só com
+      sintético reproduziu autoaprovação contando (cartão aprovado e
+      decisão registrada pelo próprio produtor), ato duplicado
+      contando duas vezes inclusive com instante em outra grafia UTC,
+      instante no futuro e o_que só invisível ou pontuação contando.
+      Correção fail-closed no mesmo contrato de contagem, sem
+      sobrebloquear cartão de quem decide, veredito de quem não
+      produziu nem dois atos distintos do mesmo aprovador; golden-paths
+      alinhado, evidência com declaração de reuso em
+      docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md,
+      INDEX e frequência registrados, ROADMAP fora do diff (status
+      inalterado). Pendência nomeada inalterada, dono Samuel, piloto
+      VTX-279: walkthrough real no Cursor e no VS Code dele, tempos
+      ativos e aprovações por execução real e revisão independente do
+      aceite. Sem A2, custo, publicação, segredo, dado real ou pessoal
+      ou mudança administrativa; só sintético. Produtor não revisa nem
+      mescla o próprio PR; branch congelada após abrir. Revisão
+      independente do PR #812 corrigiu no mesmo PR filler invisível no
+      o_que, identidade com hífen final/duplicado e duplicado em grafia
+      equivalente de o_que, sem sobrebloquear controles legítimos.
