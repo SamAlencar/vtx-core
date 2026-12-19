@@ -147,7 +147,9 @@ ambíguos para a revisão humana amostral. Regressão nova
 mutações sintéticas recusadas, 34 controles aceitos); suíte do
 arquivo 39/39 verde local em árvore simulada,
 `py_compile`/YAML/JSONL ok, `ruff` indisponível local declarado
-(lint pelo CI na HEAD final exata). Declaração de reuso da
+(lint pelo CI na HEAD final exata; o CI apontou RUF003 por
+homóglifo literal em comentário do validador, corrigido no mesmo
+PR trocando o exemplo por descrição sem o glifo). Declaração de reuso da
 reconciliação: skill `github_official_change` e conector
 `custom.github-vtx` úteis; knowledge §4, esta evidência, INDEX,
 mestre e diário reaproveitados; validador e suíte canônicos

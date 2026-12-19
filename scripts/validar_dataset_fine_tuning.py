@@ -436,7 +436,7 @@ _TLDS = (
 # simbolo que nao e prosa nem atribuicao (*, #, @, bullet e
 # afins) ou TLD entre colchetes colados, o rotulo final generico
 # com duas ou mais letras recusa sem depender da lista: leet
-# (c0m), acento/homoglifo (cöm, cοm, cоm) e letra separada por
+# (c0m), acento/homoglifo no TLD e letra separada por
 # hifen/underline (c-o-m, c_o_m) tambem. Extensao de arquivo do
 # fluxo nao e dominio e segue aceita; a lista de extensoes nao
 # intersecta a de TLDs bloqueados (zip/mov/java/map sao arquivo
