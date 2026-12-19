@@ -3499,6 +3499,110 @@ tarefas:
       (VTX-279/VTX-062). Sem custo, MCP, credencial ou publicação novos.
       Produtor não mescla nem revisa o próprio PR; branch congelada após
       abrir.
+  - id: VTX-076
+    titulo: Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts
+    area: Automação
+    status: em andamento
+    responsavel: agente-revisor-vtx
+    notas: >
+      Parcial nomeada (não concluída), produtor Devi rodada
+      watchdog das 21:05 de 2026-12-18, sobre a main
+      1ff6ab596c12c48aadb32d88b79e348b8d9fc59a, fila com 2 PRs
+      abertos (#809 VTX-252, #763 VTX-227), abaixo do teto WIP
+      de 4, área disjunta dessas frentes e sem duplicar frente;
+      a main avançou durante a preparação com o merge do PR
+      #804 e o pacote foi ressincronizado em união sem reversão
+      antes da escrita. Nenhuma das 37 pendentes do ROADMAP
+      fecha integral agora sem decisão ou evidência de Samuel,
+      coleta, validação comercial ou concepção aprovada; passo
+      executável sem A2 na VTX-076: terceiro endurecimento
+      fail-closed do instrumento de frequência, só com
+      sintético. Sondagem reproduziu caminho com homóglifo de
+      outro alfabeto, curinga ou expansão e nome reservado
+      aceitos, e atribuição, contato e URL em grafia restante
+      aceitos no texto de lacuna; correção no mesmo
+      medir_uso.py e no padrão de caminho do esquema espelho,
+      sem sobrebloquear slug, acento latino, rota dinâmica com
+      colchetes nem prosa legítima. Regressão nova com 2 testes;
+      suíte do arquivo 30/30 local em árvore simulada; coleta
+      vigente revalidada com 531 registros válidos e 0 inválidos
+      antes do registro deste produtor; py_compile e JSON do
+      esquema ok, ruff indisponível local declarado, evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md,
+      frequência do produtor em união, ROADMAP fora do diff
+      (status inalterado, paridade no gate qualidade).
+      Pendências nomeadas inalteradas: coleta até 2027-01-13
+      (tempo, com registro obrigatório por execução/PR) e
+      VTX-078/079/080 bloqueadas pela dependência; economia de
+      tokens não mensurável sem pares comparáveis. Sem A2
+      executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir. Revisor
+      sincroniza em união sem reversão se a main avançar
+      (mestre, diário e frequência), aguarda CI integral na HEAD
+      final exata e dá veredito.
+      Parcial nomeada (não concluída), revisão corretora
+      independente do PR #810 na rodada watchdog das 21:05 de
+      2026-12-18, HEAD despachada
+      16f4f93473c499f501f86e917a2afdbf6019e828 atrás 0 sobre a
+      main 1ff6ab596c12c48aadb32d88b79e348b8d9fc59a, sem etiqueta,
+      0 comentários e 0 reviews reconciliados sem duplicar, fila
+      com 3 PRs abertos abaixo do teto WIP de 4, sem tocar outros
+      PRs ou frentes. Sondagem limitada só com sintético
+      reproduziu variantes restantes do mesmo mecanismo
+      fail-closed e a correção fechou no mesmo medir_uso.py e no
+      esquema espelho: classe glob entre colchetes,
+      redirecionamento ou expansão, dígito de outro alfabeto e
+      nome reservado com espaço recusados no caminho, sem
+      sobrebloquear rota dinâmica, pipe ou crase do contrato
+      Markdown nem acento latino; separador, rótulo, URL,
+      contato, documento pessoal e telefone em grafia restante
+      recusados no texto de lacuna, sem sobrebloquear prosa.
+      Regressão nova com 2 testes; suíte do arquivo 32/32 local
+      em árvore simulada; coleta revalidada com 532 registros
+      válidos e 0 inválidos antes do registro deste revisor;
+      py_compile e JSON ok, ruff indisponível local declarado,
+      modo 100755 do instrumento preservado, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-076/endurecimento3-fail-closed-2026-12-18.md,
+      frequência do revisor em união, ROADMAP fora do diff
+      (status inalterado, paridade no gate qualidade).
+      Pendências nomeadas inalteradas: coleta até 2027-01-13
+      (tempo) e VTX-078/079/080 bloqueadas pela dependência; sem
+      etiqueta precisa do Samuel, pois a pendência é tempo e
+      dependência, não decisão dele. Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Veredito somente com CI integral verde na
+      HEAD final exata.
+      Redespacho da revisão (watchdog 21:35 de 2026-12-18, HEAD
+      despachada c730edcbf047744fb2211c72226ac0d5ea3228f4 atrás 0
+      sobre a main 1904f1e1389fb92b5e64a8831fe8f232b3cd1ae7, CI
+      qualidade vermelho e unittest em andamento, 0 comentários e
+      0 reviews): o vermelho era esta entrada VTX-076 repetida no
+      mesmo diário (produtor e revisor anterior em entradas
+      separadas); fundidas numa entrada só em união, sem descartar
+      nota. Sondagem só com sintético fechou variantes restantes do
+      mesmo mecanismo (extglob e barra unicode no caminho; rótulo
+      composto, plural, numerado e qualificado, valor entre aspas,
+      basic solto, contato at/dot e URL com barra invertida no
+      texto de lacuna) sem sobrebloquear prosa nem a coleta vigente
+      (535 registros válidos, 0 inválidos antes do registro deste
+      revisor; número de 11 dígitos segue aceito porque a coleta
+      cita ID de run legítimo nessa forma). Regressão nova com 2
+      testes; py_compile e JSON ok, ruff indisponível local
+      declarado, evidência com declaração de reuso, frequência em
+      união, ROADMAP fora do diff. Parcial nomeada preservada:
+      coleta até 2027-01-13 e VTX-078/079/080 bloqueadas. Sem A2,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Veredito somente com CI integral verde na
+      HEAD final exata.
+      O qualidade da HEAD intermediária ab475a32 parou no Gitleaks
+      de histórico completo com 4 achados; hipótese dos valores
+      sintéticos testada e descartada pela contagem inalterada na
+      reexecução, achados são os SHAs públicos citados no diário e
+      na evidência, fingerprints exatos no .gitleaksignore sem
+      afrouxar regra, teste montando rótulos em tempo de execução.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"
