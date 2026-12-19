@@ -2214,5 +2214,56 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertTrue((d / "merged").exists())
 
 
+    def test_revisao_763_watchdog_2135_etiqueta_excedente(self) -> None:
+        # Revisao watchdog 21:35: o CI da HEAD despachada falhou so em
+        # "precisa do Samuel!" -- a normalizacao trocava o "!" final
+        # por "l" (Samuell) e a etiqueta escapava do padrao. Mesmo
+        # mecanismo: digito/simbolo como letra ou excedente curto
+        # apos palavra completa da etiqueta e "!" interno dispensavam
+        # o aval. Fecha no mesmo portao fail-closed sem sobrebloquear
+        # etiqueta distinta (sufixo numerico comum) nem negacao.
+        for etiqueta in (
+            "precisa do Samuel!",
+            "precisa do Samuel1",
+            "precisa do Samuel0",
+            "precisa do Samuel|",
+            "precisa do Samuel\u00ba",
+            "prec!sa do Samuel",
+            "precisa1 do Samuel",
+            "precisa doo Samuel",
+            "precisa do Samuell",
+            "precisa do $amuel!",
+            "precisa do 5amuel1",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa do Samuel!",
+            "n\u00e3o precisa do Samuel1",
+            "n\u00e3o prec!sa do Samuel",
+            "precisa do Samuelzinho",
+            "precisa do Samuelzinho!",
+            "precisamente do Samuel",
+            "precisa do samuel2",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

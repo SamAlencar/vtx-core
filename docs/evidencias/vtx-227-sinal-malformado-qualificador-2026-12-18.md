@@ -623,3 +623,43 @@ Declaração de reuso: mesmos arquivos das seções anteriores
 `knowledge/processos/porta-para-producao.md`, mestre/diário, esta
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
 de reuso.
+
+## Revisão independente — watchdog 21:35 (PR #763)
+
+HEAD despachada `e39908d32bae0e9e0aeb55fa58d6b717d5eb6a53` sobre a
+base `1ff6ab596c12c48aadb32d88b79e348b8d9fc59a`, main atual
+`1904f1e1389fb92b5e64a8831fe8f232b3cd1ae7` pós-#809 (atrás 3),
+etiqueta `precisa do Samuel`, 10 comentários e 0 reviews
+reconciliados sem duplicar (vereditos só em HEADs superadas;
+revisores anteriores interrompidos por timeout sem veredito/merge
+nesta HEAD). CI nessa HEAD: `unittest` e `ci-required` vermelhos,
+restante verde; o log do `unittest` (job 155566326796) mostra uma
+única falha, reproduzida localmente em árvore simulada: a etiqueta
+sintética com exclamação final não exigia o aval, porque a
+normalização da rodada 21:05 trocava o símbolo final por `l`
+(duplicando a letra final do nome) e o padrão deixava de casar.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu a mesma dispensa com dígito/símbolo como
+letra ou excedente curto após palavra completa da etiqueta e com
+exclamação interna. Correção no mesmo portão fail-closed: exclamação
+interna normalizada como `i` e padrão final aceitando um
+caractere excedente derivado de homóglifo após cada palavra da
+etiqueta (sufixo numérico comum segue etiqueta distinta),
+espelhado na negação, sem sobrebloquear etiqueta distinta
+(diminutivo, advérbio) nem negação. Regressão sintética nova
+`test_revisao_763_watchdog_2135_etiqueta_excedente` (14 etiquetas
+que exigem o aval e 6 distintas/negadas; escapes Unicode, sem
+RUF001/RUF003). Sincronização em união sem reversão sobre a main
+atual (arquivos do #809 preservados como estão, mestre com as notas
+VTX-227 da branch e VTX-252 da main, diário com a continuação da
+VTX-252 da main, frequência em união por linhas originais com ids
+únicos, `.gitleaksignore` da main como está fora do diff, ROADMAP
+fora do diff/paridade no gate qualidade). Ruff indisponível local
+declarado, lint e CI integral na HEAD final exata. Parcial nomeada
+preservada; pendência de Samuel inalterada (identidade distinta do
+revisor e trava administrativa, A2 não executada). Declaração de
+reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.

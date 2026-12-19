@@ -230,6 +230,23 @@ tarefas:
       1ff6ab59 pós-#804 (arquivos da main preservados, frequência
       em união ids únicos, fingerprints do gate em união).
 
+      Revisão independente watchdog 21:35 do PR #763 sobre a main
+      1904f1e1 pós-#809 (HEAD despachada e39908d3 atrás 3, etiqueta
+      precisa do Samuel, 10 comentários/0 reviews reconciliados sem
+      duplicar; CI com unittest/ci-required vermelhos por uma única
+      falha reproduzida localmente: etiqueta sintética com
+      exclamação final escapava porque a normalização duplicava a
+      letra final do nome): sondagem só sintético reproduziu o mesmo
+      mecanismo com dígito/símbolo/excedente de homóglifo após palavra da
+      etiqueta e exclamação interna, fechado no mesmo portão
+      fail-closed sem sobrebloquear etiqueta distinta nem negação,
+      com regressão nova; sincronização em união sem reversão sobre
+      a main atual (arquivos do #809 preservados, frequência em
+      união ids únicos); mestre só a nota VTX-227, diário uma
+      entrada em andamento, ROADMAP fora do diff/paridade no gate
+      qualidade; parcial nomeada preservada, pendência do Samuel
+      (A2/identidade) inalterada.
+
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
@@ -3621,3 +3638,28 @@ tarefas:
       sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Triagem sanitizada dos 14 achados executada em
+      2026-12-18 com autorização de Samuel às 21:16, sem ler
+      valores, patch ou linha: só regra/commit/contagem do run
+      50412718309 e data/mensagem/arquivos por commit pela API
+      (comando commit-info novo do helper, que nunca imprime
+      patch). Os 14 achados estão em 5 commits únicos de
+      2026-12-17 das VTX-118/091 (generic-api-key 8 em testes de
+      credenciais sintéticas nomeadas e no merge do PR #25;
+      private-key 6 nos merges dos PRs #25/#23 e no merge da
+      main na branch vtx097-catalogo), 6 duplicados de merge e
+      8 subjacentes, todos classificados sintéticos de teste
+      prováveis, nenhum risco real e nenhuma rotação executada
+      nem recomendada. Evidência com declaração de reuso em
+      docs/evidencias/vtx-252-triagem-achados-2026-12-18.md,
+      frequência do produtor registrada, ROADMAP fora do diff
+      (status inalterado, paridade no gate qualidade). Parcial
+      nomeada preservada; pendência: escopo de repositórios de clientes (Samuel). Sem A2
+      além da triagem autorizada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa/de
+      visibilidade. Revisor independente registrou a decisão de Samuel de
+      2026-12-18 às 21:34 (descarte aceito como sintéticos de
+      teste, sem rotação), sincronizou em união sem reversão
+      sobre a main atual e aguarda CI integral na HEAD final
+      exata para veredito e merge; VTX-252 segue parcial
+      nomeada pelo escopo de clientes.
