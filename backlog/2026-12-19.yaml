@@ -852,6 +852,33 @@ tarefas:
       INDEX; decisão de escopo verificada no registro do PR,
       parcial nomeada e pendência inalteradas, nenhum valor de
       segredo lido.
+      Mecanismo de inclusão automática entregue pelo produtor
+      watchdog das 15:05 de 2026-12-19 (parcial nomeada, em
+      andamento preservado, pacote pronto para a vaga do
+      orquestrador, sem PR aberto pelo produtor): workflow
+      gerido .github/workflows/varredura-segredos.yml nasce no
+      bootstrap dos cinco tipos e chega a cliente já criado
+      pela sincronização de regras (conjunto compartilhado
+      1.1.0, changelog), cada repositório varrendo o próprio
+      histórico completo no próprio CI (push e manual, somente
+      leitura, Gitleaks fixado, supressão pelo alvo desligada,
+      saída sanitizada), sem inventário central nomeando
+      clientes nem token entre repositórios. Lacuna reproduzida
+      na main 474f9ecf: nenhum gerido era workflow de varredura,
+      esqueleto projeto sem Gitleaks no CI e demais só na ponta.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-252-inclusao-automatica-cliente-2026-12-19.md,
+      INDEX e mestre só na nota da VTX-252, frequência em união,
+      ROADMAP fora do diff (status inalterado). Pendência
+      nomeada, dono Samuel com a operação: primeiro cliente
+      real nascer ou receber a sincronização, primeira
+      varredura sanitizada registrada e triagem/rotação de
+      eventual achado por decisão A2 dele. Sem A2 executada,
+      custo, publicação, segredo ou dado real/pessoal; só
+      sintético. Produtor não revisa nem mescla o próprio
+      pacote; orquestrador abre pela vaga sincronizando em
+      união se a main avançar, CI integral e veredito na HEAD
+      final exata.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"

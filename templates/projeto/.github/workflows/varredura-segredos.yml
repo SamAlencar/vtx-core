@@ -1,0 +1,296 @@
+name: varredura-segredos
+
+# VTX-252: todo repositório de cliente entra na varredura de segredos
+# desde a criação, sem indicação caso a caso (decisão de Samuel em
+# 2026-12-19). Este workflow é arquivo gerido pelo vtx-core
+# (scripts/sincronizar_regras.py): nasce no bootstrap de qualquer tipo
+# de projeto e a sincronização o entrega também a cliente já criado,
+# sem inventário central nomeando clientes e sem token entre
+# repositórios — cada repositório varre o próprio histórico completo
+# com o acesso que o próprio CI já tem, privado ou público.
+# Somente leitura: nenhum segredo configurado, nenhuma escrita.
+# A configuração do scanner é só a padrão do Gitleaks, gerada no job
+# fora da árvore varrida: .gitleaks.toml/.gitleaksignore do próprio
+# repositório e comentários gitleaks:allow no histórico não podem
+# suprimir achado. A saída é sanitizada: só repositório, regra, commit
+# e contagem — valor de segredo nunca vai para log, resumo ou
+# artefato (redaction ligada e relatório bruto apagado no próprio
+# job, sem upload). Achado presente reprova o job; rotação e descarte
+# são decisão A2 de Samuel, nunca automáticos.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: varredura-segredos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  varrer:
+    name: Varrer histórico completo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # fetch-depth: 0 traz o histórico completo (todas as branches e
+      # tags), não só o commit da ponta: segredo removido num commit
+      # antigo continua vazado no histórico.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar Gitleaks fixado e varrer o histórico completo
+        env:
+          REPOSITORIO_ALVO: ${{ github.repository }}
+          GITLEAKS_VERSION: "8.30.1"
+          # SHA-256 publicado para gitleaks_8.30.1_linux_x64.tar.gz
+          # (linux/amd64), o mesmo já fixado no vtx-core.
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          set -uo pipefail
+          arquivo_gitleaks="$RUNNER_TEMP/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$arquivo_gitleaks" || exit 2
+          echo "${GITLEAKS_SHA256}  $arquivo_gitleaks" | sha256sum --check --strict || exit 2
+          mkdir -p "$RUNNER_TEMP/gitleaks" || exit 2
+          tar -xzf "$arquivo_gitleaks" -C "$RUNNER_TEMP/gitleaks" gitleaks || exit 2
+          relatorio="$RUNNER_TEMP/vtx-252-relatorio.json"
+          log_bruto="$RUNNER_TEMP/vtx-252-gitleaks.log"
+          # Supressao controlada pelo alvo nao vale nesta varredura:
+          # sem --config o Gitleaks leria .gitleaks.toml (e as
+          # variaveis GITLEAKS_CONFIG/GITLEAKS_CONFIG_TOML), o
+          # .gitleaksignore padrao e "." e comentarios gitleaks:allow
+          # no historico escondem achado. Configuracao explicita so
+          # com as regras padrao, ignore vazio, tudo fora da arvore.
+          config_gitleaks="$RUNNER_TEMP/vtx-252-gitleaks.toml"
+          ignore_gitleaks="$RUNNER_TEMP/vtx-252-ignore/.gitleaksignore"
+          printf '[extend]\nuseDefault = true\n' >"$config_gitleaks" || exit 2
+          mkdir -p "$RUNNER_TEMP/vtx-252-ignore" || exit 2
+          : >"$ignore_gitleaks" || exit 2
+          unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML
+          # --log-opts repete os padroes do Gitleaks (--full-history
+          # --all) sem excluir typechange e forca patch textual de
+          # merge: .gitattributes binary/-diff, arquivo com NUL,
+          # symlink que vira arquivo e segredo introduzido so na
+          # resolucao de merge nao escondem a linha do git log -p
+          # que o scanner le; textconv/diff externo desligados.
+          # A saida bruta fica em arquivo temporario e nunca e
+          # impressa: so o resumo sanitizado abaixo chega ao log.
+          # O shell do passo roda com bash -e: codigo 1 do scanner
+          # (achados presentes) abortaria o passo antes do
+          # sanitizador, sem saida sanitizada e sem a limpeza do
+          # relatorio/log brutos. Capturar com || preserva o codigo
+          # para o sanitizador decidir (0 limpo, 1 achados, outro
+          # erro nomeado).
+          codigo_gitleaks=0
+          "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact \
+            --config "$config_gitleaks" \
+            --gitleaks-ignore-path "$ignore_gitleaks" \
+            --ignore-gitleaks-allow --exit-code 1 \
+            --log-opts="--full-history --all --diff-filter=uxdb --diff-merges=separate --text --no-textconv --no-ext-diff" \
+            --source . --report-format json \
+            --report-path "$relatorio" >"$log_bruto" 2>&1 \
+            || codigo_gitleaks=$?
+          # Mesmo cuidado com bash -e na saida do sanitizador
+          # (1 achados, 2 erro nomeado): sem o ||, a limpeza do
+          # relatorio/log brutos abaixo nunca rodaria.
+          codigo_resumo=0
+          REPOSITORIO_ALVO="$REPOSITORIO_ALVO" \
+          RELATORIO="$relatorio" \
+          CODIGO_GITLEAKS="$codigo_gitleaks" \
+          python3 - <<'PY' || codigo_resumo=$?
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          from collections import Counter
+          from pathlib import Path
+
+          repo = os.environ.get("REPOSITORIO_ALVO", "")
+          relatorio = os.environ.get("RELATORIO", "")
+          # O alvo e o proprio repositorio do job (github.repository):
+          # formato estrito dono/nome, sem eco de entrada fora dele.
+          FORMATO_REPO = re.compile(
+              r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/"
+              r"[A-Za-z0-9._-]{1,100}$"
+          )
+          REGRA = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+          SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+          def erro(motivo: str) -> None:
+              # Fail-closed e sanitizado: motivo nomeado, nenhum valor
+              # do relatorio bruto, e nunca a frase de sucesso.
+              print(
+                  "repositorio: "
+                  f"{repo if FORMATO_REPO.fullmatch(repo) else '?'}"
+              )
+              print(f"erro da varredura: {motivo} (sem log bruto)")
+              sys.exit(2)
+
+
+          texto_codigo = os.environ.get("CODIGO_GITLEAKS", "")
+          if not re.fullmatch(r"0|[1-9][0-9]{0,2}", texto_codigo):
+              erro("codigo do scanner ausente ou invalido")
+          codigo = int(texto_codigo)
+          if not FORMATO_REPO.fullmatch(repo) or ".." in repo:
+              erro("repositorio fora do formato esperado")
+          if codigo not in (0, 1):
+              erro(f"codigo do scanner inesperado: {codigo}")
+          if not relatorio:
+              erro("relatorio do scanner ausente ou invalido")
+          caminho = Path(relatorio)
+
+
+          def git(*args: str, motivo: str = "historico nao comprovado") -> str:
+              try:
+                  resultado = subprocess.run(
+                      ["git", *args],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+              except (OSError, UnicodeDecodeError):
+                  erro(motivo)
+              if resultado.returncode != 0:
+                  erro(motivo)
+              return resultado.stdout.strip()
+
+
+          # O checkout precisa ser o repositorio declarado, com
+          # historico completo: remote de outro repositorio, remote
+          # ausente ou clone shallow nao sustentam resultado limpo
+          # atribuido ao alvo. A URL nunca e ecoada.
+          origem = git(
+              "remote",
+              "get-url",
+              "origin",
+              motivo="alvo nao corresponde ao repositorio declarado",
+          )
+          origem_norm = origem.strip().lower()
+          if origem_norm.endswith(".git"):
+              origem_norm = origem_norm[:-4]
+          origens_validas = {
+              f"https://github.com/{repo.lower()}",
+              f"git@github.com:{repo.lower()}",
+              f"ssh://git@github.com/{repo.lower()}",
+          }
+          if origem_norm not in origens_validas:
+              erro("alvo nao corresponde ao repositorio declarado")
+          if git("rev-parse", "--is-shallow-repository") != "false":
+              erro("historico nao comprovado")
+          commits = git("rev-list", "--all", "--count")
+          head = git("rev-parse", "HEAD")
+          if (
+              not SHA.fullmatch(head)
+              or not commits.isascii()
+              or not commits.isdigit()
+              or int(commits) < 1
+          ):
+              erro("historico nao comprovado")
+          historico = set(git("rev-list", "--all").splitlines())
+          if len(historico) != int(commits) or head not in historico:
+              erro("historico nao comprovado")
+
+
+          def sem_duplicada(pares):
+              objeto = {}
+              for chave, valor in pares:
+                  if chave in objeto:
+                      raise ValueError("chave duplicada")
+                  objeto[chave] = valor
+              return objeto
+
+
+          def constante_invalida(valor):
+              raise ValueError("constante nao JSON")
+
+
+          # Relatorio ausente, vazio, corrompido ou fora do formato
+          # nao vira zero achados: sem relatorio valido nao ha
+          # resultado.
+          try:
+              tamanho = caminho.stat().st_size
+          except OSError:
+              erro("relatorio do scanner ausente ou invalido")
+          if tamanho > 64 * 1024 * 1024:
+              erro("relatorio do scanner ausente ou invalido")
+          try:
+              bruto = caminho.read_text(encoding="utf-8")
+              dados = json.loads(
+                  bruto,
+                  object_pairs_hook=sem_duplicada,
+                  parse_constant=constante_invalida,
+              )
+          except (OSError, ValueError, RecursionError):
+              erro("relatorio do scanner ausente ou invalido")
+          if not isinstance(dados, list) or len(dados) > 100000:
+              erro("relatorio do scanner ausente ou invalido")
+          achados = dados
+          for a in achados:
+              if not isinstance(a, dict):
+                  erro("relatorio do scanner ausente ou invalido")
+              regra = a.get("RuleID")
+              commit = a.get("Commit")
+              if (
+                  not isinstance(regra, str)
+                  or not REGRA.fullmatch(regra)
+                  or not isinstance(commit, str)
+                  or not SHA.fullmatch(commit)
+                  or commit not in historico
+              ):
+                  erro("achado fora do formato sanitizado")
+          if (codigo == 0) != (not achados):
+              erro("codigo do scanner inconsistente com o relatorio")
+
+          # Sanitizacao: so regra, commit e contagem, ja validados em
+          # formato estrito. Secret, Match, arquivo e linha do
+          # relatorio bruto nunca sao impressos.
+          grupos = Counter(
+              (str(a.get("RuleID", "?")), str(a.get("Commit", "?")))
+              for a in achados
+          )
+          print(f"repositorio: {repo}")
+          print(f"head: {head}")
+          print(f"commits no historico: {commits}")
+          print(f"achados: {len(achados)}")
+          for (regra, commit), contagem in sorted(grupos.items()):
+              print(f"achado regra={regra} commit={commit} contagem={contagem}")
+
+          resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+          if resumo:
+              try:
+                  with open(resumo, "a", encoding="utf-8") as fh:
+                      fh.write(f"## Varredura de segredos — {repo}\n\n")
+                      fh.write(f"- head: `{head}`\n")
+                      fh.write(f"- commits no histórico: {commits}\n")
+                      fh.write(f"- achados: {len(achados)}\n")
+                      for (regra, commit), contagem in sorted(grupos.items()):
+                          fh.write(
+                              f"- regra `{regra}` commit `{commit}`: {contagem}\n"
+                          )
+              except OSError:
+                  erro("resumo do job nao gravado")
+
+          if achados:
+              print("resultado: achados presentes; rotacao e decisao A2")
+              sys.exit(1)
+          print("resultado: nenhum vazamento encontrado")
+          PY
+          # A limpeza tambem nao pode abortar sob bash -e nem
+          # mascarar o codigo do sanitizador: falha do rm vira
+          # erro nomeado (0 vira 2; 1/2 preservados), sem log bruto.
+          if ! rm -f "$relatorio" "$log_bruto" "$arquivo_gitleaks" \
+            "$config_gitleaks" "$ignore_gitleaks"; then
+            echo "erro da varredura: limpeza dos arquivos brutos falhou (sem log bruto)"
+            if [ "$codigo_resumo" -eq 0 ]; then
+              codigo_resumo=2
+            fi
+          fi
+          exit "$codigo_resumo"

@@ -4,7 +4,7 @@
   "templates": {
     "python": {
       "diretorio": "projeto",
-      "versao": "1.2.1",
+      "versao": "1.3.0",
       "arquivos_geridos": [
         ".cursor/rules/assuntos/frontend-seguranca.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
@@ -47,6 +47,7 @@
         ".github/skills/ifc-web/SKILL.md",
         ".github/skills/verification-before-completion/SKILL.md",
         ".github/skills/writing-plans/SKILL.md",
+        ".github/workflows/varredura-segredos.yml",
         ".pre-commit-config.yaml",
         ".vscode/mcp.json",
         "docs/instrucoes-de-uso.md"

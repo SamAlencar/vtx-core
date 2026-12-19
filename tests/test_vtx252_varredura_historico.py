@@ -571,5 +571,211 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
             self.assertNotIn("Traceback", resultado.stderr)
 
 
+WORKFLOW_CLIENTE = (
+    RAIZ
+    / "templates"
+    / "projeto"
+    / ".github"
+    / "workflows"
+    / "varredura-segredos.yml"
+)
+
+
+class TestInclusaoAutomaticaClienteVtx252(unittest.TestCase):
+    """Decisao de Samuel (2026-12-19): cliente entra desde a criacao.
+
+    O mecanismo e o workflow gerido pelo vtx-core: nasce no bootstrap
+    de qualquer tipo e a sincronizacao o entrega a cliente ja criado,
+    sem inventario central nomeando clientes nem token entre
+    repositorios. Antes, o esqueleto projeto nao tinha Gitleaks no CI
+    e os demais varriam so a ponta (checkout sem historico completo).
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.texto = WORKFLOW_CLIENTE.read_text(encoding="utf-8")
+        cls.workflow = yaml.safe_load(cls.texto)
+        cls.job = cls.workflow["jobs"]["varrer"]
+        bloco = re.search(
+            r"python3 - <<'PY'[^\n]*\n(.*?)\n          PY",
+            cls.texto,
+            re.DOTALL,
+        )
+        assert bloco is not None
+        cls.codigo = "\n".join(
+            linha[10:] if linha.startswith(" " * 10) else linha
+            for linha in bloco.group(1).splitlines()
+        )
+
+    def test_workflow_e_arquivo_gerido_com_versao_nova(self) -> None:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        try:
+            from sincronizar_regras import GERIDOS
+        finally:
+            sys.path.pop(0)
+        self.assertIn(
+            (
+                "templates/projeto/.github/workflows/varredura-segredos.yml",
+                ".github/workflows/varredura-segredos.yml",
+            ),
+            GERIDOS,
+        )
+        versao = (RAIZ / "templates" / "VERSION").read_text(
+            encoding="utf-8"
+        ).strip()
+        self.assertEqual(versao, "1.1.0")
+        changelog = (RAIZ / "templates" / "CHANGELOG.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("conjunto compartilhado 1.1.0 (VTX-252", changelog)
+        self.assertIn("varredura-segredos.yml", changelog)
+
+    def test_disparo_desde_a_criacao_e_permissoes_minimas(self) -> None:
+        gatilhos = self.workflow.get("on", self.workflow.get(True))
+        # push cobre a primeira subida do repositorio novo; sem
+        # agendamento (custo de minutos) e sem pull_request de fork.
+        self.assertEqual(set(gatilhos), {"push", "workflow_dispatch"})
+        self.assertEqual(self.workflow["permissions"], {"contents": "read"})
+        self.assertEqual(self.job["permissions"], {"contents": "read"})
+        self.assertNotIn(": write", self.texto)
+        self.assertNotIn("secrets.", self.texto)
+        self.assertNotIn("upload-artifact", self.texto)
+        self.assertIn(
+            "REPOSITORIO_ALVO: ${{ github.repository }}", self.texto
+        )
+
+    def test_historico_completo_fixado_sem_supressao_do_alvo(self) -> None:
+        checkout = self.job["steps"][0]
+        self.assertRegex(checkout["uses"], r"^actions/checkout@[0-9a-f]{40}$")
+        self.assertEqual(checkout["with"]["fetch-depth"], 0)
+        self.assertIs(checkout["with"]["persist-credentials"], False)
+        self.assertNotIn("repository", checkout["with"])
+        self.assertIn('GITLEAKS_VERSION: "8.30.1"', self.texto)
+        self.assertIn(f'GITLEAKS_SHA256: "{SHA256_GITLEAKS}"', self.texto)
+        self.assertIn("sha256sum --check --strict", self.texto)
+        self.assertIn("useDefault = true", self.texto)
+        self.assertIn("--ignore-gitleaks-allow", self.texto)
+        self.assertIn(
+            "unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML", self.texto
+        )
+        self.assertIn(
+            '--log-opts="--full-history --all --diff-filter=uxdb '
+            "--diff-merges=separate --text --no-textconv "
+            '--no-ext-diff"',
+            self.texto,
+        )
+        for campo in ('a.get("Secret")', 'a.get("Match")', 'a.get("File")'):
+            self.assertNotIn(campo, self.texto)
+        self.assertIn("|| codigo_gitleaks=$?", self.texto)
+        self.assertIn("|| codigo_resumo=$?", self.texto)
+        self.assertIn('rm -f "$relatorio" "$log_bruto"', self.texto)
+
+    def test_bootstrap_e_sincronizacao_entregam_o_workflow(self) -> None:
+        fonte = WORKFLOW_CLIENTE.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            # Cliente ja criado: a sincronizacao entrega o arquivo.
+            dest = Path(tmp) / "cliente-existente"
+            dest.mkdir()
+            r = subprocess.run(
+                [
+                    sys.executable,
+                    str(RAIZ / "scripts" / "sincronizar_regras.py"),
+                    str(dest),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            entregue = dest / ".github" / "workflows" / "varredura-segredos.yml"
+            self.assertEqual(entregue.read_bytes(), fonte)
+            # Cliente novo: o bootstrap de um tipo sem o esqueleto
+            # projeto tambem nasce com ele, via arquivo gerido.
+            novo = Path(tmp) / "cliente-novo"
+            r = subprocess.run(
+                [
+                    "bash",
+                    str(RAIZ / "scripts" / "bootstrap_projeto.sh"),
+                    "--tipo",
+                    "web",
+                    "demo",
+                    str(novo),
+                ],
+                cwd=RAIZ,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            entregue = novo / ".github" / "workflows" / "varredura-segredos.yml"
+            self.assertEqual(entregue.read_bytes(), fonte)
+
+    def _rodar_sanitizador(self, relatorio, codigo, repo, origem):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            for args in (
+                ["init", "-q"],
+                ["config", "user.email", "sintetico@example.invalid"],
+                ["config", "user.name", "Sintetico"],
+                ["commit", "-q", "--allow-empty", "-m", "sintetico"],
+                ["remote", "add", "origin", origem],
+            ):
+                subprocess.run(
+                    ["git", "-C", str(raiz), *args],
+                    check=True,
+                    capture_output=True,
+                )
+            head = subprocess.run(
+                ["git", "-C", str(raiz), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            caminho = raiz / "relatorio.json"
+            caminho.write_text(
+                relatorio.replace("{head}", head), encoding="utf-8"
+            )
+            env = {
+                **os.environ,
+                "REPOSITORIO_ALVO": repo,
+                "RELATORIO": str(caminho),
+                "CODIGO_GITLEAKS": str(codigo),
+            }
+            env.pop("GITHUB_STEP_SUMMARY", None)
+            return subprocess.run(
+                [sys.executable, "-c", self.codigo],
+                cwd=raiz,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def test_sanitizador_do_cliente_so_com_sintetico(self) -> None:
+        repo = "dono-sintetico/cliente-sintetico"
+        origem = f"https://github.com/{repo}"
+        limpo = self._rodar_sanitizador("[]", 0, repo, origem)
+        self.assertEqual(limpo.returncode, 0, limpo.stdout)
+        self.assertIn("nenhum vazamento encontrado", limpo.stdout)
+        achado = json.dumps(
+            [{"RuleID": "regra-sintetica", "Commit": "{head}"}]
+        )
+        sujo = self._rodar_sanitizador(achado, 1, repo, origem)
+        self.assertEqual(sujo.returncode, 1, sujo.stdout)
+        self.assertIn("rotacao e decisao A2", sujo.stdout)
+        for repo_ruim, origem_ruim in (
+            ("sem-barra", origem),
+            ("dono/cliente/../outro", origem),
+            (repo, "https://github.com/dono-sintetico/outro"),
+            ("dono/cliente\nresultado: limpo", origem),
+        ):
+            resultado = self._rodar_sanitizador(
+                "[]", 0, repo_ruim, origem_ruim
+            )
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+            self.assertNotIn("resultado: limpo", resultado.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

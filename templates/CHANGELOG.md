@@ -1,5 +1,23 @@
 # Changelog dos templates
 
+## 2026-12-19 — conjunto compartilhado 1.1.0 e esqueleto projeto 1.3.0 (VTX-252, parcial nomeada)
+
+- Novo arquivo gerido `.github/workflows/varredura-segredos.yml`:
+  todo projeto gerado pelo bootstrap, de qualquer tipo, nasce com a
+  varredura de segredos do histórico completo no próprio CI (push e
+  disparo manual, somente leitura, Gitleaks fixado, supressão pelo
+  alvo desligada, saída sanitizada regra/commit/contagem), cumprindo
+  a decisão de Samuel de 2026-12-19 de que todo repositório de
+  cliente entra na varredura desde a criação, sem indicação caso a
+  caso, inventário central nomeando clientes ou token entre
+  repositórios. Antes, o esqueleto `projeto` não tinha Gitleaks no CI
+  e os demais varriam só a ponta (checkout sem histórico completo).
+- Impacto em projetos já gerados: a sincronização de regras entrega
+  o workflow novo e a verificação de inventário alerta cliente
+  defasado; a primeira varredura real de um cliente e a rotação de
+  eventual achado seguem decisão A2 de Samuel. VTX-252 segue parcial
+  nomeada, não concluída.
+
 ## 2026-12-19 — esqueleto app-expo 1.0.3 (VTX-203, parcial nomeada)
 
 - `.gitignore` do `templates/app-expo` ignora `password`/`passwd`, a

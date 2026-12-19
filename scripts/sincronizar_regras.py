@@ -59,6 +59,14 @@ GERIDOS = (
         ".cursor/rules/economia-de-contexto.mdc",
     ),
     (".pre-commit-config.yaml", ".pre-commit-config.yaml"),
+    # VTX-252: varredura de segredos do historico completo nasce com
+    # o cliente (decisao de Samuel em 2026-12-19: todo repositorio de
+    # cliente entra desde a criacao) e chega a cliente ja criado pela
+    # sincronizacao, sem inventario central nem token entre repos.
+    (
+        "templates/projeto/.github/workflows/varredura-segredos.yml",
+        ".github/workflows/varredura-segredos.yml",
+    ),
     (
         "templates/projeto/docs/instrucoes-de-uso.md",
         "docs/instrucoes-de-uso.md",
