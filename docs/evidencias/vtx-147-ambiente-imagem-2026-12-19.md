@@ -175,3 +175,32 @@ O `unittest` dessa HEAD falhou só nos dois testes de frequência: a
 descrição de lacuna do registro do revisor tinha 241 caracteres,
 acima do teto de 240 do esquema; encurtada sem apagar o sentido,
 frequência em união com 671 ids únicos.
+
+Continuação da revisão independente (revisor corretor, watchdog das
+13:50, HEAD despachada `9161e081be4dc39c9f1f40154158ec348acfa20f`,
+revisor anterior cancelado após as três correções acima, sem
+veredito/merge, reconciliado sem duplicar): sondagem limitada só com
+sintético da mesma classe reproduziu variantes ainda aceitas e
+fechadas fail-closed no mesmo validador, sem ecoar nome nem valor —
+execução via editor/pager/askpass (`GIT_ASKPASS`, `PROMPT_COMMAND`,
+`LESSOPEN`, `EDITOR`/`VISUAL`/`PAGER`/`SHELL` e afins), casa e cache
+de toolchain (`JAVA_HOME`, `GEM_HOME`, `GOPATH`/`GOROOT`, `CARGO`,
+`VIRTUAL_ENV`, `PYTHONPYCACHEPREFIX` e afins), confiança desligada
+(`NODE_TLS_REJECT_UNAUTHORIZED`, `GIT_SSL_NO_VERIFY`,
+`PYTHONHTTPSVERIFY`), índice alternativo (`UV_INDEX_URL` e afins,
+`PIP_CONFIG_FILE`, `NPM_CONFIG_USERCONFIG`), proxy restante
+(`FTP_PROXY`/`SOCKS_PROXY`) e segredo em outra grafia
+(`PASSPHRASE`/`PASSCODE`/`SIGNING_KEY`/`DATABASE_URL`/
+`SSH_AUTH_SOCK`). Controles de imagem aprovada seguem aceitos
+(`PATH`, `HOME`, `LANG`, `TZ`, `NODE_ENV`, `PYTHON_VERSION`,
+`JAVA_VERSION`, `GPG_KEY`, `PYTHON_GET_PIP_SHA256`); regressão
+ampliada no mesmo teste (18 recusadas novas, 3 controles novos).
+Local: 30/30 nos três arquivos de teste do sandbox, `py_compile` e
+validadores ok, `ruff` indisponível local declarado; CI integral e
+ensaio Docker real na HEAD final exata. Declaração de reuso do
+revisor: mesmos arquivos do produtor e do revisor anterior
+(validador, testes do sandbox com Docker simulado, guia,
+validadores de backlog/INDEX); lacuna procurada: contrato anterior
+para essas variantes — não havia. Parcial nomeada, `em andamento` e
+etiqueta preservados; pendência dono Samuel inalterada: imagem
+aprovada, agente real e runtime Cursor/VS Code (VTX-279).

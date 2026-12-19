@@ -180,6 +180,18 @@ class TestSandboxExecucao(unittest.TestCase):
             "DB_PASSWORD=sintetico", "AWS_ACCESS_KEY_ID=sintetico",
             "APP_APIKEY=sintetico", "SSH_KEY=sintetico",
             "SESSION_COOKIE=sintetico",
+            # Continuacao da revisao: execucao via editor/pager/askpass,
+            # casa de toolchain, confianca desligada, indice alternativo
+            # e segredo em outra grafia.
+            "GIT_ASKPASS=/workspace/x", "PROMPT_COMMAND=x",
+            "LESSOPEN=/workspace/x", "EDITOR=/workspace/x",
+            "NODE_TLS_REJECT_UNAUTHORIZED=0", "GIT_SSL_NO_VERIFY=1",
+            "PYTHONPYCACHEPREFIX=/workspace", "JAVA_HOME=/workspace",
+            "GEM_HOME=/workspace", "GOPATH=/workspace",
+            "UV_INDEX_URL=https://x.invalid", "FTP_PROXY=http://x.invalid",
+            "DB_PASSPHRASE=sintetico", "APP_PASSCODE=sintetico",
+            "SIGNING_KEY=sintetico", "DATABASE_URL=sintetico",
+            "SSH_AUTH_SOCK=/workspace/sock", "VIRTUAL_ENV=/workspace",
         ]
         for entrada in proibidas:
             with self.subTest(entrada=entrada.split("=")[0]):
@@ -201,6 +213,7 @@ class TestSandboxExecucao(unittest.TestCase):
             validar([
                 "PATH=/usr/local/bin", "HOME=/root", "LANG=C.UTF-8",
                 "PYTHON_VERSION=3.12.0", "GPG_KEY=ABCDEF",
+                "TZ=UTC", "NODE_ENV=production", "JAVA_VERSION=21",
                 "PYTHON_GET_PIP_SHA256=abc",
             ], {}),
             "sha256:" + "c" * 64,
