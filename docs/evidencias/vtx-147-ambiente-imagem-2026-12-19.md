@@ -170,3 +170,8 @@ segue a mesma; mocks dos dois runners atualizados, incluindo imagem
 local sem `Config` como regressão. Local: 30/30 nos três arquivos de
 teste do sandbox, validadores ok, `ruff` indisponível local
 declarado; ensaio real na HEAD final exata.
+
+O `unittest` dessa HEAD falhou só nos dois testes de frequência: a
+descrição de lacuna do registro do revisor tinha 241 caracteres,
+acima do teto de 240 do esquema; encurtada sem apagar o sentido,
+frequência em união com 671 ids únicos.
