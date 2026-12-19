@@ -1772,6 +1772,15 @@ tarefas:
       divergência do validador de inventário. Pendente dono Samuel:
       importar/ativar e revisar uma execução em cada editor. Sem
       escrita automática, custo assumido, publicação ou segredo.
+      Endurecimento do produtor watchdog 16:51 (parcial nomeada, sem
+      abrir PR): sondagem só com sintético reproduziu agenda a cada
+      minuto, instrução contraditória ao somente-leitura,
+      invisível/bidi e automação extra passando verdes; contrato
+      fail-closed trava conjunto exato, frontmatter/agenda aprovados,
+      sem controle/invisível nem cláusula contraditória (11 mutações
+      recusadas, controles aceitos, 4/4 local, ruff indisponível local
+      declarado); evidência
+      docs/evidencias/vtx-310-contrato-fail-closed-watchdog-1651-2026-12-19.md.
   - id: VTX-311
     titulo: "Plataforma de acompanhamento — incorporar peças dos repositórios de referência"
     area: "Plataforma interna"
