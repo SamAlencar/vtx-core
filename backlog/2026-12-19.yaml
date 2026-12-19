@@ -931,6 +931,12 @@ tarefas:
       mutacoes/20 controles), sem sobrebloquear prosa negada;
       pendencia de Samuel inalterada (criar os apps e guardar
       as chaves conforme o PR 830).
+      Correcao do revisor watchdog 09:50 (parcial nomeada
+      preservada, so sintetico): variantes restantes dos dois
+      Apps fechadas no mesmo contrato (17 mutacoes/20
+      controles), sem sobrebloquear prosa negada; pendencia
+      de Samuel inalterada (criar os apps e guardar as chaves
+      conforme o PR 830).
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

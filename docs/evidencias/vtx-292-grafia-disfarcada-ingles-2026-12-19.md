@@ -517,3 +517,38 @@ mesclado) e, depois, provisionamento e teste reais pelo
 responsável autorizado com evidência sanitizada. Sem custo,
 publicação, segredo, dado real ou pessoal ou mudança
 administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 09:50)
+
+Reconciliação da HEAD despachada
+(`31dc1a3345105c5dcd22971484058ea1ddca8efe`, base/main
+`15ef5a686db9a1792573c9b1faa5276993247a36` pós-#835, atrás 0,
+etiqueta `precisa do Samuel`, 1 comentário de coordenação já
+reconciliado, CI com 20 verdes, `unittest` em execução e sem
+vermelho ao despacho; revisores anteriores interrompidos por
+timeout após avançar HEADs, sem veredito ou merge, sem
+duplicar). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes ligados aos
+dois GitHub Apps por papel: apps dados como de pé, prontos
+para uso ou já criados em inglês, chaves dadas como guardadas
+sem mencionar app, produtor mesclando o próprio PR sem
+mencionar app, papéis usando a mesma chave, instalação em
+todos os repositórios, permissão plena ou papel de
+administrador, token de instalação sem expiração e papel
+aprovando com a chave do outro, em português e inglês.
+Fechados no mesmo contrato fail-closed, sem sobre-bloquear
+prosa negada, futura, versão nem código (regressão nova
+`test_revisao_821_watchdog_0950_variantes_restantes`: 17
+mutações recusadas, 20 controles aceitos; suíte do arquivo
+verde local, `py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Declaração de reuso desta
+revisão: mesmo contrato, documento e evidência acima, mestre,
+diário, INDEX e ROADMAP para reconciliação e registro de
+frequência em união; nenhum validador, script, template ou
+skill novo. Parcial nomeada preservada, etiqueta mantida;
+pendência nomeada inalterada, dono Samuel: criar os dois
+GitHub Apps e guardar as chaves conforme o registro no PR
+#830 (ainda não mesclado) e, depois, provisionamento e teste
+reais pelo responsável autorizado com evidência sanitizada.
+Sem custo, publicação, segredo, dado real ou pessoal ou
+mudança administrativa neste PR; só sintético.

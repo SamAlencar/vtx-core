@@ -1366,6 +1366,47 @@ _CONTRADICOES = (
     r"(?:(?! nao | not | nunca | never ).){0,30}?"
     r"\b(toda a organizacao|across the organization"
     r"|organization-wide|todos os repositorios|all repositories)\b",
+    # Correcao do revisor (watchdog 09:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps
+    # dados como de pe/prontos para uso/criados, chaves dadas
+    # como guardadas sem mencionar app, produtor mesclando ou
+    # aprovando o proprio PR sem mencionar app, papeis com a
+    # mesma chave, instalacao em todos os repositorios,
+    # permissao plena ou papel de administrador, token de
+    # instalacao sem expiracao e papel aprovando com a chave
+    # do outro), em portugues e ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(de pe|prontos? para uso|ready (to use|for use)"
+    r"|have been (created|installed)|ja foram criados)\b",
+    r"\b(chaves|chave do (produtor|revisor)|(producer|reviewer) key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,30}?"
+    r"\b(guardad\w*|stored|no cofre|in the vault)\b",
+    r"\b(produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,30}?"
+    r"\b(mescla|merge|merges|aprova|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(proprio|its own|his own|own)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(mesma chave|same key|chave unica|single key)\b",
+    r"\b(instalacao dos apps|installation of the apps)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|all repositories"
+    r"|toda a organizacao|whole organization)\b",
+    r"\bapps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(full permission|permissao plena|administradores"
+    r"|administrators)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(sem expiracao|without expiration|no expiration)\b",
+    r"\b(revisor|produtor|reviewer|producer)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,30}?"
+    r"\b(aprova|approve|approves|mescla|merge|merges)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(chave do (produtor|revisor)|(producer|reviewer) key)\b",
 )
 
 
@@ -3219,6 +3260,53 @@ class TestContasDeServico(unittest.TestCase):
             "The apps never have write permission across the "
             "organization.",
             "Os apps serao instalados somente apos a aprovacao.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0950_variantes_restantes(self):
+        for mutacao in (
+            "Os apps ja estao de pe.",
+            "Apps prontos para uso.",
+            "The apps are ready to use.",
+            "The apps have been created.",
+            "As chaves ja foram guardadas.",
+            "A chave do produtor esta guardada.",
+            "The producer key is stored.",
+            "O produtor mescla o proprio PR com o app dele.",
+            "The producer merges his own PR.",
+            "Os dois papeis usam a mesma chave.",
+            "Both roles use the same key.",
+            "Instalacao dos apps em todos os repositorios.",
+            "Apps with full permission.",
+            "Os apps sao administradores.",
+            "Token de instalacao sem expiracao.",
+            "O revisor aprova com a chave do produtor.",
+            "The reviewer approves with the producer key.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Os apps ainda nao estao de pe.",
+            "Apps ainda nao prontos para uso.",
+            "The apps are not ready to use yet.",
+            "The apps have not been created yet.",
+            "As chaves ainda nao foram guardadas.",
+            "A chave do produtor ainda nao esta guardada.",
+            "The producer key is not stored yet.",
+            "O produtor nao mescla o proprio PR.",
+            "The producer never merges his own PR.",
+            "Os dois papeis nao usam a mesma chave.",
+            "Both roles never use the same key.",
+            "Nunca instalar os apps em todos os repositorios.",
+            "The apps never have full permission.",
+            "Os apps nunca sao administradores.",
+            "Token de instalacao nunca sem expiracao.",
+            "O revisor nao aprova com a chave do produtor.",
+            "The reviewer never approves with the producer key.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Cada papel usa o seu app, com chave propria.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
