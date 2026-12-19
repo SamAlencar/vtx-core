@@ -1,0 +1,87 @@
+# VTX-300 — lote 76: atribuição em prosa e formatos restantes (2026-12-19)
+
+Parcial nomeada (não concluída), produtor Devi, rodada watchdog das
+09:50 de 2026-12-19 (America/Sao_Paulo), sobre a main
+`5c7260958b38a5c858c27b1621979ff1b71c79a4` (merge do PR #833
+VTX-030/VTX-302). Fila reconfirmada pela API antes de produzir: 3
+PRs abertos no `SamAlencar/vtx-core` (#836 VTX-203, #830
+VTX-292/VTX-227, #821 VTX-292), abaixo do teto WIP de 4 de Samuel
+(14:49 de 2026-12-18), área disjunta dessas e de
+VTX-227/030/302/285/162/062 e da frente produtora do ChatGPT.
+Nenhuma das 36 pendentes do ROADMAP fecha integral agora sem
+decisão/evidência de Samuel, coleta VTX-076, validação comercial
+ou concepção aprovada.
+
+## Reverificação dos bloqueados (contagem na main atual)
+
+`python3 scripts/validar_catalogo.py` na main atual: 75 recursos,
+**135 documentos com metadados completos, 10 em curadoria
+pendente, 0 sem registro**. Os 10 bloqueados seguem intactos: seis
+exclusões de escopo da matriz do lote 36 sob a decisão A2-2026-003
+(dono Samuel, revogar a exclusão) e os registros de VTX-251,
+VTX-147, VTX-292 e VTX-285, `em andamento` (dono: cada tarefa
+fechar com evidência verificável). Nenhuma promoção, maturidade,
+proprietário ou revisão foi inferida; A2-2026-003 não executada.
+O restante executável real estava no instrumento do aceite de
+metadados/descoberta, o validador do catálogo.
+
+## Lacuna reproduzida (só sintético)
+
+Sondagem só com valores sintéticos sobre `contem_sensivel` da main:
+a atribuição em prosa com qualificador entre o rótulo e o
+separador escapava — "senha do usuario:", "senha da conta:",
+"token de acesso:", "password for the account:", "api key do
+servico:", "chave de acesso do cliente:", "segredo do webhook:",
+"senha temporaria:", "token pessoal de acesso:" e "credencial do
+banco:", todas seguidas de valor opaco misto sintético. Também
+escapavam o webhook genérico no formato
+`/services/T.../B.../opaco` em host qualquer e os formatos Google
+OAuth de segredo de cliente (`GOCSPX-...`) e de refresh token
+(`1//0...`), sem atribuição.
+
+## Correção fail-closed, sem sobrebloquear
+
+No mesmo `scripts/validar_catalogo.py`, em `PADROES_SENSIVEIS`,
+sem segundo parser:
+
+1. atribuição em prosa: rótulo de credencial (senha/password/
+   passwd/pwd/passphrase/token/segredo/secret/credencial/
+   credential/api key/chave de acesso/privada/secreta/chave api/
+   access token/refresh token/client secret) seguido de um a três
+   qualificadores em prosa e separador `:` ou `=`, recusando só
+   com valor opaco misto (letra e dígito, 6+ caracteres);
+2. webhook genérico `/services/T<6+>/B<6+>/<opaco 16+>`, sem
+   depender de host conhecido;
+3. formatos Google OAuth `GOCSPX-<20+>` e `1//0<20+>`.
+
+Sem sobrebloqueio: "token de acesso: documentado", "senha do
+usuario: deve ser trocada", "rotacao de token: a cada 90 dias",
+webhook de documentação, contagem e prosa sem valor seguem
+aceitos. Regressão sintética nova em
+`tests/test_catalogo_coringa.py`: 13 recusadas e 4 controles novos
+no mesmo teste de grafias/formatos; suíte do arquivo 33/33 local
+na árvore da main com a correção, `validar_catalogo.py` ok
+(135/10/0), `py_compile` ok, ruff indisponível local declarado
+(lint no CI da HEAD final). ROADMAP fora do diff (status, título
+e entregável inalterados; paridade no gate qualidade), sem edição
+manual.
+
+## Declaração de reuso
+
+Reaproveitados e úteis: `scripts/validar_catalogo.py` (instrumento
+do aceite), `tests/test_catalogo_coringa.py` (regressões dos lotes
+67–75), `docs/evidencias/vtx-300-lote-71-grafias-formatos-2026-12-17.md`
+(bloqueados e mecanismo), `knowledge/INDEX.md`,
+`knowledge/ROADMAP.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-19.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`. Lacuna: nenhuma de
+skill/knowledge/script/template além das variantes do mesmo
+mecanismo; ruff local indisponível, declarado.
+
+VTX-300 segue parcial nomeada/em andamento (não concluída), 10
+bloqueados intactos. Sem A2 executada, custo, publicação, segredo,
+dado real/pessoal ou mudança administrativa; só sintético.
+Produtor não revisa nem mescla o próprio PR; branch congelada
+após abrir. Revisor sincroniza em união sem reversão se a main
+avançar (mestre, diário e frequência), aguarda CI integral verde
+na HEAD final exata e dá veredito nessa HEAD.

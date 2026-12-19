@@ -265,6 +265,26 @@ PADROES_SENSIVEIS = [
         r"ya29\.[A-Za-z0-9_-]{20,}",
         r"dckr_pat_[A-Za-z0-9_-]{16,}",
         r"xapp-[A-Za-z0-9-]{16,}",
+        # Lote 76 (19/12/2026, watchdog 09:50): formato Google
+        # OAuth (segredo de cliente e refresh token) e webhook
+        # generico no formato /services/T.../B.../opaco, sem
+        # depender de host conhecido, nomeiam o mesmo segredo.
+        r"GOCSPX-[A-Za-z0-9_-]{20,}",
+        r"1//0[A-Za-z0-9_-]{20,}",
+        r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{16,}",
+        # Lote 76: atribuicao em prosa com qualificador entre o
+        # rotulo e o separador ("senha do usuario: ...", "token
+        # de acesso: ...", "password for the account: ...") e o
+        # mesmo segredo rotulado; so recusa com valor opaco misto
+        # (letra e digito), prosa sem valor passa.
+        r"(?i)\b(?:senha|password|passwd|pwd|passphrase|token|"
+        r"segredo|secret|credencial|credential|api[ _-]?key|"
+        r"chave[ _-](?:de[ _-])?(?:acesso|privada|secreta)|"
+        r"chave[ _-]api|access[ _-]?token|refresh[ _-]?token|"
+        r"client[ _-]?secret)"
+        r"(?:\s+[a-z\u00e0-\u00ff]{2,}){1,3}\s*[:=]\s*[\"'`]?\s*"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem
         # atribuicao, e o mesmo segredo rotulado pelo prefixo.
         r"sbp_[A-Za-z0-9]{20,}",

@@ -1113,6 +1113,28 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Lote 76 (19/12/2026, watchdog 09:50): atribuicao em
+        # prosa com qualificador entre rotulo e separador,
+        # webhook generico /services/T.../B.../opaco e formato
+        # Google OAuth escapavam; valor opaco misto recusa.
+        for valor in (
+            "sen" + "ha do usuario: " + opaco + "xyz",
+            "sen" + "ha da conta: " + opaco + "xyz",
+            "to" + "ken de acesso: " + opaco + "xyz",
+            "pass" + "word for the account: " + opaco + "xyz",
+            "api " + "key do servico: " + opaco + "xyz",
+            "cha" + "ve de acesso do cliente: " + opaco + "xyz",
+            "seg" + "redo do webhook: " + opaco + "xyz",
+            "sen" + "ha temporaria: " + opaco + "xyz",
+            "to" + "ken pessoal de acesso: " + opaco + "xyz",
+            "cred" + "encial do banco: " + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a" * 28),
+            "1//" + "0" + ("a" * 30),
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -1268,6 +1290,12 @@ class TestCatalogoCoringa(unittest.TestCase):
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",
+            # Lote 76 sem sobrebloqueio: prosa de credencial sem
+            # valor opaco misto e webhook de documentacao passam.
+            "token de acesso: documentado",
+            "senha do usuario: deve ser trocada",
+            "rotacao de token: a cada 90 dias",
+            "https://example.invalid/docs/webhooks/guia",
             {
                 "config": {
                     "pin": "1.2.3",
