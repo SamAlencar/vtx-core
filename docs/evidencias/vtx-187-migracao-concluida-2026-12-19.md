@@ -65,4 +65,9 @@ pós-#829 (diário, mestre, INDEX e frequência em união de ids),
 ROADMAP pelo gerador e frequência do revisor registrada. Reuso do
 revisor: manifesto VTX-187, evidência do produtor, teste contratual
 `tests/test_vtx187_migracao.py` e registro de frequência; nenhuma
-lacuna nova encontrada.
+lacuna nova encontrada. Ressincronização em união
+com a main pós-#819 (teste VTX-160 unindo os helpers do PR #819 ao
+`skipUnless` do conteúdo migrado) e fonte dos dois registros
+retrospectivos VTX-052 apontando para o README-ponteiro, pois a
+retrospectiva migrou para o destino privado (CI vermelho de
+frequência corrigido).
