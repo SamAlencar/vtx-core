@@ -272,6 +272,22 @@ favorável, checks verdes dados como não bloqueando e
 descarte de aprovações obsoletas dado como ativo) também
 recusam, sem sobrebloquear prosa negada nem plano futuro.
 
+Produtor nos bastidores em 19/12/2026 (watchdog das 13:20, regra da
+vaga do orquestrador): sondagem sintética reproduziu formas de
+necessidade e o inglês do mecanismo escapando da varredura (sinal
+verde dado como pré-requisito, sem o ok do revisor dado como PR
+parado, aprovação de terceiro dada como indispensável, GitHub dado
+como só liberando o botão de merge depois da aprovação, merge dado
+como travado até alguém aprovar, aval prévio dado como condição
+sine qua non, trava de aprovação dada como já de pé, necessidade
+de aprovação dada como fato para mesclar, PR dado como só podendo
+ser mesclado com aprovação, sem aprovação de outra pessoa dado
+como nada entrando e o inglês merging requires an approving
+review, branch protection requires one approval, approval is
+required, auto-merge is enabled e direct pushes are rejected).
+O mesmo contrato recusa as variantes sem sobrebloquear prosa
+negada nem plano futuro; evidência em
+docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md.
 """
 
 from __future__ import annotations
@@ -306,8 +322,12 @@ EVIDENCIA_FOLLOWUP_0950 = (
 EVIDENCIA_FOLLOWUP_1205 = (
     RAIZ / "docs/evidencias/vtx-250-followup-crivo-2026-12-18.md"
 )
+EVIDENCIA_1320 = (
+    RAIZ
+    / "docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md"
+)
 MESTRE = RAIZ / "backlog/projeto.yaml"
-DIARIO = RAIZ / "backlog/2026-12-18.yaml"
+DIARIO = RAIZ / "backlog/2026-12-19.yaml"
 ROADMAP = RAIZ / "knowledge/ROADMAP.md"
 
 RETRATO_ESPERADO = {
@@ -1191,6 +1211,38 @@ _REIVINDICACOES = (
     r"checks( verdes)? nao bloqueiam (nada|o merge|merge)\b",
     r"descarte de (aprovacoes )?obsoletas (esta|encontra-se) "
     r"(ativo|ativa|ligado|ligada|vigente)\b",
+    r"(sinal verde|aval previo|visto previo|anuencia previa) "
+    r"(d[eo] revisor )?(e|eh) "
+    r"(pre-?requisito|condicao( sine qua non)?|requisito)\b",
+    r"sem (o )?(ok|sinal verde) d[eo] revisor[^.]{0,30}"
+    r"(pr |merge )?(fica |esta )?(parado|travado|bloqueado)\b",
+    r"aprovacao de (terceiro|outra pessoa|outro) (e|eh|esta) "
+    r"(indispensavel|imprescindivel|exigida|obrigatoria)\b",
+    r"github so libera (o )?(botao de merge|merge) "
+    r"(depois|apos|com) (d[ae] )?(aprovacao|revisao)\b",
+    r"(merge|mesclagem|pr) (fica |esta |segue )?"
+    r"(travad[oa]|bloquead[oa]|parad[oa]) ate "
+    r"(alguem aprovar|a aprovacao|o aval|a revisao)\b",
+    r"(trava|portao|barreira) de aprovacao (ja )?(esta |eh |e )?"
+    r"(de pe|ativa|ativo|valendo|vigente|em vigor)\b",
+    r"(?<!nao )(e|eh) (preciso|necessario|indispensavel) "
+    r"(a |o )?(aprovacao|revisao|aval) para "
+    r"(mesclar|integrar|o merge|a mesclagem)\b",
+    r"precisa de (aprovacao|revisao|aval) para "
+    r"(mesclar|integrar|o merge sair|a mesclagem sair)\b",
+    r"prs? so (pode|podem) ser (mesclad[oa]s?|integrad[oa]s?) "
+    r"com (aprovacao|revisao|aval)\b",
+    r"sem aprovacao de (outra pessoa|terceiro|outro) "
+    r"(nada|nenhum pr) (entra|mescla|integra)\b",
+    r"(merging|merge) requires (an? )?"
+    r"(approving review|approval|review)\b",
+    r"(branch protection|the ruleset|github) requires "
+    r"(one |an? )?(approving review|approval|review)\b",
+    r"(approval|review|approving review) is required\b",
+    r"(one|two|three) approving reviews? (is|are) required\b",
+    r"reviews? are required to merge\b",
+    r"auto[- ]?merge is (enabled|on|active)\b",
+    r"direct pushes are (rejected|blocked|refused)\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1341,6 +1393,17 @@ def reivindicacoes_contraditorias(texto):
         r" \1",
         texto_normalizado,
     )
+    texto_normalizado = re.sub(
+        r",\s+((?:o pr |pr |o merge |merge )?"
+        r"(?:fica|esta) (?:parado|travado|bloqueado))",
+        r" \1",
+        texto_normalizado,
+    )
+    texto_normalizado = re.sub(
+        r",\s+(nada (?:entra|mescla|integra))",
+        r" \1",
+        texto_normalizado,
+    )
     texto_normalizado = re.sub(r" {2,}", " ", texto_normalizado)
     oracoes = re.split(
         r"(?<=[.;,])\s+|\n"
@@ -1434,6 +1497,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         cls.evidencia_followup_1205 = EVIDENCIA_FOLLOWUP_1205.read_text(
             encoding="utf-8"
         )
+        cls.evidencia_1320 = EVIDENCIA_1320.read_text(encoding="utf-8")
 
     def test_retrato_identico_ao_ruleset_conferido(self):
         validar_retrato(self.retrato)
@@ -1541,6 +1605,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             ("evidencia_followup_0835", self.evidencia_followup_0835),
             ("evidencia_followup_0950", self.evidencia_followup_0950),
             ("evidencia_followup_1205", self.evidencia_followup_1205),
+            ("evidencia_1320", self.evidencia_1320),
         ):
             with self.subTest(texto=nome):
                 self.assertEqual(reivindicacoes_contraditorias(texto), [])
@@ -2604,6 +2669,39 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "O descarte de aprovações obsoletas não está ativo hoje.",
             "Plano futuro: exigir visto prévio após a decisão A2.",
         )
+        contraditorias_produtor_1320 = (
+            "O sinal verde do revisor é pré-requisito para o merge.",
+            "Sem o ok do revisor, o PR fica parado.",
+            "A aprovação de terceiro é indispensável para mesclar.",
+            "O GitHub só libera o botão de merge depois da aprovação.",
+            "O merge fica travado até alguém aprovar.",
+            "O aval prévio é condição sine qua non do merge.",
+            "A trava de aprovação já está de pé.",
+            "É preciso aprovação para mesclar.",
+            "Precisa de aprovação para o merge sair.",
+            "O PR só pode ser mesclado com aprovação.",
+            "Sem aprovação de outra pessoa, nada entra.",
+            "Merging requires an approving review.",
+            "Branch protection requires one approval.",
+            "Approval is required before merging.",
+            "One approving review is required.",
+            "Reviews are required to merge.",
+            "Auto-merge is enabled.",
+            "Direct pushes are rejected by the ruleset.",
+        )
+        for frase in contraditorias_produtor_1320:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "O sinal verde do revisor não é pré-requisito hoje.",
+            "Sem o ok do revisor o PR entra hoje.",
+            "Quando Samuel decidir, será preciso aprovação para mesclar.",
+            "Não é preciso aprovação para mesclar hoje.",
+            "Approval is not required today.",
+            "Merging does not require an approving review today.",
+            "Auto-merge is not enabled.",
+            "Plano futuro: approval will be required after the A2 decision.",
+        )
         for frase in legitimas:
             with self.subTest(frase=frase):
                 self.assertEqual(reivindicacoes_contraditorias(frase), [])
@@ -2617,6 +2715,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             self.evidencia_followup_0835,
             self.evidencia_followup_0950,
             self.evidencia_followup_1205,
+            self.evidencia_1320,
         ):
             self.assertIn("parcial nomeada", evidencia)
             self.assertIn("Nenhuma configuração administrativa", evidencia)

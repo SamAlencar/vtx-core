@@ -302,6 +302,18 @@ nenhuma alteração administrativa:
   exigência de anuência dada como ativa e consentimento prévio
   dado como condição do merge também recusam no mesmo contrato,
   sem sobrebloquear prosa negada nem plano futuro.
+  Produtor nos bastidores na rodada watchdog das 13:20 de
+  19/12/2026, sobre a main pós-#836 e reverificado somente-leitura
+  com as mesmas lacunas: sinal verde dado como pré-requisito, ausência
+  do ok do revisor dada como PR parado, aprovação de terceiro dada
+  como indispensável, GitHub dado como só liberando o botão de
+  merge depois da aprovação, merge dado como travado até alguém
+  aprovar, aval prévio dado como condição sine qua non, trava de
+  aprovação dada como já de pé, necessidade de aprovação dada
+  como fato para mesclar e o inglês do mecanismo também recusam
+  no mesmo contrato, sem sobrebloquear prosa negada nem plano
+  futuro, com evidência em
+  `docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md`.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

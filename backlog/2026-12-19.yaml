@@ -1459,3 +1459,44 @@ tarefas:
       guardar as chaves como segredos; depois provisionamento e
       teste real com evidência sanitizada. Sem conta, credencial,
       permissão, custo ou trava administrativa ativados.
+  - id: VTX-250
+    titulo: "Proteção de branch e portões do GitHub verificados"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor nos bastidores na
+      rodada watchdog das 13:20 de 2026-12-19, regra da vaga do
+      orquestrador de Samuel das 11:00 refinada às 11:08, 11:18 e
+      11:19: pacote inteiro pronto para a vaga, sem PR aberto pelo
+      produtor. Fila e main reconfirmadas pela API antes de
+      produzir: main 1d27274a pós-#836 e um único PR aberto, o
+      #837 da VTX-300 drenando, área disjunta dos pacotes prontos
+      aguardando a vaga. Nenhuma das 36 pendentes do ROADMAP
+      fecha integral agora sem decisão ou evidência de Samuel,
+      coleta da VTX-076, validação comercial ou concepção
+      aprovada; passo executável sem A2: reverificação
+      somente-leitura do ruleset 29515867 com lacunas inalteradas
+      (contagem de aprovações zero, descarte de obsoletas,
+      revisão de dono, aprovação do último push e resolução de
+      conversas desligados, sem bypass, auto-merge desligado) e
+      sondagem só com frases sintéticas reproduzindo 18 variantes
+      restantes do mesmo mecanismo escapando do contrato
+      (necessidade de aprovação dada como fato e o inglês da
+      aprovação dada como exigida). Correção fail-closed no mesmo
+      contrato, sem sobrebloquear prosa negada nem plano futuro
+      (regressão nova 18 recusadas e 8 controles). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md,
+      INDEX, mestre só na nota da VTX-250 e frequência em união
+      reconciliados; ROADMAP fora do diff, status inalterado.
+      Pendência nomeada inalterada, dono Samuel: decisão A2 para
+      ativar os portões junto com a identidade distinta do
+      revisor (VTX-227/VTX-172) e, depois, evidência observável
+      da recusa de push direto em teste controlado autorizado.
+      Sem A2 executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa; só sintético e leitura
+      de metadados. Produtor não revisa nem mescla o próprio
+      pacote; orquestrador abre pela vaga sincronizando em união
+      se a main avançar, com CI integral e veredito na HEAD
+      final exata.
