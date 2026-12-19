@@ -92,7 +92,7 @@ Pedido fora da seção 3 ou premissa da seção 5 que não se confirma não é a
 - [ ] Fora de escopo lista o que o cliente poderia supor incluído
 - [ ] Premissas, dependências e decisões do cliente têm responsável e efeito se falharem
 - [ ] Somar as colunas da estimativa e conferir o PERT de cada linha e do total
-- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário em qualquer formato (símbolo, código de moeda, por extenso ou como preço/valor/custo/honorários/orçamento/cobrança/pagamento/tarifa/fatura/remuneração/a pagar com qualquer separador)
+- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário em qualquer formato (símbolo, código de moeda, por extenso ou como preço/valor/custo/honorários/orçamento/cobrança/pagamento/tarifa/fatura/remuneração/a pagar/taxa/desconto/entrada/sinal/subtotal/montante/salário/comissão/multa/despesa/receita, parcelado, à vista, por mês, em cripto ou fechamento coloquial com quantia, com qualquer separador)
 - [ ] Riscos que movem a faixa estão nomeados, não embutidos em folga escondida
 
 ## 12. Registro de revisão

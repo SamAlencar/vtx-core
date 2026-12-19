@@ -3639,7 +3639,17 @@ tarefas:
     sobrebloquear a fronteira sem quantia nem a estimativa em horas;
     revisão do watchdog 00:35 fechou sinônimo/qualificador/separador/
     moeda/placeholder restantes e linha em citação aninhada ou lista,
-    suíte 13/13 local, CI integral na HEAD final exata.
+    suíte 13/13 local, CI integral na HEAD final exata. Parcial
+    nomeada em 2026-12-19 (watchdog 05:35): sondagem só com
+    sintético reproduziu variantes restantes escapando (sinônimo
+    comercial restante, parcelamento, à vista, recorrência,
+    cripto, fechamento coloquial e placeholder restante),
+    fechadas fail-closed no mesmo contrato sem sobrebloquear a
+    fronteira declarada nem a estimativa em horas, checklist do
+    template espelhado, evidência com declaração de reuso em
+    docs/evidencias/vtx-261-variantes-restantes-watchdog-0535-2026-12-19.md;
+    segue em andamento até Samuel revisar template e proposta
+    simulada.
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6
