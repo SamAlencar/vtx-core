@@ -17,6 +17,11 @@
   `.npmrc`, `.pypirc`, `.git-credentials`, `.htpasswd`,
   `credentials`/`secrets` sem extensão, `.envrc.local`), sem
   sobrebloquear `.env.example` nem arquivos do esqueleto.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente; copiar as linhas novas manualmente. Demanda real de
   cliente de app e build de preview EAS em conta real seguem bloqueios
@@ -41,6 +46,11 @@
 - CI do esqueleto ganha `timeout-minutes: 10` e `concurrency` por ref
   com cancelamento de execução superada, mantendo permissão só de
   leitura.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente; copiar as linhas novas manualmente.
 
@@ -54,6 +64,11 @@
   credencial, sem trava mecânica. Revisão independente fechou variantes
   de caixa, `*.pfx`/`*.pkcs12`, `*.provisionprofile` e JSON de conta de
   serviço.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente; copiar as linhas novas manualmente. Demanda real de
   cliente de app e build de preview EAS em conta real seguem bloqueios
@@ -66,6 +81,11 @@
   lint, typecheck e testes e `eas.json` só com o perfil `preview` como
   modelo, sem conta, projeto EAS ou `projectId` real. Bootstrap ganha
   `--tipo app-expo`; inventário e validador passam a cinco esqueletos.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente. Demanda real de cliente de app e build de preview EAS
   em conta real seguem bloqueios nomeados (Samuel/comercial).
@@ -73,12 +93,22 @@
 ## 2026-12-15 — ciclo de vida do cliente (VTX-256)
 
 - Esqueletos projeto 1.2.0, api 1.9.0, site 1.3.0 e web-next 1.5.0: `docs/suporte.md` completo e novo `docs/checklist-encerramento.md` (acessos, dados e código), obrigatórios para perfil cliente.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente; copiar e adaptar manualmente.
 
 ## 2026-12-15 — esqueleto python 1.1.0
 
 - Adicionados `docs/perfil-projeto.yaml` e `docs/instrucoes-template.md`, com contratos condicionais para arquitetura, plano, runbook, suporte e instruções complementares.
 - Perfil interno/baixo/planejamento mantém runbook e suporte como não aplicáveis mediante justificativa; perfil cliente, risco alto ou etapa de operação ativa os gates correspondentes.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente. Aplicar os novos documentos e preencher o perfil manualmente ou gerar um novo projeto; validar os contratos antes de uso.
 
 Mudanças no conjunto compartilhado gerido por `scripts/sincronizar_regras.py` registram versão, motivo e impacto em cliente existente. O marcador `.vtx/template-version` identifica a versão aplicada desse conjunto; esqueletos específicos são copiados no bootstrap e exigem migração manual quando incompatíveis. Cliente defasado é avisado na ressincronização, nunca atualizado em silêncio.

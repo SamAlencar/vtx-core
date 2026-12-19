@@ -22,6 +22,11 @@
   `.npmrc`, `.pypirc`, `.git-credentials`, `.htpasswd`,
   `credentials`/`secrets` sem extensão, `.envrc.local`), sem
   sobrebloquear `.env.example` nem arquivos do esqueleto.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Demanda real de cliente de app e build de preview EAS em conta real
   seguem não executados; nenhum projeto gerado é atualizado
   automaticamente (copiar as linhas novas do `.gitignore` manualmente).
@@ -37,6 +42,11 @@
   Revisão independente fechou variantes de caixa (`Credentials.json`,
   `release.JKS`), `*.pfx`/`*.pkcs12`, `*.provisionprofile` e JSON de
   conta de serviço (`*service-account*.json`).
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Demanda real de cliente de app e build de preview EAS em conta real
   seguem não executados; nenhum projeto gerado é atualizado
   automaticamente (copiar as linhas novas do `.gitignore` manualmente).
@@ -47,5 +57,10 @@
   React Native 0.88, Expo Router, tela e componente sintéticos, teste de
   exemplo, CI com lint, typecheck e testes e `eas.json` só com o perfil
   `preview` como modelo, sem conta, projeto EAS ou `projectId` real.
+- Revisão complementar fechou singular e sinônimo em português da
+  mesma classe (`credential.json`, `credenciais.json`, `senha.json`),
+  extensão/formato/backup restantes, chave SSH sem extensão,
+  `.yarnrc`/`.authinfo`/`netrc` e `local*.properties`, sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Demanda real de cliente de app e build de preview EAS em conta real não
   foram executados; nenhum projeto gerado é atualizado automaticamente.

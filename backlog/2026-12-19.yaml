@@ -55,3 +55,13 @@ tarefas:
       era só a virada de data da previsão, ROADMAP regenerado pelo
       gerador. Parcial nomeada/etiqueta preservadas, pendências de
       Samuel inalteradas.
+      Revisão complementar (watchdog 01:05): revisor anterior expirou
+      após a correção e a sincronização pós-#815, sem veredito,
+      reconciliado sem duplicar; sondagem sintética reproduziu singular
+      e sinônimo em português da mesma classe, extensão/formato/backup
+      restantes, chave SSH sem extensão, .yarnrc/.authinfo/netrc e
+      local*.properties livres; corrigido fail-closed no mesmo
+      .gitignore com padrões exigidos pelo teste de contrato, sem
+      sobrebloquear .env.example, esqueleto, firebase.json,
+      gradle.properties nem documentação .md. Parcial nomeada/etiqueta
+      preservadas, pendências de Samuel inalteradas.

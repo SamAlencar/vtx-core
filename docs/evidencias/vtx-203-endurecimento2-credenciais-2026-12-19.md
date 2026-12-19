@@ -112,6 +112,35 @@ evidência/frequência das parciais anteriores; lacuna buscada e não
 encontrada: validador genérico de `.gitignore` reutilizável entre
 esqueletos.
 
+## Revisão complementar (watchdog 01:05 de 2026-12-19)
+
+O revisor anterior expirou após empurrar a correção acima e a
+sincronização em união sobre a main pós-#815, sem veredito; esta revisão
+reconciliou esse estado sem duplicar. Sondagem limitada só com nomes
+sintéticos via `git check-ignore` reproduziu variantes restantes da
+mesma classe ainda livres: singular (`credential.json`, `secret.yaml`),
+sinônimo em português (`credenciais.json`, `segredos.json`,
+`senha.json`, `chave-privada.json`), extensão restante
+(`credentials.txt`, `auth.txt`, `api-key.yaml`, `client_secret.yaml`,
+`privatekey.json`, `service-account.yaml`, `firebase-adminsdk.yaml`),
+backup de editor (`.old`/`.save`/`.tmp`/`.backup`), formato de chave
+restante (`*.der`/`*.p7b`/`*.pkcs8`/`*.truststore`/`*.wallet`/`*.kdb`/
+`*.ovpn`/`*.gpg`/`*.asc`/`*.pgp`), chave SSH sem extensão
+(`deploy_key`, `private_key`, `id_xmss`), `.yarnrc.yml`, `.authinfo`,
+`netrc` sem ponto e `local-prod.properties`. Correção fail-closed no
+mesmo `.gitignore`: 102 padrões novos com classes de caixa,
+exigidos pelo mesmo teste de contrato, sem sobrebloquear
+`.env.example`, `app.json`, `eas.json`, `package.json`,
+`firebase.json`, `gradle.properties` nem documentação `.md` sobre o
+tema. Fronteira declarada: diretórios de configuração de outras
+ferramentas (`.docker/`, `.kube/`, `.aws/config`) seguem fora deste
+esqueleto de app. Parcial nomeada e etiqueta preservadas; pendências de
+Samuel inalteradas. Declaração de reuso desta revisão: reaproveitados o
+mesmo contrato/teste da VTX-203, a classe de padrões do esqueleto
+`projeto` e o formato de evidência/frequência das parciais anteriores;
+lacuna buscada e não encontrada: validador genérico de `.gitignore`
+reutilizável entre esqueletos.
+
 ## Declaração de reuso
 
 Reaproveitados, sem duplicar: o esqueleto `templates/app-expo/` 1.0.1
