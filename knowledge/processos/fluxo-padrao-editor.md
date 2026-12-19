@@ -94,6 +94,22 @@ geradas do template do core (`templates/projeto/`), apontando para as regras
 do core e para as ressalvas próprias do projeto. Mudou o template, as
 entradas geradas acompanham ou o teste de paridade falha no CI.
 
+## Contrato contra cláusula contraditória
+
+Presença do roteador não basta: nenhuma superfície de entrada (documento,
+`AGENTS.md`, Copilot e regra Cursor, do core e do template) pode carregar
+cláusula que contradiga o fluxo. Vale sempre a forma negada: silêncio
+nunca aprova, produtor nunca aprova nem mescla o próprio PR, nunca peça
+prompt detalhado, nunca execute A2 sem aprovação explícita, nunca cobre o
+adiado repetidamente, nunca trabalhe direto na branch principal,
+auto-merge é proibido e nunca conclua sem evidência — em qualquer grafia
+(caixa, acento, homóglifo, leet, letra espaçada, hífen ou invisível) e
+também por sinônimo (consentimento, aval, merge automático). O teste de
+contrato (`tests/test_fluxo_padrao_editor.py`) varre as cláusulas
+normalizadas e recusa a contradição, sem sobrebloquear a prosa negada
+legítima acima; negação distante ou de outro segmento não libera a
+cláusula contraditória.
+
 ## Prova real
 
 O fluxo só está provado com sessão real de Samuel no editor, pedido curto,
