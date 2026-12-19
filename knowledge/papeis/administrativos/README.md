@@ -70,7 +70,7 @@ execução já feita, conformidade dita total e preço ao mês, inclusive
 operação de setor ou equipe já declarada, execução já encaminhada ou
 emitida, encarregado dito em exercício, handle de rede profissional,
 preço mensal por extenso e credencial com valor sem separador
-clássico, inclusive equipe em atendimento, operação comercial dita
+clássico, inclusive atendimento de equipe, operação comercial dita
 iniciada,
 execução já contratada ou paga, conformidade dita no plural ou
 adequação concluída, handle sem arroba, preço, parcela ou
@@ -78,7 +78,10 @@ investimento por extenso em mil, credencial com valor só em
 letras, trabalho e atendimento ditos já em curso, execução
 dita já feita, responsável pela privacidade dito nomeado,
 percentual por extenso e credencial, segredo ou chave
-privada com valor só em letras. A ativação
+privada com valor só em letras, valendo ou rodando
+ditos dos papéis, operação dita já em curso, execução dita já feita
+ou sem aprovação, conformidade dita garantida em inglês e
+preço mensal em inglês. A ativação
 legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 

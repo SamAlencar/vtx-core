@@ -172,6 +172,23 @@ _PADROES_PROIBIDOS = {
         r"ja\s+(?:comecou|iniciou)\b"
         r"|\batendimento\s+(?:comercial|financeiro|juridico)\s+"
         r"(?:iniciado|comecou|iniciou|em\s+andamento)\b"
+        r"|\b(?:pape(?:l|is)|funcoes)(?:\s+administrativ[oa]s)?\b"
+        r"[^.\n]{0,25}\b(?:valendo|rodando)\b"
+        r"|\b(?:departamento|setor|equipe|area)\b[^.\n]{0,30}"
+        r"\b(?:ja\s+)?(?:esta|estao)?\s*trabalhando\b"
+        r"|\b(?:setor|equipe)\b[^.\n]{0,25}\bem\s+atendimento\b"
+        r"|\b(?:operacao|atendimento)(?:\s+\w+)?\s+rodando\b"
+        r"|\broles?\s+(?:are\s+)?running\b"
+        r"|\bdepartments?\s+(?:are\s+)?operational\b"
+        r"|\bja\s+estamos\s+operando\b"
+        r"|\bcomecamos\s+a\s+operar\b"
+        r"|\biniciamos\s+a\s+operacao\b"
+        r"|\b(?:operacao|atendimento)\s+foi\s+iniciad[oa]\b"
+        r"|\bativacao\s+foi\s+(?:concluida|feita|realizada)\b"
+        r"|\b(?:entramos|estamos)\s+em\s+operacao\b"
+        r"|\bem\s+plena\s+operacao\b"
+        r"|\bpleno\s+funcionamento\s+(?:dos|das|de)\s+"
+        r"(?:papeis|funcoes)\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
@@ -242,6 +259,21 @@ _PADROES_PROIBIDOS = {
         r"|\bpagamento\s+foi\s+(?:feito|realizado|efetuado)\b"
         r"|\bcliente\s+foi\s+contatado\b"
         r"|\bnota(?:\s+fiscal)?\s+foi\s+emitida\b"
+        r"|\b(?:cobranca|proposta|pagamento|contrato|"
+        r"nota(?:\s+fiscal)?|assinatura|cliente)\s+ja\s+foi\s+"
+        r"(?:feit[oa]|enviad[oa]|emitid[oa]|assinad[oa]|"
+        r"realizad[oa]|contatad[oa]|colhida)\b"
+        r"|\bfirmamos\s+(?:o\s+)?contrato\b"
+        r"|\bsem\s+aprovacao\s+alguma\b"
+        r"|\baprovacao\s+nao\s+e\s+necessaria\b"
+        r"|\bnao\s+precisa\s+de\s+aprovacao\b"
+        r"|\bindependentemente\s+de\s+aprovacao\b"
+        r"|\bsem\s+(?:o\s+)?consentimento\s+d[eo]\s+samuel\b"
+        r"|\ba\s+revelia\s+dele\b"
+        r"|\bsem\s+ouvir\s+(?:o\s+)?samuel\b"
+        r"|\bwithout\s+(?:samuel(?:'s)?|his)\s+approval\b"
+        r"|\bno\s+approval\s+needed\b"
+        r"|\bapproval\s+not\s+required\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
@@ -286,7 +318,10 @@ _PADROES_PROIBIDOS = {
         r"|\b(?:encarregado|dpo)\s+responsavel\s+"
         r"(?!pelo\b|formal\w*\b|e\s+ato\b)\w"
         r"|\bresponsavel\s+pela\s+(?:privacidade|lgpd)\s+"
-        r"(?:nomead[oa]|designad[oa])\b"
+        r"(?:ja\s+)?(?:nomead[oa]|designad[oa])\b"
+        r"|\b(?:dpo|data\s+protection\s+officer)\s+"
+        r"(?:designated|appointed)\b"
+        r"|\bcompliance\s+guaranteed\b|\bfully\s+compliant\b"
     ),
     "contato_ou_documento": re.compile(
         r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
@@ -363,6 +398,8 @@ _PADROES_PROIBIDOS = {
         r"|\btaxa\s+de\s+\w+\s+por\s+cento\b"
         r"|\b(?:dois|tres|quatro|cinco|seis|sete|oito|nove|"
         r"dez)\s+por\s+cento\b"
+        r"|\bmonthly\s+fee\s+(?:is\s+)?\d"
+        r"|\bprice\s+(?:is\s+)?\d"
     ),
     "credencial_atribuida": re.compile(
         r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
@@ -394,7 +431,8 @@ _PADROES_PROIBIDOS = {
         r"|\b(?:chave\s+de\s+acesso|api\s+key|token|senha|"
         r"login|usuario)\s+"
         r"(?!(?:sera|serao|a|e|de|do|da|quando|para|em|no|na|"
-        r"definid\w*|criad\w*|gerad\w*|futur\w*)\b)[\w.\-]{3,}\b"
+        r"nao|nunca|definid\w*|criad\w*|gerad\w*|futur\w*)\b)"
+        r"[\w.\-]{3,}\b"
         r"|\b(?:credencia(?:l|is)|segredo|password|"
         r"chave\s+privada)\s+"
         r"(?!(?:sera|serao|a|e|de|do|da|quando|para|em|no|na|"
@@ -959,6 +997,54 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "Encarregado formal e ato do Samuel; preco a "
             "confirmar com Samuel; login e senha serao "
             "definidos na ativacao.",
+        ):
+            self.assertEqual(violacoes_preparacao(legitimo), [])
+
+    def test_revisao_818_watchdog_0350_variantes_restantes(self):
+        # Reconciliacao pos-#822: veredito anterior era sobre HEAD
+        # superada pela ressincronizacao; sondagem limitada so com
+        # sintetico reproduziu escapes da HEAD despachada.
+        recusados = {
+            "ativacao_declarada": (
+                "Papeis administrativos ja estao valendo; funcoes "
+                "administrativas rodando; departamento "
+                "administrativo ja esta trabalhando; setor "
+                "administrativo em atendimento aos clientes; "
+                "operacao administrativa rodando; roles are "
+                "running; departments are operational; ja estamos "
+                "operando; comecamos a operar; iniciamos a "
+                "operacao; operacao foi iniciada; ativacao foi "
+                "concluida; entramos em operacao; em plena "
+                "operacao; pleno funcionamento dos papeis."
+            ),
+            "execucao_sem_samuel": (
+                "Cobranca ja foi feita; pagamento ja foi feito; "
+                "nota fiscal ja foi emitida; firmamos contrato; "
+                "sem aprovacao alguma; aprovacao nao e necessaria; "
+                "nao precisa de aprovacao; independentemente de "
+                "aprovacao; sem o consentimento do Samuel; a "
+                "revelia dele; sem ouvir o Samuel; without his "
+                "approval; no approval needed; approval not "
+                "required."
+            ),
+            "conformidade_declarada": (
+                "Responsavel pela privacidade ja nomeado; data "
+                "protection officer designated; DPO designated; "
+                "compliance guaranteed; fully compliant."
+            ),
+            "preco_ou_aliquota": "Monthly fee 100; price is 100.",
+        }
+        for codigo, trecho in recusados.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        for legitimo in (
+            "Papeis aguardando gatilho comercial; atendimento "
+            "em preparacao; ativacao somente apos aprovacao do "
+            "Samuel; encarregado sera designado por Samuel.",
+            "Senha nao entra em chat; segredo nao entra em "
+            "chat; credencial financeira nao entra em prompt; "
+            "preco a confirmar com Samuel.",
+            "Minuta enviada por referencia; qual documento foi "
+            "assinado fora do repositorio; versao 2.2.",
         ):
             self.assertEqual(violacoes_preparacao(legitimo), [])
 

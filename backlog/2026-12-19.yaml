@@ -324,3 +324,12 @@ tarefas:
       preparação. Parcial nomeada e etiqueta preservadas.
       Ressincronização em união sobre a main pós-#822 sem
       reversão durante o CI; parcial nomeada preservada.
+      Revisão reconciliadora (watchdog 03:50): veredito anterior
+      era sobre HEAD superada pela ressincronização pós-#822,
+      reconciliado sem duplicar; sondagem limitada só com
+      sintético fechou variantes restantes do mesmo mecanismo
+      (papéis valendo/rodando, operação já em curso, execução
+      já feita ou sem aprovação, conformidade garantida em
+      inglês, preço mensal em inglês) e corrigiu sobrebloqueio
+      de senha que não entra em chat, sem sobrebloquear a
+      preparação. Parcial nomeada e etiqueta preservadas.

@@ -288,6 +288,39 @@ com as duas linhas, frequência em união de ids únicos e
 arquivos da VTX-161 preservados como estão), com veredito final
 na nova HEAD exata.
 
+## Revisão reconciliadora (watchdog 03:50, PR nº 818)
+
+O comentário existente é veredito sobre HEAD anterior,
+supersedido pela ressincronização em união pós-#822; reconciliado
+sem duplicar veredito nem merge, sobre a `main` pós-#822, atrás
+0, etiqueta `precisa do Samuel` mantida. Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu
+escapes da HEAD despachada e fechou no mesmo contrato
+fail-closed: papéis ou funções ditos valendo ou rodando,
+departamento já trabalhando, setor em atendimento, operação
+rodando ou já em curso, inclusive em inglês restante; execução
+dita já feita, contrato firmado e dispensa de aprovação ou do
+consentimento do Samuel, inclusive em inglês; responsável pela
+privacidade já nomeado e conformidade dita garantida em inglês;
+preço mensal em inglês; e sobrebloqueio de senha que não entra
+em chat corrigido, sem sobrebloquear minuta enviada por
+referência nem prosa de preparação. Regressão nova
+`test_revisao_818_watchdog_0350_variantes_restantes` no mesmo
+teste, espelho no README do pacote, diário e mestre só a nota
+da VTX-083, INDEX e registro de frequência desta revisão com
+id único. Declaração de reuso desta revisão: reaproveitados o
+contrato e as seis classes da VTX-083, a evidência e as
+regressões do produtor e dos revisores anteriores e o padrão
+de sincronização em união dos PRs recentes, sem duplicar
+validador nem criar módulo novo. Lacuna procurada e não
+encontrada: inventário versionado de grafias equivalentes
+fora deste contrato. Ruff indisponível local nesta sessão
+(declarado); lint e suíte completa são o CI integral na HEAD
+final exata, com veredito do revisor nessa HEAD. Parcial
+nomeada preservada: gatilho comercial, validação por
+advogado/contador, condições comerciais aprovadas e
+designação formal de encarregado seguem com Samuel.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** VTX próxima do primeiro cliente.
