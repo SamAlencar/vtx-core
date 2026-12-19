@@ -1985,7 +1985,7 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas internas sem descoberta de domínio; não autoriza contornar controles de acesso, copiar normas pagas ou tratar hipóteses como fatos."
     referencias:
       - tests/test_catalogo_coringa.py
-      - projects/med-hub/conhecimento/pesquisa-dominio.md
+      - projects/med-hub/README.md
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/processos/fluxo-entre-agentes.md
   - caminho: knowledge/projetos-internos/plataforma-acompanhamento.md
