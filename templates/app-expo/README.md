@@ -50,7 +50,11 @@ o passo a passo é:
    JSON de conta de serviço, em qualquer caixa, gerados por build com
    credenciais locais; desde o esqueleto 1.0.2 também JSON do Firebase
    Admin SDK, chave privada genérica, `credentials`/`secrets` em
-   YAML/TOML, propriedades de assinatura Android e backup de editor).
+   YAML/TOML, propriedades de assinatura Android e backup de editor;
+   desde o 1.0.3 também `password`/`passwd`, a mesma classe em
+   `.properties`/`.xml`/`.conf`/`.cfg`, chave de acesso/assinatura,
+   arquivo compactado da classe, `*.env` simples, `*.log`,
+   `.sentryclirc` e `AuthKey_*` sem `.p8`).
 2. `npx eas-cli init` para gerar o `projectId` do projeto real e commitar
    só esse identificador no `app.json`.
 3. `npx eas-cli build --profile preview --platform android` (e `ios`

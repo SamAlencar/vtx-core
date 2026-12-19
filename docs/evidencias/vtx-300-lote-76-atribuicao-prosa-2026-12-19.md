@@ -94,3 +94,36 @@ Revisão corretora independente (watchdog 10:20, PR #837, HEAD despachada `ce44f
 
 Ressincronização em união sem reversão sobre a main `8c8207fe` pós-#830 durante o CI (mestre/diário/INDEX/frequência em união, 644 ids únicos, arquivos do #830 preservados, ROADMAP fora do diff/paridade no gate qualidade); VTX-300 segue parcial nomeada/em andamento, 10 bloqueados intactos.
  Correção do revisor ao CI vermelho `unittest`/`ci-required` na HEAD sincronizada: responsável do diário da VTX-300 restaurado para `agente-orquestrador` (perfil existente, como nos dias anteriores; `agente-produtor-vtx` não tem `agents/produtor-vtx.md`), pacote de contexto da VTX-300 e testes de contexto/catálogo verdes localmente.
+
+## Revisão corretora independente (transição 1 PR por vez)
+
+Revisão corretora independente (transição 1 PR por vez decidida
+por Samuel às 11:00 de 2026-12-19, PR #837, HEAD despachada
+`f629a0d2`, etiqueta `precisa do Samuel`, 0 comentários, CI
+22/22 verde; sincronização em união sem reversão só após os
+merges confirmados do #821 VTX-292 e do #836 VTX-203, sobre a
+main `1d27274a`, mestre/diário/INDEX/frequência em união de ids
+únicos, arquivos dos merges preservados, ROADMAP fora do
+diff/paridade no gate qualidade): sondagem limitada de variantes
+do mesmo mecanismo só com sintético reproduziu escapes —
+qualificador ainda mais longo (mais de dez palavras), rótulo
+sinônimo restante (`passcode`, `codigo de acesso`, `private key`,
+`access key`, `chave de api` com qualificador), webhook genérico
+com dois segmentos intermediários extras e formato Google OAuth
+ainda mais curto — fechados fail-closed no mesmo validador, sem
+sobrebloquear prosa sem valor, contagem, referência a tarefa nem
+webhook de documentação (regressão nova 9 recusadas/6 controles,
+suíte do arquivo 33/33 local no archive da HEAD despachada,
+`validar_catalogo.py` 135/10/0, `validar_backlog.py`/
+`validar_index.py` ok, ruff indisponível local declarado, lint no
+CI). Declaração de reuso do revisor: reaproveitados e úteis
+`scripts/validar_catalogo.py`, `tests/test_catalogo_coringa.py`,
+esta evidência, `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-19.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, além da skill
+`github_official_change` e do conector `custom.github-vtx`
+locais; lacuna só ruff local. VTX-300 segue parcial
+nomeada/em andamento, 10 bloqueados intactos (6 exclusões
+A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.

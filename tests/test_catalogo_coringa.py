@@ -1183,6 +1183,21 @@ class TestCatalogoCoringa(unittest.TestCase):
             "B00000000/extra/" + amostra + amostra,
             "GOC" + "SPX-" + ("a1" * 5),
             "1//" + "0" + ("a1" * 5),
+            # Revisao transicao 1 PR por vez: qualificador
+            # ainda mais longo, rotulo sinonimo restante,
+            # webhook com dois segmentos extras, Google curto.
+            "sen" + "ha do usuario administrador do sistema "
+            "de producao da empresa cliente final hoje agora: "
+            + opaco + "xyz",
+            "pass" + "code do usuario: " + opaco + "xyz",
+            "cod" + "igo de acesso do usuario: " + opaco + "xyz",
+            "priv" + "ate key do servidor: " + opaco + "xyz",
+            "acc" + "ess key do servico: " + opaco + "xyz",
+            "cha" + "ve de api do servico: " + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/x/y/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a1" * 3),
+            "1//" + "0" + ("a1" * 3),
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1362,6 +1377,14 @@ class TestCatalogoCoringa(unittest.TestCase):
             "senha do usuario | politica definida",
             "senha do usuario: {pendente}",
             "contagem de senhas do usuario: 12 ativas",
+            # Revisao transicao 1 PR por vez sem sobrebloqueio.
+            "pass" + "code do usuario: deve ser trocado",
+            "cod" + "igo de acesso do usuario: documentado",
+            "priv" + "ate key do servidor: nao versionar",
+            "acc" + "ess key do servico: pendente de criacao",
+            "cha" + "ve de api do servico: documentada",
+            "sen" + "ha do usuario administrador do sistema "
+            "de producao: deve ser trocada",
             {
                 "config": {
                     "pin": "1.2.3",

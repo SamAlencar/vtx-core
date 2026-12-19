@@ -269,10 +269,10 @@ PADROES_SENSIVEIS = [
         # OAuth (segredo de cliente e refresh token) e webhook
         # generico no formato /services/T.../B.../opaco, sem
         # depender de host conhecido, nomeiam o mesmo segredo.
-        r"(?i)GOCSPX-[A-Za-z0-9_-]{8,}",
-        r"1//0[A-Za-z0-9_-]{8,}",
+        r"(?i)GOCSPX-[A-Za-z0-9_-]{6,}",
+        r"1//0[A-Za-z0-9_-]{6,}",
         r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/"
-        r"(?:[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]{16,}",
+        r"(?:[A-Za-z0-9_-]+/){0,2}[A-Za-z0-9_-]{16,}",
         # Lote 76: atribuicao em prosa com qualificador entre o
         # rotulo e o separador ("senha do usuario: ...", "token
         # de acesso: ...", "password for the account: ...") e o
@@ -285,16 +285,23 @@ PADROES_SENSIVEIS = [
         # comecando com digito ou ligado por _ . / - , ( ),
         # separador ; | / >> ::, valor entre chaves ou com
         # simbolo repetido, webhook com segmento extra e
+        # Google ainda mais curto idem. Revisao transicao 1 PR
+        # por vez: qualificador ainda mais longo, rotulo
+        # passcode/codigo de acesso/private key/access key/
+        # chave de api, webhook com dois segmentos extras e
         # Google ainda mais curto idem.
         r"(?i)\b(?:senhas?|passwords?|passwd|pwd|passphrases?|"
         r"tokens?|segredos?|secrets?|credencia(?:l|is)|"
         r"credentials?|api[ _-]?keys?|"
         r"chaves?[ _-](?:de[ _-])?(?:acesso|privadas?|secretas?)|"
         r"chaves?[ _-]api|access[ _-]?tokens?|"
-        r"refresh[ _-]?tokens?|client[ _-]?secrets?)"
+        r"refresh[ _-]?tokens?|client[ _-]?secrets?|"
+        r"passcodes?|c[o\u00f3]digos?[ _-](?:de[ _-])?acesso|"
+        r"private[ _-]?keys?|access[ _-]?keys?|"
+        r"chaves?[ _-]de[ _-]api)"
         r"(?:(?:\s*,\s+|\s+\(|[\s_./-]+)"
         r"(?!(?:\u00e9|e|eh|is)\b)[a-z\u00e0-\u00ff0-9]"
-        r"[a-z\u00e0-\u00ff0-9'\u2019-]*){1,10}"
+        r"[a-z\u00e0-\u00ff0-9'\u2019-]*){1,16}"
         r"(?:\)?\s*(?:[:=]{1,2}|[;|])\s*|"
         r"\s+(?:->|=>|>>|[/\-\u2013\u2014]|"
         r"\u00e9|e|eh|is)\s+|\s+(?=[(\[<]))"
