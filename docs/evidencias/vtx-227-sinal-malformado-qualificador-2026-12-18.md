@@ -747,3 +747,39 @@ como estão, mestre com as notas VTX-227 e VTX-076, diário com as
 duas entradas, frequência em união com 554 registros de ids
 únicos, ROADMAP fora do diff/paridade no gate qualidade; parcial
 nomeada e pendência de Samuel inalteradas.
+
+## Revisão independente — watchdog 23:20 (PR #763)
+
+HEAD despachada `558610e2ade1a0761c351683a74ef757d0114a2b` sobre a
+main `0e0a38f66e6b024d8cf4600a8e94518f2ecd9a20` pós-#810 (atrás 0,
+ressincronização em união do revisor anterior reconciliada sem
+duplicar), CI integral 22/22 verde nessa HEAD, etiqueta
+`precisa do Samuel`, 10 comentários e 0 reviews reconciliados
+(vereditos só em HEADs superadas). Sondagem limitada de variantes
+do mesmo mecanismo, só com sintético: etiqueta com `4` como A
+(`S4muel`, `54muel`, `d4 Samuel`) e apelido (`Sam`, `Samu`,
+`needs Sam`) dispensava o aval delegado, e valor de bloqueio
+restante com separador fraco (`barrado`, `travado`, `congelado`,
+`cancelado`, `devolvido`, `aguardar`, `segura`, `não mesclar`,
+`do not merge`, `not ready`, `ajustes necessários`) ficava
+escondido atrás de aprovação anterior. Correção no mesmo portão
+fail-closed: normalização da etiqueta mapeia `4` para A e o padrão
+aceita o apelido, espelhado na negação, e a lista de valores de
+bloqueio ganha os termos restantes em todas as ocorrências, sem
+sobrebloquear etiqueta distinta (`Samira`, `Sandra`, `Samuca`,
+diminutivo, negação) nem prosa sem palavra-sinal. Regressão
+sintética nova
+`test_revisao_763_watchdog_2320_etiqueta_4_apelido_e_valor_restante`
+(6 etiquetas que exigem o aval, 6 distintas/negadas, 11 valores
+que bloqueiam e 3 prosas), verde localmente em árvore simulada
+junto da sondagem; ruff indisponível local declarado, lint e CI
+integral na HEAD final exata. Mestre só a nota da VTX-227, diário
+uma entrada `em andamento`, frequência em união com ids únicos,
+ROADMAP fora do diff/paridade no gate qualidade. Parcial nomeada
+preservada; pendência de Samuel inalterada (identidade distinta
+do revisor e trava administrativa, A2 não executada). Declaração
+de reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.

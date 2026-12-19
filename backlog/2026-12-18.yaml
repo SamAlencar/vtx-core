@@ -266,6 +266,17 @@ tarefas:
       nova, sem sobrebloquear distinta nem negação; parcial
       nomeada preservada, pendência do Samuel (A2/identidade)
       inalterada.
+      Revisão watchdog 23:20 do PR #763 sobre a main pós-#810
+      (atrás 0, CI 22/22 verde na HEAD despachada, ressincronização
+      do revisor anterior reconciliada sem duplicar): sondagem só
+      com sintético reproduziu dispensa do aval com etiqueta com
+      4 como A e apelido Sam/Samu, e bloqueio escondido com valor
+      restante e separador fraco (barrado/travado/congelado/
+      cancelado/devolvido/aguardar/segura/não mesclar/do not
+      merge/not ready/ajustes); correção fail-closed no mesmo
+      portão, espelhada na negação, com regressão nova, sem
+      sobrebloquear distinta nem prosa; parcial nomeada
+      preservada, pendência do Samuel (A2/identidade) inalterada.
 
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
