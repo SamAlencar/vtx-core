@@ -133,3 +133,53 @@ validador, agregador ou registro novo. Pendências nomeadas
 inalteradas: coleta até 2027-01-13 e VTX-078/079/080 bloqueadas
 pela dependência. Sem A2 executada, custo, publicação, segredo,
 dado real ou pessoal ou mudança administrativa. Só sintético.
+
+## Revisão independente (watchdog 21:35, redespacho)
+
+Revisor corretor independente sobre a HEAD despachada
+`c730edcbf047744fb2211c72226ac0d5ea3228f4`, atrás 0 sobre a main
+`1904f1e1389fb92b5e64a8831fe8f232b3cd1ae7`, 0 comentários e 0
+reviews reconciliados sem duplicar; o revisor anterior foi
+interrompido por timeout após empurrar essa HEAD, sem veredito nem
+merge. CI nessa HEAD: `qualidade` vermelho, `unittest` em
+andamento e o resto verde. O log do `qualidade` mostra a causa:
+`2026-12-18.yaml: VTX-076 repetida no mesmo diário` — produtor e
+revisor anterior registraram entradas separadas no mesmo diário.
+Correção no mesmo PR: as duas entradas fundidas numa só, em união,
+sem descartar nota de nenhum dos dois.
+
+Sondagem limitada só com sintético reproduziu variantes restantes
+do mesmo mecanismo e a correção fechou no mesmo instrumento e no
+esquema espelho, sem ampliar escopo:
+
+- Caminho: extglob `@(INDEX|ROADMAP)` e barra unicode (∕, ⁄)
+  recusados; rota dinâmica `[id]`, acento latino, parênteses e
+  `com10.md` continuam aceitos.
+- Texto de lacuna: rótulo composto (`client_secret`,
+  `user_password`, `auth_token`, `session_cookie`,
+  `senha_usuario`), plural (`senhas`, `tokens`, `cookies`),
+  numerado (`senha123`) e qualificado (`senha do usuario`) com
+  atribuição, valor entre aspas após o rótulo, `senha> valor`,
+  `basic` solto com valor, contato `nome at dominio dot com` e
+  URL com barra invertida recusados; prosa sobre os mesmos temas,
+  `tokenizacao:` como processo, `basicamente` e data da rodada
+  continuam aceitos. Número solto de 11 dígitos segue aceito de
+  propósito: a coleta vigente cita ID de run legítimo nessa forma
+  e bloqueá-lo invalidaria registro real da coleta.
+
+Regressão nova `TestRevisao810Watchdog2135VariantesRestantes`
+(2 testes, 3 caminhos recusados, 4 legítimos, 15 textos recusados
+e 8 de prosa legítima); coleta vigente revalidada com 535
+registros válidos, 0 inválidos e ids únicos, antes do registro
+deste revisor (frequência em união); `py_compile`/JSON ok; ruff
+indisponível local declarado (lint no CI); modo 100755 do
+instrumento preservado; ROADMAP fora do diff (status inalterado,
+paridade no gate qualidade).
+
+Declaração de reuso da revisão: reaproveitados o instrumento, as
+regressões do produtor e do revisor anterior, o esquema espelho e
+esta evidência, sem validador, agregador ou registro novo.
+Pendências nomeadas inalteradas: coleta até 2027-01-13 e
+VTX-078/079/080 bloqueadas pela dependência. Sem A2 executada,
+custo, publicação, segredo, dado real ou pessoal ou mudança
+administrativa. Só sintético.

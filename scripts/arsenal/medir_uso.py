@@ -284,6 +284,18 @@ _RE_PROIBIDO = re.compile(
     r"|[A-Za-z0-9._%+-]+\s*(?:\[(?:at|arroba)\]|\((?:at|arroba)\)|\{(?:at|arroba)\}"
     r"|\barroba\b)\s*[A-Za-z0-9.-]+\s*"
     r"(?:\[(?:dot|ponto)\]|\((?:dot|ponto)\)|\{(?:dot|ponto)\}|\bponto\b|\.)\s*[A-Za-z]{2,})"
+    # Rotulo composto/plural/numerado (client_secret, senha_usuario,
+    # tokens, senha123) e qualificado (senha do usuario) com atribuicao:
+    # a fronteira de palavra nao alcanca o rotulo apos sublinhado.
+    r"|(?i:\b(?:[a-z0-9]+[_-])*(?:senha|password|passwd|secret|token"
+    r"|cookie|auth|credencia(?:l|is)|api[_-]?key|private[_-]?key|chave"
+    r"|pwd|otp|pin)(?:s|es|\d+|[_-][a-z0-9]+)*"
+    r"(?:\s+(?:do|da|de|dos|das|of)\s+[a-z]+)?\s*[:=]\s*\S+)"
+    r"|(?i:\b(?:senha|password|passwd|segredo|secret|token|auth)"
+    r"(?:\s*>\s*\S+|\s+[\"']\S+[\"']))"
+    r"|(?i:\bbasic\s+(?=\S*(?:\d|[-_]))\S+)"
+    r"|[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+[A-Za-z]{2,}"
+    r"|(?i:\bhttps?:\\{1,2}\S+)"
 )
 
 
@@ -378,11 +390,15 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
             return False
     if caminho.startswith(("/", "~")) or "\\" in caminho or ":" in caminho:
         return False
-    if any(caractere in caminho for caractere in "*?{}$;&<>!"):
+    if "@(" in caminho or any(
+        caractere in caminho for caractere in "*?{}$;&<>!\u2215\u2044\u2571\u29f8"
+    ):
         # Curinga/consulta/expansão não identifica um arquivo só:
         # "knowledge/*.md" contaria acesso sem dizer a qual arquivo e
         # o universo seguiria "sem acesso" para cada arquivo real.
         # Colchetes ficam: rota dinâmica [id] é caminho real do template.
+        # Extglob @(a|b) e barra unicode tambem nao identificam
+        # um arquivo so na grafia canonica.
         return False
     if re.search(r"\[[!^][^\]]*\]|\[.-.\]", caminho):
         # Classe glob ([a-z], [!a], [^a]) também não identifica um

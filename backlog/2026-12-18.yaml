@@ -3485,7 +3485,7 @@ tarefas:
     titulo: Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts
     area: Automação
     status: em andamento
-    responsavel: agente-produtor-vtx
+    responsavel: agente-revisor-vtx
     notas: >
       Parcial nomeada (não concluída), produtor Devi rodada
       watchdog das 21:05 de 2026-12-18, sobre a main
@@ -3524,13 +3524,6 @@ tarefas:
       sincroniza em união sem reversão se a main avançar
       (mestre, diário e frequência), aguarda CI integral na HEAD
       final exata e dá veredito.
-
-  - id: VTX-076
-    titulo: Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts
-    area: Automação
-    status: em andamento
-    responsavel: agente-revisor-vtx
-    notas: >
       Parcial nomeada (não concluída), revisão corretora
       independente do PR #810 na rodada watchdog das 21:05 de
       2026-12-18, HEAD despachada
@@ -3562,5 +3555,27 @@ tarefas:
       etiqueta precisa do Samuel, pois a pendência é tempo e
       dependência, não decisão dele. Sem A2 executada, custo,
       publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Veredito somente com CI integral verde na
+      HEAD final exata.
+      Redespacho da revisão (watchdog 21:35 de 2026-12-18, HEAD
+      despachada c730edcbf047744fb2211c72226ac0d5ea3228f4 atrás 0
+      sobre a main 1904f1e1389fb92b5e64a8831fe8f232b3cd1ae7, CI
+      qualidade vermelho e unittest em andamento, 0 comentários e
+      0 reviews): o vermelho era esta entrada VTX-076 repetida no
+      mesmo diário (produtor e revisor anterior em entradas
+      separadas); fundidas numa entrada só em união, sem descartar
+      nota. Sondagem só com sintético fechou variantes restantes do
+      mesmo mecanismo (extglob e barra unicode no caminho; rótulo
+      composto, plural, numerado e qualificado, valor entre aspas,
+      basic solto, contato at/dot e URL com barra invertida no
+      texto de lacuna) sem sobrebloquear prosa nem a coleta vigente
+      (535 registros válidos, 0 inválidos antes do registro deste
+      revisor; número de 11 dígitos segue aceito porque a coleta
+      cita ID de run legítimo nessa forma). Regressão nova com 2
+      testes; py_compile e JSON ok, ruff indisponível local
+      declarado, evidência com declaração de reuso, frequência em
+      união, ROADMAP fora do diff. Parcial nomeada preservada:
+      coleta até 2027-01-13 e VTX-078/079/080 bloqueadas. Sem A2,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
       administrativa. Veredito somente com CI integral verde na
       HEAD final exata.
