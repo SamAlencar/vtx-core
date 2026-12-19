@@ -396,3 +396,24 @@ tarefas:
       de reuso. Parcial nomeada, status aguardando e etiqueta
       precisa do Samuel preservados; pendência Samuel A2
       VTX-250/VTX-227 inalterada, nada administrativo ativado.
+      Revisão corretora independente redespachada do PR #823
+      (watchdog 04:20, HEAD despachada d7c23817 atrás 0 sobre a
+      main cbb0de08 pós-#818, 0 comentários/reviews, revisor
+      anterior avançou a HEAD sem veredito/merge, reconciliado
+      sem duplicar): sondagem limitada só com sintético
+      reproduziu variantes restantes do mesmo mecanismo
+      escapando (autor usando boneco/títere/preposto, revisor
+      controlado/subordinado, aprovação tácita/por omissão,
+      aprovar sem analisar/conferir, revisão superficial/
+      eventual/quando possível, quem escreveu aprovando, aval
+      do autor bastando e inglês approval by silence/deemed
+      approved/cursory review); fechadas fail-closed no mesmo
+      contrato sem sobrebloquear negação nem revisor distinto
+      (regressão nova 41 recusadas/10 controles, suíte do
+      arquivo 40/40 verde local em árvore simulada, py_compile/YAML/
+      JSONL ok, ruff indisponível local declarado). Evidência/
+      INDEX/mestre só nota VTX-172/frequência do revisor em
+      união atualizados com declaração de reuso. Parcial
+      nomeada, status aguardando e etiqueta precisa do Samuel
+      preservados; pendência Samuel A2 VTX-250/VTX-227
+      inalterada, nada administrativo ativado.

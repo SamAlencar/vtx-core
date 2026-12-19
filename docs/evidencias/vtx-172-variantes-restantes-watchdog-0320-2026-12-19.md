@@ -110,6 +110,45 @@ Parcial nomeada, status `aguardando` e etiqueta preservados; nada
 administrativo ativado, sem A2/custo/publicação/segredo/dado real ou
 pessoal; só sintético.
 
+## Revisão corretora independente (PR #823, watchdog 04:20, redespacho)
+
+Revisor corretor independente Devi, watchdog de 2026-12-19 às 04:20
+(America/Sao_Paulo), fila de 3 PRs abaixo do teto WIP de 4, HEAD
+despachada `d7c238178fa458502df3587878788cd33cbac3db` atrás 0 sobre
+a main `cbb0de08447eb112c2496c98d4bbb63dae4767eb` (merge do #818),
+etiqueta `precisa do Samuel`, 0 comentários/reviews — revisor
+anterior avançou a HEAD (correção 03:50 e sincronização em união
+pós-#818) sem veredito/merge, reconciliado pela API sem duplicar.
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada: autor aprovando usando
+boneco/títere/preposto, revisor controlado/subordinado ao autor,
+aprovação tácita e por inércia/inação/omissão, aprovar sem
+analisar/conferir/verificar/abrir/examinar, revisão
+superficial/cosmética/protocolar/eventual/ocasional/quando
+possível/se houver tempo, quem escreveu/programou aprovando o
+próprio PR, aval/consentimento/concordância do autor bastando,
+revisor de cabeça baixa ou assinando embaixo e inglês restante
+(approval by silence/omission, deemed approved, author
+self-approves, cursory/superficial/pro forma/token review,
+approving without checking/examining). Correção fail-closed no
+mesmo contrato (15 padrões novos; aprovação tácita e aprovar sem
+analisar e afins incondicionais ancorados no ato, com negação forte
+antes preservando prosa legítima), sem editar
+template/CODEOWNERS/governança e sem sobrebloquear negação nem
+revisor distinto: regressão nova
+`test_revisao_823_watchdog_0420_variantes_restantes` (41
+recusadas/10 controles), suíte do arquivo 40/40 verde local em
+árvore simulada, `py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado (lint no CI). Declaração de reuso desta revisão: skill
+`github_official_change`, conector `custom.github-vtx`, contrato e
+evidência existentes da VTX-172, INDEX, mestre (só nota VTX-172),
+diário de 2026-12-19 (uma entrada `aguardando`) e frequência em
+união — todos úteis; lacunas: ruff local indisponível e a
+trava/identidade distinta sem evidência real por dependerem de
+Samuel. Parcial nomeada, status `aguardando` e etiqueta preservados;
+nada administrativo ativado, sem A2/custo/publicação/segredo/dado
+real ou pessoal; só sintético.
+
 ## Pendência e limites
 
 Parcial nomeada preservada, status `aguardando`, etiqueta

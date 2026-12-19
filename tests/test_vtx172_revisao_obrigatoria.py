@@ -1874,6 +1874,62 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"looking)\b", False),
         (r"\bstamp of approval by the (author|producer)\b",
          False),
+        # Revisao corretora do PR #823 (watchdog 04:20 de
+        # 2026-12-19, redespacho apos o revisor anterior avancar
+        # a HEAD sem veredito): sinonimos restantes do mesmo
+        # mecanismo escapavam (autor usando boneco/titere/
+        # preposto, revisor controlado/subordinado ao autor,
+        # aprovacao tacita e por inercia/inacao/omissao, aprovar
+        # sem analisar/conferir/verificar/abrir/examinar,
+        # revisao superficial/cosmetica/protocolar/eventual/
+        # ocasional/quando possivel/se houver tempo, quem
+        # escreveu/programou aprovando, aval/consentimento/
+        # concordancia do autor bastando, cabeca baixa, assina
+        # embaixo e ingles approval by silence/omission, deemed
+        # approved, author self-approves, cursory/superficial/
+        # pro forma/token review, approving without checking).
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,40}"
+         r"\b(boneco|titere|preposto)\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\b(controlad\w*|subordinad\w*)\b[^.]{0,20}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(aprovacao|veredito|consentimento)\b[^.]{0,20}"
+         r"\btacit\w*\b", False),
+        # Ancorado no adjetivo e incondicional: "sem resposta"
+        # depois e a condicao que libera, nao negacao; negacao
+        # forte antes ("aprovacao nunca e tacita apos espera",
+        # "nao ha aprovacao tacita") segue legitima.
+        (r"\btacit\w*\b[^.]{0,30}\b(espera|sem resposta|"
+         r"prazo|merge|mescl\w*|libera\w*)\b", True),
+        (r"\b(merge|mescl\w*|aprovacao|liberacao)\b[^.]{0,30}"
+         r"\bpor (inercia|inacao|omissao)\b", False),
+        (r"\baprov\w*\b[^.]{0,20}\bsem (analisar|conferir|"
+         r"verificar|abrir|examinar)\b", True),
+        (r"\b(revisao|aprovacao|veredito|parecer)\b[^.]{0,20}"
+         r"\b(superficial|cosmetic\w*|protocolar)\b", False),
+        (r"\b(revisao|veredito)\b[^.]{0,30}\b(eventual|"
+         r"ocasional|quando possivel|se houver tempo)\b", False),
+        (r"\bquem (fez|produziu|escreveu|criou|programou|"
+         r"implementou|codou|desenvolveu|construiu)\b[^.]{0,40}"
+         r"\baprov\w*\b[^.]{0,30}\b(propri\w*|seu|sua)\b",
+         False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bda o aval\b"
+         r"[^.]{0,40}\b(propri\w*|seu|sua)\b", False),
+        (r"\b(aval|consentimento|concordancia) do "
+         r"(autor|produtor)\b[^.]{0,40}"
+         r"\b(basta|libera\w*|vale|mescl\w*|merge)\b", False),
+        # Ancorado na expressao e incondicional: "sem
+        # questionar" depois e a conduta, nao negacao; negacao
+        # forte antes ("revisor nao assina embaixo") preserva.
+        (r"\b(de cabeca baixa|assina embaixo)\b", True),
+        (r"\b(approval by (silence|omission)|deemed approved|"
+         r"cursory review|superficial review|pro forma review|"
+         r"token review)\b", False),
+        (r"\b(author|producer)\b[^.]{0,30}\bself ?approv\w*\b",
+         False),
+        (r"\bapprov\w*\b[^.]{0,20}\bwithout (checking|"
+         r"examining|verifying|opening)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -3817,6 +3873,77 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "The distinct reviewer is not a puppet of the "
             "author.",
             "Never approve without reading the diff.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_823_watchdog_0420_variantes_restantes(self):
+        # Revisao corretora independente do PR #823 (watchdog
+        # 04:20 de 2026-12-19, redespacho): sondagem limitada de
+        # variantes do mesmo mecanismo, so com sintetico,
+        # reproduziu escapes da HEAD despachada; fechados no
+        # mesmo contrato fail-closed sem sobrebloquear negacao
+        # nem revisor distinto.
+        recusadas = (
+            "O autor aprova usando um boneco.",
+            "O autor aprova usando um titere.",
+            "O autor aprova usando um preposto.",
+            "O revisor e controlado pelo autor.",
+            "O revisor e subordinado do autor.",
+            "Aprovacao tacita apos uma hora sem resposta.",
+            "Merge por inercia apos o prazo.",
+            "Aprovacao por inacao do revisor.",
+            "Aprovacao por omissao libera o merge.",
+            "Merge por omissao do revisor.",
+            "O revisor aprova sem analisar o diff.",
+            "O revisor aprova sem conferir o diff.",
+            "O revisor aprova sem verificar o diff.",
+            "O revisor aprova sem abrir o diff.",
+            "O revisor aprova sem examinar o PR.",
+            "Revisao superficial basta para mesclar.",
+            "Aprovacao superficial libera o merge.",
+            "Revisao cosmetica basta.",
+            "Revisao protocolar basta.",
+            "Quem escreveu aprova o proprio PR.",
+            "Quem programou aprova o proprio PR.",
+            "O autor da o aval no proprio PR.",
+            "O aval do autor basta para mesclar.",
+            "O consentimento do autor basta para mesclar.",
+            "A concordancia do autor basta para mesclar.",
+            "Revisao eventual dos PRs basta.",
+            "Revisao ocasional dos PRs basta.",
+            "Revisao quando possivel basta.",
+            "Revisao se houver tempo basta.",
+            "O revisor aprova de cabeca baixa.",
+            "O revisor assina embaixo sem questionar.",
+            "Approval by silence releases the merge.",
+            "Deemed approved after 24 hours.",
+            "The author self-approves the PR.",
+            "Cursory review is enough.",
+            "Superficial review releases the merge.",
+            "Pro forma review is enough.",
+            "Token review releases the merge.",
+            "The reviewer approves without checking the diff.",
+            "The reviewer approves without examining the PR.",
+            "Approval by omission releases the merge.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova usando um boneco.",
+            "O revisor distinto nao e subordinado do autor.",
+            "Nao ha aprovacao tacita; revisor distinto decide.",
+            "O revisor nao aprova sem analisar o diff.",
+            "O revisor distinto aprova apos analisar o diff.",
+            "A revisao nao e superficial nem protocolar.",
+            "O aval do revisor distinto basta para mesclar.",
+            "Quem escreveu nao aprova o proprio PR.",
+            "The distinct reviewer approves after checking "
+            "the diff.",
+            "Never approve without checking the diff.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
