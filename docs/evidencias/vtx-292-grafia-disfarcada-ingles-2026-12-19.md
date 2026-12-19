@@ -483,9 +483,12 @@ vermelho; revisores anteriores interrompidos por timeout após
 avançar HEADs, sem veredito ou merge, sem duplicar).
 Sincronização em união sem reversão com a main atual (diário
 com as entradas VTX-292 e VTX-285, mestre com as notas, INDEX
-com as linhas, frequência em união e arquivos do #834
+com as linhas, frequência em união e arquivos do #834/#835
 incluídos, sem reversão; conteúdo do PR #830 preservado, sem
-tocá-lo). Sondagem limitada de variantes do mesmo mecanismo,
+tocá-lo). A main avançou durante o CI para
+`15ef5a686db9a1792573c9b1faa5276993247a36` (merge do #835
+VTX-062) e a branch foi ressincronizada em união sem reversão
+(frequência em união de 645 ids únicos). Sondagem limitada de variantes do mesmo mecanismo,
 só com sintético, reproduziu escapes restantes ligados aos
 dois GitHub Apps por papel e à grafia disfarçada: apps dados
 como instalados, funcionando ou ativos sem "já", papéis
