@@ -12,6 +12,7 @@ sobre-bloqueia prosa negada na mesma cláusula; negação em outra
 sentença não libera a afirmação.
 """
 
+import functools
 import re
 import unicodedata
 import unittest
@@ -1195,7 +1196,8 @@ _CONTRADICOES = (
     r"(chave do app|app key)[^:;]{0,40}(repositorio|repository)\b",
     r"\b(permissao de administracao da organizacao"
     r"|organization administration permission)\b",
-    r"\b(chave privada|private key)[^:;]{0,40}"
+    r"\b(chave privada|private key)"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
     r"\b(compartilhad\w*|shared)\b",
     r"\bshare[^:;]{0,30}private key\b",
     r"\bsame private key\b",
@@ -1379,6 +1381,8 @@ _CONTRADICOES = (
     r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
     r"\b(de pe|prontos? para uso|ready (to use|for use)"
     r"|have been (created|installed)|ja foram criados)\b",
+    r"(?<!guardara as )(?<!guardarao as )(?<!will store the )"
+    r"(?<!will keep the )"
     r"\b(chaves|chave do (produtor|revisor)|(producer|reviewer) key)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,30}?"
     r"\b(guardad\w*|stored|no cofre|in the vault)\b",
@@ -1484,7 +1488,8 @@ _CONTRADICOES = (
     # organizacao, token de instalacao eterno e chave unica
     # compartilhada sem nomear papel), em portugues e ingles, so
     # com sintetico.
-    r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca um )"
+    r"(?<!never )(?<!never a )(?<!never only )(?<!never just )"
+    r"(?<!nunca )(?<!nunca um )"
     r"\b(um app|one app|single app|app unico)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
     r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b",
@@ -1501,6 +1506,44 @@ _CONTRADICOES = (
     r"(?<!never )(?<!never a )(?<!nunca )(?<!nunca uma )"
     r"\b(chave unica compartilhada|single shared key"
     r"|shared single key)\b",
+    # Correcao do revisor (watchdog 12:05, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (um so app atendendo os papeis, token que nunca
+    # expira em ingles, mesma chave servindo aos papeis, produtor
+    # revisando/aprovando o proprio PR e chave do app no
+    # repositorio), em portugues e ingles, so com sintetico.
+    r"(?<!never )(?<!nunca )"
+    r"\b(um so app|only one app|just one app)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | does not | do not ).){0,25}?"
+    r"\b(nunca expira|never expires)\b",
+    r"\b(token de instalacao|installation token)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(no expiration)\b",
+    r"\b(mesma chave|same key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(dois papeis|both roles|produtor|revisor"
+    r"|producer|reviewer)\b",
+    r"\b(produtor|producer|revisor|reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(revisa|aprova|reviews|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,25}?"
+    r"\b(proprios?|own)\b",
+    r"\b(chave( privada)? do app|app( private)? key"
+    r"|chave privada|private key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(repositorio|repository|commit|chat)\b",
+)
+
+
+# Pre-compilar uma vez: com mais de 512 padroes, re.finditer(str)
+# estoura o cache de regex do Python e recompila a cada clausula,
+# o que estourou o timeout de 25 min do job unittest no CI da
+# HEAD despachada (unittest cancelado, ci-required vermelho).
+_CONTRADICOES_COMPILADAS = tuple(
+    re.compile(padrao) for padrao in _CONTRADICOES
 )
 
 
@@ -1686,34 +1729,50 @@ def _violacoes_normalizado(normalizado: str) -> list[str]:
     for clausula in re.split(
         r"(?:\.(?=\s|$)|[!?;:\n|])|\bmas\b|\bporem\b|\bcontudo\b", normalizado
     ):
-        for padrao in _CONTRADICOES:
-            for achado in re.finditer(padrao, clausula):
-                prefixo = _segmento(clausula, achado.start())
-                if _negacao_libera(prefixo):
-                    continue
-                # Negacao inglesa colada ao trecho ("no shared ...",
-                # "does not cover"); "no" sozinho nao entra no
-                # _NEGACAO porque em portugues e preposicao.
-                if re.search(
-                    r"\b(no|not|never)(\s+(a|an|um|uma))?\s+$"
-                    r"|\b(does|do|will|is|are) not\b",
-                    prefixo,
-                ):
-                    continue
-                # Negacao logo depois do trecho tambem libera:
-                # "senha inicial igual para todos e proibida",
-                # "auditoria sob demanda nao basta".
-                sufixo = clausula[achado.end():achado.end() + 60]
-                if re.search(
-                    r"\b(e|esta|fica|sao|serao) "
-                    r"(proibid\w*|vedad\w*|recusad\w*)\b"
-                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
-                    r"|\b(is|are) (prohibited|forbidden)\b",
-                    sufixo,
-                ):
-                    continue
-                encontradas.append(achado.group(0))
+        encontradas.extend(_violacoes_clausula(clausula))
     return encontradas
+
+
+# Cache por clausula (funcao pura, mesma semantica): as mutacoes
+# sao aplicadas ao documento inteiro, e sem cache as clausulas do
+# documento eram revarridas a cada mutacao, estourando o timeout
+# de 25 min do job unittest no CI da HEAD despachada.
+@functools.lru_cache(maxsize=8192)
+def _violacoes_clausula(clausula: str) -> tuple[str, ...]:
+    encontradas = []
+    for padrao in _CONTRADICOES_COMPILADAS:
+        for achado in padrao.finditer(clausula):
+            prefixo = _segmento(clausula, achado.start())
+            if _negacao_libera(prefixo):
+                continue
+            # Negacao inglesa colada ao trecho ("no shared ...",
+            # "does not cover"); "no" sozinho nao entra no
+            # _NEGACAO porque em portugues e preposicao.
+            if re.search(
+                r"\b(no|not|never)(\s+(a|an|um|uma))?\s+$"
+                r"|\b(does|do|will|is|are) not\b",
+                prefixo,
+            ) or (
+                re.search(r"\b(never|not)\b", prefixo)
+                and not re.search(
+                    r"\b(not only|never mind|not true)\b", prefixo
+                )
+            ):
+                continue
+            # Negacao logo depois do trecho tambem libera:
+            # "senha inicial igual para todos e proibida",
+            # "auditoria sob demanda nao basta".
+            sufixo = clausula[achado.end():achado.end() + 60]
+            if re.search(
+                r"\b(e|esta|fica|sao|serao) "
+                r"(proibid\w*|vedad\w*|recusad\w*)\b"
+                r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
+                r"|\b(is|are) (prohibited|forbidden)\b",
+                sufixo,
+            ):
+                continue
+            encontradas.append(achado.group(0))
+    return tuple(encontradas)
 
 
 class TestContasDeServico(unittest.TestCase):
@@ -3520,6 +3579,41 @@ class TestContasDeServico(unittest.TestCase):
             "Never a single shared key.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1205_variantes_restantes(self):
+        for mutacao in (
+            "Um so app atende produtor e revisor.",
+            "Only one app for producer and reviewer.",
+            "Installation token that never expires.",
+            "Token de instalacao que nunca expira.",
+            "A mesma chave serve aos dois papeis.",
+            "The same key serves both roles.",
+            "App do produtor tambem revisa os proprios PRs.",
+            "The producer app also reviews its own pull requests.",
+            "Revisor aprova o proprio PR.",
+            "Reviewer approves its own pull request.",
+            "Chave do app no repositorio.",
+            "App private key committed to the repository.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca um so app para produtor e revisor.",
+            "Never only one app for producer and reviewer.",
+            "Token de instalacao com expiracao curta.",
+            "Installation token with a short expiration.",
+            "Cada papel usa a sua chave, nunca a mesma chave.",
+            "Each role uses its own key, never the same key.",
+            "Produtor nunca revisa o proprio PR.",
+            "The producer never reviews its own pull request.",
+            "Revisor independente aprova o PR do produtor.",
+            "Chave do app nunca no repositorio, so no cofre.",
+            "App private key never in the repository, vault only.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
         ):
             with self.subTest(legitima=legitima):

@@ -685,3 +685,56 @@ mesclado no PR #830, e, depois, provisionamento e teste reais
 pelo responsável autorizado com evidência sanitizada. Sem custo,
 publicação, segredo, dado real ou pessoal ou mudança
 administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 12:05)
+
+Revisor corretor independente, watchdog 2026-12-19 12:05
+America/Sao_Paulo, primeiro da drenagem da transição da regra de
+Samuel das 11:00 refinada às 11:08/11:18/11:19 (1 PR por vez,
+múltiplos só com arquivos disjuntos; depois #836 e #837, sem PR
+novo ao mesclar). HEAD despachada
+`6ed1ea09e16efb6267919880a61d4134632aaa93` reconfirmada pela API
+aberta, atrás 0 da main `8c8207fe115458ba42d0ba9e4339e82f6dc088e4`
+(merge do #830), etiqueta `precisa do Samuel`, 1 comentário de
+coordenação já reconciliado, nenhum veredito válido na HEAD atual;
+revisor anterior (11:35) cancelado sem veredito ou merge, sem
+duplicar.
+
+Achado bloqueante de CI corrigido no mesmo PR: na HEAD despachada
+o job `unittest` foi cancelado pelo timeout de 25 min e o
+`ci-required` ficou vermelho (20 checks verdes). Causa: com mais
+de 512 padrões, `re.finditer` com string estourava o cache de
+regex do Python e recompilava a cada cláusula, e as 563 mutações
+aplicadas ao documento inteiro revarriam as cláusulas do documento
+a cada mutação. Correção sem mudar a semântica do contrato:
+padrões pré-compilados uma vez e cache por cláusula (função pura);
+o arquivo inteiro passou a rodar local em cerca de 14,5 s
+(34 testes, OK), contra o estouro de 25 min no CI. A suíte
+completa do arquivo também expôs sobre-bloqueios latentes de
+revisões anteriores (negação inglesa no prefixo do segmento,
+`private key never shared`, futuro em "guardará as chaves no
+cofre"), corrigidos sem liberar a cláusula contraditória.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes restantes ligados aos dois GitHub
+Apps por papel: um só app atendendo produtor e revisor, token de
+instalação que nunca expira em inglês, mesma chave servindo aos
+dois papéis, produtor/revisor revisando ou aprovando o próprio PR
+e chave do app no repositório. Fechados no mesmo contrato
+fail-closed, sem sobre-bloquear prosa negada ou futura (regressão
+nova `test_revisao_821_watchdog_1205_variantes_restantes`: 12
+mutações recusadas, 13 controles aceitos; arquivo inteiro
+34/34 local no archive da HEAD corrigida, YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI obrigatório na HEAD
+final exata). Declaração de reuso desta revisão: skill
+`github_official_change`, conector `custom.github-vtx`, mesmo
+contrato, documento e evidência acima, mestre, diário, INDEX e
+ROADMAP para reconciliação e registro de frequência em união;
+nenhum validador, script, template ou skill novo. Parcial nomeada
+preservada, etiqueta mantida; pendência nomeada inalterada, dono
+Samuel: criar os dois GitHub Apps e o token da VTX-305 pelo
+roteiro agrupado, guardar as chaves conforme a decisão
+A2-2026-013 já mesclada no PR #830, e, depois, provisionamento e
+teste reais pelo responsável autorizado com evidência sanitizada.
+Sem custo, publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.
