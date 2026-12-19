@@ -264,8 +264,12 @@ página.
   (protocol-relative, `mailto:`, `tel:`, formulário, iframe, script,
   meta refresh, meta de robô específico ou fora do conjunto do modelo
   em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline,
-  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo
-  e caractere zero-width partindo promessa ou dado pessoal),
+  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo,
+  caractere zero-width, homóglifo cirílico/grego, leet, letra espaçada
+  ou hífen partindo promessa, sinônimo ou inglês de superlativo,
+  e-mail ofuscado `[at]`/`[dot]`, telefone com pontos, CEP/RG/CREA
+  rotulados, IP, domínio espaçado, handle fora do exemplo, escape CSS
+  de `url()`/`@import` e animação SMIL trocando destino),
   dado pessoal ou registro profissional em qualquer formatação,
   promessa ou superlativo visível e avaliação, preço, credencial,
   vínculo ou chave fora do conjunto do JSON-LD (inclusive com chave

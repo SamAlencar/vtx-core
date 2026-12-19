@@ -1,0 +1,92 @@
+# VTX-158 — variantes restantes do contrato da página-modelo (19/12/2026)
+
+## Estado reverificado
+
+Sobre a main `6f17ca41`, pela API do helper, fila em 3 PRs abertos
+(#816 VTX-203, #814 VTX-282, #812 VTX-285, todos com revisores),
+abaixo do teto de trabalho em andamento de 4 de Samuel
+(2026-12-18 14:49), sem tocar essas áreas nem duplicar a frente
+produtora do ChatGPT, ainda sem PR ao produzir:
+
+- Mestre: VTX-158 `aguardando`, fase F13, entregável
+  `knowledge/engenharia/paginas-publicas-seo.md`, depende de VTX-026;
+  aceite checklist e página-modelo, adiado até 3 clientes pagantes.
+- ROADMAP lista a VTX-158 entre 38 pendentes; nenhuma fecha integral
+  agora sem decisão ou evidência de Samuel, coleta da VTX-076,
+  validação comercial ou concepção aprovada.
+- Decisão A2-2026-002 mantém a VTX-158 aguardando, fora da liberação
+  da base técnica F13. Nenhuma liberação nova foi executada.
+
+A VTX-158 segue **parcial nomeada (não concluída)**: nenhuma página
+real foi publicada e nenhum dado real foi usado.
+
+## Lacuna executável encontrada e entregue
+
+Sondagem só com sintético sobre o contrato mesclado
+(`tests/test_vtx158_paginas_publicas_seo.py`) reproduziu variantes do
+mesmo mecanismo escapando do validador fail-closed, violando o próprio
+documento (§2/§4/§6 — modelo nasce `noindex`, só `exemplo.invalid`,
+sem dado real nem promessa):
+
+- promessa partida por homóglifo cirílico, leet, letra espaçada ou
+  hífen, e superlativo por sinônimo ou em inglês;
+- e-mail ofuscado `[at]`/`[dot]`, telefone com pontos e CEP, RG e
+  CREA rotulados em grafia restante;
+- IP, domínio espaçado e handle fora do exemplo no texto;
+- escape CSS de `url()` e animação SMIL trocando o destino do link.
+
+Correção no mesmo contrato, sem validador novo: normalização dobra
+homóglifo cirílico/grego, a varredura de promessa roda também sobre
+variantes leet, espaçada e hifenizada, padrões de sinônimo/inglês e
+de dado pessoal rotulado/ofuscado foram ampliados, domínio espaçado
+e handle fora do exemplo reprovam, escape CSS é decodificado antes da
+varredura de recurso e tags SMIL entram nas proibidas. Sem
+sobrebloquear prosa legítima ("melhorar o processo", "nota de
+exemplo", "risco avaliado"), `@media`, handle de exemplo, versão
+`2.2` nem rótulo sem número — controles na regressão nova
+`test_regressao_watchdog_0105_variantes_restantes` (11 mutações
+recusadas, 4 controles aceitos; modelo íntegro continua passando).
+Regra espelhada na §6 do documento; modelo sintético inalterado.
+Data do documento 124 atualizada no INDEX, mestre só com a nota da
+VTX-158, diário de 2026-12-19 com uma entrada `aguardando`,
+frequência do produtor acrescentada em união. ROADMAP fora do diff
+(status, título e entregável inalterados; paridade do gerador no gate
+qualidade). Ruff indisponível local, declarado; lint e suíte
+integral no CI da HEAD exata são o gate.
+
+## Restante nomeado (parcial)
+
+- Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes
+  pagantes ou antecipação registrada) e aprovar dono, conteúdo,
+  domínio, hospedagem e analytics da primeira página real; publicação
+  é A2 dele.
+- Cliente/projetista dono da página: fornecer e aprovar dados, imagens
+  e projetos exibidos, autorizar depoimento e responder pela
+  publicidade perante o conselho da profissão (CONFEA/CREA ou CAU).
+- Página real no ar, Search Console na conta do dono, Core Web Vitals
+  de campo e validação comercial só existem após a publicação; nada
+  disso é reivindicado neste endurecimento.
+
+## Declaração de reuso
+
+- `knowledge/engenharia/paginas-publicas-seo.md` e
+  `knowledge/engenharia/paginas-publicas-seo.exemplo.html` — checklist,
+  modelo sintético e fronteiras da preparação mesclada.
+- `tests/test_vtx158_paginas_publicas_seo.py` — contrato fail-closed
+  mesclado em 2026-12-17, estendido no mesmo arquivo.
+- `docs/evidencias/vtx-158-endurecimento-contrato-2026-12-17.md` —
+  evidência e restante nomeado do endurecimento anterior.
+- `backlog/projeto.yaml` e `knowledge/ROADMAP.md` — estado, aceite e
+  bloqueio reverificados na main.
+- `registro/frequencia-acesso/README.md` — registro de frequência do
+  produtor em `registro/frequencia-acesso/2026-12.jsonl`.
+
+## Limites
+
+Endurecimento de contrato sobre modelo sintético: não comprova
+indexação, posição em buscador, desempenho de campo nem geração de
+contato, e não autoriza publicação, uso de dado real ou promessa
+comercial. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal ou mudança administrativa; só sintético.
+Produtor não mescla nem revisa o próprio PR; revisão independente
+confere CI e veredito na HEAD final exata.

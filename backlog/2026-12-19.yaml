@@ -1,0 +1,39 @@
+data: "2026-12-19"
+tarefas:
+  - id: VTX-158
+    titulo: "Páginas públicas de portfólio com SEO"
+    area: "Engenharia"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      6f17ca411977ed67306ee617edaf3ee2eb10c9f6, rodada watchdog das
+      01:05 de 2026-12-19; fila em 3 PRs abertos (#816 VTX-203,
+      #814 VTX-282, #812 VTX-285), abaixo do teto de 4, sem tocar
+      essas áreas nem duplicar a frente produtora do ChatGPT, ainda
+      sem PR. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada. Passo nomeado
+      executável da VTX-158 executado: sondagem só com sintético
+      reproduziu variantes restantes escapando do contrato mesclado
+      (homóglifo cirílico, leet, letra espaçada/hífen partindo
+      promessa, sinônimo/inglês de superlativo, e-mail ofuscado
+      [at]/[dot], telefone com pontos, CEP/RG/CREA rotulados, IP,
+      domínio espaçado, handle, escape CSS e animação SMIL).
+      Correção fail-closed no mesmo validador, espelhada na §6 do
+      documento, sem sobrebloquear prosa legítima, @media nem
+      handle de exemplo; regressão nova com 11 mutações recusadas
+      e 4 controles aceitos, modelo íntegro passando. Evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-158-variantes-restantes-2026-12-19.md,
+      INDEX com data atualizada, mestre só a nota da VTX-158,
+      frequência do produtor em união. ROADMAP fora do diff
+      (status, título e entregável inalterados), paridade do
+      gerador no gate qualidade. Status aguardando preservado:
+      pendência nomeada, dono Samuel, liberar da A2-2026-002
+      (gatilho de 3 clientes pagantes) e aprovar dono, conteúdo,
+      domínio, hospedagem e analytics da primeira página real;
+      cliente dono fornece dados/imagens e responde pela
+      publicidade. Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa; só
+      sintético. Produtor não mescla nem revisa o próprio PR.
