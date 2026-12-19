@@ -1569,6 +1569,33 @@ tarefas:
       local declarado); evidência com declaração de reuso do revisor
       e frequência do revisor em união. Parcial nomeada/etiqueta
       preservadas, 10 bloqueados intactos.
+      Lote 77 parcial nomeada (não concluída), produtor Devi nos
+      bastidores pós-merge do #838 em 2026-12-19 14:21, regra da
+      vaga do orquestrador (sem abrir PR); fila reconfirmada pela
+      API antes de produzir: 0 PRs abertos, main 15daa4e1, pacote
+      VTX-250 abrindo pela vaga e VTX-076 pronto atrás, intocados.
+      Nenhuma das 36 pendentes fecha integral agora sem
+      decisão/evidência de Samuel, coleta VTX-076, validação
+      comercial ou concepção aprovada; follow-up nomeado do lote
+      76 executado: sondagem só com sintético reproduziu sinônimo
+      de rótulo (codigo secreto, seed phrase, mnemonic, frase
+      semente/mnemonica, ssh key/chave ssh, totp sozinho, cookie
+      de sessao) e separador ~ @ # , . entre rótulo e valor opaco
+      misto escapando do validador do catálogo; correção
+      fail-closed no mesmo validador, sem sobrebloquear prosa sem
+      valor (regressão nova 24 recusadas/12 controles, suíte do
+      arquivo 33/33 local, validar_catalogo 135/10/0, ruff
+      indisponível local declarado, CI integral na revisão
+      independente da HEAD exata). Evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-300-lote-77-sinonimos-separadores-2026-12-19.md,
+      INDEX/mestre só nota VTX-300/frequência em união, ROADMAP
+      fora do diff. Pacote pronto para a vaga atrás de VTX-250 e
+      VTX-076; produtor não revisa/mescla o próprio pacote.
+      Pendência nomeada inalterada: 10 bloqueados (6 exclusões
+      A2-2026-003 dono Samuel revogar; VTX-251/147/292/285). Sem
+      A2/custo/publicação/segredo/dado real ou pessoal/mudança
+      administrativa; só sintético.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -1609,6 +1636,247 @@ tarefas:
       administrativa. Produtor não revisa nem mescla o próprio
       pacote; revisor independente sincroniza em união se a main
       avançar, CI integral verde e veredito na HEAD final exata.
+  - id: VTX-250
+    titulo: "Proteção de branch e portões do GitHub verificados"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor nos bastidores na
+      rodada watchdog das 13:20 de 2026-12-19, regra da vaga do
+      orquestrador de Samuel das 11:00 refinada às 11:08, 11:18 e
+      11:19: pacote inteiro pronto para a vaga, sem PR aberto pelo
+      produtor. Fila e main reconfirmadas pela API antes de
+      produzir: main 1d27274a pós-#836 e um único PR aberto, o
+      #837 da VTX-300 drenando, área disjunta dos pacotes prontos
+      aguardando a vaga. Nenhuma das 36 pendentes do ROADMAP
+      fecha integral agora sem decisão ou evidência de Samuel,
+      coleta da VTX-076, validação comercial ou concepção
+      aprovada; passo executável sem A2: reverificação
+      somente-leitura do ruleset 29515867 com lacunas inalteradas
+      (contagem de aprovações zero, descarte de obsoletas,
+      revisão de dono, aprovação do último push e resolução de
+      conversas desligados, sem bypass, auto-merge desligado) e
+      sondagem só com frases sintéticas reproduzindo 18 variantes
+      restantes do mesmo mecanismo escapando do contrato
+      (necessidade de aprovação dada como fato e o inglês da
+      aprovação dada como exigida). Correção fail-closed no mesmo
+      contrato, sem sobrebloquear prosa negada nem plano futuro
+      (regressão nova 18 recusadas e 8 controles). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-250-necessidade-ingles-watchdog-1320-2026-12-19.md,
+      INDEX, mestre só na nota da VTX-250 e frequência em união
+      reconciliados; ROADMAP fora do diff, status inalterado.
+      Pendência nomeada inalterada, dono Samuel: decisão A2 para
+      ativar os portões junto com a identidade distinta do
+      revisor (VTX-227/VTX-172) e, depois, evidência observável
+      da recusa de push direto em teste controlado autorizado.
+      Sem A2 executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa; só sintético e leitura
+      de metadados. Produtor não revisa nem mescla o próprio
+      pacote; orquestrador abre pela vaga sincronizando em união
+      se a main avançar, com CI integral e veredito na HEAD
+      final exata. Sincronizado em união sem reversão sobre a
+      main 1df7fc50 pós-merge do #837, frequência em união de
+      670 ids únicos. Aberto pela vaga do orquestrador em
+      2026-12-19 14:21 após o merge do #838, sincronizado em
+      união sem reversão sobre a main 15daa4e1 (arquivos do
+      #838 preservados, frequência em união de 673 ids únicos,
+      diff só nos 7 arquivos do escopo, ROADMAP fora do diff).
+      Revisor corretor independente do PR #839 em 2026-12-19:
+      sondagem sintética limitada achou 17 variantes restantes
+      da mesma classe escapando do contrato, fechadas fail-closed
+      no mesmo contrato sem sobrebloquear negação nem plano
+      futuro (17 recusadas e 6 controles, suíte do arquivo 9/9
+      local, ruff indisponível local declarado); evidência com
+      declaração de reuso do revisor na mesma nota, documento,
+      mestre só nota VTX-250, INDEX e frequência em união
+      reconciliados, ROADMAP fora do diff. Parcial nomeada
+      preservada, pendência A2 de Samuel inalterada.
+  - id: VTX-278
+    titulo: "Roteador de papel por intenção"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi nos
+      bastidores, watchdog das 14:20 de 2026-12-19, regra da
+      vaga do orquestrador; fila e main reconfirmadas pela API
+      antes de produzir (0 PRs abertos, main 474f9ecf pós-merge
+      do #839; pacotes VTX-076, VTX-300 lote 77 e VTX-154
+      aguardando atrás, área disjunta, nenhum PR aberto por este
+      produtor). Sondagem só com sintético reproduziu no roteador:
+      pedido ecoado verbatim no JSON (token sintético colado
+      voltava para a saída), pedido de 80.000 caracteres sem
+      teto, controle/NUL/bidi aceitos e ecoados, --tarefa fora do
+      formato caindo em SystemExit ecoando a entrada e pedido
+      vazio em traceback no CLI. Correção fail-closed em
+      scripts/roteador_papel.py sem mudar a decisão: pedido de
+      uma linha até 2.000 caracteres sem controle/invisível,
+      saída só com pedido_caracteres, --tarefa só VTX-NNN,
+      recusa do pacote como erro estruturado sem eco e CLI com
+      código 2; controles de pedido normal, fallback e limite
+      exato sem sobrebloqueio. Regressões novas 7, suíte do
+      arquivo 16/16 local, validar_backlog/validar_index ok,
+      ruff indisponível local declarado, CI integral na revisão
+      independente da HEAD exata. Evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-278-entrada-fail-closed-watchdog-1420-2026-12-19.md,
+      documento, INDEX, mestre só na nota da VTX-278 e frequência
+      em união reconciliados; ROADMAP fora do diff, status
+      inalterado. Pendência nomeada inalterada, dono Samuel:
+      sessão interativa real no Cursor e no VS Code (VTX-279).
+      Sem A2, custo, publicação, segredo, dado real ou pessoal ou
+      mudança administrativa; só sintético. Produtor não revisa
+      nem mescla o próprio pacote; orquestrador abre pela vaga
+      após VTX-076, VTX-300 lote 77 e VTX-154, sincronizando em
+      união se a main avançar.
+      Revisão independente no PR 840 (HEAD despachada 5518bf86
+      reconfirmada pela API, etiqueta precisa do Samuel
+      preservada): CI vermelho corrigido no mesmo PR
+      (lint-markdown da evidência e ROADMAP regenerado pelo
+      gerador, pois esta entrada em andamento recoloca a
+      VTX-278 entre as pendentes) e sondagem sintética fechando
+      separador de linha/parágrafo Unicode aceito, eco do
+      argumento recusado no CLI e editor não textual em
+      TypeError, sem sobrebloquear controles; suíte 18/18
+      local, validadores ok, ruff indisponível local declarado.
+      Revisor redespachado no PR 840 (revisor anterior
+      interrompido sem veredito/merge, HEAD e40fe31a
+      reconfirmada, 0 comentários): sondagem sintética fechando
+      invisíveis restantes aceitos (preenchedores Hangul,
+      braille em branco, não atribuído/não-caractere, uso
+      privado, substituto de objeto e CGJ) fail-closed no mesmo
+      validador, sem sobrebloquear emoji/combinante/espaço
+      especial; suíte 19/19 local, validadores ok, ruff
+      indisponível local declarado, CI integral na HEAD final
+      exata. Parcial nomeada e etiqueta preservadas.
+  - id: VTX-310
+    titulo: "Automações de agente no VS Code e no Cursor"
+    area: "Integração VS Code"
+    status: em andamento
+    responsavel: agente-produtor
+    notas: >-
+      Decisão de Samuel em 2026-12-19: gerar quadro do dia, manutenção
+      da base e retrospectiva de etapa para VS Code e Cursor. Pacote
+      parcial nomeado: .automation.md somente-leitura idênticos em
+      .github/automations, .cursor/automations e template de projeto,
+      README de importação, teste de contrato/paridade, esqueleto
+      projeto 1.3.0 e evidência
+      docs/evidencias/vtx-310-automacoes-editor-2026-12-19.md.
+      Bolinhas de status diária/semanal no painel registradas na
+      concepção, via registro estruturado de execução e evento do
+      orquestrador, sem verde inventado e sem redesenho. Revisor
+      independente sincronizou em união sobre a main 3f3fa4c8
+      pós-#840 e registrou as automações em GERIDOS, fechando a
+      divergência do validador de inventário. Pendente dono Samuel:
+      importar/ativar e revisar uma execução em cada editor. Sem
+      escrita automática, custo assumido, publicação ou segredo.
+  - id: VTX-311
+    titulo: "Plataforma de acompanhamento — incorporar peças dos repositórios de referência"
+    area: "Plataforma interna"
+    status: aguardando
+    responsavel: agente-orquestrador
+    notas: >-
+      Tarefa nova criada por autorização de Samuel em 2026-12-19: o
+      apanhado dos repositórios de referência da plataforma de
+      acompanhamento entra no backlog com aceite completo P0/P1/P2,
+      tamanho G e dependência da VTX-306, ligado à concepção
+      (VTX-091/VTX-094/VTX-306) sem redesenhar nem executar antes do
+      desenho aprovado. Evidência versionada em
+      docs/evidencias/vtx-311-apanhado-repositorios-referencia-2026-12-19.md,
+      com licenças e o que não aproveitar. Motivo de aguardando: desenho
+      aprovado pendente com Samuel no editor e canal VTX-305/VTX-306.
+      Declaração de reuso: apanhado de referência reaproveitado como
+      evidência; backlog/SCHEMA e gerador de ROADMAP consultados; nenhuma
+      lacuna nova. Sem A2 executada além da autorização de registro, sem
+      custo, publicação, segredo ou dado real.
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Registro de remoção, sem reabrir a tarefa: Samuel decidiu em
+      2026-12-19 às 10:51 (America/Sao_Paulo) que não quer previsão
+      do gerador, quer a previsão própria de Devi, e mandou excluir
+      os scripts e demais arquivos do gerador de previsão.
+      Removidos scripts/previsao_backlog.py e
+      tests/test_previsao_backlog.py; scripts/gerar_roadmap.py não
+      gera mais a seção de previsão e o ROADMAP foi regenerado sem
+      ela; referências ativas ajustadas em
+      knowledge/gestao/estimativas.md, knowledge/catalogo.yaml e
+      knowledge/processos/metricas-software-house.md; pergunta do
+      piloto em projects/sandbox-trail-code/scripts/medir_ab.py
+      substituída. Histórico em diários e evidências preservado. VTX-030 segue parcial nomeada
+      (med-hub parado, aceite e retrospectiva não inferidos); esta
+      remoção não a fecha. Evidência em
+      docs/evidencias/vtx-248-remocao-gerador-previsao-2026-12-19.md.
+
+
+  - id: VTX-076
+    titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor nos bastidores do
+      watchdog das 13:50 de 2026-12-19 sob a regra da vaga do
+      orquestrador (Samuel 11:00 refinada 11:08/11:18/11:19): nenhum
+      PR aberto por este produtor. Fila reconfirmada pela API antes de
+      produzir: único PR aberto #838 VTX-147 parcial nomeada em
+      revisão sobre a main 1df7fc50, pacote VTX-250 pronto atrás sem
+      disjunção; área VTX-076 disjunta. Nenhuma pendente fecha integral
+      agora sem decisão/evidência de Samuel, coleta, validação
+      comercial ou concepção aprovada; passo executável sem A2:
+      sondagem só com sintético reproduziu consistência semântica
+      aberta no instrumento de frequência (aprovado/mesclado/correção
+      sem PR, concluído sem PR citando número, data fora do mês do
+      arquivo mensal e fonte declarada inexistente aceitos). Correção
+      fail-closed no mesmo validador/leitor, espelho em esquema.json e
+      README do registro, sem sobrebloquear pr_aberto sem número nem a
+      coleta vigente (669 válidos/0 inválidos antes deste registro);
+      regressões novas e controles em tests/test_medicao_arsenal.py,
+      suíte do arquivo 37/37 local, ruff indisponível local declarado,
+      CI integral na revisão independente da HEAD exata. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-076-consistencia-semantica-watchdog-1350-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-076, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status
+      inalterado). Pendência nomeada inalterada: coleta até
+      2027-01-13 (tempo) destravando VTX-078/079/080. Sem A2, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Orquestrador abre pela vaga
+      sincronizando em união se a main avançar; produtor não revisa
+      nem mescla o próprio pacote. Abertura pela vaga em 2026-12-19
+      após o merge do #845: sincronizado em união sem reversão sobre
+      a main 29cb31f1 (arquivos dos merges #844/#845 preservados,
+      diário/INDEX/mestre só nota VTX-076, frequência em união de
+      692 ids únicos, ROADMAP só pelo gerador); parcial nomeada
+      preservada, revisão independente na HEAD exata a despachar
+      pelo orquestrador, sem veredito nem merge do abridor.
+      Revisão corretora independente do PR #846 (watchdog 17:02):
+      lint-python vermelho por EXE001 (medir_uso.py sem bit executável)
+      corrigido restaurando 100755; sondagem só com sintético fechou
+      escapes da mesma classe (nome .jsonl fora do contrato mensal
+      escapando da regra do mês, fonte autorreferente ao arquivo mensal
+      e fragmento #L<n> além do fim do arquivo) sem sobrebloquear a
+      coleta vigente (692/0), suíte do arquivo 39/39 local, ruff
+      indisponível local declarado, CI integral na HEAD final exata.
+      Parcial nomeada preservada; coleta até 2027-01-13 inalterada.
+      Revisão corretora redespachada do PR #846 (watchdog 17:21,
+      revisor anterior interrompido por timeout após duas correções,
+      sem veredito/merge, reconciliado sem duplicar): CI na HEAD
+      ab8a6adc com 20 verdes + unittest/ci-required vermelhos, falha
+      única test_esquema_frequencia_igual_ao_core — esquema do registro
+      sem o espelho do template acompanhar; correção espelha
+      templates/projeto/registro/frequencia-acesso/esquema.json
+      idêntico ao core. Sondagem só com sintético fechou escape da
+      prova circular (fonte no esquema/README/fixture sintética do
+      registro ou espelho do template) sem sobrebloquear a coleta
+      vigente (694/0), suítes medição+template 44/44 local, ruff
+      indisponível local declarado, CI integral na HEAD final exata.
+      Parcial nomeada preservada; coleta até 2027-01-13 inalterada.
   - id: VTX-154
     titulo: "Armazenamento de arquivos grandes com custo zero inicial"
     area: "Infraestrutura"
@@ -1624,7 +1892,7 @@ tarefas:
       assinada HTTPS de outro bucket/objeto entregue na orquestração
       e no adaptador Supabase (mesmo com path correto) e erro de
       dependência ecoado verbatim. Correção fail-closed nos mesmos
-      módulos (template api 1.11.11): URL aceita aponta para a chave
+      módulos (template api 1.12.1): URL aceita aponta para a chave
       pedida (no adaptador, bucket/projeto/objeto), sem sufixo nem
       chave só na query, e erros de autorizar/reservar/emitir/
       resolver normalizados sem eco, só mensagens de domínio

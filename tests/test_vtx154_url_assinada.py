@@ -80,7 +80,7 @@ class TestUrlAssinadaVTX154(unittest.TestCase):
         self.assertIn("parcial nomeada", vinculada)
         self.assertIn("Samuel", vinculada)
         self.assertIn("Declaração de reuso", vinculada)
-        self.assertIn("1.11.11", texto)
+        self.assertIn("1.12.1", texto)
 
     def test_backlog_mantem_parcial_sem_fechamento(self):
         mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")

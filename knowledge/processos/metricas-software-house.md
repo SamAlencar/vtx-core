@@ -181,8 +181,7 @@ fluxo; a atribuição de causa a agente, prompt ou ambiente é da VTX-254.
 - **Fórmula:** `vazão = tarefas_concluídas_com_evidência_na_janela /
   dias_ativos_na_janela`. Cada tarefa conta uma única vez, na primeira
   data em que aparece como concluída no diário; dia ativo é o diário com
-  ao menos uma tarefa em andamento ou concluída (mesma definição da
-  previsão do ROADMAP). Tarefa parcial, incremento mesclado sem
+  ao menos uma tarefa em andamento ou concluída. Tarefa parcial, incremento mesclado sem
   fechamento e fechamento formal de tarefa já entregue aparecem em linhas
   separadas de diagnóstico, sem inflar o numerador.
 - **Fonte:** diários do backlog (`backlog/AAAA-MM-DD.yaml`) cruzados com o

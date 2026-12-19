@@ -60,6 +60,20 @@ caminho fullwidth ou com seletor de variação, tetos de `id`/`tarefa`/
 `projeto`, arquivo `.jsonl` vazio ou aninhado/linkado fora do contrato
 mensal e universo duplicado por caixa.
 
+Consistência semântica (2026-12-19, watchdog 13:50): `resultado`
+`aprovado`/`mesclado`/`correcao_solicitada` exige `pr` inteiro e
+`concluido_sem_pr` exige `pr` nulo/ausente (`pr_aberto` segue livre, pois o
+produtor declara antes de o número existir); registro com `data` fora do
+mês do arquivo mensal `AAAA-MM.jsonl` conta inválido; e `fonte` citada,
+declarada ou retrospectiva, precisa existir versionada quando a raiz é
+conhecida — caminho qualquer não comprova o registro. Na revisão
+do PR 846: arquivo `.jsonl` com nome fora do contrato mensal `AAAA-MM.jsonl`
+conta inválido (renomear não escapa da regra do mês), nada dentro do
+diretório do registro serve de `fonte` — arquivo mensal, esquema, README
+e fixture sintética são a própria coleta/contrato (prova circular),
+inclusive o espelho em `templates/projeto/` — e fragmento
+`#L<n>` exige a linha citada existente no arquivo versionado.
+
 ## Contrato para a plataforma de acompanhamento (F11)
 
 Decisão de Samuel em 2026-12-16 (22:05): o controle também vai para a

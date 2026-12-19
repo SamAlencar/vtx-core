@@ -1,0 +1,267 @@
+{
+  "$id": "registro/eventos/esquema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "concluído"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "evidencia"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "aguardando",
+              "cancelado"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "notas"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "decisao"
+        ]
+      },
+      "then": {
+        "required": [
+          "evidencia"
+        ]
+      }
+    }
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "status"
+      ]
+    },
+    {
+      "required": [
+        "decisao"
+      ]
+    },
+    {
+      "required": [
+        "frequencia"
+      ]
+    },
+    {
+      "required": [
+        "etapa"
+      ]
+    },
+    {
+      "required": [
+        "plano"
+      ]
+    }
+  ],
+  "description": "Um evento JSON por atualização recorrente (decisão de Samuel em 2026-12-19). Produtor entrega o evento e não edita arquivo compartilhado direto; o orquestrador, único escritor, aplica com scripts/aplicar_evento_registro.py, que valida fail-closed, é atômico e idempotente e regenera o ROADMAP. Sem segredo nem dado pessoal.",
+  "properties": {
+    "aprovacao": {
+      "additionalProperties": false,
+      "properties": {
+        "evidencia": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pedido_em": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "respondido_em": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pedido_em"
+      ],
+      "type": "object"
+    },
+    "autor": {
+      "additionalProperties": false,
+      "properties": {
+        "nome": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "papel": {
+          "enum": [
+            "produtor",
+            "revisor",
+            "orquestrador"
+          ]
+        }
+      },
+      "required": [
+        "papel",
+        "nome"
+      ],
+      "type": "object"
+    },
+    "data": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "type": "string"
+    },
+    "decisao": {
+      "additionalProperties": false,
+      "properties": {
+        "data_pedido": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^A2-[0-9]{4}-[0-9]{3}$",
+          "type": "string"
+        },
+        "pedido": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "respondido_em": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "resposta": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "resultado": {
+          "enum": [
+            "aprovada",
+            "reprovada"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "data_pedido",
+        "pedido",
+        "respondido_em",
+        "resposta",
+        "resultado"
+      ],
+      "type": "object"
+    },
+    "etapa": {
+      "description": "Etapa do fluxo planejado (backlog/projeto.yaml: fluxo.etapas[].id) para onde a tarefa se move; o aplicador recusa etapa inexistente. Alimenta o kanban da plataforma sem inventar coluna.",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "type": "string"
+    },
+    "evidencia": {
+      "description": "Link http(s), PR #n ou caminho existente. Obrigatória em conclusão e em decisão.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "frequencia": {
+      "description": "Objeto do esquema de registro/frequencia-acesso/esquema.json, com a mesma tarefa do evento.",
+      "type": "object"
+    },
+    "idempotencia": {
+      "description": "Chave única do evento; reaplicar o mesmo evento é no-op, reutilizar com conteúdo diferente é recusado.",
+      "maxLength": 128,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "type": "string"
+    },
+    "notas": {
+      "description": "Motivo obrigatório quando status é aguardando ou cancelado.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "a fazer",
+        "em andamento",
+        "concluído",
+        "aguardando",
+        "cancelado"
+      ]
+    },
+    "tarefa": {
+      "maxLength": 16,
+      "pattern": "^[A-Z]+-[0-9]+$",
+      "type": "string"
+    },
+    "versao": {
+      "const": 1
+    },
+    "plano": {
+      "description": "Gantt adaptado: previsto em faixa e alocação, só orquestrador. Aguardando gatilho: gatilho nomeado, sem previsto.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "previsto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inicio_min",
+            "inicio_max",
+            "fim_min",
+            "fim_max"
+          ],
+          "properties": {
+            "inicio_min": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "inicio_max": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "fim_min": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "fim_max": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        },
+        "recurso": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+        },
+        "gatilho": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "required": [
+    "versao",
+    "idempotencia",
+    "data",
+    "tarefa",
+    "autor"
+  ],
+  "title": "Evento de atualização de registro VTX",
+  "type": "object"
+}

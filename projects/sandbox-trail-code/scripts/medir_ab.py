@@ -65,10 +65,13 @@ PERGUNTAS = [
         "executar",
         "scripts/sandbox_codigo.py",
     ),
+    # Pergunta do antigo gerador de previsão substituída em 2026-12-19
+    # (Samuel mandou excluir o gerador); a medição histórica da VTX-186
+    # fica no exemplo versionado e não é comparável linha a linha.
     (
-        "onde a previsão de término do backlog é calculada",
-        "prever",
-        "scripts/previsao_backlog.py",
+        "onde o evento de frequência de acesso é montado",
+        "montar_evento",
+        "scripts/registrar_uso_acesso.py",
     ),
     (
         "onde os documentos do catálogo de recursos são validados",

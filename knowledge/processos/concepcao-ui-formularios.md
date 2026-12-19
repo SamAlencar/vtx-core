@@ -1,4 +1,15 @@
-# Concepção de UI com formulários dinâmicos
+# Concepção de UI: descoberta no chat, HTML só para o visual
+
+> **Refinamento de Samuel em 2026-12-19 (11:35):** formulário só de
+> perguntas e respostas é conduzido pelo **próprio agente no chat**, em
+> etapas, sem formulário externo. Formulário HTML só entra quando for
+> **visual ou interativo** e ajudar uma concepção mais completa —
+> escolher layout, fontes, tipo de menu, efeitos visuais, cores,
+> organização visual ou outra escolha que precise ser vista e mexida,
+> com prévia viva. O histórico abaixo (formulários dinâmicos de
+> 2026-12-16/17) fica preservado; o que muda é o instrumento de cada
+> parte: texto no chat, visual no HTML. Desenho aprovado pelo cliente
+> continua portão da etapa 1.5.
 
 > Etapa 1.5 do [SOP entre agentes](fluxo-entre-agentes.md) · decisão de
 > Samuel em 2026-12-16 (22:50), depois de avaliar como cliente a primeira
@@ -16,14 +27,17 @@ de uma configuração JSON declarativa. Exemplo genérico (sem piloto, sem
 cliente): [configuração](concepcao-ui/exemplo-generico.json) e
 [HTML gerado](concepcao-ui/exemplo-generico.html).
 
-O próprio formulário HTML também é em etapas (insight de Samuel em
-2026-12-17): um **assistente em etapas** em que cada etapa personaliza
-a seguinte, para o formulário ser mais personalizável — ver seção 2.1.
+Quando houver escolha visual ou interativa, o formulário HTML é um
+**assistente em etapas** (insight de Samuel em 2026-12-17): cada etapa
+personaliza a seguinte, com prévia viva — ver seção 2.1. Sem escolha
+visual/interativa a fazer, nenhum HTML é gerado: a descoberta textual
+no chat, registrada, basta.
 
-Antes do formulário final, a descoberta é em **múltiplos formulários em
-etapas** (insight de Samuel em 2026-12-16 23:12): perguntas simples e
-objetivas primeiro, aprofundamento depois, e as respostas de uma etapa
-**direcionam** a próxima e a configuração do HTML final. Exemplo
+A descoberta textual é em **etapas no chat** (triagem, aprofundamento
+e direcionamento, insight de Samuel em 2026-12-16 23:12, instrumento
+refinado em 2026-12-19): o agente pergunta simples e objetivo
+primeiro, aprofunda depois, e as respostas de uma etapa **direcionam**
+a próxima e, se houver, a configuração do HTML visual. Exemplo
 genérico completo: [descoberta em etapas](concepcao-ui/exemplo-descoberta-etapas.json)
 [respostas sintéticas da triagem](concepcao-ui/exemplo-descoberta-respostas.json)
 e [do aprofundamento](concepcao-ui/exemplo-descoberta-respostas-aprofundamento.json).
@@ -40,13 +54,19 @@ python scripts/formulario_concepcao_ui.py descoberta.json --respostas r1.json --
 # etapa avalia só as regras que miram essa etapa)
 ```
 
-O gestor abre o HTML no navegador (sem servidor, sem dependência
-externa ou paga), preenche com o cliente comparando propostas A/B/C e
-exporta as respostas em **JSON e Markdown** (download ou copiar). Esse
-export é o **artefato de decisão** da etapa 1.5: entra no repositório do
-projeto, alimenta jornada/telas-chave e protótipo, e é citado no
-despacho do front definitivo. Sem artefato exportado, a concepção não
-está registrada — conversa não conta (princípio 1 do SOP).
+Na descoberta textual, o agente conduz as perguntas no chat, uma
+etapa por vez, e **registra as respostas** (gestor humano a partir do
+cliente quando houver gestor; agente nunca responde pelo cliente) num
+artefato versionado JSON + Markdown no repositório do projeto, com o
+porquê de cada resposta relevante. Quando houver HTML visual, o
+gestor abre no navegador (sem servidor, sem dependência externa ou
+paga), preenche com o cliente comparando propostas A/B/C com prévia
+viva e exporta em **JSON e Markdown** (download ou copiar), com a
+exportação testada antes de enviar. Registro do chat e export do HTML,
+quando houver, formam o **artefato de decisão** da etapa 1.5: alimenta
+jornada/telas-chave e protótipo e é citado no despacho do front
+definitivo. Sem artefato registrado, a concepção não está registrada —
+conversa solta não conta (princípio 1 do SOP).
 
 ## 1. Base teórica: o que cada conceito manda fazer
 
@@ -112,9 +132,9 @@ descoberta em etapas resolve com dois conceitos:
 
 | Etapa | Perguntas | Objetivo | Critério de saída |
 |---|---|---|---|
-| 1. Triagem | Simples/objetivas: `sim_nao`, escolha única curta, escala; todas obrigatórias, no máximo 12 | Mapear o terreno: o que existe, o que não se aplica, quem usa e como | Todas respondidas com o cliente e artefato exportado |
-| 2. Aprofundamento | Objetivos, jornada, dores, referências — só nas dimensões que a triagem abriu | Embasar a elaboração do formulário HTML final | Job, jornada, dores e expectativas registrados e exportados |
-| 3. Direcionamento | Expectativas, limites, critério de aceite e aprovador | Fechar o que entra, o que fica fora e como julgar | Configuração final direcionada gerada com trilha auditável |
+| 1. Triagem (chat) | Simples/objetivas: sim/não, escolha única curta, escala; todas obrigatórias, no máximo 12 | Mapear o terreno: o que existe, o que não se aplica, quem usa e como | Todas respondidas com o cliente e registradas no artefato |
+| 2. Aprofundamento (chat) | Objetivos, jornada, dores, referências — só nas dimensões que a triagem abriu | Embasar a concepção e, se houver escolha visual, a configuração do HTML | Job, jornada, dores e expectativas registrados |
+| 3. Direcionamento (chat) | Expectativas, limites, critério de aceite e aprovador | Fechar o que entra, o que fica fora e como julgar | Direcionamento registrado com trilha auditável; HTML visual só se restar escolha visual/interativa |
 
 **Regras de direcionamento** são declarativas na configuração da
 descoberta: `quando` (pergunta + operador `igual`/`diferente`/`contem`/
@@ -235,23 +255,26 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
 
 ## 4. Papel do gestor humano
 
-1. **Preparar:** a partir do PRD, montar a descoberta em etapas e a
-   configuração final do projeto (copiar os exemplos genéricos e adaptar
+1. **Preparar:** a partir do PRD, montar o roteiro da descoberta
+   textual em etapas no chat e, só se houver escolha visual/interativa,
+   a configuração do HTML (copiar os exemplos genéricos e adaptar
    etapas, regras, blocos e perguntas à demanda). Proposta comparável exige descrição, prós e riscos honestos
    — opção de palha para empurrar a preferida do agente é manipulação,
    não concepção.
-2. **Conduzir com o cliente, etapa a etapa:** triagem simples primeiro,
+2. **Conduzir com o cliente, etapa a etapa:** perguntas e respostas
+   textuais no chat, conduzidas pelo agente — triagem simples primeiro,
    aprofundamento só no que a triagem abriu, direcionamento fechando
-   expectativas — preenchendo junto, na linguagem dele, registrando o
-   porquê nos comentários e exportando o artefato de cada etapa antes de
-   gerar a próxima. Em piloto interno o cliente é
+   expectativas — na linguagem dele, registrando respostas e o porquê
+   no artefato antes da próxima etapa. HTML só para a parte visual ou
+   interativa, com prévia viva. Em piloto interno o cliente é
    o Samuel; em projeto de cliente, o cliente ou usuário designado —
-   nunca um agente no lugar dele (etapa 1.5).
-3. **Exportar e versionar:** baixar JSON + Markdown, salvar no
-   repositório do projeto como artefato de decisão e citar no registro
-   de feedback da rodada. Mudança de desenho em rodada nova gera export
-   novo; o antigo não é editado em silêncio.
-4. **Fechar o portão:** só com artefato exportado, jornada/telas-chave,
+   nunca um agente respondendo no lugar dele (etapa 1.5).
+3. **Registrar e versionar:** salvar o registro do chat e, quando
+   houver, o export JSON + Markdown do HTML no repositório do projeto
+   como artefato de decisão e citar no registro de feedback da rodada.
+   Mudança de desenho em rodada nova gera artefato novo; o antigo não é
+   editado em silêncio.
+4. **Fechar o portão:** só com artefato registrado, jornada/telas-chave,
    protótipo navegável, feedback registrado e desenho aprovado pelo
    cliente o front definitivo é despachado.
 
@@ -274,19 +297,22 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
 
 ## Checklist
 
-- [ ] Descoberta em etapas conduzida (triagem simples, aprofundamento,
-      direcionamento), com critério de saída de cada etapa cumprido e
-      artefato de cada etapa exportado
+- [ ] Descoberta textual em etapas conduzida no chat pelo agente
+      (triagem simples, aprofundamento, direcionamento), sem formulário
+      externo para pergunta e resposta, com critério de saída de cada
+      etapa cumprido e respostas registradas no artefato
 - [ ] Trilha de direcionamento versionada: por que cada bloco entrou ou
-      saiu do formulário final
-- [ ] Assistente em etapas conduzido etapa a etapa (voltar/avançar,
-      validação por etapa, prévia viva conferida com o cliente) e
+      saiu da concepção e, se houver, do HTML visual
+- [ ] HTML só se houve escolha visual/interativa (layout, fontes, menu,
+      efeitos, cores, organização visual): assistente em etapas
+      conduzido etapa a etapa (voltar/avançar, validação por etapa,
+      prévia viva conferida com o cliente), exportação testada e
       trilha do assistente no artefato exportado
 - [ ] Configuração adaptada à demanda, com `objetivo` e `conceito_ux`
       em cada seção/pergunta e blocos ausentes nomeados
 - [ ] Propostas comparáveis com descrição, prós e riscos honestos
-- [ ] Gestor preencheu com o cliente (não agente no lugar dele)
-- [ ] Artefato exportado (JSON + Markdown) versionado no projeto
+- [ ] Respostas vieram do cliente, registradas pelo agente/gestor (não agente respondendo no lugar dele)
+- [ ] Artefato registrado (JSON + Markdown do chat e, se houver, do HTML) versionado no projeto
 - [ ] Jornada, telas-chave e protótipo citam o artefato de decisão
 - [ ] Critérios de aceite visual e aprovador nomeados antes do front
 

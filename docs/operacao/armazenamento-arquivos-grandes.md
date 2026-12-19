@@ -448,7 +448,7 @@ aplicadas. Ver
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
 
-Endurecimento de 2026-12-19 (parcial nomeada, template api 1.11.11):
+Endurecimento de 2026-12-19 (parcial nomeada, template api 1.12.1):
 sondagem só com sintético reproduziu URL assinada HTTPS bem-formada de
 outro bucket/objeto sendo entregue na orquestração e no adaptador
 (mesmo com `path` correto) e erro de dependência ecoado verbatim no

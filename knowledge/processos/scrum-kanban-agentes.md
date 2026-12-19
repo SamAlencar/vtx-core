@@ -20,7 +20,7 @@
 
 ## 3. Modelo VTX (híbrido "Scrumban")
 - **Cadência de planejamento:** planejar em incrementos curtos (referência semanal), mas iniciar uma nova onda somente após conferir capacidade, bloqueios, prioridades e a situação real do backlog. A semana é uma janela de revisão, não uma promessa de trabalho diário.
-- **Fluxo Kanban:** puxar o próximo item executável por prioridade e dependências; limitar WIP por agente e evitar abrir lotes de PR que disputem os mesmos arquivos de controle.
+- **Fluxo Kanban:** puxar o próximo item executável por prioridade e dependências; limitar WIP por agente e integrar pelo método 1 PR por vez com produção em paralelo ([SOP §4.1](fluxo-entre-agentes.md)): pacotes inteiros prontos sem abrir PR, só 1 PR aberto por vez por repositório; o orquestrador controla a vaga do PR (produtor declara pronto sem abrir PR por conta própria, orquestrador escolhe o próximo e despacha o revisor, revisor mescla e avisa o orquestrador, que libera a vaga). PR automático do Dependabot fica fora da vaga de produção, mas dentro da integração sequencial do orquestrador: um por vez entre pacotes, segurança fura a fila, revisão independente e CI verde na HEAD exata. O orquestrador pode abrir múltiplos PRs caso um não defase o outro: conjuntos de arquivos disjuntos, nenhum arquivo compartilhado e nenhuma dependência de conteúdo entre eles; na dúvida, 1 PR por vez, e o orquestrador declara a disjunção ao abrir.
 - **Papéis:**
   - *Product Owner* = **Samuel** decide escopo e prioridade; o agente **Produto** prepara e refina o backlog para ele.
   - *Scrum Master / gestor de fluxo* = **Orquestrador**: cuida do quadro, WIP, bloqueios e cadência.

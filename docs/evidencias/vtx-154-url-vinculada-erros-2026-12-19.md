@@ -52,7 +52,7 @@ era conferida quanto à forma, não quanto ao destino nem ao eco:
   provedor precisa terminar em `<bucket>/<projeto>/<objeto>` do bucket
   configurado e da chave pedida, no upload e no download; `path`
   correto não salva `signedUrl` de outro recurso.
-- Template api 1.11.11 (`VERSION`, `CHANGELOG.md`,
+- Template api 1.12.1 (`VERSION`, `CHANGELOG.md`,
   `templates/INVENTARIO.json`), parágrafo no documento
   `docs/operacao/armazenamento-arquivos-grandes.md` e contrato Python
   estendido em `tests/test_vtx154_url_assinada.py`. Fixtures Vitest
@@ -102,3 +102,22 @@ em união). Lacunas: Vitest/tsc/eslint e ruff indisponíveis local sem
 instalar dependência; origem/host da URL sem vínculo possível sem a
 configuração do cliente, registrado acima; persistência real segue
 com Samuel, como na pendência nomeada.
+
+## Sincronização e abertura pela vaga (orquestrador, 2026-12-19)
+
+Pacote do produtor (HEAD `a1e5947feafa7454192abbce29e9715df9a1b0ec`, atrás
+33) sincronizado em união sem reversão sobre a main
+`2056bc35c5cadc83004d2969852bb19ead609455` (merge do PR #846), com a fila
+zerada reconfirmada pela API antes da escrita e antes da abertura, na regra
+da vaga de Samuel (1 PR por vez; produtor não abre por conta própria).
+Arquivos dos merges recentes preservados; diário, INDEX e mestre só com a
+nota VTX-154; frequência em união sem perder ids da main. A main já tinha o
+template api em 1.12.0, então o pacote foi renumerado de 1.11.11 para
+1.12.1 (VERSION, INVENTARIO, CHANGELOG e referências do pacote), sem
+reverter a entrada 1.12.0. ROADMAP regenerado pelo gerador. Parcial nomeada
+preservada: persistência e execução reais seguem pendentes do projeto
+Supabase Free de desenvolvimento e das contas, dono Samuel. Reuso do
+orquestrador: evidência do produtor, mestre/diário/INDEX e registro de
+frequência consultados e úteis; nenhuma lacuna nova além das já declaradas
+(Vitest/tsc/eslint e ruff indisponíveis local, CI integral na revisão
+independente da HEAD exata).

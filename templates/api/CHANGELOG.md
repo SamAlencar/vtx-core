@@ -1,8 +1,20 @@
 # Changelog — template api
 
-## 1.11.11 — 2026-12-19
+## 1.12.1 — 2026-12-19
 
 - Endurecimento fail-closed da URL assinada VTX-154 (parcial nomeada): a URL entregue precisa apontar para a chave pedida (últimos segmentos do caminho decodificados e sem caixa; no adaptador Supabase, `<bucket>/<projeto>/<objeto>`), recusando URL de outro bucket/objeto mesmo com `path` correto, sufixo após a chave e chave só na query, sem sobrebloquear o prefixo do provedor nem chave em caixa alta; erros de autorizar/reservar/emitir/resolver são normalizados sem eco, atravessando só mensagens de domínio conhecidas e exatas. Persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+
+## 1.12.0 — 2026-12-19
+
+- Método de integração 1 PR por vez no `AGENTS.md` do esqueleto: produção em paralelo em áreas disjuntas, pacotes
+  inteiros prontos sem abrir PR, só 1 PR aberto por vez por
+  repositório sobre a branch principal atual, orquestrador
+  controlando a vaga, revisão independente e CI verde na HEAD
+  exata (decisões de Samuel em 2026-12-19; fonte canônica: SOP
+  entre agentes, §4.1, no `vtx-core`).
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar a seção nova para o `AGENTS.md` do
+  projeto manualmente na próxima sincronização de regras.
 
 ## 1.11.10 — 2026-12-18
 
