@@ -789,5 +789,87 @@ class TestEndurecimento3FailClosedVTX076(unittest.TestCase):
                 self.assertEqual(validar_registro_acesso(registro), [])
 
 
+
+class TestRevisao810Watchdog2105VariantesRestantes(unittest.TestCase):
+    """Revisão independente: variantes restantes do mesmo mecanismo."""
+
+    def test_caminho_glob_metacaractere_e_reservado_recusados(self):
+        for caminho in (
+            "knowledge/[a-z].md",
+            "knowledge/[!a].md",
+            "knowledge/[^a].md",
+            "knowledge/a<b>.md",
+            "knowledge/a!b.md",
+            "knowledge/INDEX\u0661.md",
+            "knowledge/COM0.md",
+            "knowledge/con .md",
+        ):
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                               "uso": "consultado", "utilidade": "util"}]
+                )
+                self.assertIn(
+                    "caminho_invalido", validar_registro_acesso(registro)
+                )
+        for caminho in (
+            "templates/web-next/app/[...slug]/page.tsx",
+            "knowledge/com10.md",
+            "knowledge/.con",
+        ):
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                               "uso": "consultado", "utilidade": "util"}]
+                )
+                self.assertEqual(validar_registro_acesso(registro), [])
+
+    def test_atribuicao_contato_restante_recusado_sem_sobre_bloquear(self):
+        for texto in (
+            "senha | valor-sintetico",
+            "senha (valor-sintetico)",
+            "senha [valor-sintetico]",
+            "senha \u00e9 'abcdefgh'",
+            "password is 'abcdefgh'",
+            "pwd: valor-sintetico",
+            "pass: valor-sintetico",
+            "pin: 123456",
+            "otp: 123456",
+            "chave: valor-sintetico",
+            "codigo: valor-sintetico",
+            "Authorization = Basic valor-sintetico",
+            "auth basic valor-sintetico",
+            "https:/exemplo-sintetico.com",
+            "//exemplo-sintetico.com/x",
+            "www . exemplo-sintetico.com",
+            "nome {arroba} dominio {ponto} com",
+            "123-456-789-09",
+            "12 345 678 0001 90",
+            "11 98765-4321",
+            "11 8765-4321",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertTrue(validar_registro_acesso(registro))
+        for texto in (
+            "senha / usuario nao entram no registro",
+            "senha (do cliente) nao entra no registro",
+            "chave do repositorio nao entra no registro",
+            "codigo da tarefa VTX-076",
+            "pin do cartao nao entra no registro",
+            "data 2026-12-18 da rodada",
+            "senha \u00e9 obrigatoria no fluxo",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertEqual(validar_registro_acesso(registro), [])
+
+
 if __name__ == "__main__":
     unittest.main()

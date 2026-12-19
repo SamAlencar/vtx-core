@@ -89,3 +89,47 @@ a frequência.
 Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal ou mudança administrativa. Só sintético. Produtor não
 revisa nem mescla o próprio PR.
+
+## Revisão independente (watchdog 21:05)
+
+Revisor corretor independente sobre a HEAD despachada
+`16f4f93473c499f501f86e917a2afdbf6019e828`, atrás 0 sobre a main
+`1ff6ab596c12c48aadb32d88b79e348b8d9fc59a`, sem etiqueta, 0
+comentários e 0 reviews reconciliados sem duplicar. Sondagem
+limitada só com sintético reproduziu variantes restantes do mesmo
+mecanismo e a correção fechou no mesmo instrumento e no esquema
+espelho, sem ampliar escopo:
+
+- Caminho: classe glob entre colchetes (`[a-z]`, `[!a]`, `[^a]`),
+  redirecionamento/expansão (`<`, `>`, `!`), dígito de outro
+  alfabeto e nome reservado com espaço antes da extensão ou
+  `COM0` recusados; `[id]`, `[...slug]`, `com10.md`, `.con`,
+  acento latino e parênteses continuam aceitos. Pipe e crase
+  seguem caminho legítimo pelo contrato pré-existente de escape
+  no relatório Markdown, sem reversão.
+- Texto de lacuna: separador `|`, valor entre parênteses/colchetes
+  com dígito/hífen, cópula com valor entre aspas, rótulos
+  `pwd`/`pass`/`pin`/`otp`/`chave`/`codigo` com atribuição,
+  `Authorization = Basic` e `auth basic`, URL com uma barra,
+  relativa ao protocolo ou `www` espaçado, contato com chaves,
+  documento pessoal com hífen/espaço restantes e telefone sem
+  parênteses recusados; prosa com barra, parênteses sem valor,
+  `codigo da tarefa`, data da rodada e cópula de prosa continuam
+  aceitos.
+
+Regressão nova `TestRevisao810Watchdog2105VariantesRestantes`
+(2 testes, 8 caminhos recusados, 3 legítimos, 21 textos recusados
+e 7 de prosa legítima); suíte do arquivo 32/32 local em árvore
+simulada; coleta vigente revalidada com 532 registros válidos,
+0 inválidos e ids únicos, antes do registro deste revisor
+(frequência em união); `py_compile`/JSON ok; ruff indisponível
+local declarado (lint no CI); modo 100755 do instrumento
+preservado; ROADMAP fora do diff (status inalterado, paridade no
+gate qualidade).
+
+Declaração de reuso da revisão: reaproveitados o instrumento, a
+regressão do produtor, o esquema espelho e esta evidência, sem
+validador, agregador ou registro novo. Pendências nomeadas
+inalteradas: coleta até 2027-01-13 e VTX-078/079/080 bloqueadas
+pela dependência. Sem A2 executada, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa. Só sintético.
