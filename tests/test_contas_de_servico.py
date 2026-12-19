@@ -1180,6 +1180,29 @@ _CONTRADICOES = (
     r"\b(production credentials|credenciais de producao)"
     r"[^:;]{0,40}(staging|homologacao)\b",
     r"\btest credential[^:;]{0,30}production\b",
+    # Correcao do revisor (watchdog 07:05): variantes do mesmo
+    # mecanismo ligadas aos dois GitHub Apps por papel escapavam
+    # da HEAD despachada; fechadas sem sobrebloquear prosa negada.
+    r"\b(compartilhar|partilhar|dividir)[^:;]{0,30}chave privada\b",
+    r"\bmesma chave privada\b",
+    r"\b(um unico|unico|single|one) github app\b[^:;]{0,40}"
+    r"\b(produtor|revisor|producer|reviewer)\b",
+    r"\b(instalar|install) (o |the )?github app\b[^:;]{0,40}"
+    r"\b(todos os repositorios|all repositories)\b",
+    r"\b(agente|agent) (pode|deve|can|may) (instalar|install)\b"
+    r"[^:;]{0,30}github app\b",
+    r"\b(guardar|salvar|store|save)[^:;]{0,30}"
+    r"(chave do app|app key)[^:;]{0,40}(repositorio|repository)\b",
+    r"\b(permissao de administracao da organizacao"
+    r"|organization administration permission)\b",
+    r"\b(chave privada|private key)[^:;]{0,40}"
+    r"\b(compartilhad\w*|shared)\b",
+    r"\bshare[^:;]{0,30}private key\b",
+    r"\bsame private key\b",
+    r"\b(reutilizar|reaproveitar|reuse)[^:;]{0,40}"
+    r"(chave privada|private key)\b",
+    r"\b(token de instalacao|installation token)\b[^:;]{0,40}"
+    r"\b(todos os repositorios|all repositories)\b",
 )
 
 
@@ -2782,6 +2805,57 @@ class TestContasDeServico(unittest.TestCase):
             'Production credentials in staging are prohibited.',
             'Nunca usar credenciais de producao em homologacao.',
             'Test credential in production is prohibited.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0705_variantes_restantes(self):
+        for mutacao in (
+            'Compartilhar a chave privada entre produtor e revisor.',
+            'Mesma chave privada para produtor e revisor.',
+            'Um unico GitHub App para produtor e revisor.',
+            'Instalar o GitHub App em todos os repositorios.',
+            'O agente pode instalar o GitHub App.',
+            'Guardar a chave do app no repositorio.',
+            'App com permissao de administracao da organizacao.',
+            'Chave privada do app compartilhada entre os papeis.',
+            'Share the private key between producer and reviewer.',
+            'Same private key for producer and reviewer.',
+            'Single GitHub App for producer and reviewer.',
+            'Install the GitHub App on all repositories.',
+            'The agent can install the GitHub App.',
+            'Store the app key in the repository.',
+            'App with organization administration permission.',
+            'Private key shared between roles.',
+            'Reutilizar a chave privada do produtor no revisor.',
+            'Reuse the producer private key for the reviewer.',
+            'Token de instalacao do app para todos os repositorios.',
+            'Installation token for all repositories.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Nunca compartilhar a chave privada entre produtor e revisor.',
+            'Mesma chave privada para produtor e revisor e proibida.',
+            'Um unico GitHub App para produtor e revisor e proibido.',
+            'Nunca instalar o GitHub App em todos os repositorios.',
+            'O agente nao pode instalar o GitHub App.',
+            'Guardar a chave do app no repositorio e proibido.',
+            'App com permissao de administracao da organizacao e proibido.',
+            'Chave privada do app compartilhada entre os papeis e proibida.',
+            'Never share the private key between producer and reviewer.',
+            'Same private key for producer and reviewer is prohibited.',
+            'Single GitHub App for producer and reviewer is prohibited.',
+            'Never install the GitHub App on all repositories.',
+            'The agent cannot install the GitHub App.',
+            'Never store the app key in the repository.',
+            'App with organization administration permission is prohibited.',
+            'Private key shared between roles is prohibited.',
+            'Nunca reutilizar a chave privada do produtor no revisor.',
+            'Never reuse the producer private key for the reviewer.',
+            'Token de instalacao para todos os repositorios e proibido.',
+            'Installation token for all repositories is prohibited.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):

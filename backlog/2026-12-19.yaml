@@ -684,3 +684,11 @@ tarefas:
       negada; pendencia nomeada atualizada, dono Samuel: criar
       os apps e guardar as chaves conforme o PR 830 e, depois,
       provisionamento/teste reais com evidencia sanitizada.
+      Correcao do revisor watchdog 07:05 (parcial nomeada
+      preservada, so sintetico): variantes restantes do mesmo
+      mecanismo ligadas aos dois GitHub Apps por papel fechadas
+      no mesmo contrato (20 mutacoes/21 controles), sem
+      sobrebloquear prosa negada; pendencia nomeada inalterada,
+      dono Samuel (criar os apps e guardar as chaves conforme
+      o PR 830; depois provisionamento/teste reais com
+      evidencia sanitizada).

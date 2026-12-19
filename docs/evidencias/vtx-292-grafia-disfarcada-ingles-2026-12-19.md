@@ -303,3 +303,34 @@ mesclado) e, depois, provisionamento e teste reais pelo
 responsável autorizado com evidência sanitizada. Sem custo,
 publicação, segredo, dado real ou pessoal ou mudança
 administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 07:05)
+
+Reconciliação da HEAD despachada
+(`f977c51fafe5487ce8ba4f1a3e50a040006f2cdb`, atrás 0 da main
+`dc100006010facc03ace2b1758be6c5fc05e9a93` pós-#828, etiqueta
+`precisa do Samuel`, 1 comentário de coordenação já reconciliado
+na correção 06:35, CI sem vermelho ao despacho com `unittest`
+em execução; revisores anteriores interrompidos por timeout
+após correções, sem veredito/merge, sem duplicar). Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes restantes ligados aos dois GitHub Apps por
+papel: chave do app repartida ou reutilizada entre produtor e
+revisor, app único para os dois papéis, instalação ampla ou
+pelo agente, chave guardada fora do cofre, permissão
+administrativa da organização e token de instalação amplo, em
+português e inglês. Fechados no mesmo contrato fail-closed,
+sem sobrebloquear prosa negada, versão nem código (regressão
+nova `test_revisao_821_watchdog_0705_variantes_restantes`: 20
+mutações recusadas, 21 controles aceitos; ruff indisponível
+local declarado, lint no CI). Declaração de reuso desta
+revisão: mesmo contrato, documento e evidência acima, mestre,
+diário, INDEX e ROADMAP para reconciliação e registro de
+frequência; nenhum validador, script, template ou skill novo.
+Parcial nomeada preservada, etiqueta mantida; pendência
+nomeada inalterada, dono Samuel: criar os dois GitHub Apps e
+guardar as chaves conforme o registro no PR #830 (ainda não
+mesclado) e, depois, provisionamento e teste reais pelo
+responsável autorizado com evidência sanitizada. Sem custo,
+publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.
