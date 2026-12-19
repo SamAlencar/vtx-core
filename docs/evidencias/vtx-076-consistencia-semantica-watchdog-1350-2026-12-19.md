@@ -161,8 +161,8 @@ encontrada; nenhum script, registro ou dependência nova.
 
 Revisor anterior interrompido por timeout após duas correções
 (`8d560595`, `ab8a6adc912bc54a23e8dd0b61b8ba545f41aa05`), sem veredito
-nem merge, reconciliado sem duplicar. CI na HEAD despachada: 20 verdes
-+ `unittest`/`ci-required` vermelhos. Diagnóstico pelo log do job:
+nem merge, reconciliado sem duplicar. CI na HEAD despachada: 20 verdes,
+`unittest`/`ci-required` vermelhos. Diagnóstico pelo log do job:
 falha única `test_esquema_frequencia_igual_ao_core` — o esquema do
 registro mudou neste pacote sem o espelho
 `templates/projeto/registro/frequencia-acesso/esquema.json` acompanhar,
@@ -193,3 +193,6 @@ sintética, o esquema espelho e o README do registro,
 `tests/test_registros_template.py` (contrato que acusou a divergência),
 esta evidência e a coleta vigente para conferir não-sobrebloqueio.
 Lacuna só ruff local; nenhum script, registro ou dependência nova.
+Na HEAD desta correção o `lint-markdown` acusou MD004 (linha da
+evidência começando com sinal de mais lida como lista), corrigido
+na grafia sem mudar o conteúdo.
