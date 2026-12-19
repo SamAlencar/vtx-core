@@ -49,7 +49,7 @@ O Scrum/Kanban (§7) previu em 18/10: 24 de 129 concluídas, 2 por dia, término
 
 ## 3. Exemplo: previsão registrada do med-hub, incremento 1
 
-Plano de base: [`projects/med-hub/docs/plano.md`](../../projects/med-hub/docs/plano.md) (data-alvo 31/01/2027, teto 1,5 h/semana do Samuel). Itens em sequência, segundo os marcos do plano:
+Plano de base: `docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub` (data-alvo 31/01/2027, teto 1,5 h/semana do Samuel). Itens em sequência, segundo os marcos do plano:
 
 | # | Item | Tamanho | Depende de |
 |---|---|---|---|
@@ -107,4 +107,4 @@ Conferidas em 05/12/2026 (curl). Dados internos medidos no mesmo dia, no commit 
 - Wikipedia, *Three-point estimation* (E = (a + 4m + b) / 6): https://en.wikipedia.org/wiki/Three-point_estimation
 - Cohn, M. *Agile Estimating and Planning* (2005): https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning
 - DORA, *Software delivery performance metrics* (change lead time): https://dora.dev/guides/dora-metrics-four-keys/
-- Internas: [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md) §5 e §7, [plano do med-hub](../../projects/med-hub/docs/plano.md), [modelo de retrospectiva](../templates/retrospectiva.md), [`scripts/proxima_tarefa.py`](../../scripts/proxima_tarefa.py).
+- Internas: [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md) §5 e §7, plano do med-hub (`docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub`), [modelo de retrospectiva](../templates/retrospectiva.md), [`scripts/proxima_tarefa.py`](../../scripts/proxima_tarefa.py).

@@ -1,6 +1,6 @@
 # Versionamento de modelos IFC: versões, branches, diff e merge
 
-> VTX-151 · 31/10/2026 · Proposta de ADR (status **proposto**, nível A1: decisão técnica reversível, não precisa do Samuel). É o diferencial "GitHub de projetos de construção" da plataforma-projetos. Base: [domínio BIM/IFC](../../../projects/plataforma-projetos/conhecimento/bim-ifc.md), [skill ifc-python](../../../.cursor/skills/ifc-python/SKILL.md) e [modelagem de dados](../../tecnologia/modelagem-de-dados.md).
+> VTX-151 · 31/10/2026 · Proposta de ADR (status **proposto**, nível A1: decisão técnica reversível, não precisa do Samuel). É o diferencial "GitHub de projetos de construção" da plataforma-projetos. Base: domínio BIM/IFC (`conhecimento/bim-ifc.md` no repositório privado `SamAlencar/plataforma-projetos`), [skill ifc-python](../../../.cursor/skills/ifc-python/SKILL.md) e [modelagem de dados](../../tecnologia/modelagem-de-dados.md).
 
 ## 1. Contexto
 O piloto exige, no lançamento: cada alteração (humana ou da IA) vira uma versão com autor, comparável e reversível; branches; diff visual; merge. A IA edita gerando script IfcOpenShell que o backend executa, produzindo um IFC novo (commit). Precisamos decidir **identidade**, **armazenamento**, **diff** e **merge** com ferramentas grátis.

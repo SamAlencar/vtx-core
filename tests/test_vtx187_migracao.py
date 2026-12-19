@@ -29,6 +29,7 @@ LEGADO = ("projects/med-hub", "projects/plataforma-projetos")
 PONTEIROS = {"projects/med-hub/README.md", "projects/plataforma-projetos/README.md"}
 CLASSES = {
     "interno-aguardando-destino-privado",
+    "interno-migrado-destino-privado",
     "publicavel-ja-migrado",
     "descartar-na-migracao",
 }
@@ -2723,7 +2724,10 @@ class TestVtx187Migracao(unittest.TestCase):
     def _assert_arvore_confere(self, arquivos, raiz):
         for item in arquivos:
             caminho = raiz / item["origem"]
-            if item["classificacao"] == "descartar-na-migracao":
+            if item["classificacao"] in (
+                "descartar-na-migracao",
+                "interno-migrado-destino-privado",
+            ):
                 self.assertFalse(
                     caminho.exists() or caminho.is_symlink(), item["origem"]
                 )
@@ -2810,7 +2814,7 @@ class TestVtx187Migracao(unittest.TestCase):
         self.assertEqual(
             classes,
             Counter({
-                "interno-aguardando-destino-privado": 23,
+                "interno-migrado-destino-privado": 23,
                 "publicavel-ja-migrado": 1,
                 "descartar-na-migracao": 3,
             }),
@@ -2818,7 +2822,7 @@ class TestVtx187Migracao(unittest.TestCase):
         internos_por_repo = Counter(
             item["repositorio"]
             for item in arquivos
-            if item["classificacao"] == "interno-aguardando-destino-privado"
+            if item["classificacao"] == "interno-migrado-destino-privado"
         )
         self.assertEqual(
             internos_por_repo,
@@ -2836,7 +2840,7 @@ class TestVtx187Migracao(unittest.TestCase):
                 item["bytes"],
             )
             for item in arquivos
-            if item["classificacao"] == "interno-aguardando-destino-privado"
+            if item["classificacao"] == "interno-migrado-destino-privado"
         }
         self.assertEqual(len(internos), 23)
         self.assertEqual(
@@ -2927,7 +2931,7 @@ class TestVtx187Migracao(unittest.TestCase):
         documento = next(
             item
             for item in alterado
-            if item["classificacao"] == "interno-aguardando-destino-privado"
+            if item["classificacao"] == "interno-migrado-destino-privado"
         )
         documento["classificacao"] = "publicavel-ja-migrado"
         with self.assertRaises(AssertionError):

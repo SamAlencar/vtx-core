@@ -6,6 +6,11 @@ EVIDENCIA = RAIZ / "docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md"
 JURIDICO = RAIZ / "projects/plataforma-projetos/docs/juridico"
 
 
+@unittest.skipUnless(
+    (JURIDICO / "README.md").is_file(),
+    "minutas migradas em 2026-12-19 (VTX-187) para o repositório privado "
+    "SamAlencar/plataforma-projetos; conteúdo conferido lá e no manifesto",
+)
 class TestVTX160DocumentosJuridicos(unittest.TestCase):
     def ler(self, nome: str) -> str:
         return (JURIDICO / nome).read_text(encoding="utf-8")
