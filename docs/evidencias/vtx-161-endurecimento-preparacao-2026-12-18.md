@@ -74,6 +74,34 @@ captura da VTX-162 foi tocada.
   também sincroniza em união se a `main` avançar. Produtor não mescla
   nem revisa o próprio PR; branch congelada após abrir.
 
+## Revisão corretora independente (PR #813)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético
+(41 declarações), reproduziu escapes da HEAD do produtor — só 2
+recusadas — e fechou no mesmo contrato fail-closed, sem ampliar
+escopo: `alpha ativado`, ativação do programa concluída, programa em
+operação/funcionando, turma pronta com projetistas, projetistas
+selecionados, convites despachados/disparados, projetistas foram
+convidados, sessões realizadas com participantes no meio, dados dos
+participantes coletados, resultados mostram, medições reais
+concluídas, termo assinado no singular, assinaturas obtidas, sem o
+Samuel, sem aprovação dele, não precisa de aprovação, preço de valor,
+custa valor, garantimos/prometemos resultado, inglês equivalente,
+homóglifo de outro alfabeto, ênfase Markdown e hífen entre as
+palavras. Após a correção, 40 das 41 são recusadas; a restante
+(`chamar no WhatsApp do participante`) não declara contato feito e
+segue fora, com `wa.me`/`t.me` e contato sem ponto recusados.
+Prosa legítima de preparação sem sobrebloqueio novo, incluindo
+`sessões planejadas, ainda não realizadas`, `ativação não concluída`
+e o portão `não enviar sem aprovação do Samuel` / `não recrutar sem
+aprovação do Samuel`, que a HEAD do produtor bloqueava; a lista da
+seção 9 foi reescrita em forma nominal sem mudar o sentido. Suíte do
+arquivo 13/13 local em árvore simulada, `py_compile`/YAML/JSONL ok,
+ruff indisponível local declarado, lint no CI. Reuso da revisão: o
+mesmo contrato e a declaração acima, sem arquivo novo; lacuna
+genérica de validador de portão segue como registrada. VTX-161 segue
+aguardando, parcial nomeada, pendências abaixo inalteradas.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** decisão de ativar, adiada até 3

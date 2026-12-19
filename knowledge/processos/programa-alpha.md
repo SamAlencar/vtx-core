@@ -178,8 +178,8 @@ a decisão é do Samuel. Critérios de leitura combinados antes da ativação
 ## 9. Checklist de ativação (portões e donos)
 
 Enquanto a VTX-161 estiver `aguardando`, este documento não pode declarar
-programa em operação, convite despachado, dado de participante recolhido,
-termo produzindo efeito, preço ou resultado prometido — o contrato em
+operação do programa, despacho de convite, recolhimento de dado de
+participante, efeito do termo, preço ou promessa de resultado — o contrato em
 `tests/test_vtx161_programa_alpha.py` recusa essa deriva de texto.
 Ativação legítima muda status, mestre, diário e contrato no mesmo pacote,
 com evidência da decisão do Samuel.
