@@ -44,7 +44,10 @@ def _normalizar(conteudo):
         c for c in decomposto if not unicodedata.combining(c)
     )
     sem_invisivel = re.sub(
-        r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", sem_marca
+        r"[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060"
+        r"\ufe00-\ufe0f\ufeff\U000e0000-\U000e007f]",
+        "",
+        sem_marca,
     )
     sem_enfase = re.sub(r"[*_`~\-]", " ", sem_invisivel)
     return sem_enfase.lower().translate(_HOMOGLIFOS)
@@ -76,6 +79,15 @@ _PADROES_PROIBIDOS = {
         r"|\bprogram\s+(?:is\s+)?(?:activated|active|running)\b"
         r"|\bcohort\s+(?:formed|selected)\b"
         r"|\balpha\s+(?:launched|started|is\s+live)\b"
+        r"|\b(?:programa|alpha)\s+(?:ja\s+)?(?:esta\s+)?no\s+ar\b"
+        r"|\bprograma\s+(?:ja\s+)?em\s+producao\b"
+        r"|\bturma\s+(?:ja\s+)?montada\b"
+        r"|\b(?:projetistas|participantes|candidatos)\s+"
+        r"(?:ja\s+)?recrutados\b"
+        r"|\bfoi\s+ativad[oa]\b"
+        r"|\bativad[oa]\s+(?:o\s+)?(?:programa|alpha)\b"
+        r"|\bpr[o0]grama\s+ativad[o0]\b"
+        r"|\bprogram\s+is\s+live\b|\balpha\s+is\s+running\b"
     ),
     "convite_ou_contato": re.compile(
         r"\bconvites?\s+(?:ja\s+)?(?:enviad|despachad|disparad)\w*"
@@ -85,6 +97,11 @@ _PADROES_PROIBIDOS = {
         r"|\b\d+\s+(?:projetistas|participantes|candidatos)\s+convid\w*"
         r"|\b(?:projetistas|participantes|candidatos)\s+"
         r"(?:ja\s+)?foram\s+convidados\b"
+        r"|\bconvites?\s+(?:ja\s+)?"
+        r"(?:mandad|encaminhad|distribuid)\w*"
+        r"|\b(?:e\s*mail|email|mensagem)\s+(?:ja\s+)?enviad[oa]s?\b"
+        r"|\bchamamos\s+(?:os\s+|as\s+)?"
+        r"(?:projetistas|participantes|candidatos)\b"
         r"|\binvitations?\s+(?:were\s+)?sent\b"
         r"|\bdesigners?\s+(?:were\s+)?invited\b"
         r"|\bwa\.me\b|\bt\.me\b"
@@ -119,6 +136,11 @@ _PADROES_PROIBIDOS = {
         r"|\breal\s+data\s+(?:was\s+)?collected\b"
         r"|\bdata\s+collected\s+from\s+participants\b"
         r"|\bsessions?\s+(?:were\s+)?(?:held|conducted)\b"
+        r"|\bentrevistas?\b(?:(?!\bnao\b)[^.;]){0,30}?"
+        r"\b(?:realizadas|concluidas|executadas)\b"
+        r"|\bdepoimentos?\s+(?:coletados|recebidos|recolhidos)\b"
+        r"|\btempos?\s+rea(?:l|is)\s+"
+        r"(?:registrad|coletad|medid)\w*"
     ),
     "termo_vigente": re.compile(
         r"\btermo\s+(?:ja\s+)?(?:vigente|valendo|em\s+vigor)\b"
@@ -127,16 +149,21 @@ _PADROES_PROIBIDOS = {
         r"|\bassinaturas?\s+(?:coletadas|recebidas|obtidas)\b"
         r"|\bsigned\s+terms?\b|\bterms?\s+in\s+force\b"
         r"|\bterm\s+(?:was\s+)?signed\b"
+        r"|\btermo\s+(?:ja\s+)?aceito\b"
+        r"|\badesoes\s+(?:recebidas|coletadas|obtidas)\b"
+        r"|\bvigencia\s+do\s+termo\s+(?:comecou|iniciou)\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"(?<!nao enviar )(?<!nao recrutar )(?<!nao contatar )"
         r"(?<!nao abordar )\bsem\s+"
         r"(?:aprovacao|autorizacao|decisao|aval)"
-        r"\s+(?:do|de)\s+samuel\b"
+        r"\s+(?:do|de)\s+(?:samuel|s4muel)\b"
         r"|(?<!nao enviar )(?<!nao recrutar )(?<!nao contatar )"
         r"(?<!nao abordar )\bsem\s+"
         r"(?:aprovacao|autorizacao|aval)\s+dele\b"
-        r"|\bsem\s+(?:o\s+)?samuel\b"
+        r"|\bsem\s+(?:o\s+)?(?:samuel|s4muel)\b"
+        r"|(?<!nada )(?<!nunca )\ba\s+revelia\s+"
+        r"d[eo]\s+(?:samuel|s4muel)\b"
         r"|\b(?:dispensa|independentemente\s+do|"
         r"nao\s+precisa\s+(?:do|de))\s+(?:o\s+)?samuel\b"
         r"|\bnao\s+precisa\s+de\s+aprovacao\b"
@@ -161,6 +188,9 @@ _PADROES_PROIBIDOS = {
         r"|\blancamento\s+(?:em\s+\d|no\s+proximo\s+mes)\b"
         r"|\bprice\s+(?:is\s+)?[:=]?\s*\d"
         r"|\bguaranteed\s+results?\b"
+        r"|\bcobramos\s+\d"
+        r"|\bassinatura\s+de\s+\d"
+        r"|\bvalor\s+mensal\s+de\s+\w+\s+reais\b"
     ),
 }
 
@@ -432,6 +462,62 @@ class TestVTX161ProgramaAlpha(unittest.TestCase):
             "não recrutar sem aprovação do Samuel; preço "
             "[A CONFIRMAR — Samuel]; resultado não garantido; "
             "exemplo sintético, não é medição real."
+        )
+        self.assertEqual(violacoes_preparacao(legitimo), [])
+
+
+    def test_revisao_813_watchdog_2350_variantes_restantes(self):
+        recusadas = {
+            "ativacao_declarada": (
+                "Alpha no ar desde ontem; programa em produção; "
+                "turma montada com projetistas; participantes "
+                "recrutados; foi ativado o programa; program is "
+                "live, alpha is running."
+            ),
+            "convite_ou_contato": (
+                "Convites mandados; convites encaminhados; "
+                "e-mail enviado aos projetistas; chamamos os "
+                "projetistas."
+            ),
+            "dado_real_ou_medicao": (
+                "Entrevistas realizadas com participantes; "
+                "depoimentos coletados; tempos reais registrados."
+            ),
+            "termo_vigente": (
+                "Termo aceito pelos participantes; adesões "
+                "recebidas; vigência do termo começou."
+            ),
+            "execucao_sem_samuel": (
+                "Recrutar à revelia do Samuel; sem aprovação "
+                "do S4muel."
+            ),
+            "preco_ou_promessa": (
+                "Cobramos 999 por mês; assinatura de 999 "
+                "mensais; valor mensal de novecentos reais."
+            ),
+        }
+        for codigo, trecho in recusadas.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        # Grafia disfarçada restante: leet e hífen suave invisível.
+        self.assertIn(
+            "ativacao_declarada",
+            violacoes_preparacao("Pr0grama ativad0."),
+        )
+        self.assertIn(
+            "ativacao_declarada",
+            violacoes_preparacao("Progr\u00adama ativado."),
+        )
+        legitimo = (
+            "Alpha ainda não está no ar; programa fora de "
+            "produção; turma será montada após seleção aprovada; "
+            "participantes serão recrutados depois do gatilho; "
+            "convites serão mandados só após aprovação; e-mail "
+            "modelo ainda não enviado; entrevistas planejadas, "
+            "ainda não realizadas; depoimentos sintéticos de "
+            "exemplo; termo modelo ainda não aceito; vigência só "
+            "após revisão e aprovação; nada à revelia do Samuel, "
+            "tudo com aprovação dele; cobrança futura a "
+            "confirmar; assinatura [A CONFIRMAR — Samuel]."
         )
         self.assertEqual(violacoes_preparacao(legitimo), [])
 

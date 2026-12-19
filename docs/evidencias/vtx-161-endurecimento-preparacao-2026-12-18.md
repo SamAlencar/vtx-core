@@ -102,6 +102,49 @@ mesmo contrato e a declaração acima, sem arquivo novo; lacuna
 genérica de validador de portão segue como registrada. VTX-161 segue
 aguardando, parcial nomeada, pendências abaixo inalteradas.
 
+## Revisão corretora watchdog 23:50 (PR #813)
+
+O revisor anterior empurrou a HEAD de correção e encerrou sem
+veredito/merge, com `unittest` e `ci-required` vermelhos e o resto
+verde (22 checks). Diagnóstico pelo log do job: 2 falhas, ambas de
+frequência — os dois registros novos (produtor e revisor anterior)
+tinham tipo de lacuna fora do enum vigente do esquema, contando 2
+inválidos na coleta versionada. Correção no mesmo PR: tipo ajustado
+para o valor válido do esquema nos dois registros, sem apagar
+registro, mais o registro desta revisão; frequência em união de 558
+ids únicos, 0 inválidos pelo instrumento. Sincronização em união
+sobre a `main` atual pós-#763 (VTX-227), sem reversão: diário,
+mestre (só a nota da VTX-161, nota da VTX-227 da `main` preservada),
+INDEX e frequência em união, arquivos da VTX-227 da `main` como
+estão; ROADMAP fora do diff (status `aguardando` inalterado),
+paridade pelo gerador no gate qualidade.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético
+(24 declarações), reproduziu escapes da HEAD despachada — todas as
+24 passavam — e fechou no mesmo contrato fail-closed, sem ampliar
+escopo: alpha no ar, programa em produção, turma montada,
+participantes recrutados, foi ativado/ativado o programa, inglês
+equivalente, leet e hífen suave invisível; convites
+mandados/encaminhados, e-mail enviado, chamamos os projetistas;
+entrevistas realizadas, depoimentos coletados, tempos reais
+registrados; termo aceito, adesões recebidas, vigência do termo
+começou; à revelia do Samuel e aprovação do `S4muel`; cobramos
+valor, assinatura de valor e valor mensal por extenso. Após a
+correção, 24/24 recusadas, com regressão nova
+`test_revisao_813_watchdog_2350_variantes_restantes`. Prosa legítima
+de preparação sem sobrebloqueio: ainda não no ar, fora de produção,
+será montada/recrutados após aprovação, serão mandados só após
+aprovação, e-mail modelo não enviado, entrevistas planejadas ainda
+não realizadas, termo modelo ainda não aceito, nada à revelia do
+Samuel, cobrança/assinatura a confirmar. Suíte do arquivo 14/14
+local em árvore simulada, `py_compile`/YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI. Reuso desta revisão: o
+mesmo contrato, o instrumento de frequência
+(`scripts/arsenal/medir_uso.py`, validador do registro) e a
+declaração acima, sem arquivo novo; lacuna genérica de validador de
+portão segue como registrada. VTX-161 segue aguardando, parcial
+nomeada, pendências abaixo inalteradas.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** decisão de ativar, adiada até 3

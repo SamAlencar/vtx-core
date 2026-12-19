@@ -1540,6 +1540,158 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito n.º 2: Mudanças necessárias",
             "Veredito {final}: Mudanças necessárias",
             "Veredito <final>: Mudanças necessárias",
+            # Follow-up da revisão do PR #752: parênteses longos ou
+            # aninhados, 【】, separador fraco ?!~… e qualificador com
+            # &/+/@/apóstrofo também não somem.
+            "Veredito (" + "palavra " * 12 + "final): Mudanças necessárias",
+            "Veredito ((final)): Mudanças necessárias",
+            "Veredito 【final】: Mudanças necessárias",
+            "Veredito final? Mudanças necessárias",
+            "Veredito final! Mudanças necessárias",
+            "Veredito final~ Mudanças necessárias",
+            "Veredito final… Mudanças necessárias",
+            "Veredito final & revisado: Mudanças necessárias",
+            "Veredito final + revisado: Mudanças necessárias",
+            "Veredito final @revisor: Mudanças necessárias",
+            "Veredito do revisor's final: Mudanças necessárias",
+            # Correção do revisor do PR #763: parênteses com mais de
+            # 200 caracteres, qualificador com mais de 32 tokens,
+            # 〚〛/⁽⁾, separador fraco /•·→» e símbolo #/$/% no
+            # qualificador também não somem.
+            "Veredito (" + "palavra " * 40 + "final): Mudanças necessárias",
+            "Veredito " + "palavra " * 40 + ": Mudanças necessárias",
+            "Veredito 〚final〛: Mudanças necessárias",
+            "Veredito ⁽final⁾: Mudanças necessárias",
+            "Veredito final / Mudanças necessárias",
+            "Veredito final • Mudanças necessárias",
+            "Veredito final → Mudanças necessárias",
+            "Veredito final » Mudanças necessárias",
+            "Veredito final #revisado: Mudanças necessárias",
+            "Veredito final $revisado: Mudanças necessárias",
+            "Veredito final %revisado: Mudanças necessárias",
+            # Continuação da revisão do PR #763: qualificador com mais
+            # de 128 tokens, colchetes 〈〉/《》/\u3014\u3015/⟦⟧/⟪⟫/\u2768\u2769/⦃⦄,
+            # separadores fracos ^\\/"'`_*+&@#$% e de colchete, símbolos
+            # ^\\/"'` no qualificador e \u203a/‣/◦/▪ também não somem.
+            "Veredito " + "palavra " * 140 + ": Mudanças necessárias",
+            # Reconciliação do achado do revisor dedicado
+            # (comentário 7833522830): acima do antigo teto de 512
+            # tokens o bloqueio também não some; grafias ambíguas
+            # deste arquivo vão em escape Unicode (RUF001/RUF003)
+            # sem perder a cobertura sintética.
+            "Veredito " + "palavra " * 513 + ": Mudanças necessárias",
+            "Veredito " + "@ " * 600 + ": Mudanças necessárias",
+            "Veredito 〈final〉: Mudanças necessárias",
+            "Veredito 《final》: Mudanças necessárias",
+            "Veredito \u3014final\u3015: Mudanças necessárias",
+            "Veredito ⟦final⟧: Mudanças necessárias",
+            "Veredito ⟪final⟫: Mudanças necessárias",
+            "Veredito \u2768final\u2769: Mudanças necessárias",
+            "Veredito ⦃final⦄: Mudanças necessárias",
+            "Veredito final ^ Mudanças necessárias",
+            "Veredito final \\ Mudanças necessárias",
+            'Veredito final " Mudanças necessárias',
+            "Veredito final ' Mudanças necessárias",
+            "Veredito final ` Mudanças necessárias",
+            "Veredito final _ Mudanças necessárias",
+            "Veredito final * Mudanças necessárias",
+            "Veredito final + Mudanças necessárias",
+            "Veredito final & Mudanças necessárias",
+            "Veredito final @ Mudanças necessárias",
+            "Veredito final # Mudanças necessárias",
+            "Veredito final $ Mudanças necessárias",
+            "Veredito final % Mudanças necessárias",
+            "Veredito final ( Mudanças necessárias",
+            "Veredito final ) Mudanças necessárias",
+            "Veredito final [ Mudanças necessárias",
+            "Veredito final ] Mudanças necessárias",
+            "Veredito final { Mudanças necessárias",
+            "Veredito final } Mudanças necessárias",
+            "Veredito final < Mudanças necessárias",
+            "Veredito final « Mudanças necessárias",
+            "Veredito final \u2039 Mudanças necessárias",
+            "Veredito final \u203a Mudanças necessárias",
+            "Veredito final ‣ Mudanças necessárias",
+            "Veredito final ◦ Mudanças necessárias",
+            "Veredito final ▪ Mudanças necessárias",
+            "Veredito final ^revisado: Mudanças necessárias",
+            "Veredito final \\revisado: Mudanças necessárias",
+            'Veredito final "revisado": Mudanças necessárias',
+            "Veredito final 'revisado': Mudanças necessárias",
+            "Veredito final `revisado`: Mudanças necessárias",
+            # Revisao independente rodada 05:20: separadores fracos
+            # fullwidth/geometricos, colchetes novos como token solto,
+            # simbolos no qualificador e aspas-colchete tambem nao
+            # somem (grafias em escape Unicode, RUF001/RUF003).
+            "Veredito final \uff1d Mudanças necessárias",
+            "Veredito final \uff1b Mudanças necessárias",
+            "Veredito final \uff5c Mudanças necessárias",
+            "Veredito final \u00a6 Mudanças necessárias",
+            "Veredito final \u203d Mudanças necessárias",
+            "Veredito final \u25b6 Mudanças necessárias",
+            "Veredito final \u276f Mudanças necessárias",
+            "Veredito final \u21d2 Mudanças necessárias",
+            "Veredito final \u00d7 Mudanças necessárias",
+            "Veredito final \u2260 Mudanças necessárias",
+            "Veredito final \u00a9 Mudanças necessárias",
+            "Veredito final \u2019 Mudanças necessárias",
+            "Veredito final \u00ab Mudanças necessárias",
+            "Veredito final \u201a Mudanças necessárias",
+            "Veredito \u2987final\u2988: Mudanças necessárias",
+            "Veredito \u27eefinal\u27ef: Mudanças necessárias",
+            "Veredito \u201afinal\u2018: Mudanças necessárias",
+            "Veredito \u201efinal\u201c: Mudanças necessárias",
+            "Veredito final \u00a6revisado: Mudanças necessárias",
+            "Veredito final \u2022 revisado: Mudanças necessárias",
+            # Revisao rodada 06:50: separador fraco generico,
+            # colchete/simbolo generico no qualificador e bloqueio
+            # sem separador tambem nao somem (escapes Unicode).
+            "Veredito final \u2212 Mudanças necessárias",
+            "Veredito final \u25cf Mudanças necessárias",
+            "Veredito final \u25a0 Mudanças necessárias",
+            "Veredito final \u21a6 Mudanças necessárias",
+            "Veredito final \u27f6 Mudanças necessárias",
+            "Veredito final \uff1f Mudanças necessárias",
+            "Veredito final \uff01 Mudanças necessárias",
+            "Veredito final \uff5e Mudanças necessárias",
+            "Veredito final \uff0f Mudanças necessárias",
+            "Veredito final \u3001 Mudanças necessárias",
+            "Veredito final \u3002 Mudanças necessárias",
+            "Veredito final \u2025 Mudanças necessárias",
+            "Veredito final \u2e3a Mudanças necessárias",
+            "Veredito final \u2010 Mudanças necessárias",
+            "Veredito final \u2215 Mudanças necessárias",
+            "Veredito final \u2571 Mudanças necessárias",
+            "Veredito final \u29f8 Mudanças necessárias",
+            "Veredito final \u0387 Mudanças necessárias",
+            "Veredito final \u2027 Mudanças necessárias",
+            "Veredito final \u30fb Mudanças necessárias",
+            "Veredito final \u2606 Mudanças necessárias",
+            "Veredito final \u2666 Mudanças necessárias",
+            "Veredito final \u2714 Mudanças necessárias",
+            "Veredito final \u2103 Mudanças necessárias",
+            "Veredito \u29d8final\u29d9: Mudanças necessárias",
+            "Veredito \u29fcfinal\u29fd: Mudanças necessárias",
+            "Veredito \u2e02final\u2e03: Mudanças necessárias",
+            "Veredito \u2e09final\u2e0a: Mudanças necessárias",
+            "Veredito \u2e1cfinal\u2e1d: Mudanças necessárias",
+            "Veredito \u300cfinal\u300d: Mudanças necessárias",
+            "Veredito \ufe59final\ufe5a: Mudanças necessárias",
+            "Veredito \uff08final\uff09: Mudanças necessárias",
+            "Veredito \uff3bfinal\uff3d: Mudanças necessárias",
+            "Veredito \u27c5final\u27c6: Mudanças necessárias",
+            "Veredito \u208dfinal\u208e: Mudanças necessárias",
+            "Veredito final ~revisado: Mudanças necessárias",
+            "Veredito final \u00b6revisado: Mudanças necessárias",
+            "Veredito final \u2605revisado: Mudanças necessárias",
+            "Veredito final \u00aerevisado: Mudanças necessárias",
+            "Veredito final \u2122revisado: Mudanças necessárias",
+            "Veredito final \u00b1revisado: Mudanças necessárias",
+            "Veredito final \u2264revisado: Mudanças necessárias",
+            "Veredito final \u221erevisado: Mudanças necessárias",
+            "Veredito final \u2211revisado: Mudanças necessárias",
+            "Veredito final \u0394revisado: Mudanças necessárias",
+            "Veredito final Mudanças necessárias",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1558,6 +1710,20 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final do revisor independente: "
             "Mudanças necessárias (HEAD `0000000`)",
             "Veredito final, Mudanças necessárias (HEAD `0000000`)",
+            "Veredito final? O plano segue sem bloqueio.",
+            "Veredito final / o plano segue sem bloqueio.",
+            "Veredito final • o plano segue.",
+            "Veredito final ^ o plano segue.",
+            "Veredito final *destaque* do plano segue.",
+            "Veredito 〈final〉 o plano segue sem bloqueio.",
+            "Veredito final ( o plano segue.",
+            "Veredito final \u203a o plano segue.",
+            "Veredito final \u00a6 o plano segue sem bloqueio.",
+            "Veredito final \uff1d o plano segue sem bloqueio.",
+            "Veredito final \u2212 o plano segue sem bloqueio.",
+            "Veredito final \u25cf o plano segue.",
+            "Veredito \u29d8final\u29d9 o plano segue sem bloqueio.",
+            "Veredito " + "palavra " * 600 + "o plano segue sem bloqueio.",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1583,6 +1749,228 @@ class TestMesclarPr(unittest.TestCase):
             # Correção do revisor do PR #752: prefixo antes da frase
             # também não dispensa o aval.
             "urgente: precisa do Samuel",
+            # Follow-up da revisão do PR #752: pontuação/barra/
+            # travessão entre as palavras, prefixo/sufixo com barra e
+            # letras math-bold/circled também exigem o aval.
+            "precisa.do.Samuel",
+            "precisa/do/Samuel",
+            "precisa—do—Samuel",
+            "x/precisa do Samuel",
+            "precisa do Samuel/urgente",
+            "\U0001d429\U0001d42b\U0001d41e\U0001d41c\U0001d422"
+            "\U0001d42c\U0001d41a \U0001d41d\U0001d428 "
+            "\U0001d412\U0001d41a\U0001d426\U0001d42e\U0001d41e"
+            "\U0001d425",
+            "\u24df\u24e1\u24d4\u24d2\u24d8\u24e2\u24d0 "
+            "\u24d3\u24de \u24e2\u24d0\u24dc\u24e4\u24d4\u24db",
+            # Correção do revisor do PR #763: outros estilos Unicode
+            # (math-italic, sans, monospace, double-struck, fraktur e
+            # parenthesized) também exigem o aval.
+            "\U0001d45d\U0001d45f\U0001d452\U0001d450\U0001d456\U0001d460\U0001d44e \U0001d451\U0001d45c \U0001d460\U0001d44e\U0001d45a\U0001d462\U0001d452\U0001d459",
+            "\U0001d5c9\U0001d5cb\U0001d5be\U0001d5bc\U0001d5c2\U0001d5cc\U0001d5ba \U0001d5bd\U0001d5c8 \U0001d5cc\U0001d5ba\U0001d5c6\U0001d5ce\U0001d5be\U0001d5c5",
+            "\U0001d699\U0001d69b\U0001d68e\U0001d68c\U0001d692\U0001d69c\U0001d68a \U0001d68d\U0001d698 \U0001d69c\U0001d68a\U0001d696\U0001d69e\U0001d68e\U0001d695",
+            "\U0001d561\U0001d563\U0001d556\U0001d554\U0001d55a\U0001d564\U0001d552 \U0001d555\U0001d560 \U0001d564\U0001d552\U0001d55e\U0001d566\U0001d556\U0001d55d",
+            "\U0001d52d\U0001d52f\U0001d522\U0001d520\U0001d526\U0001d530\U0001d51e \U0001d521\U0001d52c \U0001d530\U0001d51e\U0001d52a\U0001d532\U0001d522\U0001d529",
+            "\U000024ab\U000024ad\U000024a0\U0000249e\U000024a4\U000024ae\U0000249c \U0000249f\U000024aa \U000024ae\U0000249c\U000024a8\U000024b0\U000024a0\U000024a7",
+            # Continuação da revisão do PR #763: etiqueta em small
+            # caps, sobrescrito/modificador e indicador regional
+            # também exige o aval.
+            "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟ",
+            "ᵖʳᵉᶜⁱˢᵃ ᵈᵒ ˢᵃᵐᵘᵉˡ",
+            "\U0001f1f5\U0001f1f7\U0001f1ea\U0001f1e8\U0001f1ee"
+            "\U0001f1f8\U0001f1e6 \U0001f1e9\U0001f1f4 "
+            "\U0001f1f8\U0001f1e6\U0001f1f2\U0001f1fa\U0001f1ea"
+            "\U0001f1f1",
+            # Revisao rodada 05:20: etiqueta subscrita tambem exige.
+            "\u209a\u1d63\u2091\u1d9c\u2071\u02e2\u1d43 \u1d48\u1d52 "
+            "\u02e2\u1d43\u1d50\u1d58\u2091\u029f",
+            # Revisao rodada 06:50: homoglifo cirilico/grego/
+            # armenio/IPA na etiqueta tambem exige o aval.
+            "pre\u0441isa do Samuel",
+            "\u0440recisa do Samuel",
+            "preci\u0455a do Samuel",
+            "prec\u0456sa do Samuel",
+            "precisa \u0501o Samuel",
+            "precisa do Sa\u043cuel",
+            "precisa do Sam\u0443el",
+            "precisa do Samue\u04bb",
+            "\u03c1recisa do Samuel",
+            "prec\u03b9sa do Samuel",
+            "precisa do Sa\u03bcuel",
+            "precisa do Sam\u03c5el",
+            "preci\u057da do Samuel",
+            "prec\u056bsa do Samuel",
+            "precisa do Sa\u0574uel",
+            "\u057arecisa do Samuel",
+            "\u01a5\u027e\u025b\u0255\u026a\u0282\u0251 do Samuel",
+            # Revisao rodada 07:20: homoglifo copta/schwa/sigma
+            # lunate/cherokee/lisu na etiqueta tambem exige o aval
+            # (escapes Unicode, RUF001/RUF003).
+            "\u2ca1recisa do Samuel",
+            "p\u2ca3ecisa do Samuel",
+            "pr\u2c89cisa do Samuel",
+            "pre\u2ca5isa do Samuel",
+            "prec\u2c93sa do Samuel",
+            "preci\u2c8ba do Samuel",
+            "precis\u2c81 do Samuel",
+            "precisa \u2c87o Samuel",
+            "precisa d\u2c9f Samuel",
+            "precisa do \u2c8bamuel",
+            "precisa do Sa\u2c99uel",
+            "precisa do Sam\u2ca9el",
+            "precisa do Samu\u2c89l",
+            "precisa do Samue\u2c97",
+            "precisa do Samu\u0259l",
+            "preci\u03f2a do Samuel",
+            "precisa do S\u13aamuel",
+            "\ua4d1recisa do Samuel",
+            "pre\ua4daisa do Samuel",
+            "precisa do \ua4e2amuel",
+            "precisa do Samu\ua4f0l",
+            # Revisao rodada 08:05: homoglifo maiusculo cirilico/
+            # grego/armenio, marca envolvente combinante e variantes
+            # latinas/gregas/cirilicas na etiqueta tambem exige o
+            # aval (escapes Unicode, RUF001/RUF003).
+            "\u0420recisa do Samuel",
+            "p\u0413ecisa do Samuel",
+            "pr\u0415cisa do Samuel",
+            "pre\u0421isa do Samuel",
+            "prec\u0406sa do Samuel",
+            "preci\u0405a do Samuel",
+            "precis\u0410 do Samuel",
+            "precisa \u0500o Samuel",
+            "precisa d\u041e Samuel",
+            "precisa do S\u0410\u041cuel",
+            "precisa do Sam\u0423el",
+            "precisa do Samue\u041b",
+            "\u03a1recisa do Samuel",
+            "pr\u0395cisa do Samuel",
+            "prec\u0399sa do Samuel",
+            "precis\u0391 do Samuel",
+            "precisa d\u039f Samuel",
+            "precisa do S\u0391\u039cuel",
+            "precisa do Sam\u03a5el",
+            "\u054arecisa do Samuel",
+            "p\u054cecisa do Samuel",
+            "pr\u0535cisa do Samuel",
+            "prec\u053bsa do Samuel",
+            "preci\u054da do Samuel",
+            "precis\u0531 do Samuel",
+            "precisa \u0534o Samuel",
+            "precisa d\u0555 Samuel",
+            "precisa do Sa\u0544uel",
+            "precisa do Sam\u0552el",
+            "precisa do Samue\u053c",
+            "prec\u0131sa do Samuel",
+            "preci\u017fa do Samuel",
+            "preci\u03c2a do Samuel",
+            "p\u0433ecisa do Samuel",
+            "pr\u0454cisa do Samuel",
+            "precisa \u0111o Samuel",
+            "precisa d\u00f8 Samuel",
+            "precisa do Samue\u0142",
+            "precis\uab7a do Samuel",
+            "p\u20ddrecisa do Samuel",
+            "p\u20derecisa do Samuel",
+            "precisa do Samue\u20e3l",
+            # Revisao rodada 09:50: modificador maiusculo, numeral
+            # romano, script/letterlike, IPA, cirilico estendido,
+            # armenio vo, cherokee, ligadura e invisivel/combinante
+            # novo na etiqueta tambem exige o aval (escapes Unicode).
+            "\u1d3erecisa do Samuel",
+            "p\u1d3fecisa do Samuel",
+            "pr\u1d31cisa do Samuel",
+            "prec\u1d35sa do Samuel",
+            "precis\u1d2c do Samuel",
+            "precisa \u1d30o Samuel",
+            "precisa d\u1d3c Samuel",
+            "precisa do Sa\u1d39uel",
+            "precisa do Sam\u1d41el",
+            "precisa do Samue\u1d38",
+            "pre\u217disa do Samuel",
+            "prec\u2170sa do Samuel",
+            "precisa \u217eo Samuel",
+            "precisa do Sa\u216fue\u216c",
+            "pr\u212fcisa do Samuel",
+            "precisa d\u2134 Samuel",
+            "precisa do Sa\u2133uel",
+            "precisa do Samue\u2113",
+            "precis\u212b do Samuel",
+            "precisa d\u2126 Samuel",
+            "preci\u0283a do Samuel",
+            "precisa do Sa\u026fuel",
+            "precis\u028c do Samuel",
+            "precisa d\u04e9 Samuel",
+            "pr\u04d9cisa do Samuel",
+            "prec\u04c0sa do Samuel",
+            "precisa do Sam\u04aeel",
+            "precisa do Samue\u04c5",
+            "precisa do Sa\u04cduel",
+            "pre\u04b7isa do Samuel",
+            "precisa d\u0578 Samuel",
+            "pr\u13a1cisa do Samuel",
+            "prec\u13a2sa do Samuel",
+            "precisa d\u13a3 Samuel",
+            "precisa do Sam\u13a4el",
+            "preci\u13cda do Samuel",
+            "precisa do Sa\u13b9uel",
+            "precis\uab70 do Samuel",
+            "preci\u00dfa do Samuel",
+            "precisa d\u0153 Samuel",
+            "precis\u00e6 do Samuel",
+            "precis\U000e0100a do Samuel",
+            "precis\U000e0000a do Samuel",
+            "precis\u180ba do Samuel",
+            "precis\u1dc4a do Samuel",
+            "precis\u0483a do Samuel",
+            "precis\u05b0a do Samuel",
+            "precis\u064ba do Samuel",
+            "precis\u0902a do Samuel",
+            "precis\ufff9a do Samuel",
+            "precis\ufffca do Samuel",
+            "precis\U0001bca0a do Samuel",
+            "precis\U0001d173a do Samuel",
+            "\u03f1recisa do Samuel",
+            # Revisao rodada 12:05: homoglifo latino/IPA restante
+            # na etiqueta tambem exige o aval (escapes Unicode).
+            "\ua7fcrecisa do Samuel",
+            "\u2c63recisa do Samuel",
+            "p\u027decisa do Samuel",
+            "p\u1d1aecisa do Samuel",
+            "pr\u0247cisa do Samuel",
+            "pr\uab32cisa do Samuel",
+            "pre\u0254isa do Samuel",
+            "pre\u0188isa do Samuel",
+            "prec\u0269sa do Samuel",
+            "preci\uab9da do Samuel",
+            "precis\u0252 do Samuel",
+            "precisa \u0257o Samuel",
+            "precisa d\u0275 Samuel",
+            "precisa do Sa\u1dacuel",
+            "precisa do Sam\u0289el",
+            "precisa do Samue\u026c",
+            # Revisao rodada 13:50: digito/simbolo como letra e
+            # homoglifo restante na etiqueta tambem exige o aval
+            # (escapes Unicode, RUF001/RUF003).
+            "precisa d0 Samuel",
+            "prec1sa do Samuel",
+            "pr3cisa do Samuel",
+            "preci5a do Samuel",
+            "precisa do S@muel",
+            "precisa do Samue1",
+            "precisa d\u00ba Samuel",
+            "precisa d\u00b0 Samuel",
+            "precisa do Samue|",
+            "x|precisa do Samuel",
+            "@precisa do Samuel",
+            "precisa do Samu\u03f5l",
+            "prec\u0457sa do Samuel",
+            "p\u027cecisa do Samuel",
+            "pre\u03f2isa do Samuel",
+            "precisa do Samue\u04c0",
+            "precisa \u0256o Samuel",
+            "precisa do Sa\u0271uel",
+            "prec\u2139sa do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1601,6 +1989,27 @@ class TestMesclarPr(unittest.TestCase):
             "precisa do Samuelzinho",
             "não precisa do Samuel",
             "urgente: não precisa do Samuel",
+            "não-precisa do Samuel",
+            "imprecisa do Samuel",
+            "não " + "\U0001d45d\U0001d45f\U0001d452\U0001d450\U0001d456\U0001d460\U0001d44e \U0001d451\U0001d45c \U0001d460\U0001d44e\U0001d45a\U0001d462\U0001d452\U0001d459",
+            "ɴᴀ̃\u1d0f ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟ",
+            "ⁿᵃᵒ ᵖʳᵉᶜⁱˢᵃ ᵈᵒ ˢᵃᵐᵘᵉˡ",
+            "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟᴢɪɴʜ\u1d0f",
+            "n\u0430o pre\u0441isa do Samuel",
+            "nao \u2ca1recisa do Samuel",
+            "nao \u0420recisa do Samuel",
+            "nao p\u20ddrecisa do Samuel",
+            "\u0420recisa do Samuelzinho",
+            "nao \u1d3erecisa do Samuel",
+            "\u014bao precisa do Samuel",
+            "nao precis\U000e0100a do Samuel",
+            "\u1d3erecisa do Samuelzinho",
+            "nao \ua7fcrecisa do Samuel",
+            "\ua7fcrecisa do Samuelzinho",
+            "n\u00e3o precisa d0 Samuel",
+            "n\u00e3o prec1sa do Samuel",
+            "precisa do samuel2",
+            "precisa do Samue1zinho",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1613,6 +2022,416 @@ class TestMesclarPr(unittest.TestCase):
                 r = _rodar(d)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertTrue((d / "merged").exists())
+
+    def test_revisao_763_watchdog_2035_valor_e_etiqueta_restantes(self) -> None:
+        # Revisao watchdog 20:35: valor de bloqueio fora da lista
+        # (sem cedilha, sinonimo, substantivo, feminino/plural,
+        # ingles) com separador fraco ou sem separador escondia o
+        # bloqueio atras de aprovacao anterior; etiqueta com
+        # sigma/weierstrass/estimated/armenio restante/mtavruli
+        # dispensava o aval. Fecha no mesmo portao fail-closed sem
+        # sobrebloquear prosa nem etiqueta distinta negada.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            "Veredito? Mudancas necessarias",
+            "Veredito (final) Mudancas necessarias",
+            "Veredito? Mudan\u00e7a necess\u00e1ria",
+            "Veredito? Rejeitado",
+            "Veredito? Indeferido",
+            "Veredito? Desaprovado",
+            "Veredito? Vetado",
+            "Veredito? Changes requested",
+            "Veredito? Reprova\u00e7\u00e3o",
+            "Veredito? Bloqueio",
+            "Veredito? Negativa",
+            "Veredito? Recusa",
+            "Veredito? Pend\u00eancia",
+            "Veredito? Corre\u00e7\u00f5es necess\u00e1rias",
+            "Veredito? Aguardando corre\u00e7\u00f5es",
+            "Veredito? Suspenso",
+            "Veredito? Impedido",
+            "Veredito? Reprovada",
+            "Veredito? Bloqueada",
+            "Veredito? Aprovada",
+            "Veredito? Reprovados",
+            "Veredito? N\u00e3o aprovada",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        for corpo in (
+            "O veredito anterior foi discutido na reuni\u00e3o de ontem.",
+            "O veredito final sai amanh\u00e3 depois do CI.",
+            "Qual foi o veredito da rodada passada?",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+        for etiqueta in (
+            "preci\u03c3a do Samuel",
+            "preci\u03a3a do Samuel",
+            "\u2118recisa do Samuel",
+            "pr\u212ecisa do Samuel",
+            "precisa do Sam\u0582el",
+            "\u0583recisa do Samuel",
+            "\u0553recisa do Samuel",
+            "\u1c9erecisa do Samuel",
+            "preci\u1ca1a do Samuel",
+            "precisa do \u1ca1amuel",
+            "precisa do Samu\u1c94l",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "\u03bdao precisa do Samuel",
+            "\u1c9cao precisa do Samuel",
+            "n\u00e3o preci\u03c3a do Samuel",
+            "preci\u03c3a do Samuelzinho",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
+    def test_revisao_763_watchdog_2105_valor_e_etiqueta_restantes(self) -> None:
+        # Revisao watchdog 21:05: valor de bloqueio em ingles ou
+        # substantivo restante com separador fraco ou sem separador
+        # escondia o bloqueio atras de aprovacao anterior; etiqueta
+        # com digito/simbolo inicial ou final e homoglifo restante
+        # dispensava o aval. Fecha no mesmo portao fail-closed sem
+        # sobrebloquear prosa nem etiqueta distinta negada.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            "Veredito? Rejected",
+            "Veredito? Blocked",
+            "Veredito? Denied",
+            "Veredito? Refused",
+            "Veredito? Declined",
+            "Veredito? Disapproved",
+            "Veredito? Vetoed",
+            "Veredito? Failed",
+            "Veredito? Pending",
+            "Veredito? Not approved",
+            "Veredito? On hold",
+            "Veredito? Hold",
+            "Veredito Rejected",
+            "Veredito (final) Blocked",
+            "Veredito? Rejei\u00e7\u00e3o",
+            "Veredito? Indeferimento",
+            "Veredito? Desaprova\u00e7\u00e3o",
+            "Veredito? Veto",
+            "Veredito? Suspens\u00e3o",
+            "Veredito? Impedimento",
+            "Veredito? Obje\u00e7\u00e3o",
+            "Veredito? Ressalvas",
+            "Veredito? Em espera",
+            "Veredito? Segurar",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        for corpo in (
+            "O veredito anterior foi discutido na reuni\u00e3o de ontem.",
+            "Qual foi o veredito da rodada passada?",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+        for etiqueta in (
+            "precisa do 5amuel",
+            "precisa do $amuel",
+            "precisa do Samue!",
+            "p\u0580ecisa do Samuel",
+            "precisa do Samue\ua781",
+            "precisa do Samue\ua7b0",
+            "preci\ua7a9a do Samuel",
+            "prec\u0475sa do Samuel",
+            "precisa do Sam\ua64bel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa do 5amuel",
+            "precisa do 5amuelzinho",
+            "n\u00e3o preci\ua7a9a do Samuel",
+            "precisa do $amuelzinho",
+            "n\u00e3o precisa do Samue!",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
+    def test_revisao_763_watchdog_2135_etiqueta_excedente(self) -> None:
+        # Revisao watchdog 21:35: o CI da HEAD despachada falhou so em
+        # "precisa do Samuel!" -- a normalizacao trocava o "!" final
+        # por "l" (Samuell) e a etiqueta escapava do padrao. Mesmo
+        # mecanismo: digito/simbolo como letra ou excedente curto
+        # apos palavra completa da etiqueta e "!" interno dispensavam
+        # o aval. Fecha no mesmo portao fail-closed sem sobrebloquear
+        # etiqueta distinta (sufixo numerico comum) nem negacao.
+        for etiqueta in (
+            "precisa do Samuel!",
+            "precisa do Samuel1",
+            "precisa do Samuel0",
+            "precisa do Samuel|",
+            "precisa do Samuel\u00ba",
+            "prec!sa do Samuel",
+            "precisa1 do Samuel",
+            "precisa doo Samuel",
+            "precisa do Samuell",
+            "precisa do $amuel!",
+            "precisa do 5amuel1",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa do Samuel!",
+            "n\u00e3o precisa do Samuel1",
+            "n\u00e3o prec!sa do Samuel",
+            "precisa do Samuelzinho",
+            "precisa do Samuelzinho!",
+            "precisamente do Samuel",
+            "precisa do samuel2",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
+    def test_revisao_763_watchdog_2220_etiqueta_letra_duplicada(self) -> None:
+        # Revisao watchdog 22:20: letra duplicada dentro da palavra da
+        # etiqueta (precisaa, Samueel, Samuelll) dispensava o aval,
+        # mesmo mecanismo do excedente de homoglifo. A normalizacao
+        # colapsa letras repetidas; etiqueta distinta e negacao seguem
+        # liberando.
+        for etiqueta in (
+            "precisaa do Samuel",
+            "preecisa do Samuel",
+            "precissaa do Samuel",
+            "precisa dooo Samuel",
+            "precisa do Samueel",
+            "precisa do Samuelll",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisaa do Samuel",
+            "n\u00e3o precisa do Samueel",
+            "precisa do Samuelzinho",
+            "precisamente do Samuel",
+            "precisa do samuel2",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
+    def test_revisao_763_watchdog_2250_etiqueta_preposicao_e_interposto(self) -> None:
+        # Revisao watchdog 22:50: etiqueta semanticamente identica
+        # com preposicao variante/omitida, adverbio ou titulo
+        # interposto, "needs Samuel" e omissao de letra dispensava
+        # o aval delegado. Fecha no mesmo portao fail-closed,
+        # espelhado na negacao, sem sobrebloquear etiqueta distinta.
+        for etiqueta in (
+            "precisa de Samuel",
+            "precisa Samuel",
+            "precisa muito do Samuel",
+            "precisa urgentemente do Samuel",
+            "precisa ja do Samuel",
+            "precisa do sr Samuel",
+            "precisa de senhor Samuel",
+            "needs Samuel",
+            "need Samuel",
+            "precsa do Samuel",
+            "precisa do Samul",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa de Samuel",
+            "n\u00e3o precisa muito do Samuel",
+            "precisa de Samuelzinho",
+            "precisa muito do Samuelzinho",
+            "needs Samuelzinho",
+            "precisa de Maria",
+            "precisamente do Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+
+    def test_revisao_763_watchdog_2320_etiqueta_4_apelido_e_valor_restante(self) -> None:
+        # Revisao watchdog 23:20: etiqueta com 4 como A e apelido
+        # Sam/Samu dispensava o aval delegado, e valor de bloqueio
+        # restante com separador fraco ficava escondido atras de
+        # aprovacao anterior. Fecha no mesmo portao fail-closed,
+        # espelhado na negacao, sem sobrebloquear distinta nem prosa.
+        for etiqueta in (
+            "precisa do S4muel",
+            "precisa do 54muel",
+            "precisa d4 Samuel",
+            "precisa do Sam",
+            "precisa do Samu",
+            "needs Sam",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        for etiqueta in (
+            "n\u00e3o precisa do Sam",
+            "n\u00e3o precisa do S4muel",
+            "precisa do Samira",
+            "precisa do Sandra",
+            "precisa do Samuca",
+            "precisa do Samuelzinho",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+        for valor in (
+            "barrado", "travado", "congelado", "cancelado",
+            "devolvido", "aguardar", "segura", "n\u00e3o mesclar",
+            "do not merge", "not ready", "ajustes necess\u00e1rios",
+        ):
+            with self.subTest(valor=valor), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[
+                        _comentario("Aprovado"),
+                        _comentario_corpo(f"Veredito? {valor}"),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        for corpo in (
+            "Veredito? Aprovado",
+            "Veredito? o relat\u00f3rio foi publicado ontem",
+            "Veredito? conferir o CI amanh\u00e3",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d, checks=CHECKS_OK, labels=[],
+                    comments=[
+                        _comentario("Aprovado"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
