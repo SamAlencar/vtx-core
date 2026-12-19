@@ -197,7 +197,7 @@ tarefas:
       22/22 verde, 10 comentários/0 reviews reconciliados sem
       duplicar, triagem 7856064160 sem veredito): sincronização em
       união sem reversão pela rota do helper (.gitleaksignore da
-      main como está); sondagem limitada só sintético reproduziu
+      main mais fingerprints exatos cross-branch do PR #804); sondagem limitada só sintético reproduziu
       bloqueio escondido com valor fora da lista e separador fraco
       ou sem separador (mudancas sem cedilha, rejeitado, indeferido,
       desaprovado, vetado, changes requested, substantivo,

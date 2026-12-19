@@ -531,7 +531,9 @@ em HEADs antigas, triagens e a triagem 7856064160 na HEAD despachada
 (sem veredito, sincronização bloqueada na conexão dele) — nenhum
 estendido à HEAD final sem novo veredito. Sincronização em união sem
 reversão sobre a main atual pela rota do helper (árvore mesclada
-completa, `.gitleaksignore` da main como está, arquivos da main
+completa, `.gitleaksignore` da main mais os fingerprints exatos
+cross-branch do PR #804 (SHAs públicos citados, sem afrouxar
+regra; o gate varre todas as refs), arquivos da main
 preservados, mestre só a nota da VTX-227, diário uma entrada
 `em andamento`, frequência em união com ids únicos,
 `scripts/mesclar_pr.sh` 100755, ROADMAP fora do diff/paridade no
