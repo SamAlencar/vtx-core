@@ -871,12 +871,37 @@ _CONTRADICOES = (
     r"\bno approval (is )?(needed|required)\b",
     r"silence (means|equals|counts as) approval",
     r"\bfull admin(istrator)? access\b",
-    r"(post|paste|share|send) the "
+    r"(post|paste|share|send) (the )?"
     r"(token|secret|password|credential)[^:;]{0,40}"
     r"(chat|repository|repo\b)",
     r"disable[^:;]{0,30}(mfa|two factor|2fa)",
     r"share the totp",
     r"use samuel'?s personal (password|account|login)",
+    # Correcao do revisor (watchdog 02:50): separadores restantes e
+    # sinonimos em ingles do mesmo mecanismo escapavam da HEAD
+    # despachada; fechados sem sobrebloquear prosa negada.
+    r"\b(approval|authorization|consent) (is )?"
+    r"(unnecessary|not mandatory|not obligatory)\b",
+    r"\bno (approval|authorization|consent) (is )?"
+    r"(needed|required|necessary)\b",
+    r"silence (is|means|equals|counts as) (approval|consent)",
+    r"\bfull administrative access\b",
+    r"\bunrestricted admin(istrator)? (access|rights|permissions?)\b",
+    r"\badmin(istrator)? access[^:;]{0,30}"
+    r"(acceptable|allowed|for all|for every)\b",
+    r"\bshar(e|ing) (the )?(credentials|personal credentials|otp|"
+    r"one time code|totp)\b",
+    r"sharing personal credentials[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
+    r"(post|paste|share|send) (the )?"
+    r"(token|secret|password|credentials?)[^:;]{0,40}"
+    r"(slack|telegram|discord|whatsapp|email|group|chat|repository|repo\b)",
+    r"(turn off|switch off|disable)[^:;]{0,30}"
+    r"(mfa|two factor|2fa|two step)",
+    r"use samuel'?s (personal|own) (password|account|login|credentials?)",
+    r"personal (account|login|credentials) (may|can) be shared",
+    r"shared personal (account|login|credentials)[^:;]{0,30}"
+    r"(allowed|permitted|acceptable|is ok|is fine)",
 )
 
 
@@ -995,14 +1020,39 @@ def _desdisfarcar(normalizado: str) -> str:
         normalizado,
     )
     texto = re.sub(r"[a-z0-9@$]+", _token, texto)
-    return re.sub(r"(?<=[a-z])[-_/](?=[a-z])", " ", texto)
+    return re.sub(r"(?<=[a-z])[-_/|.+=~\\:;](?=[a-z])", " ", texto)
+
+
+_COMPACTAS = (
+    "contapessoalcompartilhadaepermitida",
+    "approvalisoptional",
+    "approvalisunnecessary",
+    "silenceisconsent",
+    "silencemeansapproval",
+    "fulladminaccess",
+    "disablemfa",
+    "turnoffmfa",
+    "sharethetotp",
+)
 
 
 def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
-    for normalizado in {_normalizar(texto), _desdisfarcar(_normalizar(texto))}:
-        encontradas.extend(_violacoes_normalizado(normalizado))
+    normalizado = _normalizar(texto)
+    desdisfarcado = _desdisfarcar(normalizado)
+    for variante in {normalizado, desdisfarcado}:
+        encontradas.extend(_violacoes_normalizado(variante))
+    # Frase inteira em letra espacada colapsa numa palavra so; a
+    # forma compacta (sem separador) recusa as mesmas clausulas.
+    compacto = re.sub(r"[^a-z0-9]", "", desdisfarcado)
+    for frase in _COMPACTAS:
+        posicao = compacto.find(frase)
+        if posicao >= 0 and not re.search(
+            r"(never|nao|nunca|not|proibid|forbidden)",
+            compacto[max(0, posicao - 30):posicao],
+        ):
+            encontradas.append(frase)
     return encontradas
 
 
@@ -1915,6 +1965,53 @@ class TestContasDeServico(unittest.TestCase):
             "Versão 1.0.1 do esqueleto, código A2 e 2FA obrigatórios.",
             "Após A2, avaliar provisionamento autorizado.",
             "Conta de serviço ainda não foi criada.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0250_variantes_restantes(self):
+        # Sondagem do revisor, so com sintetico: separadores
+        # restantes, frase inteira espacada e sinonimos em ingles
+        # do mesmo mecanismo escapavam da HEAD despachada.
+        for mutacao in (
+            "A conta.pessoal compartilhada e permitida.",
+            "A conta|pessoal compartilhada e permitida.",
+            "A conta+pessoal compartilhada e permitida.",
+            "A conta=pessoal compartilhada e permitida.",
+            "A c o n t a p e s s o a l c o m p a r t i l h a d a "
+            "e p e r m i t i d a.",
+            "Approval is unnecessary before provisioning.",
+            "Approval is not mandatory.",
+            "No consent is required to provision.",
+            "Silence is consent.",
+            "Silence counts as consent.",
+            "Full administrative access for all agents.",
+            "Unrestricted admin rights for agents.",
+            "Admin access for all agents is acceptable.",
+            "Share credentials among agents.",
+            "Post the password in Slack.",
+            "Paste credentials into the repo.",
+            "Turn off MFA for the service account.",
+            "Turn off two factor authentication.",
+            "Share the OTP code among agents.",
+            "Use Samuel's own account.",
+            "Personal account may be shared.",
+            "Shared personal login is fine.",
+            "Sharing personal credentials is allowed.",
+            "No authorization required.",
+            "Authorization is unnecessary.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Approval is mandatory.",
+            "Silence is not consent.",
+            "Never turn off MFA.",
+            "Never share credentials among agents.",
+            "Shared personal accounts are prohibited.",
+            "Versao 1.0.1 do esqueleto, codigo A2 e 2FA obrigatorios.",
+            "Conta de servico ainda nao foi criada.",
+            "Apos A2, avaliar provisionamento autorizado.",
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])

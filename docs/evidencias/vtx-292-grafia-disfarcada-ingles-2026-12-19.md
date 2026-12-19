@@ -63,3 +63,22 @@ responsável autorizado com evidência sanitizada. Status
 `em andamento` preservado, etiqueta `precisa do Samuel`. Sem A2
 executada, conta, credencial, custo, publicação, segredo ou dado
 real/pessoal; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 02:50)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD do produtor: separadores
+restantes entre letras (ponto, barra vertical, mais, igual), frase
+inteira em letra espaçada e sinônimos em inglês (aprovação
+desnecessária ou não obrigatória, consentimento dispensável,
+silêncio como consentimento, acesso administrativo total,
+compartilhar credenciais/OTP, segredo em Slack/repositório,
+desligar MFA, conta própria do Samuel, conta pessoal que pode ser
+compartilhada). Fechados no mesmo contrato fail-closed, sem
+sobrebloquear prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0250_variantes_restantes`: 25 mutações
+recusadas, 8 controles aceitos; ruff indisponível local declarado,
+lint no CI). Declaração de reuso desta revisão: mesmo contrato,
+documento e evidência acima, mestre/diário/INDEX/ROADMAP para
+reconciliação e registro de frequência; nenhum validador novo.
+Parcial nomeada e pendência de Samuel inalteradas.
