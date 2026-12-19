@@ -593,8 +593,8 @@ andamento; 10 comentários e 0 reviews reconciliados sem duplicar
 anterior foi interrompido por timeout após corrigir/sincronizar
 nesta HEAD, sem veredito/merge). A main avançou durante a revisão
 com o merge do PR #808 (`d2459571d555adacb5164f3b16b817a5229fc2fc`);
-sincronização em união sem reversão sobre a main atual (arquivos do
-#808 preservados como estão, mestre só a nota da VTX-227, diário uma
+sincronização em união sem reversão sobre a main atual (arquivos
+preservados como estão, mestre só a nota da VTX-227, diário uma
 entrada `em andamento`, frequência em união com ids únicos,
 `scripts/mesclar_pr.sh` 100755, ROADMAP fora do diff/paridade no
 gate qualidade). Sondagem limitada de variantes do mesmo mecanismo,
