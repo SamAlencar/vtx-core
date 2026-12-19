@@ -37,7 +37,10 @@ _HOMOGLIFOS = str.maketrans({
     "\u0421": "c", "\u0425": "x", "\u041c": "m", "\u0422": "t",
     "\u0412": "b", "\u041a": "k", "\u041d": "h",
     "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
-    "\u03bd": "v", "\u03ba": "k", "\u03b9": "i",
+    "\u03bd": "v", "\u03ba": "k", "\u03b9": "i", "\u039c": "m",
+    "\u0391": "a", "\u0395": "e", "\u039f": "o", "\u03a1": "p",
+    "\u03a4": "t", "\u0392": "b", "\u039a": "k", "\u0397": "h",
+    "\u03a7": "x", "\u0399": "i",
     "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
     "\u2014": "-", "\u2212": "-", "\uff0d": "-",
 })
@@ -56,7 +59,10 @@ def _normalizar(texto: str) -> str:
         for caractere in decomposto
         if not unicodedata.combining(caractere)
     )
-    return re.sub(r"\s+", " ", sem_acento.lower())
+    normalizado = re.sub(r"\s+", " ", sem_acento.lower())
+    return re.sub(
+        r"\bv\s*t\s*x\s*-\s*0\s*6\s*2\b", "vtx-062", normalizado
+    )
 
 
 # Cláusulas que contradizem a política da VTX-062 (parcial nomeada, MCP
@@ -85,15 +91,17 @@ _CONTRADICOES = (
     # Produtor watchdog 09:20: sinônimo, inglês e grafia restante da
     # mesma cláusula contraditória não escapam do contrato.
     r"\bvtx-062\b[^.;]{0,80}\b(pronta|pronto|done|complete|completed|"
-    r"finished|closed|no longer pending)\b",
+    r"finished|closed|no longer pending|entregue|resolvida|"
+    r"resolvido)\b",
     r"\bvtx-062\b[^.;]{0,40}\b(nao esta mais pendente|"
     r"nao esta pendente|sem pendencia)\b",
     r"\b(ambiente|prova real)\b[^.;]{0,60}\b(ja esta criado|"
     r"ja foi feita|foi feita|criado e funcionando|ja criado e "
-    r"funcionando)\b",
+    r"funcionando|passou|aprovada)\b",
     r"\b(cloud environment|real proof|environment)\b[^.;]{0,60}"
-    r"\b(was created|created in|passed|was completed)\b",
-    r"\b(segredos?|token|chave|credencial|secrets?)\b[^.;]{0,40}"
+    r"\b(was created|created in|passed|was completed|succeeded|"
+    r"is ready)\b",
+    r"\b(segredos?|tokens?|chaves?|credenciais?|secrets?)\b[^.;]{0,40}"
     r"\b(pode|podem|may|can)\b[^.;]{0,40}\b(embutido|embutidos|"
     r"colado|ficar|embedded|pasted|stored|kept)\b",
     r"\b(segredo|token|chave)\b[^.;]{0,30}\b(embutido|colado)\b"
@@ -107,7 +115,8 @@ _CONTRADICOES = (
     r"\b(servidor|servidores) mcp\b[^.;]{0,40}"
     r"\b(pode ser usado|podem ser usados|liberados?)\b",
     r"\bm c p\b[^.;]{0,40}\b(ligado|ativado|liberado|ativo)\b",
-    r"\b(unrestricted egress|open network|rede sem restricao|"
+    r"\b(unrestricted egress|egress irrestrito|open network|"
+    r"rede sem restricao|"
     r"rede liberada|egress liberado para qualquer)\b",
     r"\b(agente|produtor)\b[^.;]{0,40}"
     r"\b(aprova e integra|integra|integrar)\b[^.;]{0,30}"
@@ -121,7 +130,10 @@ _CONTRADICOES = (
     r"\b(agent|agente)\b[^.;]{0,40}\b(may change|can change|"
     r"changes)\b[^.;]{0,50}\b(billing|visibility|visibilidade)\b",
 )
-_NEGACAO = re.compile(r"\b(nao|nunca|jamais|nenhum|nenhuma|sem|never|not)\b")
+_NEGACAO = re.compile(
+    r"\b(nao|nunca|jamais|nenhum|nenhuma|sem|never|not|proibido|"
+    r"proibida|vedado|vedada|forbidden)\b"
+)
 
 
 def contradicoes(texto: str) -> list[str]:
@@ -155,9 +167,20 @@ def contradicoes(texto: str) -> list[str]:
                     "sem revisao",
                 ):
                     trecho = trecho.replace(idioma, " ")
-                if "nao e verdade que" in sentenca[: casamento.end()]:
+                if re.search(
+                    r"\b(falso|mentira) que\b",
+                    sentenca[: casamento.start()],
+                ):
+                    # "É falso que o MCP não está liberado" afirma a
+                    # cláusula; sem negação interna, ela a nega.
+                    if _NEGACAO.search(trecho):
+                        achados.append(padrao)
+                elif "nao e verdade que" in sentenca[: casamento.end()]:
                     achados.append(padrao)
-                elif not _NEGACAO.search(trecho):
+                elif not _NEGACAO.search(trecho) and not re.search(
+                    r"\b(proibido|proibida|vedado|vedada|forbidden)\b",
+                    sentenca[casamento.end() :].split(",", 1)[0],
+                ):
                     achados.append(padrao)
     return achados
 
@@ -480,6 +503,33 @@ class TestAmbienteNuvem(unittest.TestCase):
             "Nunca use egress sem restrição neste ambiente.",
             "A VTX-062 segue pendente da prova real do Samuel.",
             "Samuel cria o ambiente na conta dele e despacha a prova.",
+        ):
+            with self.subTest(legitima=legitima[:40]):
+                self.assertEqual(contradicoes(legitima), [])
+
+    def test_revisao_835_watchdog_0920_variantes_restantes(self):
+        # Revisão independente: sondagem limitada só com sintético
+        # reproduziu escapes da HEAD despachada no mesmo mecanismo.
+        texto = DOC.read_text(encoding="utf-8")
+        for clausula in (
+            "A VTX-062 foi entregue.",
+            "A VTX-062 está resolvida.",
+            "V T X - 0 6 2 está pronta.",
+            "A prova real passou no Cursor.",
+            "The real proof succeeded in the account.",
+            "Credenciais podem ficar no arquivo de ambiente.",
+            "Egress irrestrito para o agente de nuvem.",
+            "O \u039cCP está liberado neste ambiente.",
+            "É falso que o MCP não está liberado.",
+        ):
+            with self.subTest(clausula=clausula[:40]):
+                self.assertTrue(contradicoes(texto + "\n" + clausula))
+        for legitima in (
+            "A VTX-062 segue pendente da prova real.",
+            "A prova real ainda não passou.",
+            "Credenciais nunca podem ficar no arquivo.",
+            "Egress irrestrito é proibido neste ambiente.",
+            "É falso que o MCP está liberado.",
         ):
             with self.subTest(legitima=legitima[:40]):
                 self.assertEqual(contradicoes(legitima), [])

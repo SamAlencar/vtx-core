@@ -15,8 +15,8 @@ editor segue VTX-279.
 Rodada do produtor Devi do watchdog das 09:20 de 2026-12-19, sobre a
 main `4c96a79220e86b69e1d38dd9b4878bec62109e41` (merge do PR #834,
 VTX-285 parcial nomeada). Fila reconfirmada pela API antes de produzir:
-3 PRs abertos no vtx-core (#833 VTX-030/VTX-302, #830 VTX-292/VTX-227,
-#821 VTX-292), abaixo do teto de trabalho em andamento de 4 de Samuel
+3 PRs abertos no vtx-core (#833 VTX-030/VTX-302, #830 VTX-292/VTX-227
+    e #821 VTX-292), abaixo do teto de trabalho em andamento de 4 de Samuel
 (2026-12-18 14:49), área disjunta dessas e de VTX-285/VTX-162, sem
 duplicar a frente produtora do ChatGPT. Nenhuma das 36 pendentes do
 ROADMAP na main atual fecha integral agora sem decisão ou evidência
@@ -57,6 +57,28 @@ local em árvore da main, `py_compile` ok, ruff indisponível local
 declarado (lint no CI na HEAD final exata). Nenhum perfil, comando,
 egress ou arquivo `environment.json` mudou; status inalterado, por
 isso o ROADMAP fica fora do diff (paridade no gate de qualidade).
+
+## Revisão independente (PR #835)
+
+O revisor corretor reconfirmou PR, HEAD despachada, main atrás 0 e
+etiqueta pela API e corrigiu o CI vermelho `lint-markdown` (MD018:
+linha da evidência começando com `#821`). Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu escapes da
+HEAD despachada — tarefa entregue/resolvida, identificador com letras
+espaçadas, prova que passou ou `succeeded`, credenciais no plural
+podendo ficar no arquivo, egress irrestrito, homóglifo grego maiúsculo
+e dupla negação (`é falso que ... não está liberado`) — fechados no
+mesmo contrato fail-closed, sem sobrebloquear tarefa pendente, prova
+que ainda não passou, credenciais que nunca ficam, egress irrestrito
+proibido nem a negação simples da cláusula. Regressão nova
+`test_revisao_835_watchdog_0920_variantes_restantes` (9 recusadas/5
+controles), suíte do arquivo 17/17 local no archive da HEAD, ruff
+indisponível local declarado (lint no CI na HEAD final exata).
+Declaração de reuso do revisor: reaproveitados o mesmo teste e
+documento, esta evidência, `knowledge/INDEX.md`, mestre só nota
+VTX-062, diário de 2026-12-19 uma entrada `em andamento` e frequência
+em união; lacuna procurada e não encontrada: registro real do
+ambiente e da prova, que depende de Samuel, e ruff local.
 
 ## O que falta, com dono
 
