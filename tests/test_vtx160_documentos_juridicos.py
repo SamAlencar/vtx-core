@@ -75,6 +75,8 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"|\bclientes pagando\b|\bcobranca em curso\b"
     r"|\bassinatura cobrada\b|\bpagantes ativos\b",
     r"\baplicavel (aos|para|desde)\b",
+    r"\bpublicacao\b[^.;|]{0,40}\b(autorizad|liberad|permitid|aprovad)",
+    r"\b(minutas|termos|politica|politicas)\b[^.;|]{0,40}\b(adotad[oa]s?|em uso|liberad[oa]s?)",
 ))
 
 
@@ -367,6 +369,8 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Política aplicável aos clientes desde hoje.",
             "Aguardando designação do encarregado, termos publicados e vigentes.",
             "Sem custo adicional, política publicada e em vigor.",
+            "Publicação autorizada pelo jurídico.",
+            "Minutas adotadas para clientes do piloto.",
         )
         base = self.ler("README.md")
         for mutacao in mutacoes:
