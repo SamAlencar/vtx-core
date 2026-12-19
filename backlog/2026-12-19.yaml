@@ -587,3 +587,29 @@ tarefas:
       qualidade/VTX-163. Sem A2, captura, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa; só
       sintético.
+      Revisao corretora independente do PR #825 (watchdog 06:05,
+      revisor anterior cancelado/expirado apos avancar a HEAD
+      d9ce37b8 em uniao pos-826, sem veredito/merge, sem
+      duplicar; CI dessa HEAD vermelho em unittest/ci-required
+      pela entrada de frequencia do produtor invalida no esquema,
+      corrigida no mesmo PR para o formato estruturado, 599 ids
+      unicos e 0 invalidos no validador do registro): sondagem sintetica reproduziu TLD soletrado
+      letra a letra com separador colado ou ponto espacado
+      (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m, [c][o][m] e afins)
+      e separador misto colado que nao e prosa (.-, ._, _-, -_,
+      .|, |., .[rotulo], .[.]) passando verdes com rotulo final
+      generico; correcao fail-closed no mesmo contrato, sem
+      sobrebloquear abreviatura de uma letra (e.g./i.e.), secao
+      a.b.c, arquivo do fluxo, versao, atribuicao nem prosa
+      (regressao nova 33 recusadas/18 controles, suite do arquivo
+      40/40 local em arvore simulada, py_compile/YAML/JSONL ok,
+      ruff indisponivel local declarado). Evidencia/documento
+      secao 4/INDEX/mestre so nota VTX-162/frequencia do revisor
+      atualizados com declaracao de reuso; ROADMAP fora do diff.
+      Parcial nomeada, status aguardando e etiqueta precisa do
+      Samuel preservados; pendencias inalteradas com Samuel
+      (lancamento/validacao comercial/ativacao/provedor),
+      advogado + VTX-160, encarregado VTX-083, produto e
+      qualidade/VTX-163. Sem A2, captura, custo, publicacao,
+      segredo, dado real/pessoal ou mudanca administrativa; so
+      sintetico.

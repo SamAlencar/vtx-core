@@ -1620,6 +1620,81 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_revisao_825_watchdog_0605_soletrado_e_misto(self):
+        # Revisao 06:05 do PR #825: sondagem sintetica reproduziu
+        # TLD soletrado letra a letra com separador colado ou
+        # ponto espacado (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m,
+        # [c][o][m]) e separador misto colado que nao e prosa
+        # (.-, ._, _-, -_, .|, |., .[rotulo], .[.]) passando
+        # verdes com rotulo final generico. Correcao no mesmo
+        # contrato fail-closed, sem sobrebloquear abreviatura de
+        # uma letra (e.g./i.e.), secao a.b.c, arquivo do fluxo,
+        # versao, atribuicao nem prosa. Simbolo unico/duplo de
+        # prosa, atribuicao ou codigo e pontuacao soletrada
+        # (,;:=) seguem ambiguos para a revisao humana.
+        for texto in (
+            "Ver exemplo.c.o.m da parede.",
+            "Ver exemplo.x.y.z da parede.",
+            "Ver exemplo .c.o.m da parede.",
+            "Ver exemplo. c.o.m da parede.",
+            "Ver exemplo.c .o .m da parede.",
+            "Ver exemplo.c. o. m da parede.",
+            "Ver exemplo . c . o . m da parede.",
+            "Ver exemplo.c/o/m da parede.",
+            "Ver exemplo.c|o|m da parede.",
+            "Ver exemplo.c\\o\\m da parede.",
+            "Ver exemplo[c][o][m] da parede.",
+            "Ver exemplo(c)(o)(m) da parede.",
+            "Ver exemplo[c.o.m] da parede.",
+            "Ver exemplo.[c][o][m] da parede.",
+            "Ver exemplo|c|o|m da parede.",
+            "Ver exemplo|c.o.m da parede.",
+            "Ver exemplo~c~o~m da parede.",
+            "Ver exemplo^c^o^m da parede.",
+            "Ver exemplo.c~o~m da parede.",
+            "Ver exemplo.c^o^m da parede.",
+            "Ver exemplo.c&o&m da parede.",
+            "Ver exemplo.c+o+m da parede.",
+            "Ver exemplo.|c|o|m da parede.",
+            "Ver exemplo.-africa da parede.",
+            "Ver exemplo._africa da parede.",
+            "Ver exemplo_-africa da parede.",
+            "Ver exemplo-_africa da parede.",
+            "Ver exemplo.|africa da parede.",
+            "Ver exemplo|.africa da parede.",
+            "Ver exemplo.\\africa da parede.",
+            "Ver exemplo\\.africa da parede.",
+            "Ver exemplo.[africa] da parede.",
+            "Ver exemplo.[.]africa da parede.",
+            "Ver exemplo..[africa] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Ver e.g. parede alta da sala.",
+            "Ver i.e. parede alta da sala.",
+            "Secao a.b.c da parede.",
+            "Nota a.b da parede.",
+            "Arquivo parede.ifc e nota.md da parede.",
+            "Arquivo parede.v2.ifc da parede.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Cap. 8 da parede.",
+            "Ex. parede alta da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Aula (online) da parede.",
+            "Pedido/acao na parede.",
+            "Ver parede-alta da sala.",
+            "Codigo codigo_parede da sala.",
+            "Codigo codigo__parede da sala.",
+            "Tipo=externa e altura=3000 mm da parede.",
+            "Marcar ponto com a parede.",
+            "Placeholder [NOME] e [PROJETO] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

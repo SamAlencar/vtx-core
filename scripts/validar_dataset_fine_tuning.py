@@ -474,6 +474,24 @@ _SEP_PONTO_NU = (
     + r"|\s*[\(\[\{<]\s*(?:\.|dot|ponto)\s*[\)\]\}>]\s*)"
 )
 _SEP_SIMBOLO_NU = r"(?:[^\w\s,;:()[\]{}<>\"'/\-=+~^!?$%|\\&]+)"
+# Revisao 825 (watchdog 06:05): separador misto colado que nao e
+# prosa nem atribuicao (ponto+hifen/underline, hifen/underline
+# +ponto, _-, -_, ponto+simbolo nao-prosa, simbolo+ponto e
+# ponto+colchete, inclusive .[.] e .[rotulo]) tambem esconde o
+# dominio nu com rotulo final generico e passava verde.
+_SEP_MISTO_NU = (
+    r"(?:\.+[-_]|[-_]\.+|_-|-_|\.+[|\\~^]|[|\\~^]\.+"
+    r"|\.+[\(\[\{<]\s*\.\s*[\)\]\}>]|\.+[\(\[\{<])"
+)
+# TLD soletrado letra a letra com separador colado ou ponto
+# espacado (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m, [c][o][m])
+# tambem passava verde: so a letra separada por espaco, hifen ou
+# underline apos o ponto recusava. Exige rotulo inicial com duas
+# ou mais letras e duas ou mais letras soltas, para abreviatura
+# de uma letra (e.g., i.e.), secao a.b.c, arquivo, versao e
+# prosa nao sobrebloquearem; virgula, ponto e virgula, dois
+# pontos e igual sao pontuacao/atribuicao e seguem fora.
+_SOLETRADO_NU = r"(?:(?:\s*\.\s*|[^\w\s,;:=]+)[^\W\d_](?!\w)){2,}"
 
 # Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
 # grupos de qualquer tamanho, com separador simbolo, palavra ou
@@ -587,10 +605,15 @@ PADROES_IDENTIFICADOR = (
     # rotulo final generico recusa, exceto extensao de arquivo do
     # fluxo. Barra/hifen/underline/ponto+espaco seguem so com TLD
     # conhecido ou nao-palavra, por serem prosa legitima.
+    # Revisao 06:05: separador misto colado que nao e prosa
+    # (.-, ._, _-, -_, .|, |., .[rotulo], .[.]) e TLD soletrado
+    # letra a letra (c.o.m, c/o/m, [c][o][m]) tambem recusam no
+    # mesmo contrato, sem sobrebloquear abreviatura de uma letra,
+    # secao a.b.c, arquivo, versao nem prosa.
     (
         "dominio",
         re.compile(
-            r"\b[\w-]+"
+            r"(?:\b[\w-]+"
             + r"(?:"
             + _SEP_PONTO_NU
             + _ROTULO_FINAL_GENERICO
@@ -605,6 +628,10 @@ PADROES_IDENTIFICADOR = (
             + _ROTULO_FINAL_GENERICO
             + r"\b"
             + r"|"
+            + _SEP_MISTO_NU
+            + _ROTULO_FINAL_GENERICO
+            + r"\b"
+            + r"|"
             + _SEP_DOMINIO_NU
             + r"(?:"
             + "|".join(sorted(_TLDS, key=len, reverse=True))
@@ -614,7 +641,10 @@ PADROES_IDENTIFICADOR = (
             + r"[\w-]+)?\b"
             + r"|[\(\[\{<]"
             + _ROTULO_FINAL_GENERICO
-            + r"[\)\]\}>](?!\w))",
+            + r"[\)\]\}>](?!\w))"
+            + r"|\b[\w-]{2,}"
+            + _SOLETRADO_NU
+            + r")",
             re.IGNORECASE,
         ),
     ),

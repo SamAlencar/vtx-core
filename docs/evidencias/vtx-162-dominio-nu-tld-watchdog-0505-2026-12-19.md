@@ -158,6 +158,51 @@ lacuna: catálogo canônico de TLDs segue inexistente na knowledge
 e a correção genérica dispensa depender dele no separador de
 ponto, `ruff` local indisponível.
 
+## Revisão corretora independente (PR #825, watchdog 06:05)
+
+Revisor anterior cancelado/expirado após avançar a HEAD até
+`d9ce37b8` (sincronização em união pós-#826), sem veredito/merge;
+reconciliado sem duplicar. O CI dessa HEAD ficou vermelho em
+`unittest`/`ci-required`: a entrada de frequência do produtor
+estava inválida no esquema (sem `sucesso_fluxo`, lacunas em texto
+livre) — corrigida no mesmo PR para o formato estruturado, sem
+alterar o conteúdo declarado, e conferida local com o validador
+do registro (599 ids únicos, 0 inválidos). Sondagem limitada de variantes do
+mesmo mecanismo, só com sintético, reproduziu escapes da HEAD
+despachada: TLD soletrado letra a letra com separador colado ou
+ponto espaçado (`exemplo.c.o.m`, `.x.y.z`, `c .o .m`, `c. o. m`,
+`. c . o . m`, `c/o/m`, `c|o|m`, `c\o\m`, `[c][o][m]`,
+`(c)(o)(m)`, `[c.o.m]`, `|c|o|m`, `~c~o~m`, `^c^o^m`, `c&o&m`,
+`c+o+m`) e separador misto colado que não é prosa nem atribuição
+(`exemplo.-africa`, `._africa`, `_-africa`, `-_africa`,
+`.|africa`, `|.africa`, `.\africa`, `\.africa`, `.[africa]`,
+`.[.]africa`, `..[africa]`) passavam verdes com rótulo final
+genérico. Correção no mesmo contrato fail-closed, sem segundo
+parser: separador misto colado recusa com o rótulo final
+genérico, e soletrado exige rótulo inicial com duas ou mais
+letras e duas ou mais letras soltas separadas por símbolo colado
+ou ponto espaçado, sem sobrebloquear abreviatura de uma letra
+(`e.g.`, `i.e.`), seção `a.b.c`, arquivo do fluxo, versão,
+atribuição, placeholder nem prosa. Regressão nova
+`test_revisao_825_watchdog_0605_soletrado_e_misto` (33 mutações
+sintéticas recusadas, 18 controles aceitos); suíte do arquivo
+40/40 verde local em árvore simulada, `py_compile`/YAML/JSONL ok,
+`ruff` indisponível local declarado (lint pelo CI na HEAD final
+exata). Declaração de reuso da revisão: skill
+`github_official_change` e conector `custom.github-vtx` úteis;
+knowledge §4, esta evidência, INDEX, mestre e diário
+reaproveitados; validador e suíte canônicos corrigidos sem
+segundo parser; nenhum template se aplicava; lacuna: catálogo
+canônico de TLDs segue inexistente na knowledge e a correção
+genérica dispensa depender dele, `ruff` local indisponível.
+Limite nomeado: símbolo único/duplo de prosa, atribuição ou
+código (`|`, `=`, `+`, `~`, `^`, `!`, `?`, `$`, `%`, `\`, `&`,
+`/`, `,`, `;`, `:`, aspas e duplos) com TLD palavra, pontuação
+soletrada (`,;:=`), rótulo final começando com dígito, ditado
+sem colchetes e barra/hífen/underline/ponto+espaço com TLD
+palavra seguem ambíguos com prosa/código e cobertos pela revisão
+humana amostral.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
@@ -168,9 +213,11 @@ provedor/custo), advogado + VTX-160 e encarregado VTX-083
 anonimizador na origem, vínculo fora do dataset, opt-out, expurgo,
 acesso restrito) e qualidade/VTX-163 (lote real validado e evals).
 Limite nomeado fora desta HEAD: domínio ditado sem colchetes,
-barra/hífen/underline/ponto+espaço com TLD palavra e pontuação
-de frase ambíguos com prosa, cobertos pela revisão humana
-amostral. Esta
+barra/hífen/underline/ponto+espaço com TLD palavra, símbolo
+único/duplo de prosa, atribuição ou código com TLD palavra,
+pontuação soletrada, rótulo final começando com dígito e
+pontuação de frase ambíguos com prosa/código, cobertos pela
+revisão humana amostral. Esta
 rodada não executou A2, captura, custo, publicação, segredo, dado
 real/pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio PR; correção, veredito e merge são do

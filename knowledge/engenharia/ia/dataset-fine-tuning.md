@@ -232,15 +232,21 @@ enumerar TLD não fecha a classe, então com separador de ponto,
 símbolo que não é prosa nem atribuição ou colchete colado o rótulo
 final genérico com duas ou mais letras recusa sem depender da
 lista (inclusive leet, acento/homóglifo e letra separada no TLD);
-extensão de arquivo do fluxo (ifc, rvt, py, md, json, zip, mov,
-dwg, dxf, pdf, csv, png, xlsx, skp, blend, js, ts, css, html, xml,
-yaml, tar, gz, docx, java, map e afins), versão, dimensão, medida,
-abreviatura com ponto+espaço, frase seguinte, barra/hífen/
-underline de prosa, placeholder, atribuição e prosa com
-"ponto com" seguem aceitos, e o domínio ditado sem colchetes,
-barra/hífen/underline/ponto+espaço com TLD palavra e pontuação de
-frase, ambíguos com prosa, ficam para a revisão humana amostral
-acima.
+separador misto colado que não é prosa (ponto+hífen/underline,
+`_-`, `-_`, ponto+símbolo, símbolo+ponto, ponto+colchete) e TLD
+soletrado letra a letra com separador colado ou ponto espaçado
+(c.o.m, c/o/m, [c][o][m]) também recusam; extensão de arquivo do
+fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
+xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,
+java, map e afins), versão, dimensão, medida, abreviatura com
+ponto+espaço e de uma letra (e.g., i.e.), seção a.b.c, frase
+seguinte, barra/hífen/underline de prosa, placeholder, atribuição
+e prosa com "ponto com" seguem aceitos, e o domínio ditado sem
+colchetes, barra/hífen/underline/ponto+espaço com TLD palavra,
+símbolo único/duplo de prosa, atribuição ou código com TLD
+palavra, pontuação soletrada, rótulo final começando com dígito
+e pontuação de frase, ambíguos com prosa/código, ficam para a
+revisão humana amostral acima.
 
 ## 5. Opção de sair (opt-out) e revogação
 
