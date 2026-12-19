@@ -214,8 +214,8 @@ Sondagem limitada de variantes do mesmo mecanismo, só com
 sintético, reproduziu escapes da HEAD despachada: separador
 misto com ponto/símbolo dos dois lados (`exemplo.-.africa`,
 `.-_africa`, `|.|africa`, `~.~africa`), misto colado em
-colchete (`.-[africa]`, `|.[africa]`, ` .[africa]`,
-`. .[africa]`, ` . .[africa]`), colchete envolvendo
+colchete (`.-[africa]`, `|.[africa]`, `exemplo .[africa]`,
+`. .[africa]`, `exemplo . .[africa]`), colchete envolvendo
 ponto+rótulo (`(.africa)`, `[.africa]`, `{.africa}`,
 `<.africa>`, `( .africa )`, `.[.africa]`, `[(.africa)]`),
 colchete duplo após ponto (`. ((africa))`) e TLD soletrado
@@ -231,7 +231,10 @@ Regressão nova `test_revisao_825_watchdog_0635_misto_e_colchete`
 (20 mutações sintéticas recusadas, 12 controles aceitos);
 suíte do arquivo 41/41 verde local em árvore simulada,
 `py_compile`/YAML/JSONL ok, `ruff` indisponível local declarado (lint
-pelo CI na HEAD final exata). Declaração de reuso da revisão:
+pelo CI na HEAD final exata; o CI da primeira HEAD desta
+revisão ficou vermelho em `lint-markdown` MD038 por espaço no
+início de trecho de código da evidência, corrigido no mesmo
+PR). Declaração de reuso da revisão:
 skill `github_official_change` e conector `custom.github-vtx`
 úteis; knowledge §4, esta evidência, INDEX, mestre e diário
 reaproveitados; validador e suíte canônicos corrigidos sem
