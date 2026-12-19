@@ -614,6 +614,15 @@ tarefas:
       avançou para 559d6c73 (merge PR #829 VTX-251) antes do veredito; união
       refeita sem reversão, frequência em união de 610 ids únicos, nova CI
       integral necessária. Parcial nomeada e pendência do Samuel inalteradas.
+      Revisão corretora escalada watchdog 07:50: escapes restantes do
+      mesmo mecanismo fechados no mesmo contrato fail-closed só com
+      sintético (vigorar/valendo/divulgado/aval recebido/coleta em
+      andamento/conformidade/transferidos/assinatura concluída/
+      clientes reais/consentimento dado/acessível ao público/inglês),
+      regressão nova 21 recusadas/8 controles, suíte 16/16 local;
+      evidência com declaração de reuso do revisor, frequência em
+      união de ids únicos. Parcial nomeada, aguardando e pendências
+      de Samuel inalterados; nova CI integral necessária na HEAD final.
   - id: VTX-251
     titulo: "Backup e restauração testada do núcleo e dos clientes"
     area: "Segurança"
