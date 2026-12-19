@@ -54,3 +54,22 @@ sem reversão com a main pós-#832 (VTX-187 concluída preservada),
 booleano para o objeto do esquema (derrubava o `unittest`) e
 frequência do revisor em união de ids únicos. Parcial nomeada e
 etiqueta preservadas; nada concluído sem evidência.
+
+## Reconfirmação do revisor corretor (watchdog 08:50)
+
+Revisor corretor independente reconfirmou sem duplicar o revisor
+anterior interrompido: HEAD atrás 0 da main pós-#832, diff só os
+5 arquivos do escopo, frequência em união sem perda (ids únicos,
+produtor e revisor anterior presentes, `sucesso_fluxo` conforme o
+esquema), parcial nomeada e etiqueta `precisa do Samuel`
+preservadas, ROADMAP fora do diff com status inalterado. Fatos
+reconferidos pela API só por metadados: `tek-token` e
+`4medco-med-hub` privados, `acestep-runpod`, `percept-drive` e
+`pub-policy` públicos por decisão de Samuel, e PR #9 do med-hub
+mesclado. Med-hub segue parado por decisão dele, sem cobrança de
+aceite; VTX-030 e VTX-302 seguem parciais nomeadas, nada concluído
+sem evidência. Declaração de reuso deste revisor: evidência,
+mestre, diário, INDEX e registro de frequência consultados e
+úteis para reconciliar sem duplicar; lacuna: nenhuma nova, só
+faltava o registro de frequência desta reconfirmação, incluído em
+união neste mesmo PR.
