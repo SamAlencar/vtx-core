@@ -2243,7 +2243,18 @@ tarefas:
     novas); evidência com declaração de reuso
     atualizada, migração não aplicada; VTX-154 segue
     parcial nomeada, pendência dono Samuel
-    inalterada.
+    inalterada. Endurecimento watchdog 14:20 de
+    2026-12-19 (parcial nomeada, template api
+    1.12.1): sondagem só com sintético reproduziu
+    URL assinada de outro bucket/objeto entregue na
+    orquestração e no adaptador e erro de dependência
+    ecoado; URL aceita agora aponta para a chave
+    pedida (no adaptador, bucket/projeto/objeto) e
+    erros são normalizados sem eco, só com mensagens
+    de domínio conhecidas e exatas; evidência
+    docs/evidencias/vtx-154-url-vinculada-erros-2026-12-19.md.
+    VTX-154 segue parcial nomeada, pendência dono
+    Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

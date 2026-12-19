@@ -77,7 +77,33 @@ function temCredencialOuFragmento(valor: string): boolean {
   const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0] ?? "";
   return autoridade.includes("@");
 }
-function urlAssinadaValida(valor: unknown): valor is string {
+/**
+ * A URL entregue precisa apontar para a chave pedida: os dois últimos
+ * segmentos do caminho (decodificados) são exatamente o projeto e o
+ * objeto da `objectKey`, sem caixa. URL HTTPS bem-formada para outro
+ * objeto/bucket é bearer secret de outro recurso e falha fechada, mesmo
+ * com `path` correto na resposta do provedor. Prefixo de caminho livre
+ * (ex.: `/storage/v1/object/sign/<bucket>/`) é aceito; sufixo após a
+ * chave, segmento malformado ou chave só na query não é.
+ */
+function caminhoApontaParaChave(url: URL, objectKey: string): boolean {
+  const segmentos = url.pathname.split("/").slice(1);
+  const esperados = objectKey.toLowerCase().split("/");
+  if (segmentos.length < esperados.length) return false;
+  const finais = segmentos.slice(-esperados.length);
+  for (let i = 0; i < esperados.length; i += 1) {
+    let decodificado: string;
+    try {
+      decodificado = decodeURIComponent(finais[i] ?? "");
+    } catch {
+      return false;
+    }
+    if (decodificado.toLowerCase() !== esperados[i]) return false;
+  }
+  return true;
+}
+
+function urlAssinadaValida(valor: unknown, objectKey: string): valor is string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
@@ -95,7 +121,8 @@ function urlAssinadaValida(valor: unknown): valor is string {
       url.hostname.length > 0 &&
       url.username === "" &&
       url.password === "" &&
-      url.hash === ""
+      url.hash === "" &&
+      caminhoApontaParaChave(url, objectKey)
     );
   } catch {
     return false;
@@ -122,6 +149,26 @@ function instanteSegundos(agora: () => number): number {
     throw new Error("relógio de emissão inválido");
   }
   return Math.floor(milissegundos / 1000);
+}
+
+/**
+ * Erro de dependência é normalizado sem eco: só mensagens de domínio
+ * conhecidas e exatas atravessam (são seguras por construção e permitem
+ * ao chamador distinguir não autorizado de indisponível); qualquer outro
+ * erro — inclusive com URL assinada ou detalhe do provedor na mensagem —
+ * vira a mensagem genérica da etapa, sem anexar a causa original.
+ */
+function erroSeguro(erro: unknown, permitidas: readonly string[], generica: string): Error {
+  let mensagem: unknown;
+  try {
+    mensagem = erro instanceof Error ? erro.message : undefined;
+  } catch {
+    mensagem = undefined;
+  }
+  if (typeof mensagem === "string" && permitidas.includes(mensagem)) {
+    return new Error(mensagem);
+  }
+  return new Error(generica);
 }
 
 export type PrepararUploadAssinado = {
@@ -217,13 +264,36 @@ export async function prepararUploadAssinado(
   const inicio = instanteSegundos(agora);
 
   // Autorização precede qualquer reserva ou emissão de credencial temporária.
-  await autorizarProjeto.call(deps, { projectId, requestedBy });
-  const reserva = await reservar.call(deps, {
-    projectId,
-    requestedBy,
-    sizeBytes: sizeBytes as number,
-    ttlSeconds: TTL_RESERVA_UPLOAD_SEGUNDOS,
-  });
+  try {
+    await autorizarProjeto.call(deps, { projectId, requestedBy });
+  } catch (erro) {
+    throw erroSeguro(
+      erro,
+      [
+        "não autorizado", "projeto não autorizado",
+        "projeto não autorizado para upload", "identidade ou projeto inválido",
+      ],
+      "não foi possível autorizar o upload",
+    );
+  }
+  let reserva: { reservationId: string };
+  try {
+    reserva = await reservar.call(deps, {
+      projectId,
+      requestedBy,
+      sizeBytes: sizeBytes as number,
+      ttlSeconds: TTL_RESERVA_UPLOAD_SEGUNDOS,
+    });
+  } catch (erro) {
+    throw erroSeguro(
+      erro,
+      [
+        "reserva de cota inválida", "resposta inválida ao reservar cota",
+        "operação de armazenamento indisponível",
+      ],
+      "não foi possível reservar cota para o upload",
+    );
+  }
   let reservationId: unknown;
   try {
     reservationId = reserva.reservationId;
@@ -259,7 +329,7 @@ export async function prepararUploadAssinado(
       expiresAt = undefined;
     }
     if (
-      !urlAssinadaValida(signedUrl) ||
+      !urlAssinadaValida(signedUrl, objectKey) ||
       !Number.isSafeInteger(expiresAt) ||
       (expiresAt as number) <= inicio ||
       (expiresAt as number) > inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS + TOLERANCIA_RELOGIO_SEGUNDOS
@@ -280,7 +350,15 @@ export async function prepararUploadAssinado(
     } catch {
       throw new Error("emissão da URL falhou e a reserva não pôde ser liberada; aguarda expiração");
     }
-    throw erro;
+    throw erroSeguro(
+      erro,
+      [
+        "provedor não confirmou URL HTTPS com validade máxima de 2 horas",
+        "chave ou validade de upload inválida",
+        "operação de armazenamento indisponível",
+      ],
+      "não foi possível emitir a URL assinada de upload",
+    );
   }
 }
 
@@ -353,9 +431,32 @@ export async function prepararDownloadAssinado(
   }
   const inicio = instanteSegundos(agora);
 
-  await autorizarLeitura.call(deps, { projectId, requestedBy });
+  try {
+    await autorizarLeitura.call(deps, { projectId, requestedBy });
+  } catch (erro) {
+    throw erroSeguro(
+      erro,
+      [
+        "não autorizado", "projeto não autorizado",
+        "projeto não autorizado para leitura", "identidade ou projeto inválido",
+      ],
+      "não foi possível autorizar a leitura",
+    );
+  }
 
-  const objeto = await resolverObjeto.call(deps, { projectId, objectId });
+  let objeto: { objectKey: string } | null;
+  try {
+    objeto = await resolverObjeto.call(deps, { projectId, objectId });
+  } catch (erro) {
+    throw erroSeguro(
+      erro,
+      [
+        "identificador de objeto inválido", "metadado de objeto inválido",
+        "operação de armazenamento indisponível",
+      ],
+      "não foi possível resolver o objeto",
+    );
+  }
   let objectKey: unknown;
   try {
     objectKey = objeto?.objectKey;
@@ -392,7 +493,7 @@ export async function prepararDownloadAssinado(
     expiresAt = undefined;
   }
   if (
-    !urlAssinadaValida(signedUrl) ||
+    !urlAssinadaValida(signedUrl, objectKey) ||
     !Number.isSafeInteger(expiresAt) ||
     (expiresAt as number) <= inicio ||
     (expiresAt as number) > inicio + TTL_DOWNLOAD_SEGUNDOS

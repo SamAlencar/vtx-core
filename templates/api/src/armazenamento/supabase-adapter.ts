@@ -81,7 +81,33 @@ function temCredencialOuFragmento(valor: string): boolean {
 function registroValido(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
-function exigirUrl(valor: unknown): string {
+/**
+ * A URL do provedor precisa apontar para o bucket e a chave pedidos: os
+ * três últimos segmentos do caminho (decodificados) são exatamente
+ * `<bucket>/<projeto>/<objeto>`: bucket exato, sem caixa só nos UUIDs
+ * (nome de bucket não é UUID; variante de caixa é outro nome). URL HTTPS
+ * bem-formada para outro bucket/objeto é bearer secret de outro recurso
+ * e falha fechada, mesmo com `path` correto na resposta; prefixo livre
+ * (ex.: `/storage/v1/object/sign/`) é aceito, sufixo após a chave não.
+ */
+function caminhoApontaParaBucketEChave(url: URL, bucket: string, objectKey: string): boolean {
+  const segmentos = url.pathname.split("/").slice(1);
+  const esperados = [bucket, ...objectKey.toLowerCase().split("/")];
+  if (segmentos.length < esperados.length) return false;
+  const finais = segmentos.slice(-esperados.length);
+  for (let i = 0; i < esperados.length; i += 1) {
+    let decodificado: string;
+    try {
+      decodificado = decodeURIComponent(finais[i] ?? "");
+    } catch {
+      return false;
+    }
+    const conferido = i === 0 ? decodificado : decodificado.toLowerCase();
+    if (conferido !== esperados[i]) return false;
+  }
+  return true;
+}
+function exigirUrl(valor: unknown, bucket: string, objectKey: string): string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
@@ -99,7 +125,8 @@ function exigirUrl(valor: unknown): string {
       url.hostname.length === 0 ||
       url.username !== "" ||
       url.password !== "" ||
-      url.hash !== ""
+      url.hash !== "" ||
+      !caminhoApontaParaBucketEChave(url, bucket, objectKey)
     ) {
       throw falhaProvedor();
     }
@@ -358,7 +385,7 @@ export function criarDependenciasSupabase(
       }
       if (caminho !== undefined && caminho !== objectKey) throw falhaProvedor();
       return {
-        signedUrl: exigirUrl(signedUrl),
+        signedUrl: exigirUrl(signedUrl, bucket as string, objectKey as string),
         expiresAt: inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
       };
     },
@@ -440,7 +467,10 @@ export function criarDependenciasSupabase(
       } catch {
         throw falhaProvedor();
       }
-      return { signedUrl: exigirUrl(signedUrl), expiresAt: inicio + (expiresInSeconds as number) };
+      return {
+    signedUrl: exigirUrl(signedUrl, bucket as string, objectKey as string),
+    expiresAt: inicio + (expiresInSeconds as number),
+  };
     },
     agora,
   };

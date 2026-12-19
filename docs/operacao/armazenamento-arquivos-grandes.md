@@ -448,6 +448,21 @@ aplicadas. Ver
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
 
+Endurecimento de 2026-12-19 (parcial nomeada, template api 1.12.1):
+sondagem só com sintético reproduziu URL assinada HTTPS bem-formada de
+outro bucket/objeto sendo entregue na orquestração e no adaptador
+(mesmo com `path` correto) e erro de dependência ecoado verbatim no
+upload/autorizar/resolver. A URL aceita agora precisa apontar para a
+chave pedida (últimos segmentos do caminho decodificados e sem caixa;
+no adaptador, `<bucket>/<projeto>/<objeto>` com bucket exato e sem caixa só nos UUIDs), sem sufixo após a chave
+nem chave só na query, e erros das dependências são normalizados sem
+eco — só mensagens de domínio conhecidas e exatas atravessam. Host da
+URL segue sem vínculo possível neste módulo, pois o adaptador não
+conhece a origem configurada do cliente. Ver
+[evidência da URL vinculada e dos erros sem eco](../evidencias/vtx-154-url-vinculada-erros-2026-12-19.md).
+VTX-154 permanece parcial: persistência e execução reais seguem
+pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
+
 ## 11. Limpeza física de órfãos implementada (VTX-154, 2026-12-17)
 
 Objeto enviado pela URL assinada e nunca confirmado (abandono ou tamanho

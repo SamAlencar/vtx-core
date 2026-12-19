@@ -14,8 +14,8 @@ function dependencias(overrides: Partial<DependenciasUploadAssinado> = {}): Depe
   return {
     autorizarProjeto: vi.fn(async () => undefined),
     reservar: vi.fn(async () => ({ reservationId: reservaId })),
-    criarUrlAssinada: vi.fn(async () => ({
-      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+    criarUrlAssinada: vi.fn(async (arg) => ({
+      signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${arg.objectKey}?token=sintetico`,
       expiresAt: agora / 1000 + 7200,
     })),
     liberar: vi.fn(async () => undefined),
@@ -35,7 +35,7 @@ describe("preparação server-side de URL assinada VTX-154", () => {
         expect(arg.expiresInSeconds).toBe(7200);
         expect(arg.upsert).toBe(false);
         expect(arg.objectKey).toMatch(new RegExp(`^${entrada.projectId}/[0-9a-f-]{36}$`));
-        return { signedUrl: "https://storage.invalid/signed", expiresAt: agora / 1000 + 7200 };
+        return { signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${arg.objectKey}?token=sintetico`, expiresAt: agora / 1000 + 7200 };
       }),
     });
     const resultado = await prepararUploadAssinado(entrada, deps);
@@ -45,7 +45,7 @@ describe("preparação server-side de URL assinada VTX-154", () => {
       sizeBytes: entrada.sizeBytes, ttlSeconds: 8100,
     });
     expect(resultado.reservationId).toBe(reservaId);
-    expect(resultado.signedUrl).toBe("https://storage.invalid/signed");
+    expect(resultado.signedUrl).toContain(resultado.objectKey);
     expect(resultado.expiresAt).toBe(agora / 1000 + 7200);
     expect(deps.liberar).not.toHaveBeenCalled();
   });
@@ -76,14 +76,14 @@ describe("preparação server-side de URL assinada VTX-154", () => {
 
   it("libera a reserva se o provedor falhar ao assinar", async () => {
     const deps = dependencias({ criarUrlAssinada: vi.fn(async () => { throw new Error("falha simulada"); }) });
-    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("falha simulada");
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("não foi possível emitir a URL assinada de upload");
     expect(deps.liberar).toHaveBeenCalledWith(reservaId);
   });
 
   it("falha fechado se o provedor retornar URL com validade superior a 2 horas", async () => {
     const deps = dependencias({
-      criarUrlAssinada: vi.fn(async () => ({
-        signedUrl: "https://storage.invalid/signed",
+      criarUrlAssinada: vi.fn(async (arg) => ({
+        signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${arg.objectKey}?token=sintetico`,
         expiresAt: agora / 1000 + 7200 + 61,
       })),
     });
@@ -93,8 +93,8 @@ describe("preparação server-side de URL assinada VTX-154", () => {
 
   it("aceita expiresAt dentro da tolerância de relógio da emissão", async () => {
     const deps = dependencias({
-      criarUrlAssinada: vi.fn(async () => ({
-        signedUrl: "https://storage.invalid/signed",
+      criarUrlAssinada: vi.fn(async (arg) => ({
+        signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${arg.objectKey}?token=sintetico`,
         expiresAt: agora / 1000 + 7200 + 60,
       })),
     });
@@ -141,7 +141,7 @@ describe("preparação server-side de URL assinada para download VTX-154", () =>
       autorizarLeitura: vi.fn(async () => undefined),
       resolverObjeto: vi.fn(async () => ({ objectKey })),
       criarUrlDownload: vi.fn(async () => ({
-        signedUrl: "https://storage.invalid/download/token-sintetico",
+        signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${objectKey}?token=sintetico`,
         expiresAt: agora / 1000 + 300,
       })),
       agora: () => agora,
@@ -158,14 +158,14 @@ describe("preparação server-side de URL assinada para download VTX-154", () =>
       criarUrlDownload: vi.fn(async (arg) => {
         ordem.push("assinar");
         expect(arg).toEqual({ objectKey, expiresInSeconds: 300, download: false });
-        return { signedUrl: "https://storage.invalid/download", expiresAt: agora / 1000 + 300 };
+        return { signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${objectKey}?token=sintetico`, expiresAt: agora / 1000 + 300 };
       }),
     });
 
     const resultado = await prepararDownloadAssinado(downloadEntrada, deps);
     expect(ordem).toEqual(["autorizar", "resolver", "assinar"]);
     expect(resultado).toEqual({
-      signedUrl: "https://storage.invalid/download",
+      signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${objectKey}?token=sintetico`,
       expiresAt: agora / 1000 + 300,
     });
   });
@@ -276,7 +276,7 @@ describe("endurecimento fail-closed da URL assinada VTX-154", () => {
     let leituras = 0;
     const objeto = { get objectKey() { leituras += 1; return leituras <= 2 ? chaveAutorizada : chaveOutroProjeto; } };
     const criarUrlDownload = vi.fn(async () => ({
-      signedUrl: "https://storage.invalid/download", expiresAt: agora / 1000 + 300,
+      signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${chaveAutorizada}?token=sintetico`, expiresAt: agora / 1000 + 300,
     }));
     await prepararDownloadAssinado(
       { projectId: entrada.projectId, requestedBy: entrada.requestedBy, objectId: "55555555-5555-4555-8555-555555555555" },
@@ -313,5 +313,104 @@ describe("correção do revisor VTX-154 (variantes do mesmo mecanismo)", () => {
       { ...entrada, contentType: "text/plain; x=\"a\u0085b\"" }, deps,
     )).rejects.toThrow("content-type inválido");
     expect(deps.autorizarProjeto).not.toHaveBeenCalled();
+  });
+});
+
+describe("URL assinada vinculada à chave e erros sem eco VTX-154 (watchdog 14:20)", () => {
+  const outraChave = "77777777-7777-4777-8777-777777777777/88888888-8888-4888-8888-888888888888";
+
+  it.each([
+    `https://storage.invalid/storage/v1/object/upload/sign/outro-bucket/${outraChave}?token=sintetico`,
+    "https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files?token=sintetico",
+  ])("recusa URL de upload que não aponta para a chave pedida (%s) e libera a reserva", async (signedUrl) => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({ signedUrl, expiresAt: agora / 1000 + 7200 })),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 2 horas");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("recusa URL de upload com sufixo após a chave e aceita prefixo do provedor", async () => {
+    const sufixo = dependencias({
+      criarUrlAssinada: vi.fn(async (arg) => ({
+        signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/vtx-project-files/${arg.objectKey}/extra?token=sintetico`,
+        expiresAt: agora / 1000 + 7200,
+      })),
+    });
+    await expect(prepararUploadAssinado(entrada, sufixo)).rejects.toThrow("validade máxima de 2 horas");
+    const legitima = dependencias();
+    const resultado = await prepararUploadAssinado(entrada, legitima);
+    expect(resultado.signedUrl).toContain(`/vtx-project-files/${resultado.objectKey}?`);
+  });
+
+  it("recusa URL de download de outro objeto", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const objectKey = `${entrada.projectId}/66666666-6666-4666-8666-666666666666`;
+    const deps = {
+      autorizarLeitura: vi.fn(async () => undefined),
+      resolverObjeto: vi.fn(async () => ({ objectKey })),
+      criarUrlDownload: vi.fn(async () => ({
+        signedUrl: `https://storage.invalid/storage/v1/object/sign/outro-bucket/${outraChave}?token=sintetico`,
+        expiresAt: agora / 1000 + 300,
+      })),
+      agora: () => agora,
+    };
+    await expect(prepararDownloadAssinado(
+      { projectId: entrada.projectId, requestedBy: entrada.requestedBy, objectId: "55555555-5555-4555-8555-555555555555" },
+      deps,
+    )).rejects.toThrow("validade máxima de 5 minutos");
+  });
+
+  it("normaliza erro de dependência sem ecoar detalhe nem URL, preservando mensagem de domínio conhecida", async () => {
+    const detalhe = "detalhe interno sintetico https://storage.invalid/x?token=sintetico";
+    const casos: Array<[Partial<DependenciasUploadAssinado>, string]> = [
+      [{ autorizarProjeto: vi.fn(async () => { throw new Error(detalhe); }) }, "não foi possível autorizar o upload"],
+      [{ reservar: vi.fn(async () => { throw new Error(detalhe); }) }, "não foi possível reservar cota para o upload"],
+      [{ criarUrlAssinada: vi.fn(async () => { throw new Error(detalhe); }) }, "não foi possível emitir a URL assinada de upload"],
+    ];
+    for (const [overrides, esperado] of casos) {
+      const deps = dependencias(overrides);
+      const erro: unknown = await prepararUploadAssinado(entrada, deps).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(erro).toBeInstanceOf(Error);
+      expect((erro as Error).message).toBe(esperado);
+      expect((erro as Error).message).not.toContain("detalhe interno");
+    }
+    const dominio = dependencias({
+      autorizarProjeto: vi.fn(async () => { throw new Error("projeto não autorizado para upload"); }),
+    });
+    await expect(prepararUploadAssinado(entrada, dominio)).rejects.toThrow("projeto não autorizado para upload");
+  });
+
+  it("normaliza erro de autorizar/resolver no download sem eco", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const objectKey = `${entrada.projectId}/66666666-6666-4666-8666-666666666666`;
+    const base = {
+      autorizarLeitura: vi.fn(async () => undefined),
+      resolverObjeto: vi.fn(async () => ({ objectKey })),
+      criarUrlDownload: vi.fn(async () => ({
+        signedUrl: `https://storage.invalid/storage/v1/object/sign/vtx-project-files/${objectKey}?token=sintetico`,
+        expiresAt: agora / 1000 + 300,
+      })),
+      agora: () => agora,
+    };
+    const entradaDownload = {
+      projectId: entrada.projectId, requestedBy: entrada.requestedBy,
+      objectId: "55555555-5555-4555-8555-555555555555",
+    };
+    const semAutorizacao = {
+      ...base,
+      autorizarLeitura: vi.fn(async () => { throw new Error("detalhe interno sintetico"); }),
+    };
+    await expect(prepararDownloadAssinado(entradaDownload, semAutorizacao))
+      .rejects.toThrow("não foi possível autorizar a leitura");
+    const semResolver = {
+      ...base,
+      resolverObjeto: vi.fn(async () => { throw new Error("detalhe interno sintetico"); }),
+    };
+    await expect(prepararDownloadAssinado(entradaDownload, semResolver))
+      .rejects.toThrow("não foi possível resolver o objeto");
   });
 });
