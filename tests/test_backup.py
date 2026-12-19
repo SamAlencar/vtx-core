@@ -1202,6 +1202,96 @@ class TestRetencao(unittest.TestCase):
                     mutacao,
                 )
 
+    def test_produtor_watchdog_0605_variantes_restantes(self):
+        # Percent-encoding em usuário/host é decodificado pelo Git
+        # depois da validação (%2d vira "-", %3a injeta senha no
+        # userinfo SSH, %40 confunde o host) e usuário SSH vazio não
+        # é origem: manifesto recusa; % no caminho segue legítimo.
+        recusadas = [
+            "repo ssh://git@%2doProxyCommand%3decho/repo.git\n",
+            "repo ssh://%2doProxyCommand%3decho@host.invalid/repo.git\n",
+            "repo ssh://git%3asenha@host.invalid/repo.git\n",
+            "repo ssh://git@host%40evil.invalid/repo.git\n",
+            "repo ssh://@host.invalid/repo.git\n",
+            "repo https://%2dhost.invalid/repo.git\n",
+            "repo git@%2dhost.invalid:repo.git\n",
+            "repo git%40host.invalid:repo.git\n",
+        ]
+        aceitas = [
+            "repo ssh://git@host.invalid/org/repo%20um.git\n",
+            "repo https://host.invalid/org/repo%20um.git\n",
+            "repo git@host.invalid:org/repo%20um.git\n",
+            "repo file:///tmp/repo%20um.git\n",
+        ]
+        with tempfile.TemporaryDirectory() as temporario:
+            manifesto = Path(temporario) / "repos.txt"
+            for conteudo in recusadas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=conteudo), \
+                        self.assertRaises(ValueError):
+                    ler_manifesto(manifesto)
+            for conteudo in aceitas:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=conteudo):
+                    self.assertEqual(len(ler_manifesto(manifesto)), 1)
+        # Métrica gigante (inteiro de 400 dígitos ou float 1e308) em
+        # relatório forjado alerta, sem derrubar o monitoramento com
+        # OverflowError; idade máxima gigante idem, como ValueError.
+        for mutacao in ("duracao_total_inteira_gigante",
+                        "duracao_total_float_gigante",
+                        "duracao_item_inteira_gigante"):
+            with self.subTest(mutacao=mutacao), \
+                    tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                if mutacao == "duracao_total_inteira_gigante":
+                    dados["duracao_total_segundos"] = 10**400
+                elif mutacao == "duracao_total_float_gigante":
+                    dados["duracao_total_segundos"] = 1e308
+                else:
+                    dados["repositorios"][0]["duracao_segundos"] = 10**400
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], mutacao)
+                self.assertTrue(saude["alertas"], mutacao)
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            for idade in (10**400, 1e308, float("inf"), float("nan")):
+                with self.subTest(idade=idade), \
+                        self.assertRaises(ValueError):
+                    verificar_saude(destino, idade_maxima_horas=idade)
+        # Carimbo de nome fora do formato gravado (microssegundo curto
+        # ou mês de um dígito) não é snapshot/relatório reconhecido.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            bundle = next(destino.glob("teste-*.bundle"))
+            curto = bundle.name.replace(".000000Z", ".1Z") \
+                if ".000000Z" in bundle.name else None
+            if curto is None:
+                nome, _, resto = bundle.name.partition(".")
+                curto = f"{nome}.1Z.bundle"
+            bundle.rename(destino / curto)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["snapshot"] = curto
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertFalse(saude["saudavel"])
+            self.assertIn(
+                "snapshot_nao_reconhecido",
+                {a["alerta"] for a in saude["alertas"]},
+            )
+            relatorio.rename(
+                destino / "relatorio-backup-20261219T060000.1Z.json",
+            )
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertFalse(saude["saudavel"])
+            self.assertIn(
+                "relatorio_nao_reconhecido",
+                {a["alerta"] for a in saude["alertas"]},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

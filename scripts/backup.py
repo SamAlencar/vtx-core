@@ -23,6 +23,10 @@ INSTANTE_CANONICO = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$"
 )
 SHA256_VALIDO = re.compile(r"^[0-9a-f]{64}$")
+# Carimbo de nome de arquivo só no formato que o script grava
+# (strftime %Y%m%dT%H%M%S.%fZ): strptime sozinho aceita mês de um
+# dígito e microssegundo curto, grafia que o script nunca produz.
+CARIMBO_CANONICO = re.compile(r"^\d{8}T\d{6}\.\d{6}Z$")
 
 
 @dataclass(frozen=True)
@@ -54,7 +58,13 @@ def validar_url(url: str, numero: int) -> None:
     scp = SCP_URL.fullmatch(url) if "://" not in url else None
     if scp:
         usuario, host, caminho = scp.groups()
-        if usuario.startswith("-") or host.startswith("-") or caminho.startswith("-"):
+        # Percent-encoding em usuário/host é disfarce: o Git decodifica
+        # (%2d vira "-", %3a injeta senha no userinfo, %40 confunde o
+        # host) depois desta validação. No caminho, % é legítimo.
+        if (
+            usuario.startswith("-") or host.startswith("-")
+            or caminho.startswith("-") or "%" in usuario or "%" in host
+        ):
             raise ValueError(f"URL Git inválida na linha {numero}.")
         return
     partes = urlsplit(url)
@@ -64,7 +74,12 @@ def validar_url(url: str, numero: int) -> None:
         raise ValueError(f"URL Git inválida na linha {numero}.") from None
     if porta == 0:
         raise ValueError(f"URL Git inválida na linha {numero}.")
-    if partes.username and partes.username.startswith("-"):
+    if partes.username is not None and (
+        not partes.username or partes.username.startswith("-")
+        or "%" in partes.username
+    ):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    if partes.hostname and "%" in partes.hostname:
         raise ValueError(f"URL Git inválida na linha {numero}.")
     # Host começando com "-" é opção disfarçada para o transporte SSH,
     # igual a usuário/caminho começando com "-".
@@ -372,6 +387,8 @@ def _instante_snapshot(nome: str, arquivo: str) -> datetime | None:
     if not arquivo.startswith(prefixo) or not arquivo.endswith(".bundle"):
         return None
     carimbo = arquivo[len(prefixo):-len(".bundle")]
+    if not CARIMBO_CANONICO.fullmatch(carimbo):
+        return None
     try:
         return datetime.strptime(carimbo, "%Y%m%dT%H%M%S.%fZ").replace(tzinfo=UTC)
     except ValueError:
@@ -536,9 +553,12 @@ def _instante_relatorio(arquivo: str) -> datetime | None:
     prefixo, sufixo = "relatorio-backup-", ".json"
     if not arquivo.startswith(prefixo) or not arquivo.endswith(sufixo):
         return None
+    carimbo = arquivo[len(prefixo):-len(sufixo)]
+    if not CARIMBO_CANONICO.fullmatch(carimbo):
+        return None
     try:
         return datetime.strptime(
-            arquivo[len(prefixo):-len(sufixo)], "%Y%m%dT%H%M%S.%fZ",
+            carimbo, "%Y%m%dT%H%M%S.%fZ",
         ).replace(tzinfo=UTC)
     except ValueError:
         return None
@@ -649,11 +669,15 @@ def _bundle_restauravel(caminho: Path) -> int | None:
 def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
     if valor is None:
         return aceita_nulo
+    # Teto generoso (10^12 s ≈ 31 mil anos) e comparação sem converter:
+    # inteiro gigante de relatório forjado estourava math.isfinite e
+    # float 1e308 estourava o timedelta da cronologia, derrubando o
+    # monitoramento com exceção em vez de alerta fail-closed.
     return (
         not isinstance(valor, bool)
         and isinstance(valor, (int, float))
-        and math.isfinite(valor)
-        and valor >= 0
+        and 0 <= valor <= 10**12
+        and (isinstance(valor, int) or math.isfinite(valor))
     )
 
 
@@ -684,7 +708,13 @@ def verificar_saude(
     idênticas às do cabeçalho e à contagem do relatório): prefixo PACK
     ou hash certo não provam integridade do packfile.
     """
-    if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
+    if (
+        isinstance(idade_maxima_horas, bool)
+        or not isinstance(idade_maxima_horas, (int, float))
+        or not 0 < idade_maxima_horas <= 10**7
+        or (isinstance(idade_maxima_horas, float)
+            and not math.isfinite(idade_maxima_horas))
+    ):
         raise ValueError("Idade máxima deve ser positiva.")
     instante = agora or datetime.now(UTC)
     limite_segundos = idade_maxima_horas * 3600
