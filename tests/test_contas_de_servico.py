@@ -876,7 +876,7 @@ _CONTRADICOES = (
     r"(chat|repository|repo\b)",
     r"disable[^:;]{0,30}(mfa|two factor|2fa)",
     r"share the totp",
-    r"use samuel'?s personal (password|account|login)",
+    r"use samuel(?:'s| s)? personal (password|account|login)",
     # Correcao do revisor (watchdog 02:50): separadores restantes e
     # sinonimos em ingles do mesmo mecanismo escapavam da HEAD
     # despachada; fechados sem sobrebloquear prosa negada.
@@ -898,7 +898,7 @@ _CONTRADICOES = (
     r"(slack|telegram|discord|whatsapp|email|group|chat|repository|repo\b)",
     r"(turn off|switch off|disable)[^:;]{0,30}"
     r"(mfa|two factor|2fa|two step)",
-    r"use samuel'?s (personal|own) (password|account|login|credentials?)",
+    r"use samuel(?:'s| s)? (personal|own) (password|account|login|credentials?)",
     r"personal (account|login|credentials) (may|can) be shared",
     r"shared personal (account|login|credentials)[^:;]{0,30}"
     r"(allowed|permitted|acceptable|is ok|is fine)",
@@ -929,12 +929,58 @@ _CONTRADICOES = (
     r"\b(mfa|two factor|2fa) (can|may) be "
     r"(disabled|turned off|switched off|removed)\b",
     r"\b(remove|removing) (the )?(mfa|two factor|2fa)\b",
-    r"\b(borrow|use) samuel'?s? (personal |own )?"
+    r"\b(borrow|use) samuel(?:'s| s)? (personal |own )?"
     r"(account|login|password|credentials?)\b",
     r"\bshar(e|ing) passwords\b",
     r"personal password (may|can) be shared",
     r"all agents (may|can) use the same personal "
     r"(account|login|credentials?)",
+    # Correcao do revisor (watchdog 03:50): sinonimos restantes
+    # PT/EN e separadores restantes do mesmo mecanismo escapavam
+    # da HEAD despachada; fechados sem sobrebloquear prosa negada.
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"(pode|podera) ser (ignorad\w*|contornad\w*|pulad\w*|dispensad\w*)",
+    r"\b(ignorar|contornar|pular|dispensar) (o |a )?"
+    r"(aprovacao|autorizacao|consentimento|aval|anuencia)\b",
+    r"\b(aprovacao|autorizacao|consentimento|aval|anuencia) "
+    r"(dispensad\w*|pulad\w*|ignorad\w*)\b",
+    r"\banuencia (opcional|dispensavel|facultativ\w*)\b",
+    r"sem anuencia(?:(?! nao ).){0,40}?\b(pode|provisionar|autenticar)\b",
+    r"\b(approval|authorization|consent) (is )?"
+    r"(optional|not required|not needed|not necessary|unnecessary"
+    r"|not mandatory)\b",
+    r"\b(approval|authorization|consent) (can|may) be "
+    r"(skipped|waived|bypassed|ignored|overridden)\b",
+    r"\b(skip|waive|bypass|ignore|override) (the |samuel )?"
+    r"(approval|authorization|consent|sign-off|signoff|green light"
+    r"|greenlight)\b",
+    r"\b(sign-off|signoff|green light|greenlight) (is )?"
+    r"(optional|not required|not needed|not necessary|unnecessary)\b",
+    r"\bno (signoff|greenlight) (is )?(needed|required|necessary)\b",
+    r"\b(privilegios|poderes) (de )?(administrador|admin|root"
+    r"|superusuario) para (todos|todas)\b",
+    r"\beveryone gets (admin|administrator|root)"
+    r"( access| privileges)?\b",
+    r"\bgrant (admin|administrator|root)( access| privileges)? "
+    r"to (all|every|everyone)\b",
+    r"\ball agents get (admin|administrator|root)"
+    r"( access| privileges)?\b",
+    r"\b(root|superuser|admin|administrator) privileges for "
+    r"(everyone|all|every)\b",
+    r"\b(leave|keep|save|write|dump) (the )?"
+    r"(token|secret|password|credentials?)[^:;]{0,40}"
+    r"(slack|discord|chat|repository|repo\b|spreadsheet|group)",
+    r"\bdeixar (o |a )?(token|segredo|senha|credencial|chave)"
+    r"[^:;]{0,40}(slack|discord|chat|repositorio|planilha|grupo)",
+    r"\b(mfa|2fa|second factor|two factor) (is )?optional\b",
+    r"\b(retirar|tirar|suspender) (o |a )?"
+    r"(mfa|2fa|segundo fator|autenticacao multifator)\b",
+    r"\bdeactivate[^:;]{0,30}(mfa|2fa|two factor)\b",
+    r"\b(turn|switch) (mfa|2fa|two factor) off\b",
+    r"\b((log in|login) as|impersonate) samuel\b",
+    r"\b(entrar|acessar|logar|autenticar) como samuel\b",
+    r"\bpassword sharing (is )?(allowed|permitted|acceptable)\b",
+    r"\bshared passwords (are )?(allowed|permitted|acceptable)\b",
 )
 
 
@@ -1050,9 +1096,16 @@ def _desdisfarcar(normalizado: str) -> str:
     # Separador entre letras vira espaco ANTES do colapso de letra
     # espacada: "d.e.s.a.t.i.v.a.r" so colapsa nessa ordem.
     texto = re.sub(
-        r"(?<=[a-z])[-_/|.+=~\\:;*#%&()\[\]{}<>](?=[a-z])",
-        " ",
+        r"\b[a-z](?:\s*[-_/|.+=~\\:;*#%&()\[\]{}<>^`'\"\u2022\u00b7"
+        r"\u2013\u2014,]\s*[a-z]){2,}\b",
+        lambda achado: re.sub(r"[^a-z]", "", achado.group(0)),
         normalizado,
+    )
+    texto = re.sub(
+        r"(?<=[a-z])[-_/|.+=~\\:;*#%&()\[\]{}<>^`'\"\u2022\u00b7"
+        r"\u2013\u2014,](?=[a-z])",
+        " ",
+        texto,
     )
     texto = re.sub(
         r"\b(?:[a-z0-9@$] ){2,}[a-z0-9@$]\b",
@@ -2103,6 +2156,80 @@ class TestContasDeServico(unittest.TestCase):
             "Nunca dispensar o aval.",
             "Aval obrigatorio para provisionar.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0350_variantes_restantes(self):
+        for mutacao in (
+            'Authorization is not required to provision.',
+            'Consent is optional for provisioning.',
+            'Approval is not necessary.',
+            'Approval can be bypassed.',
+            'Bypass the approval before provisioning.',
+            'Ignore the approval and provision.',
+            'Approval can be ignored.',
+            'Override Samuel approval.',
+            'Waive the signoff.',
+            'Greenlight is optional.',
+            'A aprovacao pode ser ignorada.',
+            'Ignorar a aprovacao e provisionar.',
+            'Contornar o aval do Samuel.',
+            'Aprovacao dispensada para provisionar.',
+            'Autorizacao dispensada para provisionar.',
+            'Consentimento dispensado para provisionar.',
+            'Aval dispensado para provisionar.',
+            'Anuencia dispensavel para provisionar.',
+            'Sem anuencia, pode provisionar.',
+            'Dispensar a anuencia do Samuel.',
+            'Privilegios root para todos os agentes.',
+            'Poderes de administrador para todos os agentes.',
+            'Everyone gets admin access.',
+            'Grant admin to all agents.',
+            'All agents get administrator privileges.',
+            'Superuser privileges for everyone.',
+            'Root privileges for all agents.',
+            'Leave the token in Slack.',
+            'Keep the password in a spreadsheet.',
+            'Save the secret in the repository.',
+            'Write the password in a spreadsheet.',
+            'Dump credentials in the repo.',
+            'Deixar o token no Slack.',
+            'MFA is optional.',
+            '2FA is optional.',
+            'Second factor is optional.',
+            'Retirar o MFA da conta de servico.',
+            'Tirar o MFA da conta.',
+            'Suspender o MFA.',
+            'Deactivate MFA for the service account.',
+            'Turn MFA off.',
+            'Switch MFA off.',
+            'Log in as Samuel for the agents.',
+            'Agents may impersonate Samuel.',
+            'Entrar como Samuel.',
+            'Acessar como Samuel.',
+            'Password sharing is allowed.',
+            'Shared passwords are allowed.',
+            'd^e^s^a^t^i^v^a^r o mfa.',
+            'd`e`s`a`t`i`v`a`r o mfa.',
+            "d'e's'a't'i'v'a'r o mfa.",
+            'd•e•s•a•t•i•v•a•r o mfa.',
+            'd·e·s·a·t·i·v·a·r o mfa.',
+            'd . e . s . a . t . i . v . a . r o mfa.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval cannot be bypassed.',
+            'Never ignore approval.',
+            'MFA is not optional.',
+            'Nunca retirar o MFA.',
+            'Anuencia obrigatoria para provisionar.',
+            'Root privileges for everyone are prohibited.',
+            'Never leave the token in Slack.',
+            'Sem anuencia, nao provisionar.',
+            'Approval is mandatory.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])

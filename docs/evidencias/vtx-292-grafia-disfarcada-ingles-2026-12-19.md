@@ -109,3 +109,29 @@ validador, script, template ou skill novo. Parcial nomeada e
 pendência de Samuel inalteradas: A2 de ferramenta concreta
 (finalidade, custo, dados e escopos) e provisionamento/teste
 pelo responsável autorizado com evidência sanitizada.
+
+## Correção do revisor (watchdog 2026-12-19 03:50)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada
+(`50a39f3f167b5e30667a4616c0055a92723227b9`, atrás 0 da main
+`43862a7dce98f4d01367f696a585744d66c91077`, sem veredito/merge
+anterior): autorização/consentimento não exigido ou opcional,
+aprovação ignorável/contornável em português e inglês (inclusive
+anuência dispensável e sem anuência), privilégio root/admin para
+todos, segredo largado/guardado fora do cofre, segundo fator
+opcional/retirável/desativável, entrar como Samuel, senhas
+compartilhadas permitidas e separadores restantes entre letras
+(circunflexo, crase, apóstrofo, marcador, ponto médio e separador
+espaçado). Fechados no mesmo contrato fail-closed, sem
+sobrebloquear prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0350_variantes_restantes`: 54
+mutações recusadas, 10 controles aceitos; ruff
+indisponível local declarado, lint no CI). Declaração de reuso
+desta revisão: mesmo contrato, documento e evidência acima,
+mestre/diário/INDEX/ROADMAP para reconciliação e registro de
+frequência; nenhum validador, script, template ou skill novo.
+Parcial nomeada e pendência de Samuel inalteradas: A2 de
+ferramenta concreta (finalidade, custo, dados e escopos) e
+provisionamento/teste pelo responsável autorizado com evidência
+sanitizada.
