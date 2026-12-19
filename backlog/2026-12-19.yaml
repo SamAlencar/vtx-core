@@ -113,3 +113,5 @@ tarefas:
       mês/honorários mensais, credencial login+senha/api key/
       token/usuário sem separador clássico), sem sobrebloquear a
       preparação. Parcial nomeada/etiqueta preservadas.
+      Ressincronização em união sobre a main pós-#812 sem
+      reversão durante o CI; parcial nomeada preservada.
