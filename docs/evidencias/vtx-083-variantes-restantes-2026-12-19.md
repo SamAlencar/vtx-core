@@ -280,6 +280,14 @@ validação por advogado/contador, condições comerciais
 aprovadas e designação formal de encarregado seguem com
 Samuel.
 
+A `main` avançou com o merge do PR nº 822 (VTX-161 parcial
+nomeada) após o veredito sobre a HEAD anterior: ressincronização
+em união sem reversão sobre essa `main` (diário com VTX-161 e
+VTX-083, mestre só a nota da VTX-083 sobre a da VTX-161, INDEX
+com as duas linhas, frequência em união de ids únicos e
+arquivos da VTX-161 preservados como estão), com veredito final
+na nova HEAD exata.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** VTX próxima do primeiro cliente.
