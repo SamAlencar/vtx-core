@@ -26,6 +26,11 @@ def _cenarios(prd: str, hu: str) -> list[str]:
     return [linha.strip() for linha in bloco.group(1).splitlines() if linha.strip()]
 
 
+@unittest.skipUnless(
+    PRD.is_file(),
+    "PRD migrado em 2026-12-19 (VTX-187) para o repositório privado "
+    "SamAlencar/4medco-med-hub; conteúdo conferido lá e no manifesto",
+)
 class TestMedHubTarefas(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

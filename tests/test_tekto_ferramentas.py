@@ -46,6 +46,12 @@ def linhas_da_tabela(texto: str) -> dict[str, list[str]]:
     return linhas
 
 
+@unittest.skipUnless(
+    DOC.is_file(),
+    "inventário migrado em 2026-12-19 (VTX-187) para o repositório "
+    "privado SamAlencar/plataforma-projetos; conteúdo conferido lá e "
+    "no manifesto",
+)
 class TestInventarioTekto(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

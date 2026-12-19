@@ -60,7 +60,7 @@ class TestGestaoProjetos(unittest.TestCase):
     def test_exemplo_med_hub(self):
         texto = _texto()
         secao = texto.split("## 3. Exemplo", 1)[1].split("## 4.", 1)[0]
-        self.assertIn("projects/med-hub/docs/plano.md", secao)
+        self.assertIn("SamAlencar/4medco-med-hub", secao)
         self.assertIn("VTX-197", secao)
 
     def test_fontes_conferidas(self):

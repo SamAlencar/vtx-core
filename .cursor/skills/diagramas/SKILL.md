@@ -46,4 +46,4 @@ Outros 40+ tipos do projeto de origem não foram copiados. Se um ADR pedir algo 
 
 ## Exemplos no med-hub
 
-Os quatro ADRs de `projects/med-hub/docs/adr/` têm diagramas em `projects/med-hub/docs/adr/diagramas/`.
+Os quatro ADRs do med-hub têm diagramas em `docs/adr/diagramas/` no repositório privado `SamAlencar/4medco-med-hub`.

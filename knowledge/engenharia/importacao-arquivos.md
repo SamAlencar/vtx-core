@@ -104,7 +104,7 @@ razão de compressão e caminho fora do pacote.
 ## Fontes
 
 - Backlog mestre VTX-153 e lacuna registrada em
-  `projects/plataforma-projetos/docs/lacunas-vtx.md`.
+  `docs/lacunas-vtx.md` no repositório privado `SamAlencar/plataforma-projetos`.
 - Sandbox de código gerado por IA (VTX-147):
   [sandbox local](../seguranca/sandbox-codigo-ia.md).
 - Armazenamento de arquivos grandes (VTX-154):

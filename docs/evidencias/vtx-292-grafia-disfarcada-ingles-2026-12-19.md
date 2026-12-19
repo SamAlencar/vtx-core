@@ -382,11 +382,11 @@ etiqueta `precisa do Samuel`, 1 comentário de coordenação já
 reconciliado, CI com 20 verdes e `unittest` em execução, sem
 vermelho; revisores anteriores cancelados ou interrompidos após
 avançar HEADs, sem veredito ou merge, sem duplicar). Sincronização em união sem reversão com a main
-`2f1ba5b05a4c045f86b1c815573c71f680c45220` pós-#831 durante a
-revisão (diário com as entradas VTX-292 e VTX-282, mestre com
-as duas notas, INDEX com as duas linhas, frequência em união
-de 626 ids únicos, decisões, ROADMAP e evidência da VTX-282
-incluídos). Sondagem
+`8ae4fe08eba9d97cbd5693c2b57fc60d5ea8bc2f` pós-#831/#832
+durante a revisão (diário com as entradas VTX-292, VTX-282 e
+VTX-187, mestre com as notas, INDEX com as linhas, frequência
+em união de 631 ids únicos e arquivos dos PRs mesclados
+incluídos, sem reversão). Sondagem
 limitada de variantes do mesmo mecanismo, só com sintético,
 reproduziu escapes restantes ligados aos dois GitHub Apps por
 papel: apps dados como já no ar, operacionais ou live, app

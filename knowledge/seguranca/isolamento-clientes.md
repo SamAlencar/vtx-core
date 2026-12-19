@@ -25,7 +25,7 @@ Cada cliente ou produto entregue a cliente tem **um repositório próprio**, cri
 
 - (+) Segredos e PII não entram no vtx-core. O acesso segue o repositório em que a tarefa roda.
 - (+) O template e o bootstrap (VTX-170) são o caminho padrão de projeto novo.
-- (−) `projects/med-hub/` e `projects/plataforma-projetos/` ainda têm documentação no core (legado). A migração (VTX-187) está indexada por arquivo em `docs/evidencias/vtx-187-manifesto.yaml`, com índice em cada repositório de produto; a cópia do conteúdo interno aguarda os destinos voltarem a privados (hoje públicos temporariamente para o CI) ou autorização expressa de publicação, porque copiar documento interno para repositório público é publicação nova. Não se adiciona código nem dado operacional nessas pastas.
+- (+) `projects/med-hub/` e `projects/plataforma-projetos/` ficam só com ponteiro e metadados públicos: os 23 documentos migraram em 2026-12-19 (VTX-187) para os repositórios dos produtos, tornados privados por decisão de Samuel. Não se adiciona código nem dado operacional nessas pastas.
 - Sandboxes de ferramenta da VTX (`projects/sandbox-*`) não são repositório de cliente; continuam no core, sem dado de cliente.
 
 ## 2. O que pode ficar em `projects/` no vtx-core
@@ -33,7 +33,7 @@ Cada cliente ou produto entregue a cliente tem **um repositório próprio**, cri
 | Tipo | Pode | Não pode |
 |---|---|---|
 | Ponteiro de cliente | `README.md` com o link do repositório, `conexoes.yaml` e metadados públicos | código-fonte, `.env`, banco, dump, PII, segredo |
-| Legado (`med-hub`, `plataforma-projetos`) | documentação já versionada e classificada no manifesto VTX-187, até a cópia com destino privado | código-fonte, segredo, dado operacional ou documento novo fora do manifesto |
+| Legado (`med-hub`, `plataforma-projetos`) | só o ponteiro e metadados públicos, após a migração VTX-187 de 2026-12-19 | código-fonte, segredo, dado operacional ou documento de produto |
 | Sandbox de ferramenta (`sandbox-*`) | script e exemplo do piloto, sem PII de cliente | copiar PRD, base ou segredo de cliente |
 
 ## 3. Segredos

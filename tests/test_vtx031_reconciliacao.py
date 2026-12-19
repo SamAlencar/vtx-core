@@ -29,6 +29,11 @@ class TestVtx031Reconciliacao(unittest.TestCase):
             self.assertEqual(len(entradas), 1, dia)
             self.assertEqual(entradas[0]["status"], "concluído", dia)
 
+    @unittest.skipUnless(
+        PRD.is_file(),
+        "PRD migrado em 2026-12-19 (VTX-187) para o repositório privado "
+        "SamAlencar/4medco-med-hub; conteúdo conferido lá e no manifesto",
+    )
     def test_aceite_checklist_med_hub_base_legal_por_dado(self):
         guia = GUIA.read_text(encoding="utf-8")
         self.assertIn("dependência externa", guia)
