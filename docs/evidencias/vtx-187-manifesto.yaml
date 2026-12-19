@@ -169,8 +169,8 @@ arquivos:
     origem: projects/plataforma-projetos/docs/juridico/README.md
     destino: docs/juridico/README.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 6056
-    blob_sha: c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c
+    bytes: 6974
+    blob_sha: 657a74a32e747a6cf5031f8d2f3363219c395a64
     nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/termos-de-uso.md
