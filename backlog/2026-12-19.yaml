@@ -1772,3 +1772,22 @@ tarefas:
       divergência do validador de inventário. Pendente dono Samuel:
       importar/ativar e revisar uma execução em cada editor. Sem
       escrita automática, custo assumido, publicação ou segredo.
+  - id: VTX-311
+    titulo: "Plataforma de acompanhamento — incorporar peças dos repositórios de referência"
+    area: "Plataforma interna"
+    status: aguardando
+    responsavel: agente-orquestrador
+    notas: >-
+      Tarefa nova criada por autorização de Samuel em 2026-12-19: o
+      apanhado dos repositórios de referência da plataforma de
+      acompanhamento entra no backlog com aceite completo P0/P1/P2,
+      tamanho G e dependência da VTX-306, ligado à concepção
+      (VTX-091/VTX-094/VTX-306) sem redesenhar nem executar antes do
+      desenho aprovado. Evidência versionada em
+      docs/evidencias/vtx-311-apanhado-repositorios-referencia-2026-12-19.md,
+      com licenças e o que não aproveitar. Motivo de aguardando: desenho
+      aprovado pendente com Samuel no editor e canal VTX-305/VTX-306.
+      Declaração de reuso: apanhado de referência reaproveitado como
+      evidência; backlog/SCHEMA e gerador de ROADMAP consultados; nenhuma
+      lacuna nova. Sem A2 executada além da autorização de registro, sem
+      custo, publicação, segredo ou dado real.
