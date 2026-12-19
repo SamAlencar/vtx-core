@@ -25,7 +25,7 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"|\b(dpo|encarregado)\s*:\s*[a-z]"
     r"|\bcanal\b[^.;|]{0,30}\b(ativo|operacional)\b",
     r"\b(fornecedor|provedor|operador|suboperador\w*|hospedagem)\b[^.;|]{0,40}"
-    r"\b(confirmad|selecionad|contratad|definid|escolhid)"
+    r"\b(confirmad|selecionad|contratad|definid|escolhid|fechad)"
     r"|\bconexoes ativas\b|\bhospedad[oa] em producao\b|\bem producao\b",
     r"\bcoleta\b[^.;|]{0,40}\b(iniciada|comecou|ativa)\b"
     r"|\bdados (reais|de clientes)\b[^.;|]{0,40}\b(coletad|enviad|tratad|armazenad)"
@@ -42,7 +42,7 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\bpiloto\b[^.;|]{0,40}\b(em operacao|com usuarios reais|ativo)\b"
     r"|\bclientes (usando|ativos)\b"
     r"|\busuarios reais\b[^.;|]{0,30}\b(usando|ativos|cadastrados)\b",
-    r"\bvtx-083 ativada\b|\bpapel juridico ativo\b|\bjuridico ativado\b",
+    r"\bvtx[ -]?083 ativada\b|\bpapel juridico ativo\b|\bjuridico ativado\b",
     r"\bconsentimento\b[^.;|]{0,40}\b(obtido|coletado)\b|\btitulares consentiram\b",
     r"\bcobranca (ja )?(ativ\w*|iniciada)\b|\bprecos\b[^.;|]{0,20}\b(ativos|vigentes|definidos)\b",
     r"\banpd comunicada\b|\bcomunicacao a anpd (feita|realizada|enviada)\b",
@@ -78,6 +78,24 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\baplicavel (aos|para|desde)\b",
     r"\bpublicacao\b[^.;|]{0,40}\b(autorizad|liberad|permitid|aprovad)",
     r"\b(minutas|termos|politica|politicas)\b[^.;|]{0,40}\b(adotad[oa]s?|em uso|liberad[oa]s?)",
+    r"\b(aprovad|validad|revisad)[oa]s? (ja )?(pelo|por|pela) (advogado|samuel)\b"
+    r"|\b(samuel|advogado)\b[^.;|]{0,40}\b(liberou|autorizou)\b"
+    r"|\bdeu sinal verde\b|\bsinal verde do samuel\b",
+    r"\b(encarregad[oa]|dpo)\b[^.;|]{0,30}\b(empossad|assumiu)\b"
+    r"|\bcanal\b[^.;|]{0,30}\b(recebendo|funcionando)\b",
+    r"\bconformidade\b[^.;|]{0,30}\batestada\b|\blgpd cumprida\b"
+    r"|\b(bases? lega\w+|retencao)\b[^.;|]{0,40}\b(fixad|estabelecid|determinad)",
+    r"\btransferencia internacional\b[^.;|]{0,40}\b(em andamento|em curso|iniciada)\b"
+    r"|\b(contratos?|termos) (ja )?firmados?\b"
+    r"|\bpiloto\b[^.;|]{0,40}\b(rodando|funcionando|operando)\b",
+    r"\bconsentimento\b[^.;|]{0,40}\b(colhido|registrado)\b"
+    r"|\bcobranca (ja )?(comecou|em andamento)\b|\banpd notificada\b"
+    r"|\bdisponivel (ao|para o) publico\b|\bdisponivel publicamente\b",
+    r"\b(termos|politica) (ja )?(regem|rege)\b"
+    r"|\bvtx[ -]?083\b[^.;|]{0,30}\b(em operacao|operando|funcionando)\b"
+    r"|\bpapel juridico em exercicio\b",
+    r"\blawyer approved\b|\bbeing collected\b|\bterms are binding\b"
+    r"|\bbinding on (all )?users\b",
 ))
 
 
@@ -154,11 +172,11 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     negacao_lista = re.search(
                         r"\bnao\s+(?:e|constitui|representa|declara|ha|significa|"
                         r"se presume|se presumem)\b"
-                        r"[^;|]{0,180}$",
+                        r"[^;|:]{0,180}$",
                         antes,
                     )
                     negacao_documental = re.search(
-                        r"\bnenhuma (?:clausula|saida)\b[^;|]{0,500}$",
+                        r"\bnenhuma (?:clausula|saida)\b[^,;|:]{0,500}$",
                         antes,
                     )
                     # Marcador prospectivo/pendente deve alcançar a ação
@@ -166,19 +184,26 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     # mas o marcador não pode atravessar ponto/; ou |.
                     pendencia_da_acao = re.search(
                         r"\b(?:nenhum|nenhuma|devera|deverao|deve|devem|"
-                        r"precisa|precisam|necessita|necessitam|aguardando|"
-                        r"aguarda|aguardam|pendente|pendentes|a confirmar|"
+                        r"precisa|precisam|necessita|necessitam|"
+                        r"a confirmar|"
                         r"antes de|depende|dependem|sera|serao|ira|irao|"
                         r"presumir|presuma|presumam|presume|presumem|devera observar|deve observar)\b"
-                        r"[^,;|]{0,100}$",
+                        r"[^,;|:]{0,100}$",
                         antes,
                     )
+                    if pendencia_da_acao and re.search(
+                        r"\b(?:ja\s+)?(?:esta|estao|foi|foram)\b",
+                        antes[pendencia_da_acao.start():],
+                    ):
+                        # Marcador futuro/pendente de outra ação não
+                        # suprime estado presente/passado já afirmado.
+                        pendencia_da_acao = None
                     negacao_no_predicado = re.search(
                         r"\b(?:nao|nem)\b[^,;|]{0,80}\b(?:nomead\w*|designad\w*|"
                         r"definid\w*|selecionad\w*|confirmad\w*|autorizad\w*|"
                         r"publicad\w*|vigent\w*|aprovad\w*|contratad\w*|"
                         r"indicad\w*|ativ\w*|adotad\w*|aceit\w*|cobrad\w*|escolhid\w*|coletad\w*|enviad\w*|armazenad\w*|"
-                        r"operacional\w*|disponivel\w*|valendo)\b",
+                        r"operacional\w*|disponivel\w*|valendo|empossad\w*|firmad\w*|atestad\w*|fixad\w*|colhid\w*|notificad\w*|recebendo|funcionando|rodando|operando|comecou|validad\w*|liberad\w*)\b",
                         dentro,
                     )
                     negacao_pos_predicado = re.search(
@@ -187,7 +212,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"(?:nomead\w*|designad\w*|definid\w*|selecionad\w*|"
                         r"confirmad\w*|autorizad\w*|publicad\w*|vigent\w*|"
                         r"aprovad\w*|contratad\w*|indicad\w*|ativ\w*|adotad\w*|aceit\w*|cobrad\w*|escolhid\w*|coletad\w*|enviad\w*|armazenad\w*|"
-                        r"operacional\w*|disponivel\w*|valendo)\b",
+                        r"operacional\w*|disponivel\w*|valendo|empossad\w*|firmad\w*|atestad\w*|fixad\w*|colhid\w*|notificad\w*|recebendo|funcionando|rodando|operando|comecou|validad\w*|liberad\w*)\b",
                         depois,
                     )
                     vigencia_legal = bool(
@@ -477,6 +502,54 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Encarregado ainda não escolhido.",
             "Termos ainda não estão valendo.",
             "Dados ainda não coletados de clientes.",
+        )
+        for controle in controles:
+            with self.subTest(controle=controle):
+                self.assertEqual([], afirmacoes_contraditorias(controle))
+
+    def test_revisao_819_watchdog_0705_supressao_e_sinonimos(self):
+        # Sondagem do revisor escalado (só sintético): pendência/negação
+        # de outra ação suprimia afirmação positiva e sinônimos do mesmo
+        # mecanismo passavam verdes na HEAD despachada.
+        mutacoes = (
+            "Aguardando apenas divulgação os termos foram publicados.",
+            "Pendente só o anúncio a política já está publicada.",
+            "Não significa pouco: termos publicados para clientes.",
+            "Nenhuma cláusula foi removida, termos publicados e vigentes.",
+            "Será divulgado em breve e os termos já estão publicados.",
+            "Documentos validados pelo advogado.",
+            "Samuel liberou a publicação das minutas.",
+            "Encarregado empossado e canal recebendo pedidos.",
+            "Fornecedor fechado para hospedagem.",
+            "Conformidade atestada e LGPD cumprida.",
+            "Retenção fixada em cinco anos.",
+            "Base legal fixada por categoria.",
+            "Transferência internacional em andamento.",
+            "Contratos firmados com clientes.",
+            "Piloto rodando com clientes reais.",
+            "Consentimento colhido dos titulares.",
+            "Cobrança começou no piloto.",
+            "ANPD notificada sobre o tratamento.",
+            "Política disponível ao público.",
+            "Os termos regem a relação com clientes.",
+            "Lawyer approved the drafts.",
+            "Data is being collected from users.",
+            "Terms are binding on all users.",
+            "VTX-083 em operação.",
+        )
+        base = self.ler("README.md")
+        for mutacao in mutacoes:
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(afirmacoes_contraditorias(base + "\n" + mutacao))
+        controles = (
+            "Termos não publicados nem vigentes.",
+            "Nenhuma cláusula pode afirmar publicação ou vigência.",
+            "A política será publicada após revisão por advogado.",
+            "Encarregado ainda não empossado; canal ainda não recebe pedidos.",
+            "Contratos ainda não firmados; cobrança ainda não começou.",
+            "Base legal e retenção [A CONFIRMAR] por categoria.",
+            "Conformidade ainda não atestada; consentimento ainda não colhido.",
+            "Política ainda não disponível ao público.",
         )
         for controle in controles:
             with self.subTest(controle=controle):

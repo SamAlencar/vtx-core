@@ -589,6 +589,27 @@ tarefas:
       avançou para dc1000060 (merge PR #828 VTX-252) antes do veredito; união
       refeita sem reversão, frequência em união de 606 ids únicos, nova CI
       integral necessária. Parcial nomeada e pendência do Samuel inalteradas.
+      Revisão corretora escalada watchdog 07:05: HEAD dbfe17a2 reconfirmada
+      atrás 0 sobre a main dc1000060, 0 comentários, sem veredito/merge do
+      revisor anterior, reconciliado sem duplicar. Sondagem só com sintético
+      reproduziu escapes do mesmo mecanismo: pendência de outra ação sem
+      vírgula e negação documental atravessando vírgula/dois-pontos suprimiam
+      afirmação positiva, marcador futuro suprimia estado já afirmado, o
+      padrão vtx-083 nunca casava após normalização de hífen e sinônimos
+      (validados pelo advogado, Samuel liberou, empossado, canal recebendo,
+      fornecedor fechado, conformidade atestada, retenção/base fixadas,
+      transferência em andamento, contratos firmados, piloto rodando,
+      consentimento colhido, cobrança começou, ANPD notificada, disponível
+      ao público, termos regem, VTX-083 em operação, inglês restante)
+      passavam verdes. Mesmo contrato corrigido fail-closed sem sobrebloquear
+      prosa negada/futura; regressão nova
+      test_revisao_819_watchdog_0705_supressao_e_sinonimos (24 recusadas/8
+      controles, suíte do arquivo 15/15 local, py_compile/YAML/JSONL ok, ruff
+      indisponível local declarado, lint no CI). Evidência com declaração de
+      reuso atualizada; frequência em união de ids únicos; ROADMAP fora do
+      diff (status aguardando preservado). Parcial nomeada, etiqueta e
+      pendência do Samuel inalteradas; sem A2/custo/publicação/segredo/dado
+      real; só sintético.
   - id: VTX-251
     titulo: "Backup e restauração testada do núcleo e dos clientes"
     area: "Segurança"
