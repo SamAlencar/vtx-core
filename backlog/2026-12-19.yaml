@@ -454,7 +454,14 @@ tarefas:
       custo, publicação, conta nova, segredo ou dado real ou
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
-      main avançar.
+      main avançar. Revisão independente corretora do PR #826
+      (watchdog 05:35): variantes restantes do mesmo mecanismo
+      fechadas no mesmo contrato com regressão nova (34 mutações
+      monetárias, 19 de placeholder, 6 controles, suíte 15/15
+      local em árvore simulada, ruff indisponível local
+      declarado), evidência e frequência do revisor atualizadas;
+      parcial nomeada e etiqueta preservadas, pendência do Samuel
+      inalterada.
       Revisão independente do PR #824: vermelho de lint corrigido
       e variantes restantes do mesmo mecanismo fechadas no mesmo
       contrato (regressão nova com 23 mutações e 5 controles,

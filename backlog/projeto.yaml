@@ -3648,8 +3648,11 @@ tarefas:
     fronteira declarada nem a estimativa em horas, checklist do
     template espelhado, evidência com declaração de reuso em
     docs/evidencias/vtx-261-variantes-restantes-watchdog-0535-2026-12-19.md;
-    segue em andamento até Samuel revisar template e proposta
-    simulada.
+    revisão independente corretora fechou variantes restantes do
+    mesmo mecanismo (à vista por, recorrência, sinônimo/inglês,
+    cripto e placeholder restantes) com regressão nova, suíte
+    15/15 local, CI integral na HEAD final exata; segue em
+    andamento até Samuel revisar template e proposta simulada.
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6

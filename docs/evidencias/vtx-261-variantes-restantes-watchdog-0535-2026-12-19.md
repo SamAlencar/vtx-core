@@ -94,3 +94,35 @@ VTX-030. Sem A2 executada, custo, publicação, segredo, dado real
 ou pessoal ou mudança administrativa; só sintético. Produtor não
 revisa nem mescla o próprio PR; branch congelada após abrir,
 aguardando revisor independente corretor.
+
+## Revisão independente corretora (watchdog 05:35)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no
+mesmo contrato fail-closed, sem ampliar escopo: à vista por
+quantia, recorrência ao mês/por semana/ano e em inglês, verbo
+de fechamento restante (custa/custará/saiu/ficou/fechou/cobro),
+sinônimo restante (aluguel, assinatura, anuidade, royalties,
+bônus, reembolso, indenização, saldo, orçado) e em inglês
+(price/cost/fee/payment/invoice), qualificador geral/cheio,
+parcelamento por extenso, cripto restante (ETH/USDT/ethereum)
+e placeholder restante (a ser completado, aguardando
+preenchimento, falta informar/detalhar, pendente de completar,
+sem preencher, não preenchido, TBA, reticência entre colchetes,
+nome do cliente/digite/escreva/coloque aqui, definir/preencher/
+completar posteriormente, por ser definido, em definição,
+aguardar definição), sem sobrebloquear assinatura do aceite,
+saldo de horas, fronteira declarada nem nome registrado.
+Regressão nova `test_revisao_826_watchdog_0535_variantes_restantes`
+(34 mutações monetárias, 19 de placeholder, 6 controles), suíte
+do arquivo 15/15 local em árvore simulada, `py_compile`/YAML/
+JSONL ok, `ruff` indisponível local declarado (lint pelo CI na
+HEAD final exata). Checklist da seção 11 do template espelhado;
+diário uma entrada `em andamento`, mestre só nota VTX-261,
+INDEX e frequência do revisor em união de ids únicos
+atualizados. Declaração de reuso do revisor: reaproveitados e
+úteis o template, o contrato em `tests/test_proposta_tecnica.py`,
+a proposta simulada e esta evidência do produtor; lacuna
+procurada e não achada: cobertura das classes acima no
+contrato despachado. Parcial nomeada e etiqueta preservadas;
+pendência do Samuel inalterada.
