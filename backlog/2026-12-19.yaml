@@ -256,6 +256,24 @@ tarefas:
       fechados no mesmo contrato (regressão 19 mutações/5 controles),
       sem sobrebloquear prosa negada; parcial nomeada/etiqueta e
       pendência de Samuel preservadas.
+      Produtor watchdog 17:41 (regra da vaga do orquestrador,
+      pacote pronto para a vaga sem abrir PR, parcial nomeada,
+      em andamento preservado): fila reconfirmada pela API, 0 PRs
+      abertos, main 2056bc35; sondagem só com sintético reproduziu
+      entrada fail-open do aplicador do evento JSON de registro
+      (versão booleana, data não canônica, tipo não textual com
+      traceback, evidência fora da raiz ou URL com credencial,
+      texto sensível/invisível, frequência com chave livre e
+      sensível aninhado, aprovação invertida, chave JSON
+      duplicada); correção fail-closed no mesmo validador, schema
+      e espelho do template, 20 mutações recusadas e 5 controles
+      aceitos, suítes 27/27 locais, ROADMAP regenerado pelo
+      gerador e idêntico fora do diff, frequência em união.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-309-evento-registro-fail-closed-watchdog-1741-2026-12-19.md.
+      Pendência inalterada, dono Samuel: prova real no editor com
+      pedido curto (VTX-279/VTX-062). Sem A2/custo/publicação/
+      segredo/dado real ou pessoal/mudança administrativa.
   - id: VTX-161
     titulo: "Programa alpha com 5 a 10 projetistas"
     area: "Validação"

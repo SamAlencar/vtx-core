@@ -179,7 +179,26 @@
       "type": "string"
     },
     "frequencia": {
-      "description": "Objeto do esquema de registro/frequencia-acesso/esquema.json, com a mesma tarefa do evento.",
+      "additionalProperties": false,
+      "description": "Objeto do esquema de registro/frequencia-acesso/esquema.json, com a mesma tarefa do evento; chave fora desse esquema, versao nao inteira ou padrao sensivel em qualquer texto aninhado sao recusados pelo aplicador.",
+      "properties": {
+        "arquivos": {},
+        "data": {},
+        "fonte": {},
+        "id": {},
+        "lacunas": {},
+        "origem": {},
+        "papel": {},
+        "pr": {},
+        "projeto": {},
+        "resultado": {},
+        "sucesso_fluxo": {},
+        "tarefa": {},
+        "versao": {
+          "const": 1,
+          "type": "integer"
+        }
+      },
       "type": "object"
     },
     "idempotencia": {
@@ -192,6 +211,50 @@
       "description": "Motivo obrigatório quando status é aguardando ou cancelado.",
       "minLength": 1,
       "type": "string"
+    },
+    "plano": {
+      "additionalProperties": false,
+      "description": "Gantt adaptado: previsto em faixa e alocação, só orquestrador. Aguardando gatilho: gatilho nomeado, sem previsto.",
+      "minProperties": 1,
+      "properties": {
+        "gatilho": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "previsto": {
+          "additionalProperties": false,
+          "properties": {
+            "fim_max": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "fim_min": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "inicio_max": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "inicio_min": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "inicio_min",
+            "inicio_max",
+            "fim_min",
+            "fim_max"
+          ],
+          "type": "object"
+        },
+        "recurso": {
+          "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "status": {
       "enum": [
@@ -208,51 +271,8 @@
       "type": "string"
     },
     "versao": {
-      "const": 1
-    },
-    "plano": {
-      "description": "Gantt adaptado: previsto em faixa e alocação, só orquestrador. Aguardando gatilho: gatilho nomeado, sem previsto.",
-      "type": "object",
-      "additionalProperties": false,
-      "minProperties": 1,
-      "properties": {
-        "previsto": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "inicio_min",
-            "inicio_max",
-            "fim_min",
-            "fim_max"
-          ],
-          "properties": {
-            "inicio_min": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            "inicio_max": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            "fim_min": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            "fim_max": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            }
-          }
-        },
-        "recurso": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
-        },
-        "gatilho": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
+      "const": 1,
+      "type": "integer"
     }
   },
   "required": [

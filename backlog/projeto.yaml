@@ -4597,6 +4597,17 @@ tarefas:
     Reconciliação watchdog 02:50: sinônimo/inglês restante e negação
     parentética fechados no mesmo contrato (regressão 19/5), sem
     sobrebloquear prosa negada; parcial nomeada preservada.
+    Produtor watchdog 17:41 (regra da vaga, pacote pronto sem PR,
+    parcial nomeada): sondagem só com sintético reproduziu entrada
+    fail-open do aplicador do evento JSON de registro (versão
+    booleana, data não canônica, tipo não textual com traceback,
+    evidência fora da raiz/URL com credencial, texto sensível ou
+    invisível, frequência com chave livre, chave JSON duplicada);
+    correção fail-closed no mesmo validador, schema e espelho do
+    template, sem sobrebloquear controles legítimos, evidência
+    docs/evidencias/vtx-309-evento-registro-fail-closed-watchdog-1741-2026-12-19.md.
+    Pendência inalterada, dono Samuel: prova real no editor com
+    pedido curto (VTX-279/VTX-062).
 - id: VTX-310
   titulo: Automações de agente no VS Code e no Cursor — quadro do dia, manutenção da base e retrospectiva
   fase: F9

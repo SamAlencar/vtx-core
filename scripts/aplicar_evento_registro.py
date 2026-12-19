@@ -20,7 +20,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 import yaml
 
@@ -34,8 +36,24 @@ PADRAO_IDEMPOTENCIA = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\Z")
 PADRAO_TAREFA = re.compile(r"^[A-Z]+-[0-9]+\Z")
 PADRAO_DECISAO = re.compile(r"^A2-\d{4}-\d{3}\Z")
 PADRAO_SENSIVEL = re.compile(
-    r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)"
+    r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
+    r"|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"
+    r"|(?i:\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{12,})"
+    r"|(?i:\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|token|secret|"
+    r"segredo|password|passwd|senha|credencial)\s*[:=]\s*\S+)"
+    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+    r"|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"
+    r"|\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"
+    r"|https?://[^/\s:@]+:[^/\s@]+@)"
 )
+CHAVES_FREQUENCIA = {"versao", "id", "data", "tarefa", "projeto", "papel",
+                     "origem", "pr", "resultado", "fonte", "arquivos",
+                     "lacunas", "sucesso_fluxo"}
+QUERY_SENSIVEL = {"token", "access_token", "api_key", "apikey", "secret",
+                  "password", "passwd", "auth", "authorization", "key"}
+TETO_EVENTO_BYTES = 256 * 1024
 
 
 class EventoInvalido(Exception):
@@ -43,20 +61,68 @@ class EventoInvalido(Exception):
 
 
 def _data(valor, campo):
-    if not isinstance(valor, str):
+    if not isinstance(valor, str) or not re.match(
+            r"^[0-9]{4}-[0-9]{2}-[0-9]{2}\Z", valor):
         raise EventoInvalido(f"{campo}: data AAAA-MM-DD obrigatória")
     try:
         return dt.date.fromisoformat(valor)
     except ValueError:
-        raise EventoInvalido(f"{campo}: data inválida {valor!r}") from None
+        raise EventoInvalido(f"{campo}: data fora do calendário") from None
 
 
-def _texto(valor, campo, minimo=1):
+def _texto(valor, campo, minimo=1, maximo=4000):
     if not isinstance(valor, str) or len(valor.strip()) < minimo:
         raise EventoInvalido(f"{campo}: texto obrigatório")
+    if len(valor) > maximo:
+        raise EventoInvalido(f"{campo}: texto acima do teto de {maximo}")
+    for caractere in valor:
+        if caractere == "\n":
+            continue
+        if unicodedata.category(caractere) in {
+                "Cc", "Cf", "Co", "Cn", "Cs", "Zl", "Zp"}:
+            raise EventoInvalido(f"{campo}: controle/invisível recusado")
     if PADRAO_SENSIVEL.search(valor):
         raise EventoInvalido(f"{campo}: padrão sensível recusado")
     return valor.strip()
+
+
+def _varrer_sensivel(valor, campo):
+    """Recusa padrão sensível em qualquer texto aninhado (frequência)."""
+    if isinstance(valor, str):
+        _texto(valor, campo, minimo=0)
+    elif isinstance(valor, dict):
+        for chave, item in valor.items():
+            _varrer_sensivel(chave, campo)
+            _varrer_sensivel(item, campo)
+    elif isinstance(valor, list):
+        for item in valor:
+            _varrer_sensivel(item, campo)
+
+
+def _validar_evidencia(evidencia, raiz):
+    if re.match(r"^#[0-9]+\Z", evidencia):
+        return
+    if evidencia.startswith(("http://", "https://")):
+        partes = urlsplit(evidencia)
+        if (not partes.netloc or partes.username or partes.password
+                or any(c.isspace() for c in evidencia)):
+            raise EventoInvalido("evidencia: URL sem credencial embutida")
+        chaves = {k.lower() for k, _ in parse_qsl(partes.query)}
+        if chaves & QUERY_SENSIVEL:
+            raise EventoInvalido("evidencia: URL com parâmetro sensível")
+        return
+    caminho = Path(evidencia)
+    if (caminho.is_absolute() or evidencia.startswith("~")
+            or "\\" in evidencia or "//" in evidencia
+            or any(parte in {"", ".", ".."} for parte in evidencia.split("/"))):
+        raise EventoInvalido("evidencia: caminho relativo canônico na raiz")
+    atual = raiz
+    for parte in caminho.parts:
+        atual = atual / parte
+        if atual.is_symlink():
+            raise EventoInvalido("evidencia: caminho por link simbólico")
+    if not atual.is_file() or raiz.resolve() not in atual.resolve().parents:
+        raise EventoInvalido("evidencia deve ser link http(s), PR #n ou caminho existente")
 
 
 def validar(evento, raiz: Path) -> dict:
@@ -66,8 +132,8 @@ def validar(evento, raiz: Path) -> dict:
     desconhecidas = set(evento) - CHAVES
     if desconhecidas:
         raise EventoInvalido(f"chaves desconhecidas: {sorted(desconhecidas)}")
-    if evento.get("versao") != 1:
-        raise EventoInvalido("versao deve ser 1")
+    if type(evento.get("versao")) is not int or evento.get("versao") != 1:
+        raise EventoInvalido("versao deve ser o inteiro 1")
     chave = evento.get("idempotencia", "")
     if not isinstance(chave, str) or not PADRAO_IDEMPOTENCIA.match(chave) or len(chave) > 128:
         raise EventoInvalido("idempotencia: slug obrigatório (até 128)")
@@ -80,13 +146,14 @@ def validar(evento, raiz: Path) -> dict:
     autor = evento.get("autor")
     if not isinstance(autor, dict) or set(autor) - {"papel", "nome"}:
         raise EventoInvalido("autor: objeto com papel e nome")
-    if autor.get("papel") not in PAPEIS:
+    if not isinstance(autor.get("papel"), str) or autor.get("papel") not in PAPEIS:
         raise EventoInvalido(f"autor.papel deve ser um de {sorted(PAPEIS)}")
-    _texto(autor.get("nome"), "autor.nome")
+    _texto(autor.get("nome"), "autor.nome", maximo=80)
 
     status = evento.get("status")
-    if status is not None and status not in STATUS_VALIDOS:
-        raise EventoInvalido(f"status inválido: {status!r}")
+    if status is not None and (not isinstance(status, str)
+                               or status not in STATUS_VALIDOS):
+        raise EventoInvalido("status inválido")
     notas = evento.get("notas")
     if notas is not None:
         _texto(notas, "notas")
@@ -96,22 +163,18 @@ def validar(evento, raiz: Path) -> dict:
     if status == "concluído":
         _texto(evidencia, "evidencia (conclusão sem evidência recusada)")
     if evidencia is not None:
-        _texto(evidencia, "evidencia")
-        if not (evidencia.startswith(("http://", "https://"))
-                or re.match(r"^#\d+$", evidencia)
-                or (raiz / evidencia).is_file()):
-            raise EventoInvalido("evidencia deve ser link http(s), PR #n ou caminho existente")
+        _validar_evidencia(_texto(evidencia, "evidencia", maximo=512), raiz)
 
     decisao = evento.get("decisao")
     if decisao is not None:
         if not isinstance(decisao, dict) or set(decisao) != CHAVES_DECISAO:
             raise EventoInvalido(f"decisao: chaves exatas {sorted(CHAVES_DECISAO)}")
-        if not PADRAO_DECISAO.match(str(decisao["id"])):
+        if not isinstance(decisao["id"], str) or not PADRAO_DECISAO.match(decisao["id"]):
             raise EventoInvalido("decisao.id no formato A2-AAAA-NNN")
         pedido = _data(decisao["data_pedido"], "decisao.data_pedido")
         resposta = _data(decisao["respondido_em"], "decisao.respondido_em")
-        if resposta < pedido:
-            raise EventoInvalido("decisao.respondido_em antes do pedido")
+        if resposta < pedido or resposta > data + dt.timedelta(days=1):
+            raise EventoInvalido("decisao.respondido_em fora da janela do evento")
         _texto(decisao["pedido"], "decisao.pedido")
         _texto(decisao["resposta"], "decisao.resposta")
         if decisao["resultado"] not in {"aprovada", "reprovada"}:
@@ -123,21 +186,33 @@ def validar(evento, raiz: Path) -> dict:
     if aprovacao is not None:
         if not isinstance(aprovacao, dict) or set(aprovacao) - CHAVES_APROVACAO:
             raise EventoInvalido(f"aprovacao: chaves até {sorted(CHAVES_APROVACAO)}")
-        _data(aprovacao.get("pedido_em"), "aprovacao.pedido_em")
+        pedido_ap = _data(aprovacao.get("pedido_em"), "aprovacao.pedido_em")
         if "respondido_em" in aprovacao:
-            _data(aprovacao["respondido_em"], "aprovacao.respondido_em")
+            resposta_ap = _data(aprovacao["respondido_em"],
+                                 "aprovacao.respondido_em")
+            if resposta_ap < pedido_ap:
+                raise EventoInvalido("aprovacao.respondido_em antes do pedido")
+        if aprovacao.get("evidencia") is not None:
+            _texto(aprovacao["evidencia"], "aprovacao.evidencia", maximo=512)
         if status == "concluído" and not (
                 aprovacao.get("respondido_em") and aprovacao.get("evidencia")):
             raise EventoInvalido("conclusão A2 exige aprovacao.respondido_em e evidencia")
 
     frequencia = evento.get("frequencia")
     if frequencia is not None:
-        if not isinstance(frequencia, dict) or frequencia.get("versao") != 1:
+        if (not isinstance(frequencia, dict)
+                or type(frequencia.get("versao")) is not int
+                or frequencia.get("versao") != 1):
             raise EventoInvalido("frequencia: objeto do esquema de frequência, versao 1")
+        if set(frequencia) - CHAVES_FREQUENCIA:
+            raise EventoInvalido("frequencia: chave fora do esquema de frequência")
         if frequencia.get("tarefa") != tarefa:
             raise EventoInvalido("frequencia.tarefa diverge da tarefa do evento")
-        if not frequencia.get("id"):
-            raise EventoInvalido("frequencia.id obrigatório")
+        if (not isinstance(frequencia.get("id"), str)
+                or not PADRAO_IDEMPOTENCIA.match(frequencia["id"])
+                or len(frequencia["id"]) > 128):
+            raise EventoInvalido("frequencia.id: slug obrigatório (até 128)")
+        _varrer_sensivel(frequencia, "frequencia")
 
     plano_ev = evento.get("plano")
     if plano_ev is not None:
@@ -146,12 +221,15 @@ def validar(evento, raiz: Path) -> dict:
             raise EventoInvalido("plano: só o orquestrador define previsto/alocação")
         if not isinstance(plano_ev, dict) or set(plano_ev) - {"previsto", "recurso", "gatilho"} or not plano_ev:
             raise EventoInvalido("plano: objeto com previsto/recurso/gatilho")
-        if plano_ev.get("recurso") is not None and not re.match(
-                r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\Z", str(plano_ev["recurso"])):
+        if plano_ev.get("recurso") is not None and (
+                not isinstance(plano_ev["recurso"], str) or not re.match(
+                    r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\Z", plano_ev["recurso"])):
             raise EventoInvalido("plano.recurso: slug da frente/recurso alocado")
         if plano_ev.get("gatilho") is not None:
             _texto(plano_ev["gatilho"], "plano.gatilho")
         prev = plano_ev.get("previsto")
+        if prev is not None and plano_ev.get("gatilho") is not None:
+            raise EventoInvalido("plano: previsto e gatilho são excludentes")
         if prev is not None:
             if status == "aguardando":
                 raise EventoInvalido("aguardando gatilho não tem previsto inventado")
@@ -162,7 +240,8 @@ def validar(evento, raiz: Path) -> dict:
                     and d["inicio_min"] <= d["fim_min"] <= d["fim_max"]):
                 raise EventoInvalido("plano.previsto: janela incoerente")
     etapa = evento.get("etapa")
-    if etapa is not None and not re.match(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\Z", str(etapa)):
+    if etapa is not None and (not isinstance(etapa, str) or not re.match(
+            r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\Z", etapa)):
         raise EventoInvalido("etapa: id slug do fluxo planejado obrigatório")
     if status is None and decisao is None and frequencia is None and etapa is None and plano_ev is None:
         raise EventoInvalido("evento vazio: informe status, decisao, frequencia, etapa ou plano")
@@ -327,11 +406,28 @@ def main(argv=None) -> int:
                         help="valida e mostra o plano sem escrever")
     args = parser.parse_args(argv)
     raiz = Path(args.raiz).resolve()
+    def _sem_duplicada(pares):
+        objeto = {}
+        for chave, valor in pares:
+            if chave in objeto:
+                raise EventoInvalido("evento: chave JSON duplicada")
+            objeto[chave] = valor
+        return objeto
+
+    def _constante(_nome):
+        raise EventoInvalido("evento: constante não JSON recusada")
+
     try:
-        evento = json.loads(Path(args.evento).read_text(encoding="utf-8"))
+        bruto = Path(args.evento).read_bytes()
+        if len(bruto) > TETO_EVENTO_BYTES:
+            raise EventoInvalido("evento: acima do teto de 256 KiB")
+        evento = json.loads(bruto.decode("utf-8"),
+                            object_pairs_hook=_sem_duplicada,
+                            parse_constant=_constante)
         validar(evento, raiz)
         plano = planejar(evento, raiz)
-    except (EventoInvalido, json.JSONDecodeError, OSError) as erro:
+    except (EventoInvalido, json.JSONDecodeError, OSError,
+            UnicodeDecodeError, RecursionError) as erro:
         print(f"recusado: {erro}", file=sys.stderr)
         return 1
     if not plano:
