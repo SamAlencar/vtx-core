@@ -791,3 +791,51 @@ tarefas:
       06:52 (America/Sao_Paulo): plataforma de acompanhamento segue só
       com dado sintético por enquanto. Manifestos reais atrás do Access
       aguardam autorização futura dele, sem cobrança repetida.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-013]
+    notas: |
+      Parcial nomeada (não concluída). Samuel aprovou em 2026-12-19
+      06:41 (America/Sao_Paulo) a decisão A2-2026-013: dois GitHub
+      Apps por papel, um produtor e um revisor, custo zero,
+      permissões mínimas por repositório e chaves como segredos fora
+      do chat. Registro em backlog/decisoes.yaml, roteiro agrupado do
+      passo manual dele junto do token da VTX-305 em
+      docs/operacao/roteiro-apps-github-e-token-2026-12-19.md e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md.
+      Coordenação com o PR #821 da VTX-292, aberto em revisão:
+      este pacote não duplica o contrato dele, só registra a decisão
+      que o PR aguardava; sincronização em união sem reversão pelo
+      revisor se a main avançar. Pendência nomeada, dono Samuel:
+      criar os dois apps, instalar só nos repositórios da operação e
+      guardar as chaves como segredos; depois provisionamento e
+      teste real com evidência sanitizada. Sem conta, credencial,
+      permissão, custo ou trava administrativa ativados.
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Samuel aprovou em 2026-12-19
+      06:41 (America/Sao_Paulo) a decisão A2-2026-013: dois GitHub
+      Apps por papel, um produtor e um revisor, custo zero,
+      permissões mínimas por repositório e chaves como segredos fora
+      do chat. Registro em backlog/decisoes.yaml, roteiro agrupado do
+      passo manual dele junto do token da VTX-305 em
+      docs/operacao/roteiro-apps-github-e-token-2026-12-19.md e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md.
+      Coordenação com o PR #821 da VTX-292, aberto em revisão:
+      este pacote não duplica o contrato dele, só registra a decisão
+      que o PR aguardava; sincronização em união sem reversão pelo
+      revisor se a main avançar. Pendência nomeada, dono Samuel:
+      criar os dois apps, instalar só nos repositórios da operação e
+      guardar as chaves como segredos; depois provisionamento e
+      teste real com evidência sanitizada. Sem conta, credencial,
+      permissão, custo ou trava administrativa ativados.
+
