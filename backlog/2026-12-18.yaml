@@ -3816,7 +3816,7 @@ tarefas:
       reexecução, achados são os SHAs públicos citados no diário e
       na evidência, fingerprints exatos no .gitleaksignore sem
       afrouxar regra, teste montando rótulos em tempo de execução.
-- id: VTX-285
+  - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"
     status: "em andamento"
