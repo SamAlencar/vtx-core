@@ -1159,6 +1159,30 @@ class TestCatalogoCoringa(unittest.TestCase):
             "B00000000/" + ("A1-_" * 6),
             "GOC" + "SPX-" + ("a1" * 8),
             "1//" + "0" + ("a1" * 8),
+            # Revisao watchdog 10:20: qualificador mais longo,
+            # com digito inicial ou ligado por _ . / - , ( ),
+            # separador ; | / >> ::, valor entre chaves ou com
+            # simbolo repetido, webhook com segmento extra e
+            # Google mais curto escapavam.
+            "sen" + "ha do usuario administrador do sistema "
+            "principal da empresa: " + opaco + "xyz",
+            "sen" + "ha 2 do usuario: " + opaco + "xyz",
+            "sen" + "ha do_usuario: " + opaco + "xyz",
+            "sen" + "ha do.usuario: " + opaco + "xyz",
+            "sen" + "ha (do usuario): " + opaco + "xyz",
+            "sen" + "ha, do usuario: " + opaco + "xyz",
+            "sen" + "ha-do-usuario: " + opaco + "xyz",
+            "sen" + "ha do usuario; " + opaco + "xyz",
+            "sen" + "ha do usuario | " + opaco + "xyz",
+            "sen" + "ha do usuario / " + opaco + "xyz",
+            "sen" + "ha do usuario >> " + opaco + "xyz",
+            "sen" + "ha do usuario:: " + opaco + "xyz",
+            "sen" + "ha do usuario: {" + opaco + "xyz}",
+            "sen" + "ha do usuario: !!" + opaco + "xyz",
+            "https://hooks.example.invalid/services/T00000000/"
+            "B00000000/extra/" + amostra + amostra,
+            "GOC" + "SPX-" + ("a1" * 5),
+            "1//" + "0" + ("a1" * 5),
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1331,6 +1355,13 @@ class TestCatalogoCoringa(unittest.TestCase):
             "senha do usuario: alterada em 2026",
             "tokens e utilitarios do stack (VTX-023)",
             "token dedicado (VTX-305) pendente de criacao",
+            # Revisao watchdog 10:20 sem sobrebloqueio.
+            "senha do usuario administrador do sistema: "
+            "deve ser trocada",
+            "token de acesso; documentado",
+            "senha do usuario | politica definida",
+            "senha do usuario: {pendente}",
+            "contagem de senhas do usuario: 12 ativas",
             {
                 "config": {
                     "pin": "1.2.3",

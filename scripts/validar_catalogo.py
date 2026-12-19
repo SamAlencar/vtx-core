@@ -269,9 +269,10 @@ PADROES_SENSIVEIS = [
         # OAuth (segredo de cliente e refresh token) e webhook
         # generico no formato /services/T.../B.../opaco, sem
         # depender de host conhecido, nomeiam o mesmo segredo.
-        r"(?i)GOCSPX-[A-Za-z0-9_-]{12,}",
-        r"1//0[A-Za-z0-9_-]{12,}",
-        r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9_-]{16,}",
+        r"(?i)GOCSPX-[A-Za-z0-9_-]{8,}",
+        r"1//0[A-Za-z0-9_-]{8,}",
+        r"/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/"
+        r"(?:[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]{16,}",
         # Lote 76: atribuicao em prosa com qualificador entre o
         # rotulo e o separador ("senha do usuario: ...", "token
         # de acesso: ...", "password for the account: ...") e o
@@ -280,17 +281,24 @@ PADROES_SENSIVEIS = [
         # lote 76: rotulo no plural, qualificador longo/curto/
         # com digito/hifen/apostrofo e separador seta/traco/e
         # ou valor entre parenteses/colchetes e o mesmo mecanismo.
+        # Revisao watchdog 10:20: qualificador ainda mais longo,
+        # comecando com digito ou ligado por _ . / - , ( ),
+        # separador ; | / >> ::, valor entre chaves ou com
+        # simbolo repetido, webhook com segmento extra e
+        # Google ainda mais curto idem.
         r"(?i)\b(?:senhas?|passwords?|passwd|pwd|passphrases?|"
         r"tokens?|segredos?|secrets?|credencia(?:l|is)|"
         r"credentials?|api[ _-]?keys?|"
         r"chaves?[ _-](?:de[ _-])?(?:acesso|privadas?|secretas?)|"
         r"chaves?[ _-]api|access[ _-]?tokens?|"
         r"refresh[ _-]?tokens?|client[ _-]?secrets?)"
-        r"(?:\s+(?!(?:\u00e9|e|eh|is)\b)[a-z\u00e0-\u00ff]"
-        r"[a-z\u00e0-\u00ff0-9'\u2019-]*){1,6}"
-        r"(?:\s*[:=]\s*|\s+(?:->|=>|[-\u2013\u2014]|"
+        r"(?:(?:\s*,\s+|\s+\(|[\s_./-]+)"
+        r"(?!(?:\u00e9|e|eh|is)\b)[a-z\u00e0-\u00ff0-9]"
+        r"[a-z\u00e0-\u00ff0-9'\u2019-]*){1,10}"
+        r"(?:\)?\s*(?:[:=]{1,2}|[;|])\s*|"
+        r"\s+(?:->|=>|>>|[/\-\u2013\u2014]|"
         r"\u00e9|e|eh|is)\s+|\s+(?=[(\[<]))"
-        r"[\"'`(<\[]?\s*[!@#$%*]?(?!(?i:vtx)-\d+\b)"
+        r"[\"'`(<\[{]*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem
