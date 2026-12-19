@@ -65,6 +65,219 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+      Follow-up da revisão do PR #752 (mesclado, merge 5497da97):
+      qualificador aninhado/longo/【】/?!~…/&+@/apóstrofo escondia o
+      bloqueio e etiqueta com pontuação/barra/math-bold/circled
+      dispensava o aval, reproduzidos só com sintético fora da HEAD
+      mesclada e fechados no mesmo portão sem sobrebloquear prosa,
+      HEAD antiga nem etiqueta distinta; evidência atualizada,
+      frequência do revisor registrada, ROADMAP sem mudança de
+      status/título/entregável. Pendência nomeada e dono Samuel
+      inalterados; produtor do follow-up não revisa nem mescla.
+      Correção do revisor do PR #763: parênteses/colchetes longos
+      tokenizados (até 128 tokens), 〚〛/⁽⁾, separadores fracos
+      /•·→», símbolos # $ % e etiqueta em math-italic/sans/
+      monospace/double-struck/fraktur/parenthesized reproduzidos só
+      com sintético e fechados no mesmo portão sem sobrebloquear
+      prosa nem etiqueta distinta; evidência e frequência do revisor
+      atualizadas, ROADMAP sem mudança de status/título/entregável.
+      CI 20/22, qualidade/ci-required vermelhos só no Gitleaks
+      cross-branch: pronto aguardando CI integral verde na HEAD
+      final exata para veredito/merge. Pendência nomeada e dono
+      Samuel inalterados.
+      Continuação da revisão do PR #763: sincronização em união sem
+      reversão sobre a main atual (gate qualidade destravado pelos
+      fingerprints do PR #765); qualificador com mais de 128 tokens,
+      colchetes 〈〉/《》/〔〕/⟦⟧/⟪⟫/❨❩/⦃⦄, separadores fracos
+      ^ \ " ' ` _ * + & @ # $ % e de colchete, símbolos no
+      qualificador, marcadores ›/‣/◦/▪ e etiqueta em small
+      caps/sobrescrito/regional reproduzidos só com sintético na HEAD
+      despachada e fechados no mesmo portão sem sobrebloquear prosa,
+      HEAD antiga nem etiqueta distinta negada; 63 testes no arquivo
+      verdes localmente, evidência e frequência em união atualizadas,
+      ROADMAP sem mudança de status/título/entregável. Pendência
+      nomeada e dono Samuel inalterados.
+      Reconciliação do achado do revisor dedicado (comentário
+      7833522830, HEAD 8ee8cfd7): lint-python vermelho com 13
+      RUF001/RUF003 corrigido com escapes Unicode preservando as
+      grafias sintéticas, e qualificador acima do teto de 512
+      tokens (513+ liberava atrás de aprovação anterior,
+      reproduzido só com sintético) fechado sem teto de tokens,
+      sem sobrebloquear prosa longa; sincronização em união sem
+      reversão sobre a main atual, evidência e frequência em união
+      atualizadas, ROADMAP sem mudança de status/título/
+      entregável. Pendência nomeada e dono Samuel inalterados.
+      Revisão independente rodada 05:20 do PR #763:
+      sincronização em união sem reversão sobre a main
+      pós-#768/#762/#769/#754; separadores fracos
+      fullwidth/geométricos, colchetes novos como token
+      solto, símbolos no qualificador, aspas-colchete e
+      etiqueta subscrita reproduzidos só com sintético na
+      HEAD despachada e fechados no mesmo portão sem
+      sobrebloquear prosa com separador fraco; evidência e
+      frequência em união atualizadas, ROADMAP sem mudança
+      de status/título/entregável. Pendência nomeada e dono
+      Samuel inalterados.
+      Revisão independente rodada 06:50 do PR #763:
+      HEAD despachada sem check runs; sincronização em
+      união sem reversão sobre a main pós-#757/#771/#770
+      disparar CI; separador fraco genérico, token de
+      qualificador genérico, bloqueio sem separador e
+      etiqueta com homóglifo cirílico/grego/armênio/IPA
+      reproduzidos só com sintético e fechados no mesmo
+      portão sem sobrebloquear prosa nem etiqueta
+      distinta negada; evidência e frequência em união
+      atualizadas, ROADMAP sem mudança de status/título/
+      entregável. Pendência nomeada e dono Samuel
+      inalterados.
+      Revisão independente rodada 07:20 do PR #763: etiqueta com
+      homóglifo copta/schwa/sigma lunate/cherokee/lisu dispensava
+      o aval, reproduzido só com sintético e fechado no mesmo
+      portão sem sobrebloquear etiqueta distinta negada;
+      aprovação do revisor dedicado (comentário 7838323701) em
+      HEAD anterior reconciliada sem duplicar veredito.
+      Revisão independente rodada 08:05 do PR #763 sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (HEAD despachada
+      a2e3d6ed, CI 22/22 verde reconferido, atrás da main):
+      etiqueta com homóglifo maiúsculo cirílico/grego/armênio,
+      marca envolvente combinante e variantes latinas/gregas/
+      cirílicas (i sem ponto, s longo, sigma final, ghe, ye)
+      dispensava o aval atrás de aprovação simples, reproduzido
+      só com sintético e fechado no mesmo portão sem
+      sobrebloquear etiqueta distinta negada; sincronização em
+      união sem reversão sobre a main atual (mestre só a linha
+      VTX-227, diário uma entrada em andamento, frequência em
+      união com ids únicos, arquivos da main preservados),
+      evidência com declaração de reuso atualizada, ROADMAP sem
+      mudança de status/título/entregável. Pendência nomeada e
+      dono Samuel inalterados.
+      Revisão independente rodada 09:50 do PR #763 (HEAD
+      despachada 590dcd1d, CI qualidade/ci-required vermelhos no
+      Gitleaks cross-branch e conflito com a main pós-#773):
+      sincronização em união sem reversão sobre a main atual
+      (fingerprints do .gitleaksignore em união, mestre só a
+      linha VTX-227, diário uma entrada em andamento, frequência
+      em união com ids únicos, arquivos da main preservados,
+      modo 100755); etiqueta com modificador maiúsculo, numeral
+      romano, script/letterlike, IPA, cirílico estendido,
+      armênio vo, cherokee, ligadura e invisível/combinante novo
+      dispensava o aval, reproduzido só com sintético e fechado
+      no mesmo portão sem sobrebloquear etiqueta distinta
+      negada; evidência com declaração de reuso atualizada,
+      ROADMAP sem mudança de status/título/entregável.
+      Pendência nomeada e dono Samuel inalterados.
+      Revisão independente rodada 12:05 do PR #763 (HEAD
+      despachada 1412e905, CI 22/22 verde nessa HEAD, branch
+      atrás da main pós-#795): oito comentários do revisor
+      dedicado reconciliados sem duplicar veredito;
+      sincronização em união sem reversão sobre a main atual
+      (mestre só a linha VTX-227, diário uma entrada em
+      andamento, frequência em união com ids únicos, arquivos
+      da main preservados, modo 100755); etiqueta com
+      homóglifo latino/IPA restante dispensava o aval,
+      reproduzido só com sintético e fechado no mesmo portão
+      sem sobrebloquear etiqueta distinta negada; evidência
+      com declaração de reuso atualizada, ROADMAP sem mudança
+      de status/título/entregável. Pendência nomeada e dono
+      Samuel inalterados.
+      Revisão independente rodada 13:50 do PR #763 (redespacho,
+      HEAD despachada 8cee5fe6 com CI 22/22 verde, atrás 8 da main
+      26c864ac pós-#802, 9 comentários/0 reviews reconciliados sem
+      duplicar veredito): sondagem limitada só sintético reproduziu
+      dispensa do aval com etiqueta com dígito/símbolo como letra e
+      homóglifo restante, fechado no mesmo portão sem sobrebloquear
+      etiqueta distinta negada; sincronização em união sem reversão
+      (mestre só a nota VTX-227, diário uma entrada em andamento,
+      frequência em união ids únicos, ROADMAP fora do diff/paridade
+      no gate qualidade); parcial nomeada preservada, pendência do
+      Samuel (A2/identidade) inalterada.
+
+      Revisão independente watchdog 20:35 do PR #763 sobre a main
+      8e130713 pós-#803 (HEAD despachada 92a94efc atrás 214, CI
+      22/22 verde, 10 comentários/0 reviews reconciliados sem
+      duplicar, triagem 7856064160 sem veredito): sincronização em
+      união sem reversão pela rota do helper (.gitleaksignore da
+      main mais fingerprints exatos cross-branch do PR #804); sondagem limitada só sintético reproduziu
+      bloqueio escondido com valor fora da lista e separador fraco
+      ou sem separador (mudancas sem cedilha, rejeitado, indeferido,
+      desaprovado, vetado, changes requested, substantivo,
+      feminino/plural) e dispensa do aval com etiqueta em sigma/
+      weierstrass/estimated/armênio restante/mtavruli, fechados no
+      mesmo portão sem sobrebloquear prosa nem etiqueta distinta
+      negada; mestre só a nota VTX-227, diário uma entrada em
+      andamento, frequência em união ids únicos, ROADMAP fora do
+      diff/paridade no gate qualidade; parcial nomeada preservada,
+      pendência do Samuel (A2/identidade) inalterada.
+      Revisão independente watchdog 21:05 do PR #763 sobre a main
+      d2459571 pós-#808 (HEAD despachada 2e0128a0, 10 comentários/0
+      reviews reconciliados sem duplicar, vereditos só em HEADs
+      superadas; revisor anterior interrompido por timeout após
+      corrigir/sincronizar, sem veredito/merge): sincronização em
+      união sem reversão sobre a main atual (arquivos do #808
+      preservados, frequência em união ids únicos); sondagem
+      limitada só sintético reproduziu bloqueio escondido com valor
+      em inglês/substantivo restante e separador fraco ou sem
+      separador (rejected/blocked/denied/not approved/pending/on
+      hold, rejeição/indeferimento/veto/ressalvas/em espera) e
+      dispensa do aval com etiqueta com dígito/símbolo inicial ou
+      final (5/$/!) e homóglifo restante (armênio reh, l virado, s
+      com traço, izhitsa, uk), fechados no mesmo portão sem
+      sobrebloquear prosa nem etiqueta distinta negada; mestre só a
+      nota VTX-227, diário uma entrada em andamento, ROADMAP fora
+      do diff/paridade no gate qualidade; parcial nomeada
+      preservada, pendência do Samuel (A2/identidade) inalterada.
+      Ressincronização em união sem reversão sobre a main
+      1ff6ab59 pós-#804 (arquivos da main preservados, frequência
+      em união ids únicos, fingerprints do gate em união).
+
+      Revisão independente watchdog 21:35 do PR #763 sobre a main
+      1904f1e1 pós-#809 (HEAD despachada e39908d3 atrás 3, etiqueta
+      precisa do Samuel, 10 comentários/0 reviews reconciliados sem
+      duplicar; CI com unittest/ci-required vermelhos por uma única
+      falha reproduzida localmente: etiqueta sintética com
+      exclamação final escapava porque a normalização duplicava a
+      letra final do nome): sondagem só sintético reproduziu o mesmo
+      mecanismo com dígito/símbolo/excedente de homóglifo após palavra da
+      etiqueta e exclamação interna, fechado no mesmo portão
+      fail-closed sem sobrebloquear etiqueta distinta nem negação,
+      com regressão nova; sincronização em união sem reversão sobre
+      a main atual (arquivos do #809 preservados, frequência em
+      união ids únicos); mestre só a nota VTX-227, diário uma
+      entrada em andamento, ROADMAP fora do diff/paridade no gate
+      qualidade; parcial nomeada preservada, pendência do Samuel
+      (A2/identidade) inalterada.
+      Revisão watchdog 22:20 do PR #763 sobre a main pós-#809:
+      qualidade vermelho diagnosticado como Gitleaks cross-branch
+      do PR #810 (7 falsos positivos: SHAs públicos citados e
+      rótulos sintéticos de teste, nenhum valor lido);
+      .gitleaksignore em união com os fingerprints exatos já
+      validados na branch do PR #811, sem afrouxar regra. Sondagem
+      só com sintético reproduziu dispensa do aval com letra
+      duplicada na etiqueta; normalização colapsa letras
+      repetidas, com regressão nova, sem sobrebloquear etiqueta
+      distinta nem negação; parcial nomeada preservada, pendência
+      do Samuel (A2/identidade) inalterada.
+      Revisão watchdog 22:50 do PR #763 sobre a main pós-#811
+      (atrás 0, CI 22/22 verde na HEAD despachada): sondagem só
+      com sintético reproduziu dispensa do aval com etiqueta de
+      preposição variante/omitida, advérbio/título interposto,
+      needs Samuel e omissão de letra; padrão da etiqueta
+      ampliado fail-closed, espelhado na negação, com regressão
+      nova, sem sobrebloquear distinta nem negação; parcial
+      nomeada preservada, pendência do Samuel (A2/identidade)
+      inalterada.
+      Revisão watchdog 23:20 do PR #763 sobre a main pós-#810
+      (atrás 0, CI 22/22 verde na HEAD despachada, ressincronização
+      do revisor anterior reconciliada sem duplicar): sondagem só
+      com sintético reproduziu dispensa do aval com etiqueta com
+      4 como A e apelido Sam/Samu, e bloqueio escondido com valor
+      restante e separador fraco (barrado/travado/congelado/
+      cancelado/devolvido/aguardar/segura/não mesclar/do not
+      merge/not ready/ajustes); correção fail-closed no mesmo
+      portão, espelhada na negação, com regressão nova, sem
+      sobrebloquear distinta nem prosa; parcial nomeada
+      preservada, pendência do Samuel (A2/identidade) inalterada.
+
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
