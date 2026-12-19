@@ -303,8 +303,9 @@ espelho não carrega HEAD simbólico utilizável, então a branch é escolhida
 explicitamente — seguido de `git fsck --full --strict` e
 `git bundle verify`. Evidência e limites:
 `docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md`; regressão em
-`tests/test_backup.py`. Manifesto real, destino externo e metas de RPO/RTO
-seguem pendentes (custo é A2). Monitoramento de falhas/defasagem
+`tests/test_backup.py`. Manifesto real e destino externo seguem
+pendentes (custo é A2); as metas de RPO/RTO foram decididas em
+2026-12-19 (A2-2026-013: 24 h e 24 h), sem virar SLA comprovado. Monitoramento de falhas/defasagem
 (`--verificar`) e inventário/cobertura fora do Git entregues em
 2026-12-17 (parcial nomeada):
 `docs/evidencias/vtx-251-monitoramento-inventario-2026-12-17.md`.

@@ -517,6 +517,8 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
+    decisoes_a2:
+      - A2-2026-013
     notas: |
       Parcial nomeada (não concluída, em andamento preservado) sobre
       a main c342cb4dc60fa814567ccabeac8ac96068027545, rodada
@@ -564,3 +566,14 @@ tarefas:
       completa. ROADMAP fora do diff (status inalterado,
       paridade pelo gerador no CI). Produtor não revisa nem
       mescla o próprio PR.
+      Correção do revisor independente do PR 829 (watchdog
+      06:35): CI qualidade vermelho porque o diário citava a
+      A2-2026-013 só na prosa, sem o campo estruturado
+      decisoes_a2 exigido pelo validador; campo adicionado,
+      frases defasadas de metas pendentes no documento
+      operacional e no INDEX alinhadas à meta decidida,
+      evidência e frequência do revisor atualizadas. Colisão
+      de numeração com o PR 830 reconciliada: quem mesclar
+      primeiro fica com A2-2026-013 e o outro renumera para
+      A2-2026-014; parcial nomeada, etiqueta e pendência do
+      Samuel inalteradas.

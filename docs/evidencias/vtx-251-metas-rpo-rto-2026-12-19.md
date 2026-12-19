@@ -33,8 +33,10 @@ contrato na mão.
 A meta decidida não fecha a VTX-251. Restam: manifesto real, destino
 externo independente em operação, classes B a E com evidência própria
 e restauração operacional completa com RPO/RTO observados dentro da
-meta. Donos: operação dos agentes para manifesto e ensaio; Samuel só
-se surgir custo ou destino pago, o que exigiria nova decisão A2.
+meta. Pendência nomeada com dono Samuel (etiqueta
+`precisa do Samuel` preservada): manifesto real, destino externo
+independente em operação e restauração operacional completa; custo
+ou destino pago exigiria nova decisão A2.
 
 ## Declaração de reuso
 
@@ -44,3 +46,24 @@ modelo), mestre, diário do dia e INDEX. Consultado o PR #827 mesclado
 da mesma tarefa para não duplicar área nem entrada no diário. Nenhuma
 lacuna nova de conhecimento encontrada; nenhum segredo, dado real ou
 custo envolvido.
+
+## Correção do revisor independente (PR #829, watchdog 06:35)
+
+O CI `qualidade` da HEAD despachada ficou vermelho: o validador do
+backlog exige que algum diário cite a decisão no campo estruturado
+`decisoes_a2`, e o diário de 2026-12-19 citava a A2-2026-013 só na
+prosa das notas. Correção no mesmo PR: campo `decisoes_a2` com
+A2-2026-013 na entrada VTX-251 do diário, frases defasadas de metas
+ainda pendentes no documento operacional e no INDEX alinhadas à
+meta decidida, mestre só nota VTX-251 e frequência do revisor em
+união. Colisão de numeração com o PR #830 (também A2-2026-013)
+reconciliada pelo comentário do produtor: quem mesclar primeiro
+fica com A2-2026-013 e o outro renumera para A2-2026-014 em todas
+as superfícies. Parcial nomeada e etiqueta preservadas; nenhuma
+decisão nova executada além da já registrada por Samuel.
+
+Declaração de reuso do revisor: reaproveitados
+`scripts/validar_backlog.py` (regra do campo `decisoes_a2`),
+`backlog/decisoes.yaml`, diário de 2026-12-19, mestre, documento
+operacional e INDEX; lacuna encontrada foi só a citação estruturada
+ausente, sem mecanismo novo.
