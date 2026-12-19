@@ -72,6 +72,44 @@ fabricado; ruff local indisponível (lint no CI); a trava
 administrativa e a identidade distinta seguem sem evidência real,
 por dependerem de decisão de Samuel.
 
+## Revisão corretora independente (PR #823, watchdog 03:50)
+
+Revisor corretor independente Devi, watchdog de 2026-12-19 às 03:50
+(America/Sao_Paulo), fila de 4 PRs no teto WIP de 4, HEAD despachada
+`f2751811c9ec127225b011baac64137eb89356d8` atrás 0 sobre a main
+`43862a7dce98f4d01367f696a585744d66c91077`, etiqueta
+`precisa do Samuel`, 0 comentários/reviews — revisor anterior
+interrompido por timeout sem efeito externo, reconciliado pela API
+sem duplicar. Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes da HEAD despachada: revisor
+boneco/títere/preposto, chancela/selo/assinatura do autor bastando,
+merge sem escrutínio/exame, revisão por sorteio/aleatória/esporádica/
+de vez em quando/quando sobrar tempo, revisor de olhos vendados ou
+aprovando sem olhar/ler, liberação/merge automático e aprovação
+instantânea após espera sem resposta, aprovação de brincadeira, quem
+programou/implementou/codou julgando o próprio PR e inglês restante
+(puppet/stooge/figurehead reviewer, sham/fake review, auto/automatic
+approval, approval on timeout, sampled/spot-check/eyes-closed
+review, approving without reading, stamp of approval by the author,
+sampling of reviews, review when time permits). Correção fail-closed
+no mesmo contrato (17 padrões novos; automático/instantâneo ancorado
+no adjetivo e incondicional, pois "sem resposta" depois é a condição
+que libera, com negação forte antes preservando prosa legítima), sem
+editar template/CODEOWNERS/governança e sem sobrebloquear negação nem
+revisor distinto: regressão nova
+`test_revisao_823_watchdog_0350_variantes_restantes` (39 recusadas/9
+controles), suíte do arquivo 39/39 local em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local declarado (lint
+no CI). Declaração de reuso desta revisão: skill
+`github_official_change`, conector `custom.github-vtx`, contrato e
+evidência existentes da VTX-172, INDEX, mestre (só nota VTX-172),
+diário de 2026-12-19 (uma entrada `aguardando`) e frequência em
+união — todos úteis; lacunas: ruff local indisponível e a trava/
+identidade distinta sem evidência real por dependerem de Samuel.
+Parcial nomeada, status `aguardando` e etiqueta preservados; nada
+administrativo ativado, sem A2/custo/publicação/segredo/dado real ou
+pessoal; só sintético.
+
 ## Pendência e limites
 
 Parcial nomeada preservada, status `aguardando`, etiqueta
