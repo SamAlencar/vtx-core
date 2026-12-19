@@ -1021,6 +1021,36 @@
       "exemplo_canonico": "knowledge/processos/canal-decisoes.md",
       "quando_nao_usar": "Não substitui a governança A0–A3 nem autoriza executar decisão sem CI verde, veredito e merge.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/fluxo-padrao-editor.md",
+      "gatilhos": [
+        "pedido curto no editor",
+        "avisado da necessidade de aprovação",
+        "fluxo padrão no editor",
+        "fila de aprovações do Samuel"
+      ],
+      "palavras_chave": [
+        "roteador de intenção",
+        "aviso de aprovação",
+        "protocolo de sessão",
+        "protocolo de encerramento",
+        "Cursor",
+        "VS Code"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "GitHub"
+      ],
+      "pre_requisitos": [
+        "pedido curto do Samuel ou necessidade de aprovação dele identificada"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-18",
+      "exemplo_canonico": "knowledge/processos/fluxo-padrao-editor.md",
+      "quando_nao_usar": "Não substitui a governança A0–A3 nem o canal de decisões; silêncio nunca aprova.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -1159,6 +1189,10 @@
     {
       "consulta": "registrar decisão do Samuel pelo canal de decisões com pedido estruturado",
       "esperado": "knowledge/processos/canal-decisoes.md"
+    },
+    {
+      "consulta": "quero ser avisado quando precisar aprovar algo no editor com pedido curto",
+      "esperado": "knowledge/processos/fluxo-padrao-editor.md"
     }
   ],
   "fora_roteamento": [
