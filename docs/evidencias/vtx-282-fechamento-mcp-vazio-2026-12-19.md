@@ -65,7 +65,9 @@ Revisor corretor independente escalado após o revisor do ChatGPT
 encerrar sem veredito no PR. Reconciliação pela API: HEAD
 `4cd6400681ce8443563214322a90fe65da906a71`, CI 22/22 verde, sem
 comentários nem etiqueta, atrás da main `559d6c7351e68ed3f5ea82587d5873002d1b3ccc`
-(merge do PR #829). Sincronização em união sem reversão: decisão
+(merge do PR #829) e ressincronizado com a main
+`a1b3ef32881d837accfe95f954b1883c78bd02de` (merge do PR #819, parcial
+VTX-160 preservada) após CI 22/22 verde na HEAD anterior. Sincronização em união sem reversão: decisão
 A2-2026-014 da VTX-251 e sua evidência preservadas, frase de
 numeração da A2-2026-015 corrigida (013 segue reservada ao PR #830),
 diário/mestre/INDEX/frequência em união e ROADMAP regenerado pelo
