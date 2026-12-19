@@ -100,6 +100,32 @@ encontrada: validador genérico de `.gitignore` reutilizável entre
 esqueletos — cada esqueleto mantém o seu, conferido pelo teste de
 contrato da própria tarefa.
 
+## Revisão independente (watchdog 09:50 de 2026-12-19)
+
+Sondagem limitada de variantes da mesma classe, só com nomes
+sintéticos via `git check-ignore` sobre o archive da HEAD despachada,
+reproduziu escapes livres e fechou no mesmo `.gitignore`/teste, sem
+mecanismo novo: mesma classe em `.csv`/`.plist`/`.json5`/`.jsonc`/
+`.tfvars`/`.pickle`, `master-key`/`masterkey` nas extensões já
+cobertas, backup numerado da classe (`credentials.json.1`),
+certificado e pedido (`*.cer`/`*.csr`), `keystore` sem extensão com
+qualquer qualificador, dotfile da classe sem extensão
+(`.credentials`, `.secrets`, `.token`, `.password`) e `AuthKey` sem
+sublinhado (`AuthKeyABC123`). São 169 padrões novos com classes de
+caixa. Controles livres depois: `.env.example`, `gradle.properties`,
+`firebase.json`, `app.json`, `eas.json`, `package.json`, `token.ts`,
+`auth.ts`, `password-utils.ts`, `authkey.ts`, `data.csv`,
+`exemplo.plist`, `config.json5` e `README.md`. Fronteira declarada
+inalterada: documentação `.md` e `.firebaserc` (só apelido de
+projeto) seguem fora, como `gradle.properties` e diretórios de outras
+ferramentas. Suíte do arquivo 9/9 local no archive da HEAD (antes e
+depois da correção); ruff indisponível local declarado, lint e suíte
+integrais no CI na HEAD final exata. Declaração de reuso do revisor:
+reaproveitados o `.gitignore` e o teste de contrato deste PR e o
+formato de evidência das parciais anteriores; lacuna buscada e não
+encontrada: validador genérico de `.gitignore` reutilizável entre
+esqueletos, como já declarado pelo produtor.
+
 ## Restante nomeado (inalterado)
 
 - Demanda real de cliente de app (Samuel/comercial): sem ela o
