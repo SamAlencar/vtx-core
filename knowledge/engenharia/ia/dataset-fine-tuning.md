@@ -244,8 +244,10 @@ ponto+espaço (. c o m), ponto+símbolo/símbolo+ponto colados com
 símbolo que não é prosa (.=, =., .+, +., .!, !., .?, ?., .$,
 $., .%, %., .&, &.), colchete colado com espaço interno
 ([ rótulo ], .[ rótulo ]) e símbolo não-prosa colado em
-colchete (|[rótulo], /[rótulo], ~[rótulo], ^[rótulo]) também
-recusam;
+colchete (|[rótulo], /[rótulo], ~[rótulo], ^[rótulo]), colchete
+de abertura colado sem fechamento, colchete duplo, sufixo
+colado após o fechamento e ditado dentro do colchete
+([dot rótulo]) também recusam;
 extensão de arquivo do
 fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
 xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,

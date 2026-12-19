@@ -294,6 +294,48 @@ colchetes e barra/hífen/underline/ponto+espaço com TLD palavra
 seguem ambíguos com prosa/código e cobertos pela revisão
 humana amostral.
 
+## Revisão corretora independente (PR #825, watchdog 07:50)
+
+Revisor anterior interrompido por timeout após ressincronizar em
+união pós-#829, sem veredito/merge; reconciliado sem duplicar.
+A HEAD despachada `9d9d511ecb362f0ec7e00feea3c8f6d8a8aa53fc`
+estava atrás 0 sobre a main
+`559d6c7351e68ed3f5ea82587d5873002d1b3ccc` (etiqueta
+`precisa do Samuel`, 0 comentários, CI sem vermelho com
+`unittest` em execução ao despacho), fila de 6 PRs acima do
+teto WIP de 4 de Samuel, drenando sem follow-up parcial novo.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada: colchete de
+abertura colado sem fechamento (`exemplo[africa`, `(africa`,
+`{africa`, `[ africa`, `[[africa`, `[.africa`, `[.[africa`),
+colchete duplo fechado (`[[africa]]`, `((africa))`), sufixo
+colado após o fechamento (`[africa]extra`, `(africa)extra`,
+`<africa>extra`, `[africa]2`) e ditado dentro do colchete
+(`[dot africa]`, `(dot africa)`, `[ponto africa]`) passavam
+verdes com rótulo final genérico, apesar de o colchete colado
+fechado já recusar. Correção no mesmo contrato fail-closed,
+sem segundo parser, sem sobrebloquear nota com espaço antes do
+colchete, lista espaçada, comparação colada, arquivo nem
+placeholder. Regressão nova
+`test_revisao_825_watchdog_0750_colchete_sem_fecho` (21
+mutações sintéticas recusadas, 12 controles aceitos); suíte do
+arquivo 43/43 verde local em árvore simulada,
+`py_compile`/YAML/JSONL ok, `ruff` indisponível local
+declarado (lint pelo CI na HEAD final exata). Declaração de
+reuso da revisão: skill `github_official_change` e conector
+`custom.github-vtx` úteis; knowledge §4, esta evidência,
+INDEX, mestre e diário reaproveitados; validador e suíte
+canônicos corrigidos sem segundo parser; nenhum template se
+aplicava; lacuna: catálogo canônico de TLDs segue inexistente
+na knowledge e a correção genérica dispensa depender dele,
+`ruff` local indisponível. Limite nomeado: símbolo único/duplo
+de prosa, atribuição ou código com TLD palavra, barra/vírgula/
+ponto e vírgula/dois-pontos com ponto, ponto+espaço+colchete
+simples, pontuação soletrada, ditado sem colchetes e
+barra/hífen/underline/ponto+espaço com TLD palavra seguem
+ambíguos com prosa/código e cobertos pela revisão humana
+amostral.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).

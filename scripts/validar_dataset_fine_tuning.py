@@ -669,16 +669,28 @@ PADROES_IDENTIFICADOR = (
             # seguem prosa/nota de rodape.
             + r"|[\(\[\{<]\s*"
             + _ROTULO_FINAL_GENERICO
-            + r"\s*[\)\]\}>](?!\w)"
+            + r"\s*[\)\]\}>]"
             + r"|(?:\.+|[|\\~^/])[\(\[\{<]\s*"
             + _ROTULO_FINAL_GENERICO
-            + r"\s*[\)\]\}>](?!\w)"
+            + r"\s*[\)\]\}>]"
             + r"|\.?[\(\[\{<]+\s*\.+\s*"
             + _ROTULO_FINAL_GENERICO
-            + r"\s*[\)\]\}>]+(?!\w)"
+            + r"\s*[\)\]\}>]+"
             + r"|\.+\s*[\(\[\{<]{2,}\s*"
             + _ROTULO_FINAL_GENERICO
-            + r"\s*[\)\]\}>]{2,}(?!\w))"
+            + r"\s*[\)\]\}>]{2,}"
+            # Revisao 07:50: colchete de abertura colado sem
+            # fechamento, colchete duplo, sufixo colado apos o
+            # fechamento e ditado dentro do colchete ([dot rotulo])
+            # tambem escondiam o rotulo final generico. Nota com
+            # espaco antes do colchete, comparacao colada e lista
+            # espacada seguem prosa.
+            + r"|[\(\[\{]+\s*(?:\.+\s*[\(\[\{]*\s*)?"
+            + _ROTULO_FINAL_GENERICO
+            + r"\b"
+            + r"|[\(\[\{<]\s*(?:dot|ponto)\.?\s+"
+            + _ROTULO_FINAL_GENERICO
+            + r"\b)"
             + r"|\b[\w-]{2,}"
             + _SOLETRADO_NU
             + r")",

@@ -1819,6 +1819,65 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_revisao_825_watchdog_0750_colchete_sem_fecho(self):
+        # Revisao 07:50 do PR #825 (revisor anterior interrompido
+        # por timeout apos ressincronizar em uniao pos-829, sem
+        # veredito/merge, reconciliado sem duplicar; HEAD
+        # despachada atras 0 sobre a main): sondagem sintetica
+        # reproduziu colchete de abertura colado sem fechamento,
+        # colchete duplo, sufixo colado apos o fechamento e
+        # ditado dentro do colchete ([dot rotulo]) passando
+        # verdes com rotulo final generico, apesar de o colchete
+        # colado fechado ja recusar. Correcao no mesmo contrato
+        # fail-closed, sem sobrebloquear nota com espaco antes
+        # do colchete, lista espacada, comparacao colada, arquivo
+        # nem placeholder. Simbolo unico de prosa/atribuicao/
+        # codigo com TLD palavra segue limite nomeado para a
+        # revisao humana.
+        for texto in (
+            "Ver exemplo[africa da parede.",
+            "Ver exemplo(africa da parede.",
+            "Ver exemplo{africa da parede.",
+            "Ver exemplo[ africa da parede.",
+            "Ver exemplo( africa da parede.",
+            "Ver exemplo[[africa da parede.",
+            "Ver exemplo((africa da parede.",
+            "Ver exemplo[.africa da parede.",
+            "Ver exemplo[.[africa da parede.",
+            "Ver exemplo[[africa]] da parede.",
+            "Ver exemplo((africa)) da parede.",
+            "Ver exemplo[[africa] da parede.",
+            "Ver exemplo[africa]extra da parede.",
+            "Ver exemplo(africa)extra da parede.",
+            "Ver exemplo{africa}extra da parede.",
+            "Ver exemplo<africa>extra da parede.",
+            "Ver exemplo[africa]2 da parede.",
+            "Ver exemplo[dot africa] da parede.",
+            "Ver exemplo(dot africa) da parede.",
+            "Ver exemplo[ponto africa] da parede.",
+            "Ver exemplo[dot. africa] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Nota [verificar] da parede.",
+            "Aula (online) da parede.",
+            "Item [1] e faixa [10, 20] da parede.",
+            "Lista [parede, porta] da sala.",
+            "Placeholder [NOME] da parede.",
+            "Nota. [verificar] da parede.",
+            "Valor (.5) da parede.",
+            "Arquivo (.py) e parede.ifc da sala.",
+            "Ver parede<porta e parede>porta da sala.",
+            "Ver 1)parede da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Ver modelo[.py da sala.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
