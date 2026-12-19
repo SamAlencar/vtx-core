@@ -4524,3 +4524,13 @@ tarefas:
     projeto do template nasce com entrada e paridade falha no CI se
     divergir; prova real registrada fecha a tarefa. Sem custo, MCP,
     credencial ou publicação novos.
+    Endurecimento do produtor em 2026-12-19 (parcial nomeada, status em
+    andamento preservado): sondagem só com sintético reproduziu cláusula
+    contraditória passando verde ao lado da presença das intenções nas 7
+    superfícies (77/77) e a regra do silêncio ausente em 4 delas;
+    correção fail-closed no mesmo contrato com varredura por cláusula
+    normalizada e paridade do silêncio, sem sobrebloquear prosa negada;
+    evidência docs/evidencias/vtx-309-contradicao-superficies-2026-12-19.md.
+    Pendente inalterado com dono Samuel: prova real no editor com pedido
+    curto (VTX-279/VTX-062). Sem A2/custo/publicação/credencial/MCP/dado
+    real ou pessoal/mudança administrativa; só sintético.

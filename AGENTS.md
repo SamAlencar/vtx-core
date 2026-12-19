@@ -20,8 +20,8 @@ classifique a intenção e descubra papel, documentos e protocolo em
 [fluxo padrão no editor](knowledge/processos/fluxo-padrao-editor.md):
 aprovar desenho, executar tarefa, revisar PR, começar projeto, corrigir
 algo ou mostrar a fila de aprovações. Decisão dele vira pedido estruturado
-registrado e aviso com contexto, opções e recomendação; com a decisão
-registrada, retome citando o registro. Ao encerrar, registre sozinho
+registrado e aviso com contexto, opções e recomendação; silêncio nunca
+aprova; com a decisão registrada, retome citando o registro. Ao encerrar, registre sozinho
 decisão/backlog, evidência, testes/CI, PR para revisão independente,
 frequência de acesso e declaração de reuso.
 
