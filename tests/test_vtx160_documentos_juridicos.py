@@ -139,9 +139,9 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
                     antes = limpa[max(0, achado.start() - 48):achado.start()]
-                    # Só uma negação gramatical imediatamente ligada ao
-                    # predicado suprime o achado; pendência alheia na mesma
-                    # cláusula (ex.: "DPO pendente, termos publicados")
+                    # Só negação direta ou marcador prospectivo ligado à
+                    # mesma ação suprime o achado; pendência alheia separada
+                    # por vírgula (ex.: "DPO pendente, termos publicados")
                     # nunca pode esconder uma afirmação positiva.
                     negacao_direta = re.search(
                         r"\b(?:nao|nunca|sem)\s+"
