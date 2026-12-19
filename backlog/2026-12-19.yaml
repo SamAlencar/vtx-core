@@ -1864,3 +1864,16 @@ tarefas:
       coleta vigente (692/0), suíte do arquivo 39/39 local, ruff
       indisponível local declarado, CI integral na HEAD final exata.
       Parcial nomeada preservada; coleta até 2027-01-13 inalterada.
+      Revisão corretora redespachada do PR #846 (watchdog 17:21,
+      revisor anterior interrompido por timeout após duas correções,
+      sem veredito/merge, reconciliado sem duplicar): CI na HEAD
+      ab8a6adc com 20 verdes + unittest/ci-required vermelhos, falha
+      única test_esquema_frequencia_igual_ao_core — esquema do registro
+      sem o espelho do template acompanhar; correção espelha
+      templates/projeto/registro/frequencia-acesso/esquema.json
+      idêntico ao core. Sondagem só com sintético fechou escape da
+      prova circular (fonte no esquema/README/fixture sintética do
+      registro ou espelho do template) sem sobrebloquear a coleta
+      vigente (694/0), suítes medição+template 44/44 local, ruff
+      indisponível local declarado, CI integral na HEAD final exata.
+      Parcial nomeada preservada; coleta até 2027-01-13 inalterada.

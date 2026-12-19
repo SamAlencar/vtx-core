@@ -538,11 +538,12 @@ def validar_registro_acesso(item: Any) -> list[str]:
     ):
         erros.append("fonte_invalida")
     elif isinstance(fonte, str) and re.fullmatch(
-        r"registro/frequencia-acesso/\d{4}-\d{2}\.jsonl(?:#L[1-9]\d*)?",
+        r"(?:templates/projeto/)?registro/frequencia-acesso/.+",
         fonte,
     ):
-        # O próprio arquivo mensal da coleta não comprova o registro
-        # que ele carrega: prova circular entraria como evidência.
+        # Nada dentro do diretório do registro comprova a execução que
+        # ele carrega: arquivo mensal, esquema, README e fixture
+        # sintética são a própria coleta/contrato, prova circular.
         erros.append("fonte_autorreferente")
     arquivos = item.get("arquivos")
     if not isinstance(arquivos, list) or not arquivos:

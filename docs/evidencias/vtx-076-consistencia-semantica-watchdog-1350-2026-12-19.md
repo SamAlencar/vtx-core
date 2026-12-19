@@ -156,3 +156,40 @@ Declaração de reuso do revisor: reaproveitados o instrumento
 esquema espelho e o README do registro, esta evidência e a coleta
 vigente para conferir não-sobrebloqueio. Nenhuma lacuna de base
 encontrada; nenhum script, registro ou dependência nova.
+
+## Correção do revisor redespachado (PR #846, watchdog 17:21)
+
+Revisor anterior interrompido por timeout após duas correções
+(`8d560595`, `ab8a6adc912bc54a23e8dd0b61b8ba545f41aa05`), sem veredito
+nem merge, reconciliado sem duplicar. CI na HEAD despachada: 20 verdes
++ `unittest`/`ci-required` vermelhos. Diagnóstico pelo log do job:
+falha única `test_esquema_frequencia_igual_ao_core` — o esquema do
+registro mudou neste pacote sem o espelho
+`templates/projeto/registro/frequencia-acesso/esquema.json` acompanhar,
+divergindo do contrato de registros do template (decisão de
+2026-12-19). Correção: espelho do template idêntico ao esquema do core.
+
+Sondagem limitada só com sintético da mesma classe achou escape
+restante da prova circular: `fonte` apontando para o esquema, o README
+ou a fixture sintética do registro (ou o espelho no template) era
+aceita como evidência da execução. Agora nada dentro do diretório do
+registro, core ou template, serve de `fonte`
+(`fonte_autorreferente`, espelho no padrão de `esquema.json` e no
+README), sem sobrebloquear evidência fora do diretório nem a coleta
+vigente (694 válidos/0 inválidos, frequência em união de 694 ids
+únicos). Regressões ampliadas em `TestRevisaoVTX076PR846` (6 fontes
+circulares recusadas + controle aceito). Local:
+`tests.test_medicao_arsenal` + `tests.test_registros_template` 44/44,
+`py_compile` ok, `validar_backlog.py`/`validar_index.py` ok, ROADMAP
+regenerado pelo gerador e idêntico, fora do diff; ruff indisponível
+local, declarado — lint e CI integral na HEAD final exata desta
+correção. Parcial nomeada preservada (`em andamento`, coleta até
+2027-01-13); sem A2, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.
+
+Declaração de reuso do revisor redespachado: reaproveitados e úteis o
+instrumento `scripts/arsenal/medir_uso.py`, suas regressões e fixture
+sintética, o esquema espelho e o README do registro,
+`tests/test_registros_template.py` (contrato que acusou a divergência),
+esta evidência e a coleta vigente para conferir não-sobrebloqueio.
+Lacuna só ruff local; nenhum script, registro ou dependência nova.

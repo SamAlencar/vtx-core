@@ -1045,11 +1045,28 @@ class TestRevisaoVTX076PR846(unittest.TestCase):
             self.assertEqual((len(validos), invalidos), (1, 0))
 
     def test_fonte_autorreferente_e_linha_inexistente(self):
-        self.assertIn(
-            "fonte_autorreferente",
+        # Nada dentro do diretório do registro prova a execução: a
+        # coleta, o esquema, o README e a fixture sintética são o
+        # próprio instrumento, inclusive o espelho do template.
+        for fonte in (
+            "registro/frequencia-acesso/2026-12.jsonl",
+            "registro/frequencia-acesso/esquema.json",
+            "registro/frequencia-acesso/README.md",
+            "registro/frequencia-acesso/fixture-sintetica.exemplo.json",
+            "templates/projeto/registro/frequencia-acesso/esquema.json",
+            "templates/projeto/registro/frequencia-acesso/README.md",
+        ):
+            self.assertIn(
+                "fonte_autorreferente",
+                validar_registro_acesso(_registro(fonte=fonte)),
+                fonte,
+            )
+        # Controle: evidência fora do diretório do registro segue válida.
+        self.assertEqual(
             validar_registro_acesso(
-                _registro(fonte="registro/frequencia-acesso/2026-12.jsonl")
+                _registro(fonte="docs/evidencias/exemplo-sintetico.md")
             ),
+            [],
         )
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)

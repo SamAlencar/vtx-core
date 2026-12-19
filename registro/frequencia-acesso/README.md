@@ -68,8 +68,10 @@ mês do arquivo mensal `AAAA-MM.jsonl` conta inválido; e `fonte` citada,
 declarada ou retrospectiva, precisa existir versionada quando a raiz é
 conhecida — caminho qualquer não comprova o registro. Na revisão
 do PR 846: arquivo `.jsonl` com nome fora do contrato mensal `AAAA-MM.jsonl`
-conta inválido (renomear não escapa da regra do mês), o próprio arquivo
-mensal da coleta não serve de `fonte` (prova circular) e fragmento
+conta inválido (renomear não escapa da regra do mês), nada dentro do
+diretório do registro serve de `fonte` — arquivo mensal, esquema, README
+e fixture sintética são a própria coleta/contrato (prova circular),
+inclusive o espelho em `templates/projeto/` — e fragmento
 `#L<n>` exige a linha citada existente no arquivo versionado.
 
 ## Contrato para a plataforma de acompanhamento (F11)
