@@ -573,6 +573,12 @@ tarefas:
       frequência do produtor registrada e ROADMAP pelo gerador.
       Cópias/forks do período público não são recolhidos. Sem segredo
       lido ou movido. Produtor não revisa nem mescla o próprio PR.
+      Revisão independente do PR #832 (watchdog 06:35): evidência
+      reconferida pela API (destinos private: true, PRs de destino
+      mesclados, 23/23 blob_sha e bytes idênticos ao manifesto nas
+      árvores dos destinos), sincronização em união sem reversão
+      com a main pós-#828 e notas do manifesto espelhadas;
+      concluída com evidência preservada.
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"

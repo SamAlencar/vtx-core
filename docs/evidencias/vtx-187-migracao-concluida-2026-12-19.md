@@ -28,3 +28,18 @@ Reaproveitados: `docs/evidencias/vtx-187-manifesto.yaml` (allowlist de
 identidade), `tests/test_vtx187_migracao.py` (contrato, estendido),
 `scripts/gerar_roadmap.py` e o registro de frequência de acesso. Nada de
 conteúdo de produto foi copiado para o core.
+
+## Revisão independente (PR #832, watchdog 06:35)
+
+Revisor corretor independente reconferiu pela API, sem ler conteúdo de
+documento migrado: `SamAlencar/4medco-med-hub` e
+`SamAlencar/plataforma-projetos` estão `private: true`; os PRs de destino
+#8 e #12 estão mesclados nos merges citados acima; e as árvores dos
+destinos contêm os 23 documentos internos com `blob_sha` e bytes
+idênticos ao manifesto (mais `conexoes.yaml` publicável já migrado).
+Sincronização em união sem reversão com a main pós-#828 (diário,
+mestre, INDEX e frequência em união de ids), notas das entradas da
+plataforma-projetos no manifesto espelhadas para o estado migrado e
+frequência do revisor registrada. Reuso do revisor: manifesto VTX-187,
+evidência do produtor, teste contratual `tests/test_vtx187_migracao.py`
+e registro de frequência; nenhuma lacuna nova encontrada.

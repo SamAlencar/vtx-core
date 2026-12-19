@@ -103,49 +103,49 @@ arquivos:
     classificacao: interno-migrado-destino-privado
     bytes: 17033
     blob_sha: 0320f35f7317fc8f8713e3287fc12caa52eda5d6
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
     destino: conhecimento/tekto-ferramentas.md
     classificacao: interno-migrado-destino-privado
     bytes: 8358
     blob_sha: fe3730dc326325cbc8e1610fcab52e6b9316d7f3
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/lacunas-vtx.md
     destino: docs/lacunas-vtx.md
     classificacao: interno-migrado-destino-privado
     bytes: 4089
     blob_sha: e408dd911005989cda7d10666399e988f74637cf
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/poc/objetos-ifc.md
     destino: docs/poc/objetos-ifc.md
     classificacao: interno-migrado-destino-privado
     bytes: 15698
     blob_sha: b3a20b2140806f94a05b0b07e80a3f4f58406c09
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/produto/PRD.md
     destino: docs/produto/PRD.md
     classificacao: interno-migrado-destino-privado
     bytes: 10754
     blob_sha: b6f2ccbb79f1c7928785e40f13fd8a66d9da72a5
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md
     destino: docs/retrospectivas/2026-12-16-piloto-vtx051.md
     classificacao: interno-migrado-destino-privado
     bytes: 4915
     blob_sha: c4464e9748ab03c5e312a51e48652027e47a7355
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/ficha.md
     destino: ficha.md
     classificacao: interno-migrado-destino-privado
     bytes: 2154
     blob_sha: 9bda8ff0d8ba5399d8a3753458bb419316b79e5b
-    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+    nota: "documentação de produto/piloto migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/conhecimento/.gitkeep
     destino: null
@@ -173,25 +173,25 @@ arquivos:
     classificacao: interno-migrado-destino-privado
     bytes: 6056
     blob_sha: c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c
-    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada, migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/termos-de-uso.md
     destino: docs/juridico/termos-de-uso.md
     classificacao: interno-migrado-destino-privado
     bytes: 5384
     blob_sha: 6fefcbf047dfeeccf3f63d53be4ffa0aa1534d68
-    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada, migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/politica-de-privacidade.md
     destino: docs/juridico/politica-de-privacidade.md
     classificacao: interno-migrado-destino-privado
     bytes: 5794
     blob_sha: c8283d16a359435c25970aeeca654d3d7b6854e1
-    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada, migrada em 2026-12-19 para o destino privado; legado removido do core"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/mapa-de-dados.md
     destino: docs/juridico/mapa-de-dados.md
     classificacao: interno-migrado-destino-privado
     bytes: 8394
     blob_sha: d251b492167e866f3946afa7961d5bc74e9627cc
-    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada, migrada em 2026-12-19 para o destino privado; legado removido do core"
