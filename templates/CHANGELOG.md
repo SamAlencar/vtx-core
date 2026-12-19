@@ -1,5 +1,16 @@
 # Changelog dos templates
 
+## 2026-12-19 — esqueleto projeto 1.3.0 (VTX-310)
+
+- Três automações de agente somente-leitura nas superfícies
+  `.github/automations/` (VS Code, importável) e
+  `.cursor/automations/` (fonte para configurar no Cursor), com
+  paridade testada: quadro do dia, manutenção da base e retrospectiva
+  de etapa. Cada execução emite registro estruturado para as bolinhas
+  de status diária/semanal do painel, sem verde inventado. Projetos já
+  gerados copiam os arquivos manualmente e ativam no editor; nada é
+  ativado automaticamente.
+
 ## 2026-12-19 — esqueleto app-expo 1.0.3 (VTX-203, parcial nomeada)
 
 - `.gitignore` do `templates/app-expo` ignora `password`/`passwd`, a
