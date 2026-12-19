@@ -34,7 +34,7 @@ conteúdo de produto foi copiado para o core.
 Revisor corretor independente reconferiu pela API, sem ler conteúdo de
 documento migrado: `SamAlencar/4medco-med-hub` e
 `SamAlencar/plataforma-projetos` estão `private: true`; os PRs de destino
-#8 e #12 estão mesclados nos merges citados acima; e as árvores dos
+os PRs nº 8 e nº 12 estão mesclados nos merges citados acima; e as árvores dos
 destinos contêm os 23 documentos internos com `blob_sha` e bytes
 idênticos ao manifesto (mais `conexoes.yaml` publicável já migrado).
 Sincronização em união sem reversão com a main pós-#828 (diário,
@@ -43,3 +43,12 @@ plataforma-projetos no manifesto espelhadas para o estado migrado e
 frequência do revisor registrada. Reuso do revisor: manifesto VTX-187,
 evidência do produtor, teste contratual `tests/test_vtx187_migracao.py`
 e registro de frequência; nenhuma lacuna nova encontrada.
+
+Correção do redespacho da revisão (watchdog 07:05): CI vermelho na HEAD
+anterior corrigido sem ampliar escopo — MD018 nesta evidência e quatro
+links restantes para documentos migrados (supabase, versionamento-ifc e
+decisões de 2026-12-11) apontando para os README-ponteiro. Destinos
+`private: true`, PRs de destino mesclados e 23/23 `blob_sha`/bytes
+idênticos ao manifesto reconferidos por metadados sanitizados, sem ler
+conteúdo migrado. Reuso: manifesto, evidência e registro de frequência;
+nenhuma lacuna nova.
