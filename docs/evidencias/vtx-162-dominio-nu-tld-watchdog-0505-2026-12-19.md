@@ -259,7 +259,9 @@ sincronizada em união pós-#828 sobre a main
 `dc100006010facc03ace2b1758be6c5fc05e9a93` (atrás 0, etiqueta
 `precisa do Samuel`, 0 comentários, CI sem vermelho com
 `unittest` em execução ao despacho), fila acima do teto WIP de
-4 de Samuel, drenando sem follow-up parcial novo. Sondagem
+4 de Samuel, drenando sem follow-up parcial novo, com
+ressincronização em união pós-#829 sem reversão (o #829
+mesclou antes do veredito; merge sequencial). Sondagem
 limitada de variantes do mesmo mecanismo, só com sintético,
 reproduziu escapes da HEAD despachada: ponto+símbolo e
 símbolo+ponto colados com símbolo que não é prosa (`.=`, `=.`,
