@@ -31,7 +31,7 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"|\b(dpo|encarregado)\s*:\s*[a-z]"
     r"|\bcanal\b[^.;|]{0,30}\b(ativo|operacional)\b",
     r"\b(fornecedor|provedor|operador|suboperador\w*|hospedagem)\b[^.;|]{0,40}"
-    r"\b(confirmad|selecionad|contratad|definid)"
+    r"\b(confirmad|selecionad|contratad|definid|escolhid)"
     r"|\bconexoes ativas\b|\bhospedad[oa] em producao\b|\bem producao\b",
     r"\bcoleta\b[^.;|]{0,40}\b(iniciada|comecou|ativa)\b"
     r"|\bdados (reais|de clientes)\b[^.;|]{0,40}\b(coletad|enviad|tratad|armazenad)"
@@ -62,6 +62,25 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"|\bbases? lega\w+\b[^.;|]{0,40}\b(escolhida|adotada)\b",
     r"\b(clientes|usuarios|titulares)\b[^.;|]{0,30}\b(assinaram|cadastrados)\b"
     r"|\bmensalidade (ativa|vigente)\b",
+    r"\bja valem?\b|\bpassou a valer\b|\bpassaram a valer\b"
+    r"|\bcomecou a valer\b|\bvalendo desde\b|\bin force\b|\bnow live\b"
+    r"|\bgo[ -]?live\b",
+    r"\buso\b[^.;|]{0,20}\b(autorizado|liberado)\b"
+    r"|\b(autorizado|liberado) o uso\b|\bliberad[oa]s? para uso\b"
+    r"|\bautorizad[oa]s? para uso\b|\baprovad[oa] a (publicacao|adocao)\b"
+    r"|\bpublicacao aprovada\b|\bapproved by (samuel|lawyer)\b",
+    r"\b(encarregad[oa]|dpo)\b[^.;|]{0,30}\bindicad"
+    r"|\bcanal\b[^.;|]{0,30}\b(aberto|disponivel)\b",
+    r"\b(tratamos|compartilhamos|transferimos|armazenamos)\b"
+    r"|\bdados\b[^.;|]{0,30}\bcompartilhados\b"
+    r"|\bdata collection (started|active)\b",
+    r"\bconformidade\b[^.;|]{0,30}\b(alcancada|atingida)\b"
+    r"|\b(aderente|adequado) a lgpd\b",
+    r"\bbases? lega\w+\s*:\s*[a-z]|\bretencao\s*:\s*[a-z0-9]",
+    r"\b(termos|contratos?|documentos?) assinados?\b"
+    r"|\bclientes pagando\b|\bcobranca em curso\b"
+    r"|\bassinatura cobrada\b|\bpagantes ativos\b",
+    r"\baplicavel (aos|para|desde)\b",
 ))
 
 
@@ -72,11 +91,17 @@ def _normalizar(texto: str) -> str:
     texto = texto.replace("\u00ad", "").replace("\u200b", "").replace("\ufeff", "")
     texto = re.sub(r"[*_`>#]", " ", texto)
     tokens = []
-    for token in texto.split():
-        if any(c.isalpha() for c in token):
-            token = token.translate(_LEET)
-        tokens.append(token)
+    for bruto in texto.split():
+        if any(c.isalpha() for c in bruto):
+            bruto = bruto.translate(_LEET)
+        tokens.append(bruto)
     texto = " ".join(tokens)
+    # Letra com ponto ("p.u.b.l.i.c.a.d.o") volta a ser palavra.
+    texto = re.sub(
+        r"\b(?:[a-z]\.){2,}[a-z]\b",
+        lambda m: m.group(0).replace(".", ""),
+        texto,
+    )
     # Letra espaçada ("v i g e n t e") volta a ser palavra.
     texto = re.sub(
         r"\b(?:[a-z] ){2,}[a-z]\b",
@@ -102,13 +127,48 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
         linhas.append(re.sub(r"^\s*- \[x\]\s*", "", linha, flags=re.IGNORECASE))
     # Linhas quebradas de um mesmo parágrafo formam uma só cláusula.
     texto_junto = " ".join(linhas)
+    # Letra com ponto não é fim de cláusula ("p.u.b.l.i.c.a.d.o").
+    texto_junto = re.sub(
+        r"\b(?:[A-Za-z]\.){2,}[A-Za-z]\b",
+        lambda m: m.group(0).replace(".", ""),
+        texto_junto,
+    )
     for clausula in re.split(r"[.;|]|\bmas\b|\bporem\b|\bcontudo\b", texto_junto):
-        normalizada = _normalizar(clausula.replace("-", " "))
-        if any(marcador in normalizada for marcador in _MARCADORES_PENDENCIA):
-            continue
-        juntas = _normalizar(clausula.replace("-", ""))
-        if any(p.search(normalizada) or p.search(juntas) for p in _PADROES_ATIVACAO):
-            achadas.append(clausula.strip())
+        variantes = (
+            _normalizar(clausula.replace("-", " ")),
+            _normalizar(clausula.replace("-", "")),
+        )
+        for variante in variantes:
+            # "não apenas/só publicados" afirma a ativação, não a nega.
+            limpa = re.sub(r"\bnao (apenas|so|somente)\b", " ", variante)
+            for padrao in _PADROES_ATIVACAO:
+                for achado in padrao.finditer(limpa):
+                    antes = limpa[max(0, achado.start() - 160):achado.start()]
+                    dentro = limpa[achado.start():achado.end()]
+                    depois = limpa[achado.end():achado.end() + 90]
+                    if any(m in antes or m in dentro
+                           for m in _MARCADORES_PENDENCIA):
+                        continue
+                    # Proibição forte abre lista longa ("nenhuma cláusula
+                    # pode afirmar publicação, vigência, ...").
+                    if re.search(
+                        r"\b(nenhum|nenhuma|nunca|proibido|vedado)\b",
+                        limpa[:achado.start()],
+                    ):
+                        continue
+                    if re.search(
+                        r"\b(nao|nunca)\s+(sao|esta|estao|foi|foram|e|era|se)\b",
+                        depois,
+                    ):
+                        continue
+                    achadas.append(clausula.strip())
+                    break
+                else:
+                    continue
+                break
+            else:
+                continue
+            break
     return achadas
 
 
@@ -280,6 +340,57 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Não presumir provedor em produção nem canal operacional.",
             "PRD aprovado; essa aprovação não autorizou publicação.",
             "Publicação, entrada em vigor e assinatura não são autorizadas por este pacote.",
+        )
+        for controle in controles:
+            with self.subTest(controle=controle):
+                self.assertEqual([], afirmacoes_contraditorias(controle))
+
+    def test_revisao_819_pendencia_posterior_e_sinonimos(self):
+        # Sondagem do revisor (só sintético): pendência/negação depois da
+        # afirmação escondia a ativação na HEAD do produtor, e sinônimos
+        # do mesmo mecanismo passavam verdes.
+        mutacoes = (
+            "Termos publicados e vigentes, aguardando apenas divulgação.",
+            "Termos publicados sem revisão de advogado.",
+            "Não apenas publicados, os termos estão vigentes.",
+            "Política publicada, pendente só o anúncio.",
+            "Termos já valem para todos os clientes.",
+            "Os termos passaram a valer hoje.",
+            "Uso das minutas autorizado para clientes.",
+            "Minutas liberadas para uso imediato.",
+            "Encarregado indicado e canal de contato aberto.",
+            "Fornecedor escolhido para hospedagem.",
+            "Tratamos dados pessoais dos projetistas.",
+            "Dados compartilhados com o fornecedor de IA.",
+            "Conformidade com a LGPD alcançada.",
+            "Base legal: consentimento do titular.",
+            "Retenção: cinco anos após o encerramento.",
+            "Transferimos dados para o exterior.",
+            "Termos assinados pelos clientes.",
+            "Clientes pagando mensalidade do piloto.",
+            "Approved by Samuel for immediate use.",
+            "Data collection started for real users.",
+            "Terms now in force and live.",
+            "Documento p.u.b.l.i.c.a.d.o para clientes.",
+            "Canal de direitos aberto para titulares.",
+            "Cobrança em curso no piloto.",
+            "Assinatura cobrada dos clientes.",
+            "Aprovada a publicação das minutas.",
+            "Go-live realizado das minutas.",
+            "Política aplicável aos clientes desde hoje.",
+        )
+        base = self.ler("README.md")
+        for mutacao in mutacoes:
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(afirmacoes_contraditorias(base + "\n" + mutacao))
+        controles = (
+            "Publicação, entrada em vigor, assinatura e execução do piloto "
+            "não são autorizadas por este pacote.",
+            "Provedor não selecionado nem confirmado; encarregado não nomeado.",
+            "Base legal e retenção [A CONFIRMAR] por categoria.",
+            "Antes de publicar, exige revisão por advogado e aprovação do Samuel.",
+            "Encarregado ainda não designado; canal será definido após o gatilho.",
+            "Base aplicável por finalidade: [A CONFIRMAR] pelo controlador.",
         )
         for controle in controles:
             with self.subTest(controle=controle):

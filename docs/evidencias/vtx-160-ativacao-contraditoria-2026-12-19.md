@@ -59,3 +59,53 @@ implementação real, revisão por advogado e aprovação expressa para
 publicar/adotar. Sem A2 executada, custo, publicação, assinatura, cobrança,
 segredo ou dado real/pessoal; só sintético. Produtor não revisa nem mescla o
 próprio PR; branch congelada após abrir.
+
+## Revisão corretora independente (watchdog 01:50, 2026-12-19)
+
+HEAD do produtor `98664e66` reconfirmada sobre a main `766cadb0`,
+etiqueta `precisa do Samuel`, 0 comentários, `lint-python` vermelho:
+PLW2901 na linha 77 do teste (variável do loop sobrescrita), diagnosticado
+pelo log do job e corrigido renomeando a variável, sem mudar a semântica.
+A main avançou para `6d765a5b` durante a revisão (merge do PR #812 entre
+outros); sincronização em união sem reversão neste mesmo PR (diário,
+mestre só a nota da VTX-160, INDEX com as linhas da VTX-285 e da VTX-160,
+frequência em união de ids únicos, arquivos da main preservados como
+estão). ROADMAP fora do diff: status `aguardando` e título inalterados,
+paridade pelo gate `qualidade` no CI.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD do produtor: pendência ou negação citada
+depois da afirmação escondia a ativação ("publicados e vigentes,
+aguardando apenas divulgação", "publicados sem revisão", "não apenas
+publicados", "publicada, pendente só o anúncio") e sinônimos passavam
+verdes (já valem/passaram a valer, uso autorizado/liberado para uso,
+encarregado indicado, canal aberto, fornecedor escolhido, tratamos/
+compartilhamos/transferimos, conformidade alcançada, base legal e
+retenção com valor após dois-pontos, termos assinados, clientes pagando,
+cobrança em curso, inglês approved by/in force/data collection, letra
+com ponto). Correção no mesmo contrato, fail-closed: marcador de
+pendência só suprime a afirmação que alcança (antes, em janela, ou dentro
+do trecho casado; negação com verbo logo depois segue prosa de portão,
+como "entrada em vigor ... não são autorizadas"), "não apenas" afirma, e
+os sinônimos entraram nos padrões, com espelho no README do pacote.
+Regressão nova `test_revisao_819_pendencia_posterior_e_sinonimos` com 28
+mutações recusadas e 6 controles aceitos; suíte do arquivo 13/13 local em
+árvore simulada, `py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado (lint no CI). Registro de frequência do produtor corrigido no
+tipo de arquivo (`conhecimento` fora do enum do esquema virou
+`knowledge`), sem apagar registro, mais o registro desta revisão.
+
+Declaração de reuso desta revisão: reaproveitados o contrato da VTX-160,
+o pacote jurídico, esta evidência e o esquema de frequência — úteis, são
+o objeto e o registro da correção; consultados o log do job
+`lint-python`, o diário/mestre/INDEX e o registro de frequência da main
+atual — úteis para diagnóstico e união. Lacuna: nenhum validador genérico
+de afirmação contraditória reutilizável entre pacotes, como já declarado
+pelo produtor; o mesmo contrato foi endurecido sem duplicar validador.
+
+Parcial nomeada preservada, pendência inalterada, dono Samuel: gatilho
+comercial e ativação da VTX-083, designação de encarregado e canal,
+bases legais e retenção, fornecedores/instrumentos, inventário contra a
+implementação real, revisão por advogado e aprovação expressa para
+publicar/adotar. Sem A2 executada, custo, publicação, assinatura,
+cobrança, segredo ou dado real/pessoal; só sintético.

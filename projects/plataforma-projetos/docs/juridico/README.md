@@ -73,4 +73,5 @@ definida, contrato assinado, piloto em operação ou VTX-083 ativada enquanto
 os portões acima seguem pendentes. Item de checklist desmarcado e cláusula
 negada ou pendente continuam sendo prosa de portão legítima. Fechar qualquer
 desses itens exige a evidência e a decisão nomeadas acima, nunca só trocar o
-texto da minuta.
+texto da minuta. Pendência ou negação citada depois de uma afirmação de ativação não a
+esconde do contrato; só nega a afirmação que ela alcança.

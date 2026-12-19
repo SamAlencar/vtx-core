@@ -2318,7 +2318,7 @@ tarefas:
   depende_de:
   - VTX-031
   - VTX-083
-  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): minutas preliminares e mapa de dados em projects/plataforma-projetos/docs/juridico/ (evidência docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md), não aprovadas/não vigentes/não publicadas e sem parecer jurídico; VTX-160 segue aguardando ativação da VTX-083, revisão por advogado e aprovação expressa do Samuel para publicar/adotar. Reverificação 2026-12-17 pós-dependências: VTX-031 concluída com evidência (PR #650) e preparação da VTX-083 entregue; pré-revisão interna item a item contra o checklist por projeto da VTX-031 e as saídas do papel LGPD/encarregado da VTX-083 registrada no README do pacote jurídico, estados defasados corrigidos nas minutas, restante com donos nomeados (gatilho comercial, encarregado/canal, bases legais/retenção, fornecedores/instrumentos, inventário contra implementação real, advogado, aprovação do Samuel); parcial nomeada preservada, minutas não vigentes. Endurecimento em 2026-12-19 (parcial nomeada, aguardando preservado): sondagem sintética reproduziu 22 afirmações contraditórias de ativação passando verdes no contrato que só exigia a marca de minuta; mesmo contrato passou a recusar fail-closed publicação, vigência, aprovação, DPO nomeado, fornecedor confirmado, coleta de dado real, conformidade declarada e afins, inclusive em grafia disfarçada, sem sobreblocquear checklist desmarcado nem prosa negada/pendente; evidência docs/evidencias/vtx-160-ativacao-contraditoria-2026-12-19.md. Pendências de Samuel inalteradas.'
+  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): minutas preliminares e mapa de dados em projects/plataforma-projetos/docs/juridico/ (evidência docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md), não aprovadas/não vigentes/não publicadas e sem parecer jurídico; VTX-160 segue aguardando ativação da VTX-083, revisão por advogado e aprovação expressa do Samuel para publicar/adotar. Reverificação 2026-12-17 pós-dependências: VTX-031 concluída com evidência (PR #650) e preparação da VTX-083 entregue; pré-revisão interna item a item contra o checklist por projeto da VTX-031 e as saídas do papel LGPD/encarregado da VTX-083 registrada no README do pacote jurídico, estados defasados corrigidos nas minutas, restante com donos nomeados (gatilho comercial, encarregado/canal, bases legais/retenção, fornecedores/instrumentos, inventário contra implementação real, advogado, aprovação do Samuel); parcial nomeada preservada, minutas não vigentes. Endurecimento em 2026-12-19 (parcial nomeada, aguardando preservado): sondagem sintética reproduziu 22 afirmações contraditórias de ativação passando verdes no contrato que só exigia a marca de minuta; mesmo contrato passou a recusar fail-closed publicação, vigência, aprovação, DPO nomeado, fornecedor confirmado, coleta de dado real, conformidade declarada e afins, inclusive em grafia disfarçada, sem sobreblocquear checklist desmarcado nem prosa negada/pendente; evidência docs/evidencias/vtx-160-ativacao-contraditoria-2026-12-19.md. Pendências de Samuel inalteradas. Revisão corretora do PR #819 em 2026-12-19 (parcial nomeada, status aguardando preservado): lint PLW2901 corrigido, pendência posterior não esconde ativação já afirmada e sinônimos do mesmo mecanismo recusados no mesmo contrato (28 mutações/6 controles, suíte 13/13), sincronização em união sobre a main pós-#812; evidência docs/evidencias/vtx-160-ativacao-contraditoria-2026-12-19.md. Pendências de Samuel inalteradas.'
 - id: VTX-161
   titulo: 'Programa alpha com 5 a 10 projetistas'
   fase: F13
@@ -3951,6 +3951,22 @@ tarefas:
     o que depende dos editores reais do Samuel (piloto VTX-279):
     walkthroughs no Cursor e no VS Code, tempos ativos medidos,
     aprovações por execução real e revisão independente do aceite.
+    Incremento 2026-12-18 (autoaprovação e duplicado, parcial nomeada):
+    sondagem sintética mostrou que cartão aprovado e decisão registrada
+    pelo próprio produtor contavam como aprovação (só o veredito exigia
+    quem diferente), que o mesmo ato repetido contava duas vezes,
+    inclusive com o instante em outra grafia UTC, e que instante no
+    futuro e o_que só invisível/pontuação também contavam. Corrigido no
+    mesmo contrato: quem diferente do produtor em qualquer tipo, ato
+    duplicado recusado, instante futuro recusado e o_que visível
+    obrigatório; campo não textual recusa limpo. Evidência em
+    docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md.
+    Revisão independente do PR #812 fechou filler invisível Hangul/Braille
+    no o_que, identidade com hífen final/repetido/quebra de linha final
+    disfarçando autoaprovação e duplicado em grafia equivalente de o_que.
+    Reconciliação em união preserva main bd5bb816 e merge #763, sem reversão. Falta só o que depende dos editores
+    reais do Samuel (piloto VTX-279): walkthroughs, tempos e
+    aprovações por execução real.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'

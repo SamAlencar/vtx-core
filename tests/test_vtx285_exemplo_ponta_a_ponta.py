@@ -8,6 +8,7 @@ aceite completo sem essa evidência.
 """
 
 import re
+import unicodedata
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,38 +19,92 @@ EVIDENCIA = ROOT / "docs/evidencias/vtx-285-exemplo-ponta-a-ponta-2026-12-17.md"
 EVIDENCIA_CONTAGEM = (
     ROOT / "docs/evidencias/vtx-285-contagem-aprovacoes-2026-12-17.md"
 )
+EVIDENCIA_AUTOAPROVACAO = (
+    ROOT
+    / "docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md"
+)
 
 TIPOS_APROVACAO = {"cartao_aprovado", "veredito_revisao", "decisao_registrada"}
-IDENTIDADE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+IDENTIDADE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# Fillers Hangul sao Lo/alfanumericos mas invisiveis; indicador ordinal
+# e marca de prolongamento sozinhos tambem nao descrevem ato nenhum.
+NAO_DESCREVE = {"\u115f", "\u1160", "\u2800", "\u30fc", "\u3164", "\u00aa", "\u00ba", "\uffa0"}
 
 
 def ler(caminho):
     return caminho.read_text(encoding="utf-8")
 
 
+def _sem_invisivel(texto):
+    return "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Cf"
+        and caractere not in NAO_DESCREVE
+    )
+
+
+def _o_que_canonico(o_que):
+    """Grafia equivalente do mesmo ato: caixa, espaco, pontuacao, acento."""
+    normalizado = unicodedata.normalize(
+        "NFKC", _sem_invisivel(o_que)
+    ).casefold()
+    sem_acento = "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFD", normalizado)
+        if unicodedata.category(caractere) != "Mn"
+    )
+    sem_pontuacao = "".join(
+        " "
+        if unicodedata.category(caractere)[0] in "PS"
+        else caractere
+        for caractere in sem_acento
+    )
+    return " ".join(sem_pontuacao.split())
+
+
 def validar_atos(atos, produtor):
     """Contagem fail-closed: só ato válido conta; inválido levanta.
 
     Merge (inclusive merged=true), CI verde, comentário do autor e
-    silêncio não são tipos permitidos. Veredito exige identidade
-    diferente da do produtor; instante exige ISO 8601 em UTC.
+    silêncio não são tipos permitidos. Quem aprova é sempre diferente
+    do produtor, em qualquer tipo: cartão ou decisão do próprio
+    produtor é autoaprovação e não conta, nem disfarçada com hífen
+    final ou duplicado na identidade. Ato repetido (mesmo tipo, quem,
+    o_que e instante, em qualquer grafia equivalente de o_que ou do
+    instante) não conta duas vezes, instante no futuro não conta e
+    o_que só com invisível, filler ou pontuação não descreve ato.
     """
-    if not atos:
+    if not isinstance(atos, list) or not atos:
         raise ValueError("sem atos de aprovação")
-    if not produtor or not IDENTIDADE.match(produtor):
+    if not isinstance(produtor, str) or not IDENTIDADE.fullmatch(produtor):
         raise ValueError("produtor sem identidade válida")
     instantes = []
+    vistos = set()
+    agora = datetime.now(UTC)
     for ato in atos:
-        if set(ato) != {"tipo", "quem", "o_que", "quando"}:
-            raise ValueError(f"ato com campos inválidos: {sorted(ato)}")
+        if not isinstance(ato, dict) or set(ato) != {
+            "tipo",
+            "quem",
+            "o_que",
+            "quando",
+        }:
+            raise ValueError("ato com campos inválidos")
+        if not all(isinstance(valor, str) for valor in ato.values()):
+            raise ValueError("ato com campo não textual")
         if ato["tipo"] not in TIPOS_APROVACAO:
             raise ValueError(f"tipo não conta como aprovação: {ato['tipo']}")
-        if not IDENTIDADE.match(ato["quem"]):
+        if not IDENTIDADE.fullmatch(ato["quem"]):
             raise ValueError("ato sem identidade válida")
-        if ato["tipo"] == "veredito_revisao" and ato["quem"] == produtor:
-            raise ValueError("veredito do próprio produtor não conta")
-        if not ato["o_que"].strip():
-            raise ValueError("ato sem o_que")
+        if ato["quem"] == produtor:
+            raise ValueError("autoaprovação do produtor não conta")
+        visivel = _sem_invisivel(ato["o_que"])
+        if not any(
+            unicodedata.category(caractere).startswith("L")
+            or unicodedata.category(caractere) == "Nd"
+            for caractere in visivel
+        ):
+            raise ValueError("ato sem o_que visível")
         try:
             instante = datetime.fromisoformat(ato["quando"])
         except ValueError as erro:
@@ -57,6 +112,17 @@ def validar_atos(atos, produtor):
         deslocamento = instante.utcoffset()
         if instante.tzinfo is None or deslocamento != UTC.utcoffset(instante):
             raise ValueError("quando precisa estar em UTC")
+        if instante > agora:
+            raise ValueError("quando no futuro não conta")
+        chave = (
+            ato["tipo"],
+            ato["quem"],
+            _o_que_canonico(ato["o_que"]),
+            instante,
+        )
+        if chave in vistos:
+            raise ValueError("ato duplicado não conta duas vezes")
+        vistos.add(chave)
         instantes.append(instante)
     if instantes != sorted(instantes):
         raise ValueError("atos fora de ordem cronológica")
@@ -203,6 +269,119 @@ class TestVTX285(unittest.TestCase):
                 "agente-produtor-sintetico",
             )
 
+    def test_contagem_recusa_autoaprovacao_duplicado_e_futuro(self):
+        produtor = "agente-produtor-sintetico"
+        veredito = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        cartao = {
+            "tipo": "cartao_aprovado",
+            "quem": "samuel",
+            "o_que": "cartao de aprovacao sintetico",
+            "quando": "2026-12-17T12:00:00Z",
+        }
+        # Controles legitimos: cartao de quem decide + veredito de quem
+        # nao produziu, e dois atos distintos do mesmo aprovador.
+        self.assertEqual(validar_atos([cartao, veredito], produtor), 2)
+        self.assertEqual(
+            validar_atos(
+                [
+                    veredito,
+                    {
+                        **veredito,
+                        "o_que": "veredito apos correcao sintetica",
+                        "quando": "2026-12-17T12:40:00Z",
+                    },
+                ],
+                produtor,
+            ),
+            2,
+        )
+        recusadas = [
+            [{**cartao, "quem": produtor}],
+            [{**cartao, "tipo": "decisao_registrada", "quem": produtor}],
+            [veredito, dict(veredito)],
+            [
+                veredito,
+                {**veredito, "quando": "2026-12-17T12:28:00+00:00"},
+            ],
+            [{**veredito, "quando": "2099-01-01T00:00:00Z"}],
+            [{**veredito, "o_que": "\u200b\ufeff"}],
+            [{**veredito, "o_que": "..."}],
+            [{**veredito, "quem": 123}],
+            [{**veredito, "o_que": 123}],
+            [{**veredito, "quando": 123}],
+            ["veredito"],
+            veredito,
+        ]
+        for atos in recusadas:
+            with self.subTest(atos=atos):
+                with self.assertRaises(ValueError):
+                    validar_atos(atos, produtor)
+
+    def test_revisao_812_identidade_filler_e_duplicado_normalizado(self):
+        produtor = "agente-produtor-sintetico"
+        veredito = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        # Controles legitimos: hifen interno, acento, pontuacao interna
+        # e numero no o_que seguem contando.
+        for legitimo in (
+            {**veredito, "quem": "revisor-2"},
+            {**veredito, "o_que": "veredito aprovação sintética"},
+            {**veredito, "o_que": "veredito: HEAD final (sintetica)"},
+            {**veredito, "o_que": "veredito PR 812"},
+        ):
+            with self.subTest(legitimo=legitimo):
+                self.assertEqual(validar_atos([legitimo], produtor), 1)
+        recusadas = [
+            # o_que so com filler invisivel ou simbolo nao descreve ato.
+            [{**veredito, "o_que": "\u3164"}],
+            # U+2800 e o caractere Braille em branco, invisivel na descricao.
+            [{**veredito, "o_que": "\u2800"}],
+            [{**veredito, "o_que": "\uffa0"}],
+            [{**veredito, "o_que": "\u115f"}],
+            [{**veredito, "o_que": "\u1160"}],
+            [{**veredito, "o_que": "\u00ba"}],
+            [{**veredito, "o_que": "\u00b2"}],
+            [{**veredito, "o_que": "\u2460"}],
+            # Autoaprovacao disfarçada: hifen final/repetido ou newline final.
+            [{**veredito, "quem": produtor + "-"}],
+            [{**veredito, "quem": produtor + "--"}],
+            [{**veredito, "quem": produtor + "\n"}],
+            [{**veredito, "quem": "agente--produtor-sintetico"}],
+            [{**veredito, "quem": "agente-revisor-sintetico-"}],
+            # Duplicado em grafia equivalente de o_que.
+            [veredito, {**veredito, "o_que": "veredito  na   HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "VEREDITO NA HEAD FINAL SINTETICA"}],
+            [veredito, {**veredito, "o_que": "veredito\u00a0na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "veredito na HEAD final sintetica."}],
+            [veredito, {**veredito, "o_que": "\u3164veredito na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "veredito na HEAD final sintetica\u2800"}],
+            [
+                {**veredito, "o_que": "veredito aprovação sintetica"},
+                {**veredito, "o_que": "veredito aprovac\u0327a\u0303o sintetica"},
+            ],
+            [
+                {**veredito, "o_que": "veredito aprovação sintetica"},
+                {**veredito, "o_que": "veredito aprovacao sintetica"},
+            ],
+        ]
+        for atos in recusadas:
+            with self.subTest(atos=atos):
+                with self.assertRaises(ValueError):
+                    validar_atos(atos, produtor)
+        with self.assertRaises(ValueError):
+            validar_atos([veredito], "agente-revisor-sintetico-")
+        with self.assertRaises(ValueError):
+            validar_atos([veredito], produtor + "\n")
+
     def test_parcial_nomeada_sem_aceite_fabricado(self):
         golden = ler(GOLDEN)
         self.assertIn("VTX-285 permanece parcial/em andamento", golden)
@@ -214,7 +393,7 @@ class TestVTX285(unittest.TestCase):
             "- [ ] Walkthrough executado nos dois editores reais",
         ):
             self.assertIn(pendente, golden)
-        for caminho in (EVIDENCIA, EVIDENCIA_CONTAGEM):
+        for caminho in (EVIDENCIA, EVIDENCIA_CONTAGEM, EVIDENCIA_AUTOAPROVACAO):
             evidencia = ler(caminho)
             self.assertIn("parcial nomeada, não", evidencia)
             self.assertIn("dono Samuel, piloto VTX-279", evidencia)
@@ -235,6 +414,16 @@ class TestVTX285(unittest.TestCase):
         self.assertIn('status: "em andamento"', entrada)
         self.assertIn("VTX-279", entrada)
         self.assertIn("contagem de aprovações", entrada)
+        self.assertIn("autoaprovação", bloco)
+        self.assertIn("duplicado", bloco)
+        diario_18 = ler(ROOT / "backlog/2026-12-18.yaml")
+        self.assertEqual(diario_18.count("- id: VTX-285"), 1)
+        entrada_18 = diario_18.split("- id: VTX-285", 1)[1].split(
+            "\n  - id:", 1
+        )[0]
+        self.assertIn('status: "em andamento"', entrada_18)
+        self.assertIn("VTX-279", entrada_18)
+        self.assertIn("autoaprovação", entrada_18)
 
 
 if __name__ == "__main__":
