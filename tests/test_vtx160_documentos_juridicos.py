@@ -143,12 +143,20 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     # predicado suprime o achado; pendência alheia na mesma
                     # cláusula (ex.: "DPO pendente, termos publicados")
                     # nunca pode esconder uma afirmação positiva.
-                    if re.search(
+                    negacao_direta = re.search(
                         r"\b(?:nao|nunca|sem)\s+"
                         r"(?:(?:esta|estao|foi|foram|e|sera|serao|"
                         r"ficou|ficaram|estar|estarem|seja|sejam)\s+)?$",
                         antes,
-                    ):
+                    )
+                    pendencia_da_acao = re.search(
+                        r"\b(?:devera|deverao|deve|devem|precisa|precisam|"
+                        r"necessita|necessitam|aguardando|aguarda|aguardam|"
+                        r"pendente|pendentes|a confirmar|antes de|depende|"
+                        r"dependem|sera|serao|ira|irao)\b[^,;|]{0,48}$",
+                        antes,
+                    )
+                    if negacao_direta or pendencia_da_acao:
                         continue
                     achadas.append(clausula.strip())
                     break
@@ -371,6 +379,7 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Sem custo adicional, política publicada e em vigor.",
             "Publicação autorizada pelo jurídico.",
             "Minutas adotadas para clientes do piloto.",
+            "Aguardando revisão do advogado, termos já publicados.",
         )
         base = self.ler("README.md")
         for mutacao in mutacoes:
@@ -386,6 +395,7 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Base aplicável por finalidade: [A CONFIRMAR] pelo controlador.",
             "Termos ainda não foram publicados.",
             "Fornecedor ainda não foi confirmado.",
+            "A política será publicada após revisão.",
         )
         for controle in controles:
             with self.subTest(controle=controle):
