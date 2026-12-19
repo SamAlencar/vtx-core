@@ -192,6 +192,20 @@ class TestSandboxExecucao(unittest.TestCase):
             "DB_PASSPHRASE=sintetico", "APP_PASSCODE=sintetico",
             "SIGNING_KEY=sintetico", "DATABASE_URL=sintetico",
             "SSH_AUTH_SOCK=/workspace/sock", "VIRTUAL_ENV=/workspace",
+            # Lista de permitidos (watchdog 16:20): nome desconhecido
+            # tambem redireciona interpretador/carga e recusa, sem
+            # precisar constar de lista de proibidos; metadado com
+            # trecho de segredo e caixa fora do nome conhecido idem.
+            "LUA_INIT=@/workspace/x.lua", "LUA_PATH=/workspace/?.lua",
+            "BUN_OPTIONS=--preload /workspace/x",
+            "PYTHONWARNINGS=ignore", "COMPlus_Profiler=1",
+            "R_PROFILE_USER=/workspace/.Rprofile",
+            "JULIA_LOAD_PATH=/workspace", "ERL_AFLAGS=-pa /workspace",
+            "GHC_PACKAGE_PATH=/workspace", "OCAMLPATH=/workspace",
+            "DOTNET_ADDITIONAL_DEPS=/workspace",
+            "FOO_BAR=sintetico", "MINHA_VARIAVEL=sintetico",
+            "TOKEN_VERSION=1", "SECRET_SHA256=abc", "lang=C.UTF-8",
+            "JAVA_HOME=/usr/lib/jvm", "PHP_INI_DIR=/usr/local/etc/php",
         ]
         for entrada in proibidas:
             with self.subTest(entrada=entrada.split("=")[0]):
@@ -205,6 +219,10 @@ class TestSandboxExecucao(unittest.TestCase):
             (["1NOME=x"], None),
             (["LANG=C", "LANG=C.UTF-8"], None),
             ("PATH=/usr/bin", None),
+            # Controle no valor, teto de entradas e de tamanho.
+            (["LANG=C\nLD_PRELOAD=/tmp/x.so"], None),
+            (["LANG=" + "x" * 5000], None),
+            (["LANG=C"] * 65, None),
         ):
             with self.subTest(env=env, volumes=volumes):
                 with self.assertRaises(sandbox_codigo.SandboxError):
@@ -214,7 +232,11 @@ class TestSandboxExecucao(unittest.TestCase):
                 "PATH=/usr/local/bin", "HOME=/root", "LANG=C.UTF-8",
                 "PYTHON_VERSION=3.12.0", "GPG_KEY=ABCDEF",
                 "TZ=UTC", "NODE_ENV=production", "JAVA_VERSION=21",
-                "PYTHON_GET_PIP_SHA256=abc",
+                "PYTHON_GET_PIP_SHA256=abc", "LC_ALL=C.UTF-8",
+                "PYTHON_PIP_VERSION=24.0", "NODE_VERSION=24.0.0",
+                "YARN_VERSION=1.22.0", "DEBIAN_FRONTEND=noninteractive",
+                "PYTHON_GET_PIP_URL=https://example.invalid/get-pip.py",
+                "GPG_KEYS=ABCDEF", "container=oci",
             ], {}),
             "sha256:" + "c" * 64,
         )

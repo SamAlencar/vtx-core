@@ -23,59 +23,35 @@ _CONTAINER_ID = re.compile(r"^[0-9a-f]{64}$")
 _ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 # Variáveis da configuração da imagem são herdadas pelo contêiner: as
 # flags só sobrescrevem HOME/PATH/PYTHONNOUSERSITE/PYTHONDONTWRITEBYTECODE.
-# Nome que redireciona carregamento de código, interpretador, confiança
-# ou credencial recusa a imagem, em vez de confiar no ambiente dela.
-_ENV_PROIBIDAS = frozenset({
-    "ALL_PROXY", "ANT_OPTS", "BASHOPTS", "BASH_ENV", "CARGO_HOME", "CC",
-    "CLASSPATH", "CURL_CA_BUNDLE", "CURL_HOME", "CXX", "DOCKER_CONFIG",
-    "ENV", "GCONV_PATH", "GIT_DIR", "GIT_EXEC_PATH", "GIT_SSL_CAINFO",
-    "GIT_SSH", "GIT_SSH_COMMAND", "GIT_TEMPLATE_DIR", "GIT_WORK_TREE",
-    "GLIBC_TUNABLES", "GOFLAGS", "GOPROXY", "GRADLE_OPTS", "HTTPS_PROXY",
-    "HTTP_PROXY", "IFS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
-    "KRB5_CONFIG", "KUBECONFIG", "LD", "MAVEN_OPTS", "NODE_EXTRA_CA_CERTS",
-    "DOTNET_STARTUP_HOOKS", "NPM_CONFIG_REGISTRY", "PIP_EXTRA_INDEX_URL",
-    "PIP_FIND_LINKS", "PIP_INDEX_URL", "PIP_TRUSTED_HOST",
-    "NODE_OPTIONS", "NODE_PATH", "NODE_REPL_EXTERNAL_MODULE", "OPENSSL_CONF",
-    "OPENSSL_ENGINES", "OPENSSL_MODULES", "PERL5DB", "PERL5LIB", "PERL5OPT",
-    "PERL5PERLRC", "PS4", "PYTHONBREAKPOINT", "PYTHONEXECUTABLE",
-    "PYTHONHOME", "PYTHONINSPECT", "PYTHONPATH", "PYTHONSAFEPATH",
-    "PYTHONSTARTUP", "PYTHONUSERBASE", "REQUESTS_CA_BUNDLE", "RUBYLIB",
-    "RUBYOPT", "RUSTC_WORKSPACE_WRAPPER", "RUSTC_WRAPPER", "SBT_OPTS",
-    "SHELLOPTS", "SSH_ASKPASS", "SSLKEYLOGFILE", "SSL_CERT_DIR",
-    "SSL_CERT_FILE", "SUDO_ASKPASS", "TMPDIR", "WGETRC", "XDG_CONFIG_HOME",
-    "XDG_DATA_HOME", "ZDOTDIR", "_JAVA_OPTIONS",
-    # Continuação da revisão: execução via editor/pager/askpass, casa de
-    # toolchain, confiança desligada, índice alternativo e URL com
-    # credencial embutida são a mesma classe de redirecionamento.
-    "APP_KEY", "AWS_CA_BUNDLE", "BROWSER", "BUNDLE_GEMFILE", "BUNDLE_PATH",
-    "CARGO", "CONNECTION_STRING", "DATABASE_URL", "DOCKER_CERT_PATH",
-    "DOCKER_HOST", "DOCKER_TLS_VERIFY", "DOTNET_ROOT", "EDITOR",
-    "ENCRYPTION_KEY", "FTP_PROXY", "GEM_HOME", "GEM_PATH", "GIT_ASKPASS",
-    "GIT_COMMON_DIR", "GIT_EDITOR", "GIT_EXTERNAL_DIFF", "GIT_INDEX_FILE",
-    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-    "GIT_PAGER", "GIT_PROXY_COMMAND", "GIT_SEQUENCE_EDITOR",
-    "GIT_SSL_NO_VERIFY", "GNUPGHOME", "GNUPG_HOME", "GOCACHE", "GODEBUG",
-    "GOENV", "GOMODCACHE", "GOPATH", "GOROOT", "GOSUMDB", "GOTOOLCHAIN",
-    "HISTFILE", "INPUTRC", "JAVA_HOME", "JAVA_OPTS", "JDK_HOME", "JRE_HOME",
-    "LESSCLOSE", "LESSOPEN", "LOCPATH", "MAKEFLAGS", "MALLOC_TRACE",
-    "MANPAGER", "MASTER_KEY", "MFLAGS", "NODE_COMPILE_CACHE",
-    "NODE_TLS_REJECT_UNAUTHORIZED", "NODE_V8_COVERAGE",
-    "NPM_CONFIG_CACHE", "NPM_CONFIG_PREFIX", "NPM_CONFIG_USERCONFIG",
-    "PAGER", "PERLLIB", "PHP_INI_SCAN_DIR", "PHPRC", "PIP_CACHE_DIR",
-    "PIP_CONFIG_FILE", "PKG_CONFIG", "PKG_CONFIG_PATH", "PROMPT_COMMAND",
-    "PYTHONHTTPSVERIFY", "PYTHONPYCACHEPREFIX", "REDIS_URL", "RSYNC_PROXY",
-    "RUSTDOCFLAGS", "RUSTFLAGS", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN",
-    "SHELL", "SIGNING_KEY", "SOCKS_PROXY", "SSH_AUTH_SOCK",
-    "UV_DEFAULT_INDEX", "UV_EXTRA_INDEX_URL", "UV_FIND_LINKS",
-    "UV_INDEX_URL", "UV_TRUSTED_HOST", "VIRTUAL_ENV", "VISUAL",
-    "XDG_RUNTIME_DIR",
+# A conferência é por lista de permitidos, não de proibidos: nome
+# desconhecido também pode redirecionar carregamento de código,
+# interpretador, confiança ou credencial (LUA_INIT, BUN_OPTIONS,
+# R_PROFILE_USER e afins escapavam da lista de proibidos), então só
+# passa nome conhecido que não redireciona nada: sobrescrito pelas
+# flags, localidade, modo de runtime sem efeito de carga, ou metadado
+# de versão/hash da imagem. Imagem aprovada com outro nome exige
+# ampliar esta lista em revisão, nunca herança silenciosa.
+_ENV_PERMITIDAS = frozenset({
+    "ASPNETCORE_ENVIRONMENT", "ASPNETCORE_HTTP_PORTS",
+    "ASPNETCORE_HTTPS_PORTS", "DEBIAN_FRONTEND",
+    "DOTNET_RUNNING_IN_CONTAINER",
+    "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT", "GPG_KEY", "GPG_KEYS",
+    "HOME", "HOSTNAME", "LANG", "LANGUAGE", "NODE_ENV", "PATH", "PWD",
+    "PYTHON_GET_PIP_URL", "TERM", "TZ", "USER", "container",
 })
-_ENV_PREFIXOS_PROIBIDOS = ("CORECLR_", "DYLD_", "GIT_CONFIG_", "LD_")
-_ENV_TRECHOS_PROIBIDOS = (
+_ENV_PADROES_PERMITIDOS = (
+    re.compile(r"^LC_[A-Z]+$"),
+    re.compile(r"^[A-Z][A-Z0-9_]*_(?:VERSION|SHA256)$"),
+)
+# Mesmo com sufixo de metadado, trecho de segredo no nome recusa:
+# TOKEN_VERSION/SECRET_SHA256 não são metadado de imagem aprovada.
+_ENV_TRECHOS_SEGREDO = (
     "ACCESS_KEY", "APIKEY", "API_KEY", "BEARER", "COOKIE", "CREDENTIAL",
     "MNEMONIC", "PASSCODE", "PASSWORD", "PASSPHRASE", "PASSWD",
     "PRIVATE_KEY", "SECRET", "SESSION", "SSH_KEY", "TOKEN",
 )
+_MAX_ENV_ENTRADAS = 64
+_MAX_ENV_CARACTERES = 4096
 _MAX_SOURCE_BYTES = 1024 * 1024
 
 
@@ -106,33 +82,39 @@ def _validar_config_imagem(env: object, volumes: object) -> None:
 
     ``Config.Volumes`` criaria volume anônimo gravável fora do único
     mount permitido e dos limites de tmpfs. ``Config.Env`` é herdado:
-    só os nomes sobrescritos pelas flags são neutros; carregador
-    dinâmico, caminho de módulo, proxy, confiança ou nome de segredo
-    na imagem recusam, sem ecoar nome nem valor. Variável comum de
-    imagem aprovada (``PYTHON_VERSION``, ``GPG_KEY``, ``LANG``) passa.
+    só passa nome da lista de permitidos (sobrescrito pelas flags,
+    localidade, modo de runtime ou metadado de versão/hash), sem
+    ecoar nome nem valor; nome desconhecido, de segredo, duplicado,
+    malformado, com controle no valor ou acima dos tetos recusa.
+    Variável comum de imagem aprovada (``PYTHON_VERSION``,
+    ``GPG_KEY``, ``LANG``) passa.
     """
     if volumes is not None and volumes != {}:
         raise SandboxError("imagem declara volume; único mount é o do runner")
     if env is None:
         return
-    if not isinstance(env, list):
+    if not isinstance(env, list) or len(env) > _MAX_ENV_ENTRADAS:
         raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
     vistos: set[str] = set()
     for entrada in env:
-        if not isinstance(entrada, str) or "=" not in entrada:
+        if (
+            not isinstance(entrada, str)
+            or "=" not in entrada
+            or len(entrada) > _MAX_ENV_CARACTERES
+            or any(ord(c) < 32 or ord(c) == 127 for c in entrada)
+        ):
             raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
         nome = entrada.split("=", 1)[0]
         if not _ENV_NAME.fullmatch(nome) or nome in vistos:
             raise SandboxError("resposta inválida ao inspecionar ambiente da imagem")
         vistos.add(nome)
-        maiusculo = nome.upper()
-        if (
-            maiusculo in _ENV_PROIBIDAS
-            or maiusculo.startswith(_ENV_PREFIXOS_PROIBIDOS)
-            or any(trecho in maiusculo for trecho in _ENV_TRECHOS_PROIBIDOS)
-        ):
+        permitido = nome in _ENV_PERMITIDAS or (
+            any(padrao.fullmatch(nome) for padrao in _ENV_PADROES_PERMITIDOS)
+            and not any(trecho in nome for trecho in _ENV_TRECHOS_SEGREDO)
+        )
+        if not permitido:
             raise SandboxError(
-                "imagem declara variável de ambiente proibida no sandbox"
+                "imagem declara variável de ambiente não permitida no sandbox"
             )
 
 

@@ -1636,6 +1636,32 @@ tarefas:
       administrativa. Produtor não revisa nem mescla o próprio
       pacote; revisor independente sincroniza em união se a main
       avançar, CI integral verde e veredito na HEAD final exata.
+      Produtor nos bastidores watchdog 16:20 de 2026-12-19 sobre a
+      main 194ab589, regra da vaga do orquestrador, sem abrir PR:
+      vaga ocupada pelo PR 844 (outra frente, intocado), pacotes
+      VTX-076/154/252/287/030/152 prontos atrás sem duplicar.
+      Sondagem só com sintético reproduziu nome desconhecido que
+      redireciona interpretador/carga (LUA_INIT, BUN_OPTIONS,
+      R_PROFILE_USER e afins) e nome arbitrário herdados de
+      Config.Env pela lista de proibidos; correção estrutural para
+      lista de permitidos no mesmo validador dos dois runners
+      (nome conhecido sem redirecionamento, metadado de
+      versão/hash sem trecho de segredo, controle no valor e
+      tetos de entradas/tamanho recusados, Volumes declarado
+      segue recusado), sem sobrebloquear imagem comum aprovada
+      (regressão ampliada 17 recusadas novas e controles, três
+      arquivos do sandbox 30/30 local, py_compile ok, ruff
+      indisponível local declarado, CI integral na revisão
+      independente da HEAD exata). Evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-147-ambiente-lista-permitidos-watchdog-1620-2026-12-19.md,
+      guia e INDEX atualizados, mestre só nota VTX-147, frequência
+      do produtor em união, ROADMAP fora do diff. Pendência
+      nomeada inalterada, dono Samuel: imagem aprovada, agente
+      real e runtime Cursor/VS Code (VTX-279). Sem A2, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem
+      mescla o próprio pacote.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
