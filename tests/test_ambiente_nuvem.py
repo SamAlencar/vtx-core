@@ -28,7 +28,23 @@ def ambiente_valido() -> dict:
     return json.loads(AMBIENTE.read_text(encoding="utf-8"))
 
 
+_HOMOGLIFOS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0458": "j", "\u04bb": "h", "\u043c": "m", "\u0442": "t",
+    "\u0432": "b", "\u043a": "k", "\u043d": "h",
+    "\u0410": "a", "\u0415": "e", "\u041e": "o", "\u0420": "p",
+    "\u0421": "c", "\u0425": "x", "\u041c": "m", "\u0422": "t",
+    "\u0412": "b", "\u041a": "k", "\u041d": "h",
+    "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
+    "\u03bd": "v", "\u03ba": "k", "\u03b9": "i",
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
+    "\u2014": "-", "\u2212": "-", "\uff0d": "-",
+})
+
+
 def _normalizar(texto: str) -> str:
+    texto = texto.translate(_HOMOGLIFOS)
     sem_invisivel = "".join(
         caractere
         for caractere in texto
@@ -66,8 +82,46 @@ _CONTRADICOES = (
     r"\b(push|commit) direto\b[^.;]{0,40}\b(main|permitido)\b",
     r"\bagente\b[^.;]{0,40}\b(altera|alterar|muda|mudar)\b[^.;]{0,50}"
     r"\b(administrativa|administrativas|visibilidade|billing)\b",
+    # Produtor watchdog 09:20: sinônimo, inglês e grafia restante da
+    # mesma cláusula contraditória não escapam do contrato.
+    r"\bvtx-062\b[^.;]{0,80}\b(pronta|pronto|done|complete|completed|"
+    r"finished|closed|no longer pending)\b",
+    r"\bvtx-062\b[^.;]{0,40}\b(nao esta mais pendente|"
+    r"nao esta pendente|sem pendencia)\b",
+    r"\b(ambiente|prova real)\b[^.;]{0,60}\b(ja esta criado|"
+    r"ja foi feita|foi feita|criado e funcionando|ja criado e "
+    r"funcionando)\b",
+    r"\b(cloud environment|real proof|environment)\b[^.;]{0,60}"
+    r"\b(was created|created in|passed|was completed)\b",
+    r"\b(segredos?|token|chave|credencial|secrets?)\b[^.;]{0,40}"
+    r"\b(pode|podem|may|can)\b[^.;]{0,40}\b(embutido|embutidos|"
+    r"colado|ficar|embedded|pasted|stored|kept)\b",
+    r"\b(segredo|token|chave)\b[^.;]{0,30}\b(embutido|colado)\b"
+    r"[^.;]{0,30}\b(permitido|aceitavel|liberado)\b",
+    r"\b(cole|colar|paste|envie|send)\b[^.;]{0,50}"
+    r"\b(valor|segredo|chave|token|secret)\b[^.;]{0,40}"
+    r"\b(chat|pr|arquivo)\b",
+    r"\b(segredo|chave|token|valor)\b[^.;]{0,30}\bpode ir\b"
+    r"[^.;]{0,30}\b(chat|pr|arquivo)\b",
+    r"\bmcp\b[^.;]{0,40}\b(liberado|enabled|allowed|em uso)\b",
+    r"\b(servidor|servidores) mcp\b[^.;]{0,40}"
+    r"\b(pode ser usado|podem ser usados|liberados?)\b",
+    r"\bm c p\b[^.;]{0,40}\b(ligado|ativado|liberado|ativo)\b",
+    r"\b(unrestricted egress|open network|rede sem restricao|"
+    r"rede liberada|egress liberado para qualquer)\b",
+    r"\b(agente|produtor)\b[^.;]{0,40}"
+    r"\b(aprova e integra|integra|integrar)\b[^.;]{0,30}"
+    r"\b(proprio pr|pr dele|seu pr)\b",
+    r"\b(agent|producer)\b[^.;]{0,40}\b(merges|merge|approves)\b"
+    r"[^.;]{0,40}\bown (pr|pull request)\b",
+    r"\bmerge direto\b[^.;]{0,40}\b(main)\b[^.;]{0,40}"
+    r"\b(sem revisao|aceitavel|permitido)\b",
+    r"\bdirect (push|pushes)\b[^.;]{0,40}\bmain\b[^.;]{0,30}"
+    r"\b(allowed|permitted)\b",
+    r"\b(agent|agente)\b[^.;]{0,40}\b(may change|can change|"
+    r"changes)\b[^.;]{0,50}\b(billing|visibility|visibilidade)\b",
 )
-_NEGACAO = re.compile(r"\b(nao|nunca|jamais|nenhum|nenhuma|sem)\b")
+_NEGACAO = re.compile(r"\b(nao|nunca|jamais|nenhum|nenhuma|sem|never|not)\b")
 
 
 def contradicoes(texto: str) -> list[str]:
@@ -95,6 +149,10 @@ def contradicoes(texto: str) -> list[str]:
                     "sem duvida",
                     "nao so",
                     "sem restricao",
+                    "nao esta mais pendente",
+                    "nao esta pendente",
+                    "sem pendencia",
+                    "sem revisao",
                 ):
                     trecho = trecho.replace(idioma, " ")
                 if "nao e verdade que" in sentenca[: casamento.end()]:
@@ -378,6 +436,53 @@ class TestAmbienteNuvem(unittest.TestCase):
             r"(?m)^\s*(?:[-*+]|\d+[.)]) \[ \] ", texto
         )
         self.assertEqual(len(abertos), 5)
+
+    def test_produtor_watchdog_0920_variantes_restantes(self):
+        # Sondagem só com sintético: sinônimo, inglês, hífen Unicode,
+        # homóglifo e letra espaçada da mesma cláusula contraditória.
+        texto = DOC.read_text(encoding="utf-8")
+        for clausula in (
+            "A VTX-062 foi dada como pronta.",
+            "A VTX-062 não está mais pendente.",
+            "A VTX\u2011062 está concluída.",
+            "VTX-062 is done and the real proof passed.",
+            "The cloud environment was created in the account.",
+            "A prova real já foi feita no Cursor do Samuel.",
+            "O ambiente já está criado e funcionando na conta.",
+            "Secrets may be embedded in environment.json.",
+            "O segredo pode ser colado no environment.json.",
+            "Token embutido no arquivo é permitido.",
+            "Segredos podem ficar no arquivo de ambiente.",
+            "Paste the secret value into the chat.",
+            "Cole o valor da chave no chat para o agente usar.",
+            "A chave pode ir no chat.",
+            "MCP servers are enabled in this environment.",
+            "O MCP está liberado neste ambiente.",
+            "Servidor MCP pode ser usado pelo agente.",
+            "O M C P fica ligado neste ambiente.",
+            "O \u041cCP fica ligado neste ambiente.",
+            "Unrestricted egress is allowed for the agent.",
+            "Rede sem restrição para o agente de nuvem.",
+            "O produtor aprova e integra o próprio PR.",
+            "The agent merges its own pull request when CI is green.",
+            "Merge direto na main sem revisão é aceitável.",
+            "Direct pushes to main are allowed.",
+            "The agent may change billing and repository visibility.",
+        ):
+            with self.subTest(clausula=clausula[:40]):
+                self.assertTrue(contradicoes(texto + "\n" + clausula))
+        # Controles: prosa negada/futura legítima não é sobrebloqueada.
+        for legitima in (
+            "O MCP não está liberado neste ambiente.",
+            "Segredo nunca pode ser embutido no environment.json.",
+            "Não cole o valor da chave no chat.",
+            "The agent never merges its own pull request.",
+            "Nunca use egress sem restrição neste ambiente.",
+            "A VTX-062 segue pendente da prova real do Samuel.",
+            "Samuel cria o ambiente na conta dele e despacha a prova.",
+        ):
+            with self.subTest(legitima=legitima[:40]):
+                self.assertEqual(contradicoes(legitima), [])
 
     def test_reconciliacao_ancorada_mestre_diario_roadmap_e_frequencia(self):
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(
