@@ -102,6 +102,33 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-17 07:27 (America/Sao_Paulo) o registro estruturado com PR: pedido versionado com pergunta, opções, recomendação, limites, prazo e hash do contexto; clique na plataforma validado no servidor pelo Access; PR com um arquivo por decisão; CI fail-closed; watchdog descobre a decisão mesclada e despacha quem aguardava citando o id. Latência de minutos aceita. Passo manual futuro de Samuel: token dedicado de escopo mínimo guardado como segredo na Cloudflare, nenhuma chave no chat nem no front. Custo zero."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md"
+  - id: A2-2026-013
+    tarefa_id: VTX-292
+    data_pedido: "2026-12-19"
+    pedido: "Ferramenta concreta da conta de serviço (VTX-292) e identidade distinta do revisor (VTX-227): um GitHub App único para todos os agentes, dois apps por papel (produtor e revisor) ou manter a conta compartilhada."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel aprovou em 2026-12-19 06:41 (America/Sao_Paulo) dois GitHub Apps, um produtor e um revisor, para separação formal de identidade: quem produz não aprova o próprio PR e a aprovação formal passa a existir no GitHub. Custo zero, permissões mínimas por repositório, chaves guardadas como segredos fora do chat e do repositório. Passo manual de Samuel, agrupado com o token da VTX-305 no roteiro docs/operacao/roteiro-apps-github-e-token-2026-12-19.md: criar os dois apps na própria conta, instalar só nos repositórios da operação e guardar as chaves como segredos. Esta decisão não cria app, não concede permissão, não ativa trava administrativa (VTX-250) nem fecha VTX-292/VTX-227 sem provisionamento e teste real com evidência sanitizada."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-292-decisao-dois-apps-2026-12-19.md"
+
+
+  - id: A2-2026-014
+    tarefa_id: VTX-251
+    data_pedido: "2026-12-19"
+    pedido: "Metas de backup da VTX-251: quanto trabalho a VTX pode perder se o repositório principal sumir e em quanto tempo deve estar de volta; opções eram perder no máximo um dia e voltar em um dia, ou perder no máximo uma hora e voltar em quatro horas. Destino já escolhido por Samuel em 2026-12-14: espelho em repositório privado gratuito, sem custo novo."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel decidiu em 2026-12-19 06:38 (America/Sao_Paulo): perder no máximo um dia de trabalho (RPO de 24 h) e voltar em no máximo um dia (RTO de 24 h). Meta aprovada para a operação atual, sem cliente pagante; apertar a meta quando houver cliente, com o contrato na mão. A meta não é SLA comprovado: manifesto real, destino externo independente em operação e restauração operacional completa seguem pendências nomeadas da VTX-251, e a tarefa segue parcial nomeada, não concluída."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-251-metas-rpo-rto-2026-12-19.md"
+  - id: A2-2026-015
+    tarefa_id: VTX-282
+    data_pedido: "2026-12-19"
+    pedido: "MCP (VTX-282): adotar um servidor somente-leitura concreto, com pin, riscos e remoção registrados e credencial como A2, ou manter o MCP vazio em definitivo e fechar a tarefa."
+    respondido_em: "2026-12-19"
+    resposta: "Samuel confirmou em 2026-12-19 06:53 (America/Sao_Paulo) manter o MCP vazio e fechar a VTX-282. O estado vazio travado por scripts/validar_mcp.py e tests/test_vtx282_mcp_vazio.py fica definitivo até decisão nova; servidor futuro exige A2 novo com pin exato, somente-leitura demonstrado, riscos, remoção e credencial como segredo fora do chat. Sem custo, credencial nova ou mudança administrativa. Numeração: A2-2026-014 é a decisão da VTX-251 já mesclada (PR #829) e A2-2026-013 segue reservada ao PR #830 aberto. No mesmo pacote fica registrada a decisão de Samuel de 2026-12-19 06:52 de manter a plataforma de acompanhamento só com dado sintético por enquanto; VTX-091 e VTX-118 seguem aguardando autorização futura para dado real atrás do Access, sem cobrança repetida."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-282-fechamento-mcp-vazio-2026-12-19.md"
+
   - id: A2-2026-014
     tarefa_id: VTX-251
     data_pedido: "2026-12-19"
