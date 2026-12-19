@@ -5,8 +5,9 @@ de preparação continua sem ativar papel nenhum e o restante final segue
 sendo gatilho comercial, validação por advogado/contador, condições
 comerciais aprovadas e designação formal de encarregado, todos com o
 Samuel. Base conferida pela API: `main` em `74285bf0` (merge do PR
-#814, VTX-282 parcial nomeada); PRs abertos ao produzir: #817 VTX-158,
-#816 VTX-203 e #812 VTX-285, áreas disjuntas, não tocados. Nenhuma das
+nº 814, VTX-282 parcial nomeada); PRs abertos ao produzir: nº 817
+VTX-158, nº 816 VTX-203 e nº 812 VTX-285, áreas disjuntas, não
+tocados. Nenhuma das
 38 pendentes do ROADMAP fecha integral agora sem decisão/evidência de
 Samuel, coleta VTX-076, validação comercial ou concepção aprovada.
 
@@ -44,9 +45,8 @@ separador clássico.
   mestre, diário e contrato no mesmo pacote, com evidência do gatilho.
 - Reconciliação: mestre só a nota da VTX-083, diário de 2026-12-19 com
   uma entrada `aguardando`, INDEX com esta evidência e registro de
-  frequência do produtor com id único; ROADMAP fora do diff (status,
-  título e entregável inalterados), paridade pelo gerador no gate de
-  qualidade do CI, nunca edição manual.
+  frequência do produtor com id único; status, título e entregável
+  inalterados e ROADMAP só pelo gerador, nunca edição manual.
 
 ## Declaração de reuso
 
@@ -70,6 +70,35 @@ novo. Nenhuma minuta da VTX-160 foi tocada.
 - Ruff indisponível local nesta sessão (declarado); suíte completa e
   gerador do ROADMAP são o CI integral na HEAD exata, com revisão
   independente. Produtor não mescla nem revisa o próprio PR.
+
+## Revisão corretora (watchdog 01:05, PR nº 818)
+
+CI da HEAD despachada veio vermelho em dois gates, diagnosticados
+pelo log: `lint-markdown` (linhas desta evidência começando com
+número de PR eram lidas como título sem espaço, MD018) e `qualidade`
+(ROADMAP com previsão de base 18/12; o gerador já produzia a base
+19/12). Correções no mesmo PR: quebra de linha refeita sem perder
+nenhum número, ROADMAP regenerado por `scripts/gerar_roadmap.py`
+(status inalterado, só a data-base da previsão) e sondagem limitada
+de variantes do mesmo mecanismo, só com sintético, que reproduziu
+escapes da HEAD despachada e fechou no mesmo contrato fail-closed:
+atendimento já feito e papéis habilitados, em vigor, roles enabled,
+funções em funcionamento e grafia com separador interno entre letras;
+execução por terceiro (assinou, cobrança emitida, proposta
+encaminhada, pagamento feito, contrato firmado) e sem anuência ou
+independentemente de Samuel; conformidade no plural, LGPD cumprida,
+DPO/encarregado atribuído, responsável pela privacidade nomeado e
+privacidade assegurada; CEP e RG sem rótulo e handle com dois-pontos
+ou antes da plataforma; preço por mês, honorários/parcela/
+investimento com dois-pontos, taxa mensal e extenso composto; login
+e usuário atribuídos, senha do sistema nomeada e token de acesso.
+Regressão nova da revisão no mesmo teste, sem sobrebloquear checklist
+de ativação, preço a confirmar, encarregado formal como ato do
+Samuel, minuta enviada por referência, documento assinado fora do
+repositório, versão nem prosa de preparação; registro de frequência
+do revisor com id único. Ruff indisponível local nesta sessão
+(declarado); lint e suíte completa são o CI integral na HEAD final
+exata, com veredito do revisor nessa HEAD.
 
 ## Restante nomeado (não concluído)
 

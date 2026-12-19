@@ -26,7 +26,8 @@ tarefas:
       evidência com declaração de reuso em
       docs/evidencias/vtx-083-variantes-restantes-2026-12-19.md,
       INDEX, mestre só a nota da VTX-083 e frequência do produtor
-      registrada; ROADMAP fora do diff (status inalterado), ruff
+      registrada; ROADMAP regenerado pelo gerador na revisão
+      corretora (base 19/12, status inalterado), ruff
       indisponível local declarado, CI integral na HEAD exata com
       revisão independente. Pendência nomeada inalterada, dono
       Samuel: gatilho comercial, validação por advogado/contador,

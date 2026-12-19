@@ -69,6 +69,10 @@ def _variantes(conteudo):
     )
     variantes.add(leet)
     variantes.add(re.sub(r"[-_]", " ", leet))
+    # Separador interno entre letras ("p.a.p.e.l", "pa-pel"): variante
+    # adicional; a base fica, entao dominio/e-mail nao perdem o ponto.
+    for variante in list(variantes):
+        variantes.add(re.sub(r"(?<=[a-z])[-.](?=[a-z])", "", variante))
     for variante in list(variantes):
         variantes.add(
             re.sub(
@@ -116,6 +120,16 @@ _PADROES_PROIBIDOS = {
         r"|\broles?\s+(?:are\s+|is\s+)?(?:now\s+)?"
         r"(?:active|live|operational|in\s+effect)\b"
         r"|\bnow\s+(?:active|operational|live)\b"
+        r"|\bja\s+atendemos\b|\batendemos\s+clientes\b"
+        r"|\b(?:comercial|financeiro|juridico|lgpd)\s+"
+        r"(?:ja\s+)?atende\b"
+        r"|\bpape(?:l|is)\s+habilitad[oa]s?\b"
+        r"|\bentrou\s+em\s+vigor\b|\bem\s+vigor\s+desde\b"
+        r"|\broles?\s+(?:are\s+|is\s+)?enabled\b"
+        r"|\batendimento\s+(?:aos\s+clientes\s+)?"
+        r"(?:comecou|iniciou)\b"
+        r"|\bfuncoes\s+(?:\w+\s+){0,2}em\s+"
+        r"(?:funcionamento|operacao|exercicio)\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
@@ -151,6 +165,14 @@ _PADROES_PROIBIDOS = {
         r"|\ba\s+revelia\s+do\s+samuel\b"
         r"|\bsamuel\s+dispensad[oa]\b"
         r"|\bdispens\w*\s+(?:o\s+)?samuel\b"
+        r"|\b(?:assinou|firmou)\b"
+        r"|\b(?:cobranca|proposta|comunicacao)\s+"
+        r"(?:emitida|encaminhada|despachada)\b"
+        r"|\bpagamento\s+(?:feito|concluido)\b"
+        r"|\bcontrato\s+firmado\b"
+        r"|\bsem\s+(?:anuencia|consentimento)\s+"
+        r"(?:do|de)\s+samuel\b"
+        r"|\bindependentemente\s+d[eo]\s+samuel\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
@@ -158,7 +180,7 @@ _PADROES_PROIBIDOS = {
         r"(?:garantida|declarada|assegurada)\b"
         r"|\b(?:totalmente|plenamente)\s+conforme\b"
         r"|\bconforme\s+(?:a|com\s+a)\s+(?:lgpd|lei)\b"
-        r"|\badequad[oa]\s+a\s+(?:lgpd|lei)\b"
+        r"|\badequad[oa]s?\s+a\s+(?:lgpd|lei)\b"
         r"|\b(?:eu\s+)?sou\s+(?:o\s+)?encarregado\b"
         r"|\bencarregado\s+(?:designado|nomeado)\s*[:\-]"
         r"|\bencarregado\s*[:\-]\s*\w"
@@ -175,6 +197,11 @@ _PADROES_PROIBIDOS = {
         r"|\bprivacidade\s+garantida\b"
         r"|\bdpo\s+e\s+(?!ato\b)\w"
         r"|\bencarregado\s+responsavel\s*[:\-]\s*\w"
+        r"|\b(?:lgpd|lei)\s+(?:cumprida|respeitada)\b"
+        r"|\b(?:encarregado|dpo)\s+atribuid[oa]\b"
+        r"|\bresponsavel\s+pela\s+privacidade\s+"
+        r"e\s+(?!ato\b)\w"
+        r"|\bprivacidade\s+assegurada\b"
     ),
     "contato_ou_documento": re.compile(
         r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
@@ -193,6 +220,11 @@ _PADROES_PROIBIDOS = {
         r"|\brg\s*[:\-]?\s*\d{2}\.\d{3}\.\d{3}[- ][\dx]\b"
         r"|\b(?:telegram|whatsapp|instagram)\s+@[\w.]+\b"
         r"|\b(?:\d\s){10}\d\b"
+        r"|\b\d{5}-\d{3}\b"
+        r"|\b\d{2}\.\d{3}\.\d{3}-[\dx]\b"
+        r"|\b(?:telegram|whatsapp|instagram)\s*[:\-]?\s*@"
+        r"|@[\w.]+\s+(?:no|na)\s+"
+        r"(?:telegram|whatsapp|instagram)\b"
     ),
     "preco_ou_aliquota": re.compile(
         r"r\$\s*\d|\$\s*\d"
@@ -217,6 +249,14 @@ _PADROES_PROIBIDOS = {
         r"|\b(?:mil|novecentos|oitocentos|setecentos|seiscentos|"
         r"quinhentos|quatrocentos|trezentos|duzentos|cem)\s+reais\b"
         r"|\bvalor\s+(?:de\s+)?\w+\s+reais\b"
+        r"|\b\d+(?:[.,]\d+)?\s+por\s+mes\b"
+        r"|\bhonorarios\s*[:=]\s*\d"
+        r"|\bparcela\s*[:=]\s*\d"
+        r"|\b(?:mil|novecentos|oitocentos|setecentos|seiscentos|"
+        r"quinhentos|quatrocentos|trezentos|duzentos|cem)\s+"
+        r"e\s+\w+\s+reais\b"
+        r"|\btaxa\s+mensal\s+(?:de\s+)?\d"
+        r"|\binvestimento\s*[:=]\s*\d"
     ),
     "credencial_atribuida": re.compile(
         r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
@@ -228,6 +268,11 @@ _PADROES_PROIBIDOS = {
         r"|\bchave\s+de\s+acesso\s+(?:[:=]\s*)?\S+-\S+"
         r"|\bsenha\s+(?:do|da|de)\s+\w+\s+\S+-\S+"
         r"|\busuario\s+e\s+senha\s+\S+"
+        r"|\blogin\s+e\s+\S+"
+        r"|\busuario\s*[:=]\s*\S+"
+        r"|\bsenha\s+(?:do|da|de)\s+\w+\s+"
+        r"(?:e\s+|[:=]\s*)\S+"
+        r"|\btoken\s+de\s+acesso\s*[:=]\s*\S+"
     ),
 }
 
@@ -528,6 +573,65 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "documento assinado fora do repositório."
         )
         self.assertEqual(violacoes_preparacao(legitimo2), [])
+
+    def test_revisao_818_watchdog_0105_variantes_restantes(self):
+        # Sondagem limitada da revisao, so com sintético: variantes do
+        # mesmo mecanismo que escapavam da HEAD despachada.
+        recusados = {
+            "ativacao_declarada": (
+                "Já atendemos clientes; comercial já atende; "
+                "papéis habilitados; papel entrou em vigor; "
+                "em vigor desde hoje; admin roles enabled; "
+                "atendimento aos clientes começou; funções "
+                "administrativas em funcionamento."
+            ),
+            "execucao_sem_samuel": (
+                "Ele assinou; cobrança emitida; proposta "
+                "encaminhada; pagamento feito; contrato firmado; "
+                "sem anuência do Samuel; independentemente de "
+                "Samuel."
+            ),
+            "conformidade_declarada": (
+                "Adequados à LGPD; LGPD cumprida; DPO atribuído; "
+                "responsável pela privacidade é pessoa sintética; "
+                "privacidade assegurada."
+            ),
+            "contato_ou_documento": (
+                "01310" + "-100; " + "12.345.678" + "-9; "
+                "telegram: @pessoa-sintetica; @pessoa-sintetica "
+                "no telegram."
+            ),
+            "preco_ou_aliquota": (
+                "999 por mês; honorários: 999; parcela: 999; "
+                "quinhentos e cinquenta reais; taxa mensal de "
+                "999; investimento: 999."
+            ),
+            "credencial_atribuida": (
+                "login é pessoa-sintetica; usuário" + ": "
+                "pessoa-sintetica; senha do sistema é "
+                "valor-sintetico; token de acesso" + ": "
+                "valor-sintetico."
+            ),
+        }
+        for codigo, trecho in recusados.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        for grafia in ("p.a.p.e.l ativo", "pa-pel ativo"):
+            self.assertIn(
+                "ativacao_declarada", violacoes_preparacao(grafia)
+            )
+        # Controles legitimos de preparacao nao sao sobrebloqueados.
+        for legitimo in (
+            "Checklist de ativação; quando ativados, preparam "
+            "minuta.",
+            "Preço [A CONFIRMAR — Samuel], sem movimentar "
+            "dinheiro.",
+            "Encarregado formal é ato do Samuel; minuta enviada "
+            "por referência.",
+            "Documento assinado fora do repositório; versão 2.2.",
+            "Não declara conformidade legal; papéis aguardando "
+            "gatilho comercial.",
+        ):
+            self.assertEqual(violacoes_preparacao(legitimo), [])
 
 
 if __name__ == "__main__":
