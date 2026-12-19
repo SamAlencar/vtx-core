@@ -1,5 +1,23 @@
 # Changelog — template app-expo
 
+## 1.0.3 — 2026-12-19
+
+- Terceiro endurecimento fail-closed (VTX-203, parcial nomeada,
+  produtor watchdog 09:50): o `.gitignore` passa a ignorar
+  `password`/`passwd` em qualquer extensão da classe, a mesma classe
+  em `.properties`/`.xml`/`.conf`/`.cfg`, chave de
+  acesso/assinatura/criptografia (`access-key`, `signing_key`,
+  `encryption-key`, `chave-de-acesso`), arquivo compactado da mesma
+  classe (`credentials.zip`, `token.7z`), `*.env` simples
+  (`producao.env`; o exemplo versionável segue `.env.example`),
+  `*.log`, `.sentryclirc`/`sentry.properties`, `AuthKey_*` sem `.p8`
+  e qualificador antes sem extensão (`my-password`, `backup_token`,
+  `release-keystore`), sem sobrebloquear `.env.example`,
+  `gradle.properties`, `firebase.json` nem arquivos do esqueleto.
+  Demanda real de cliente de app e build de preview EAS em conta
+  real seguem não executados; nenhum projeto gerado é atualizado
+  automaticamente (copiar as linhas novas manualmente).
+
 ## 1.0.2 — 2026-12-19
 
 - Segundo endurecimento fail-closed (VTX-203, parcial nomeada): o

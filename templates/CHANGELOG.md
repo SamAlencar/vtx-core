@@ -1,5 +1,19 @@
 # Changelog dos templates
 
+## 2026-12-19 — esqueleto app-expo 1.0.3 (VTX-203, parcial nomeada)
+
+- `.gitignore` do `templates/app-expo` ignora `password`/`passwd`, a
+  mesma classe de credencial em `.properties`/`.xml`/`.conf`/`.cfg`,
+  chave de acesso/assinatura/criptografia, arquivo compactado da
+  mesma classe, `*.env` simples, `*.log`, `.sentryclirc`/
+  `sentry.properties`, `AuthKey_*` sem `.p8` e qualificador antes sem
+  extensão, sem sobrebloquear `.env.example`, `gradle.properties`,
+  `firebase.json` nem arquivos do esqueleto.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar as linhas novas manualmente. Demanda real de
+  cliente de app e build de preview EAS em conta real seguem bloqueios
+  nomeados (Samuel/comercial).
+
 ## 2026-12-19 — esqueleto app-expo 1.0.2 (VTX-203, parcial nomeada)
 
 - `.gitignore` do `templates/app-expo` ignora a mesma classe de
