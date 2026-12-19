@@ -40,6 +40,7 @@ import html
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 VERSAO_ESQUEMA = 1
@@ -143,8 +144,46 @@ class ConfigInvalida(ValueError):
         super().__init__("; ".join(self.erros))
 
 
-def _texto(valor: object) -> bool:
-    return isinstance(valor, str) and bool(valor.strip())
+# Teto de texto da configuração/descoberta e da resposta livre: campo
+# de concepção é decisão curta, não depósito. Sem teto, artefato
+# editado à mão com centenas de milhares de caracteres (ou controle,
+# bidi e invisível que falsificam a leitura do HTML/trilha) passava
+# verde e entrava no artefato auditável.
+_TEXTO_MAX = 2_000
+_RESPOSTA_TEXTO_MAX = 10_000
+# Invisíveis/formatadores que falsificam a leitura (bidi, largura
+# zero, BOM, hífen suave, tags): recusados em qualquer texto. Seletor
+# de variação de emoji e marca combinante seguem legítimos.
+_INVISIVEIS = frozenset(
+    "\u00ad\u061c\u180e\ufeff"
+    + "".join(chr(c) for c in range(0x200B, 0x2010))
+    + "".join(chr(c) for c in range(0x202A, 0x202F))
+    + "".join(chr(c) for c in range(0x2060, 0x2065))
+    + "".join(chr(c) for c in range(0x2066, 0x2070))
+    + "\U000e0001"
+    + "".join(chr(c) for c in range(0xE0020, 0xE0080))
+)
+
+
+def _texto(valor: object, maximo: int = _TEXTO_MAX, multilinha: bool = False) -> bool:
+    if not isinstance(valor, str) or not valor.strip() or len(valor) > maximo:
+        return False
+    for caractere in valor:
+        if caractere in _INVISIVEIS:
+            return False
+        categoria = unicodedata.category(caractere)
+        if categoria in ("Cn", "Co", "Cs", "Zl", "Zp"):
+            return False
+        if categoria == "Cc" and not (multilinha and caractere in "\n\r\t"):
+            return False
+    return True
+
+
+def _rotulo_seguro(valor: object) -> str:
+    """Rótulo para erro sem ecoar entrada arbitrária (controle/tamanho)."""
+    if isinstance(valor, str) and _SLUG.match(valor):
+        return valor
+    return "<omitido>"
 
 
 def _inteiro(valor: object) -> bool:
@@ -153,7 +192,7 @@ def _inteiro(valor: object) -> bool:
 
 def _chaves_desconhecidas(obj: dict, permitidas: set[str], onde: str, erros: list[str]) -> None:
     for chave in sorted(set(obj) - permitidas):
-        erros.append(f"{onde}: chave desconhecida '{chave}' (fail-closed)")
+        erros.append(f"{onde}: chave desconhecida '{_rotulo_seguro(chave)}' (fail-closed)")
 
 
 def _validar_opcoes(pergunta: dict, onde: str, erros: list[str]) -> None:
@@ -164,7 +203,7 @@ def _validar_opcoes(pergunta: dict, onde: str, erros: list[str]) -> None:
             erros.append(f"{onde}: 'opcoes' deve ter de 2 a 8 opções comparáveis")
             return
     elif opcoes is not None:
-        erros.append(f"{onde}: tipo '{tipo}' não aceita 'opcoes'")
+        erros.append(f"{onde}: tipo '{_rotulo_seguro(tipo)}' não aceita 'opcoes'")
         return
     else:
         return
@@ -220,14 +259,14 @@ def _validar_pergunta(pergunta: object, onde: str, erros: list[str]) -> str | No
         pid = None
     tipo = pergunta.get("tipo")
     if tipo not in TIPOS_PERGUNTA:
-        erros.append(f"{onde}: tipo de pergunta desconhecido '{tipo}'")
+        erros.append(f"{onde}: tipo de pergunta desconhecido '{_rotulo_seguro(tipo)}'")
     for campo in ("titulo", "objetivo"):
         if not _texto(pergunta.get(campo)):
             erros.append(f"{onde}: '{campo}' é obrigatório")
     if pergunta.get("conceito_ux") not in CONCEITOS_UX:
         erros.append(
             f"{onde}: 'conceito_ux' deve nomear um conceito conhecido "
-            f"(recebido: {pergunta.get('conceito_ux')!r})"
+            f"(recebido: {_rotulo_seguro(pergunta.get('conceito_ux'))})"
         )
     if "obrigatoria" in pergunta and not isinstance(pergunta["obrigatoria"], bool):
         erros.append(f"{onde}: 'obrigatoria' deve ser booleano")
@@ -1521,7 +1560,7 @@ def _regra_dispara(quando: dict, respostas: dict) -> tuple[bool, object]:
             return valor in resposta, resposta
         return isinstance(resposta, str) and valor.lower() in resposta.lower(), resposta
     if not _inteiro(resposta):
-        raise ConfigInvalida([f"resposta de '{pid}' deveria ser inteira para comparar, veio {resposta!r}"])
+        raise ConfigInvalida([f"resposta de '{pid}' deveria ser inteira para comparar (valor omitido)"])
     if operador == "maior_igual":
         return resposta >= valor, resposta
     return resposta <= valor, resposta
@@ -1558,11 +1597,11 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
         valida = _inteiro(resposta) and pergunta.get("escala_min", 0) <= resposta \
             <= pergunta.get("escala_max", 10)
     elif tipo == "texto_livre":
-        valida = _texto(resposta)
+        valida = _texto(resposta, maximo=_RESPOSTA_TEXTO_MAX, multilinha=True)
     if not valida:
         raise ConfigInvalida(
-            [f"resposta de '{pid}' fora do domínio da pergunta {tipo}: {resposta!r} "
-             "(fail-closed)"]
+            [f"resposta de '{pid}' fora do domínio da pergunta {tipo} "
+             "(valor omitido; fail-closed)"]
         )
 
 
@@ -1638,7 +1677,7 @@ def aplicar_direcionamento(
     desconhecidas = sorted(set(respostas) - set(perguntas))
     if desconhecidas:
         raise ConfigInvalida(
-            [f"respostas: pergunta desconhecida na descoberta '{pid}' (fail-closed)"
+            [f"respostas: pergunta desconhecida na descoberta '{_rotulo_seguro(pid)}' (fail-closed)"
              for pid in desconhecidas]
         )
     for pid, resposta in respostas.items():
@@ -1725,7 +1764,7 @@ def config_da_etapa(descoberta: dict, etapa_id: str, artefatos_respostas: list |
         (i for i, e in enumerate(descoberta["etapas"]) if e["id"] == etapa_id), None
     )
     if indice is None:
-        raise ConfigInvalida([f"etapa desconhecida '{etapa_id}'"])
+        raise ConfigInvalida([f"etapa desconhecida '{_rotulo_seguro(etapa_id)}'"])
     etapa = descoberta["etapas"][indice]
     secoes = copy.deepcopy(etapa["secoes"])
     if indice > 0:
@@ -1787,7 +1826,7 @@ def _objeto_sem_chave_duplicada(pares: list) -> dict:
     objeto: dict = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"chave JSON duplicada '{chave}' (fail-closed)")
+            raise ValueError(f"chave JSON duplicada '{_rotulo_seguro(chave)}' (fail-closed)")
         objeto[chave] = valor
     return objeto
 

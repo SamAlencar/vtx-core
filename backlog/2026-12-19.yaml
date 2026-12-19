@@ -1791,3 +1791,31 @@ tarefas:
       evidência; backlog/SCHEMA e gerador de ROADMAP consultados; nenhuma
       lacuna nova. Sem A2 executada além da autorização de registro, sem
       custo, publicação, segredo ou dado real.
+  - id: VTX-051
+    titulo: "Projeto piloto: execução do fluxo completo"
+    area: "Validação"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: >-
+      Parcial nomeada (não concluída), produtor Devi nos bastidores no
+      watchdog das 16:36 de 2026-12-19, regra da vaga do orquestrador
+      (sem abrir PR), sobre a main 408fe457 com o PR #845 VTX-248
+      aberto pela vaga e intocado; fila reconfirmada pela API antes de
+      produzir e antes da escrita. Sondagem só com sintético reproduziu
+      título/resposta de concepção com controle, bidi, invisível, Cn/Co
+      e sem teto (200.000 caracteres) aceitos no validador oficial, e
+      erro ecoando a resposta inválida verbatim. Correção fail-closed
+      no mesmo validador: texto de configuração/descoberta até 2.000
+      caracteres, resposta livre até 10.000 multilinha, controle/bidi/
+      invisível/Cn/Co recusados, erro sem ecoar valor (rótulo slug
+      seguro ou omitido), sem sobrebloquear acento combinante, seletor
+      de variação de emoji, teto exato nem multilinha legítima.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-051-texto-teto-invisivel-watchdog-1636-2026-12-19.md;
+      suíte do formulário + triagem 33/33 local, ruff indisponível
+      local declarado, CI integral na revisão independente da HEAD
+      exata. Pendência nomeada inalterada, donos Samuel/capacidades
+      reais: triagem e desenho aprovado como cliente, 3D,
+      persistência/identidade/storage, parser IFC real, Tekto/LLM
+      reais e ações no front. Sem A2/custo/publicação/segredo/dado real
+      ou pessoal/mudança administrativa; só sintético.

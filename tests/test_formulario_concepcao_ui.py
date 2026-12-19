@@ -644,6 +644,54 @@ class TestAssistenteEmEtapasHtml(unittest.TestCase):
         self.assertIn(("regra_assistente", "painel-destaca-grafico"), removidos)
         self.assertIn("Etapa 1 de 5", gerar_html(final))
 
+    def test_texto_controle_invisivel_e_teto_rejeitados_sem_eco(self):
+        # Sondagem sintética (watchdog 2026-12-19): título/resposta com
+        # controle, bidi, invisível, não atribuído/uso privado ou sem
+        # teto passavam verdes e entravam no HTML/trilha; o erro ainda
+        # ecoava a resposta inválida verbatim.
+        for valor in ("Loja\x00", "Loja\u202egnp", "Loja\u200b",
+                      "Loja\u0378", "Loja\ue000", "Loja\nFalsa",
+                      "a" * 2001):
+            config = _config_minima()
+            config["titulo"] = valor
+            with self.assertRaises(ConfigInvalida, msg=repr(valor[:20])):
+                validar_config(config)
+        for valor in ("a" * 2000, "Atenção ao menu \u2764\ufe0f",
+                      "cafe\u0301"):
+            config = _config_minima()
+            config["titulo"] = valor
+            validar_config(config)  # controle: não sobrebloqueia
+        descoberta = json.loads(
+            (ROOT / "knowledge/processos/concepcao-ui/"
+             "exemplo-descoberta-etapas.json").read_text(encoding="utf-8"))
+        # Resposta livre multilinha legítima e no teto exato passa;
+        # bidi/controle/acima do teto recusam sem ecoar o valor.
+        for valor, aceita in (("linha1\nlinha2\tfim", True),
+                              ("a" * 10000, True),
+                              ("a" * 10001, False),
+                              ("ok\u202eabc", False),
+                              ("ok\x07", False)):
+            artefato = {"job-principal": valor}
+            if aceita:
+                resultado = aplicar_direcionamento(
+                    descoberta, [artefato], escopos=set())
+                self.assertEqual(resultado["respostas"]["job-principal"],
+                                 valor)
+            else:
+                with self.assertRaises(ConfigInvalida) as ctx:
+                    aplicar_direcionamento(
+                        descoberta, [artefato], escopos=set())
+                self.assertNotIn("ok\u202eabc", str(ctx.exception))
+                self.assertNotIn("a" * 100, str(ctx.exception))
+        config = _config_minima()
+        config["chave\u202e-sintetica"] = True
+        with self.assertRaises(ConfigInvalida) as ctx:
+            validar_config(config)
+        self.assertTrue(any("<omitido>" in erro
+                            for erro in ctx.exception.erros))
+        self.assertFalse(any("\u202e" in erro
+                             for erro in ctx.exception.erros))
+
     def test_refinamento_texto_no_chat_html_so_visual(self):
         """Refinamento de Samuel (2026-12-19): pergunta e resposta
         textual no chat em etapas, sem formulário externo; HTML só

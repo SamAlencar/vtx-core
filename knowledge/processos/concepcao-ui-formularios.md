@@ -284,6 +284,10 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
   conceito fora da lista, id duplicado, cor fora de `#RRGGBB`, família
   de fonte com sintaxe de CSS e excesso de perguntas/opções são
   rejeitados com erro nomeado; nenhum HTML é gerado de config inválida.
+- Texto da configuração/descoberta tem teto de 2.000 caracteres e a
+  resposta livre, de 10.000 (multilinha); controle, bidi, invisível,
+  não atribuído e uso privado são recusados fail-closed, e erro de
+  validação não ecoa o valor recebido (só rótulo seguro ou omitido).
 - Todo texto da configuração é escapado; o JavaScript lê só o DOM e
   cria nós com `textContent` (sem `innerHTML` com dado da config).
 - Sem servidor, conta, custo ou envio de dado: as respostas ficam no
