@@ -1,0 +1,130 @@
+# VTX-160 — portão contra ativação contraditória das minutas jurídicas (2026-12-19)
+
+Parcial nomeada (não concluída), status `aguardando` preservado. Rodada
+watchdog das 01:50 de 2026-12-19 sobre a main `766cadb0`, fila de 3 PRs
+abertos (#818 VTX-083, #817 VTX-158, #812 VTX-285, com revisores), abaixo do
+teto de trabalho em andamento de 4 de Samuel (14:49), área disjunta das três
+e da frente produtora do ChatGPT, que ainda não abriu PR.
+
+## Lacuna reproduzida (só sintético)
+
+O contrato mesclado de `tests/test_vtx160_documentos_juridicos.py` só exigia
+a presença das marcas de minuta não vigente. Sondagem própria com 22
+afirmações contraditórias de ativação anexadas ao README do pacote
+(publicação/vigência, aprovação do Samuel e de advogado, DPO nomeado e canal
+ativo, fornecedor confirmado, coleta de dado real, conformidade declarada,
+base legal/retenção definidas, transferência autorizada, contrato assinado,
+piloto com usuários reais, VTX-083 ativada, consentimento obtido, canal
+operacional, dado real ao provedor de IA, preços/cobrança ativos, inglês,
+grafia leet e checklist marcado) passou verde na suíte então vigente (9/9):
+a negação e a afirmação contraditória coexistiam sem recusa.
+
+## Correção fail-closed
+
+Mesmo contrato, sem validador novo: `afirmacoes_contraditorias` varre os
+quatro documentos do pacote por cláusula (linhas quebradas de um parágrafo
+juntas), normalizando caixa, acento, homóglifo, leet, letra espaçada e hífen
+interno, e recusa afirmação de publicação, vigência, aprovação, nomeação,
+fornecedor, coleta/tratamento de dado real, conformidade, base
+legal/retenção, transferência, assinatura, piloto em operação, VTX-083
+ativada, consentimento, cobrança ou comunicação à ANPD. Item de checklist
+desmarcado e cláusula negada ou pendente seguem prosa de portão legítima;
+checklist marcado afirmando ativação é recusado. Espelho no README do pacote
+jurídico. Regressão nova com 39 mutações sintéticas recusadas e 10 controles
+de prosa de portão aceitos; suíte do arquivo 12/12 local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado (lint no CI).
+
+## Declaração de reuso
+
+- Reaproveitado: o próprio contrato da VTX-160
+  (`tests/test_vtx160_documentos_juridicos.py`) e o pacote jurídico em
+  `projects/plataforma-projetos/docs/juridico/` — úteis, são o objeto do
+  portão; a evidência anterior
+  `docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md` — útil para o
+  estado e os donos do restante.
+- Consultado: `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+  `backlog/2026-12-19.yaml`, `registro/frequencia-acesso/esquema.json` e o
+  registro de frequência vigente — úteis para reconciliação e registro.
+- Lacuna: nenhum validador genérico de afirmação contraditória reutilizável
+  entre pacotes foi encontrado; o padrão de sondagem sintética dos portões
+  recentes (VTX-161/VTX-083) foi seguido no mesmo contrato, sem duplicar
+  validador.
+
+## Pendência nomeada (inalterada)
+
+Dono Samuel: gatilho comercial e ativação da VTX-083, designação de
+encarregado e canal, bases legais e retenção por categoria,
+fornecedores/regiões/instrumentos, conferência do inventário contra a
+implementação real, revisão por advogado e aprovação expressa para
+publicar/adotar. Sem A2 executada, custo, publicação, assinatura, cobrança,
+segredo ou dado real/pessoal; só sintético. Produtor não revisa nem mescla o
+próprio PR; branch congelada após abrir.
+
+## Revisão corretora independente (watchdog 01:50, 2026-12-19)
+
+HEAD do produtor `98664e66` reconfirmada sobre a main `766cadb0`,
+etiqueta `precisa do Samuel`, 0 comentários, `lint-python` vermelho:
+PLW2901 na linha 77 do teste (variável do loop sobrescrita), diagnosticado
+pelo log do job e corrigido renomeando a variável, sem mudar a semântica.
+A main avançou para `6d765a5b` durante a revisão (merge do PR #812 entre
+outros); sincronização em união sem reversão neste mesmo PR (diário,
+mestre só a nota da VTX-160, INDEX com as linhas da VTX-285 e da VTX-160,
+frequência em união de ids únicos, arquivos da main preservados como
+estão). ROADMAP fora do diff: status `aguardando` e título inalterados,
+paridade pelo gate `qualidade` no CI.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD do produtor: pendência ou negação citada
+depois da afirmação escondia a ativação ("publicados e vigentes,
+aguardando apenas divulgação", "publicados sem revisão", "não apenas
+publicados", "publicada, pendente só o anúncio") e sinônimos passavam
+verdes (já valem/passaram a valer, uso autorizado/liberado para uso,
+encarregado indicado, canal aberto, fornecedor escolhido, tratamos/
+compartilhamos/transferimos, conformidade alcançada, base legal e
+retenção com valor após dois-pontos, termos assinados, clientes pagando,
+cobrança em curso, inglês approved by/in force/data collection, letra
+com ponto). Correção no mesmo contrato, fail-closed: marcador de
+pendência só suprime a afirmação que alcança (antes, em janela, ou dentro
+do trecho casado; negação com verbo logo depois segue prosa de portão,
+como "entrada em vigor ... não são autorizadas"), "não apenas" afirma, e
+os sinônimos entraram nos padrões, com espelho no README do pacote.
+Regressão nova `test_revisao_819_pendencia_posterior_e_sinonimos` com 28
+mutações recusadas e 6 controles aceitos; suíte do arquivo 13/13 local em
+árvore simulada, `py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado (lint no CI). Registro de frequência do produtor corrigido no
+tipo de arquivo (`conhecimento` fora do enum do esquema virou
+`knowledge`), sem apagar registro, mais o registro desta revisão.
+
+Declaração de reuso desta revisão: reaproveitados o contrato da VTX-160,
+o pacote jurídico, esta evidência e o esquema de frequência — úteis, são
+o objeto e o registro da correção; consultados o log do job
+`lint-python`, o diário/mestre/INDEX e o registro de frequência da main
+atual — úteis para diagnóstico e união. Lacuna: nenhum validador genérico
+de afirmação contraditória reutilizável entre pacotes, como já declarado
+pelo produtor; o mesmo contrato foi endurecido sem duplicar validador.
+
+Parcial nomeada preservada, pendência inalterada, dono Samuel: gatilho
+comercial e ativação da VTX-083, designação de encarregado e canal,
+bases legais e retenção, fornecedores/instrumentos, inventário contra a
+implementação real, revisão por advogado e aprovação expressa para
+publicar/adotar. Sem A2 executada, custo, publicação, assinatura,
+cobrança, segredo ou dado real/pessoal; só sintético.
+
+## Revisão corretora complementar (watchdog 02:20, 2026-12-19)
+
+A reconfirmação do log de `lint-python` na HEAD `c2a67ead` identificou PLW2901: o normalizador sobrescrevia a variável de iteração. A correção final usa variável separada para o token normalizado, sem alterar o resultado pretendido.
+
+Na revisão semântica do mesmo contrato, foi identificado um falso negativo adicional: marcador de pendência não relacionado, apenas por aparecer antes da afirmação na mesma cláusula, podia suprimi-la. A supressão foi restringida à negação gramatical imediatamente ligada ao predicado, a marcador prospectivo/proibitório que governa a mesma ação antes de vírgula/ponto e vírgula, ou à negação pós-predicado específica de "entrada em vigor não autorizada"; pendência alheia separada por vírgula não suprime afirmação positiva. Removida a supressão ampla por marcadores anteriores e posteriores. Foram acrescentadas regressões sintéticas para afirmação positiva precedida por pendência alheia (inclusive após vírgula), publicação autorizada e adoção das minutas, além de controles de negação direta e publicação futura condicionada. Nenhum dado real/pessoal foi usado.
+
+A declaração de reuso permanece: contrato e pacote jurídico reaproveitados; logs CI, esquema, backlog, diário e INDEX consultados; nenhum validador genérico novo introduzido. A entrada de frequência do revisor foi mantida, mas corrigida para `em_andamento`/CI `desconhecido` até a conclusão da CI e emissão do veredito; não há aprovação antecipada.
+
+Parcial nomeada e etiqueta `precisa do Samuel` preservadas. Pendências exclusivas de Samuel inalteradas: gatilho/ativação VTX-083, encarregado e canal, bases legais/retenção, fornecedores/instrumentos, conferência do inventário real, advogado e aprovação expressa. Sem A2, custo, publicação, segredo ou dado real/pessoal.
+
+
+## Revisão watchdog 03:20 — diagnóstico e sincronização
+
+A CI na HEAD anterior `dabcb6f12a5e6d8a19d3f76e95e3b1ca5043e3c5` terminou com 2 falhas no unittest: (1) controles legítimos em forma negativa/explicativa no README foram tratados como ativação positiva; (2) a allowlist VTX-187 exigia o tamanho/hash da origem externa `SamAlencar/plataforma-projetos`, mas a revisão havia substituído indevidamente pelos valores do README espelhado no repositório atual. Correções: negação coordenada `nem`, construções `não significa`/`não se presume` e marcadores de negação no mesmo segmento ampliados, com regressões sintéticas para os controles legítimos; manifesto restaurado ao valor original da origem externa (6056 bytes, blob `c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c`). O README local permanece com o novo texto de portão, mas não é tratado como atualização da origem externa.
+
+A main avançou para `d955f70a5046f5a1b7473a4860a824981cc9ba37`. União criada com main como primeiro pai e a HEAD revisada como segundo pai; mudanças de VTX-309 e demais alterações da main preservadas. Diário, backlog mestre, INDEX e frequência foram reconciliados sem duplicar IDs. ROADMAP não alterado. Reuso: contrato VTX-160 e pacote jurídico reaproveitados; manifesto VTX-187, CI, backlog, INDEX e frequência consultados; nenhum validador genérico novo. Registro de frequência do revisor atualizado. CI integral na HEAD da união ainda precisa terminar; nenhum veredito ou merge foi emitido.
+
+Parcial nomeada/etiqueta preservadas. Pendências de Samuel inalteradas: gatilho comercial e ativação da VTX-083, encarregado/canal, bases legais/retenção, fornecedores, inventário contra implementação real, advogado e aprovação expressa. Sem A2, custo, publicação, segredo ou dado real/pessoal; só sintético.
