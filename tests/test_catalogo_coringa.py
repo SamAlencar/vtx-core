@@ -1198,6 +1198,33 @@ class TestCatalogoCoringa(unittest.TestCase):
             "B00000000/x/y/" + amostra + amostra,
             "GOC" + "SPX-" + ("a1" * 3),
             "1//" + "0" + ("a1" * 3),
+            # Lote 77 (19/12/2026, pos-merge do #838, regra da
+            # vaga): follow-up nomeado do lote 76 -- sinonimo de
+            # rotulo e separador ~ @ # , . escapavam.
+            "cod" + "igo secreto: " + opaco + "xyz",
+            "cod" + "igo secreto do usuario: " + opaco + "xyz",
+            "cod" + "igos secretos: " + opaco + "xyz",
+            "seed" + " phrase: " + opaco + "xyz",
+            "mnem" + "onic: " + opaco + "xyz",
+            "mnem" + "onic phrase: " + opaco + "xyz",
+            "frase" + " semente: " + opaco + "xyz",
+            "frase" + " mnemonica: " + opaco + "xyz",
+            "ssh" + " key: " + opaco + "xyz",
+            "cha" + "ve ssh: " + opaco + "xyz",
+            "tot" + "p: " + opaco + "xyz",
+            "cook" + "ie de sessao: " + opaco + "xyz",
+            "sen" + "ha ~ " + opaco + "xyz",
+            "sen" + "ha @ " + opaco + "xyz",
+            "sen" + "ha # " + opaco + "xyz",
+            "sen" + "ha , " + opaco + "xyz",
+            "sen" + "ha . " + opaco + "xyz",
+            "to" + "ken ~ " + opaco + "xyz",
+            "api " + "key # " + opaco + "xyz",
+            "seg" + "redo @ " + opaco + "xyz",
+            "cred" + "encial , " + opaco + "xyz",
+            "pass" + "word . " + opaco + "xyz",
+            "sen" + "ha do usuario ~ " + opaco + "xyz",
+            "to" + "ken de acesso @ " + opaco + "xyz",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1383,6 +1410,20 @@ class TestCatalogoCoringa(unittest.TestCase):
             "priv" + "ate key do servidor: nao versionar",
             "acc" + "ess key do servico: pendente de criacao",
             "cha" + "ve de api do servico: documentada",
+            # Lote 77 sem sobrebloqueio: sinonimo/separador novo
+            # em prosa sem valor opaco misto passa.
+            "codigo secreto: deve ser guardado",
+            "seed phrase: nunca compartilhar",
+            "mnemonic: documentado",
+            "ssh key: configurada",
+            "totp: configurado",
+            "senha ~ documentada",
+            "token @ documentado",
+            "chave ssh: registrada no cofre",
+            "cookie de sessao: expira no logout",
+            "frase semente: nao versionar",
+            "senha, token e credencial no cofre",
+            "token de acesso. Politica definida",
             "sen" + "ha do usuario administrador do sistema "
             "de producao: deve ser trocada",
             {

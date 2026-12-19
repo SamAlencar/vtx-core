@@ -308,6 +308,33 @@ PADROES_SENSIVEIS = [
         r"[\"'`(<\[{]*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
+        # Lote 77 (19/12/2026, pos-merge do #838, regra da
+        # vaga): follow-up nomeado do lote 76 -- sinonimo de
+        # rotulo (codigo secreto, seed phrase, mnemonic, frase
+        # semente/mnemonica, ssh key/chave ssh, totp sozinho,
+        # cookie de sessao) e separador ~ @ # , . entre rotulo
+        # e valor escapavam; mesmo valor opaco misto recusa,
+        # prosa sem valor passa.
+        r"(?i)\b(?:senhas?|passwords?|passwd|pwd|passphrases?|"
+        r"tokens?|segredos?|secrets?|credencia(?:l|is)|"
+        r"credentials?|api[ _-]?keys?|"
+        r"chaves?[ _-](?:de[ _-])?(?:acesso|privadas?|secretas?)|"
+        r"chaves?[ _-]api|access[ _-]?tokens?|"
+        r"refresh[ _-]?tokens?|client[ _-]?secrets?|"
+        r"passcodes?|c[o\u00f3]digos?[ _-](?:de[ _-])?acesso|"
+        r"private[ _-]?keys?|access[ _-]?keys?|"
+        r"chaves?[ _-]de[ _-]api|"
+        r"c[o\u00f3]digos?[ _-]secretos?|seed[ _-]?phrases?|"
+        r"mnemonics?(?:[ _-]?phrases?)?|"
+        r"frases?[ _-](?:semente|mnem[o\u00f4]nica)|"
+        r"ssh[ _-]?keys?|chaves?[ _-]ssh|totp|"
+        r"cookies?[ _-]de[ _-]sess[a\u00e3]o)"
+        r"(?:[ \t]+(?!(?:\u00e9|e|eh|is)\b)"
+        r"[a-z\u00e0-\u00ff0-9][a-z\u00e0-\u00ff0-9'-]*){0,3}?"
+        r"(?:\s*[:=~@#]\s*|\s+,\s+|\s+\.\s+)"
+        r"[\"\'`(<\[]*\s*[!@#$%*]*(?!(?i:vtx)-\d+\b)"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{6,}",
         # Lote 74: formato conhecido de outro provedor, sem
         # atribuicao, e o mesmo segredo rotulado pelo prefixo.
         r"sbp_[A-Za-z0-9]{20,}",
