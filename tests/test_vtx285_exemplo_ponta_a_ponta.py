@@ -23,9 +23,47 @@ EVIDENCIA_AUTOAPROVACAO = (
     ROOT
     / "docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md"
 )
+EVIDENCIA_GRAFIA = (
+    ROOT
+    / "docs/evidencias/vtx-285-grafia-restante-watchdog-0850-2026-12-19.md"
+)
 
 TIPOS_APROVACAO = {"cartao_aprovado", "veredito_revisao", "decisao_registrada"}
-IDENTIDADE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# Identidade canonica comeca por letra e tem ao menos dois caracteres:
+# "a" ou "0" nao identificam aprovador nem produtor.
+IDENTIDADE = re.compile(r"^[a-z][a-z0-9]+(?:-[a-z0-9]+)*$")
+# Instante canonico do registro: AAAA-MM-DDTHH:MM:SS[.ffffff]Z ou
+# +00:00. Semana ISO, formato basico, espaco no lugar do T, sem
+# segundos, virgula decimal, fracao longa demais ou deslocamento com
+# segundos sao grafia nao canonica e recusam, mesmo quando o
+# fromisoformat aceita.
+QUANDO_CANONICO = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(\.[0-9]{1,6})?(Z|\+00:00)$"
+)
+# Homoglifos cirilicos/gregos/latinos visualmente identicos a letra
+# latina: na chave canonica do o_que contam como a mesma grafia, para
+# ato repetido disfarcado nao contar duas vezes.
+HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+        "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0432": "b",
+        "\u043a": "k", "\u043c": "m", "\u043d": "h", "\u0442": "t",
+        "\u03b1": "a", "\u03b9": "i", "\u03ba": "k", "\u03bd": "v",
+        "\u03bf": "o", "\u03c1": "p", "\u03c4": "t", "\u03c7": "x",
+        "\u0251": "a", "\u0261": "g", "\u0131": "i", "\u017f": "s",
+    }
+)
+# Marcas Mn invisiveis (seletor de variacao, combinador grafemico e
+# inerentes) nao imprimem nada: recusam como o restante nao imprimivel,
+# sem tocar acento combinante legitimo.
+MN_INVISIVEL = {"\u034f", "\u17b4", "\u17b5"} | {
+    chr(codigo) for codigo in range(0xFE00, 0xFE10)
+} | {chr(codigo) for codigo in range(0xE0100, 0xE01F0)}
+# O roteiro do walkthrough existe desde 2026-12-17; ato anterior a ele
+# nao e aprovacao do ensaio e nao conta.
+QUANDO_MINIMO = datetime(2026, 12, 17, tzinfo=UTC)
 # Fillers Hangul sao Lo/alfanumericos mas invisiveis; indicador ordinal
 # e marca de prolongamento sozinhos tambem nao descrevem ato nenhum.
 NAO_DESCREVE = {"\u115f", "\u1160", "\u2800", "\u30fc", "\u3164", "\u00aa", "\u00ba", "\uffa0"}
@@ -46,9 +84,11 @@ def _sem_invisivel(texto):
 
 def _o_que_canonico(o_que):
     """Grafia equivalente do mesmo ato: caixa, espaco, pontuacao, acento."""
-    normalizado = unicodedata.normalize(
-        "NFKC", _sem_invisivel(o_que)
-    ).casefold()
+    normalizado = (
+        unicodedata.normalize("NFKC", _sem_invisivel(o_que))
+        .casefold()
+        .translate(HOMOGLIFOS)
+    )
     sem_acento = "".join(
         caractere
         for caractere in unicodedata.normalize("NFD", normalizado)
@@ -98,13 +138,25 @@ def validar_atos(atos, produtor):
             raise ValueError("ato sem identidade válida")
         if ato["quem"] == produtor:
             raise ValueError("autoaprovação do produtor não conta")
+        if any(
+            unicodedata.category(caractere)
+            in {"Cc", "Cf", "Co", "Cn", "Cs"}
+            or caractere in MN_INVISIVEL
+            for caractere in ato["o_que"]
+        ):
+            raise ValueError("ato com o_que nao imprimivel")
         visivel = _sem_invisivel(ato["o_que"])
         if not any(
-            unicodedata.category(caractere).startswith("L")
+            (
+                unicodedata.category(caractere).startswith("L")
+                and unicodedata.category(caractere) != "Lm"
+            )
             or unicodedata.category(caractere) == "Nd"
             for caractere in visivel
         ):
             raise ValueError("ato sem o_que visível")
+        if not QUANDO_CANONICO.fullmatch(ato["quando"]):
+            raise ValueError("quando fora do formato canonico UTC")
         try:
             instante = datetime.fromisoformat(ato["quando"])
         except ValueError as erro:
@@ -114,6 +166,8 @@ def validar_atos(atos, produtor):
             raise ValueError("quando precisa estar em UTC")
         if instante > agora:
             raise ValueError("quando no futuro não conta")
+        if instante < QUANDO_MINIMO:
+            raise ValueError("quando anterior ao roteiro não conta")
         chave = (
             ato["tipo"],
             ato["quem"],
@@ -382,6 +436,102 @@ class TestVTX285(unittest.TestCase):
         with self.assertRaises(ValueError):
             validar_atos([veredito], produtor + "\n")
 
+    def test_produtor_watchdog_0850_grafia_restante(self):
+        produtor = "agente-produtor-sintetico"
+        veredito = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        # Controles legitimos: fracao curta, +00:00, identidade curta
+        # com letra e digito, acento e numero no o_que seguem contando.
+        for legitimo in (
+            {**veredito, "quando": "2026-12-17T12:28:00.5Z"},
+            {**veredito, "quando": "2026-12-17T12:28:00+00:00"},
+            {**veredito, "quem": "revisor-2"},
+            {**veredito, "quem": "a1"},
+            {**veredito, "o_que": "veredito aprovação PR 285"},
+        ):
+            with self.subTest(legitimo=legitimo):
+                self.assertEqual(validar_atos([legitimo], produtor), 1)
+        recusadas = [
+            # quando em grafia nao canonica que o fromisoformat aceita.
+            [{**veredito, "quando": "2026-W51-4T12:28:00Z"}],
+            [{**veredito, "quando": "20261217T122800Z"}],
+            [{**veredito, "quando": "2026-12-17 12:28:00+00:00"}],
+            [{**veredito, "quando": "2026-12-17t12:28:00Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00,5Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00.123456789Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00+00:00:00"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00-00:00"}],
+            # Ato anterior ao roteiro nao e aprovacao do ensaio.
+            [{**veredito, "quando": "2026-12-16T23:59:59Z"}],
+            [{**veredito, "quando": "0001-01-01T00:00:00Z"}],
+            # o_que nao imprimivel, inclusive disfarcando duplicado.
+            [{**veredito, "o_que": "veredito\x00final"}],
+            [{**veredito, "o_que": "veredito\nfinal"}],
+            [{**veredito, "o_que": "veredito\ue000final"}],
+            [{**veredito, "o_que": "veredito\u0378final"}],
+            [veredito, {**veredito, "o_que": veredito["o_que"] + "\x00"}],
+            [veredito, {**veredito, "o_que": veredito["o_que"] + "\ue000"}],
+            # Letra modificadora sozinha nao descreve ato.
+            [{**veredito, "o_que": "\u02b0"}],
+            [{**veredito, "o_que": "\u02b0\u02e0"}],
+            # Identidade de um caractere ou so digito nao identifica.
+            [{**veredito, "quem": "a"}],
+            [{**veredito, "quem": "0"}],
+            [{**veredito, "quem": "2revisor"}],
+        ]
+        for atos in recusadas:
+            with self.subTest(atos=atos):
+                with self.assertRaises(ValueError):
+                    validar_atos(atos, produtor)
+        with self.assertRaises(ValueError):
+            validar_atos([veredito], "a")
+
+    def test_revisao_834_watchdog_0850_variantes_restantes(self):
+        produtor = "agente-produtor-sintetico"
+        veredito = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        # Controles legitimos: acento combinante, numero ordinal e
+        # travessao seguem contando.
+        for legitimo in (
+            {**veredito, "o_que": "veredito e\u0301 final"},
+            {**veredito, "o_que": "revisao do PR \u00ba 834"},
+            {**veredito, "o_que": "decisao registrada \u2014 cartao 42"},
+        ):
+            with self.subTest(legitimo=legitimo):
+                self.assertEqual(validar_atos([legitimo], produtor), 1)
+        recusadas = [
+            # o_que com formato/invisivel (Cf, tag, bidi, seletor de
+            # variacao, combinador grafemico) nao imprime e recusa.
+            [{**veredito, "o_que": "veredito\u200dfinal"}],
+            [{**veredito, "o_que": "veredito\U000e0076final"}],
+            [{**veredito, "o_que": "veredito\u202efinal"}],
+            [{**veredito, "o_que": "veredito\ufe0ffinal"}],
+            [{**veredito, "o_que": "veredito\u034ffinal"}],
+            [{**veredito, "o_que": "veredito\u00adfinal"}],
+            # Digito Unicode no quando nao e grafia canonica ASCII.
+            [{**veredito, "quando": "\u0662\u0660\u0662\u0666-12-17T12:28:00Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00.\u0665Z"}],
+            # Duplicado disfarcado por homoglifo visualmente identico.
+            [veredito, {**veredito, "o_que": veredito["o_que"][:-1] + "\u0430"}],
+            [veredito, {**veredito, "o_que": "v\u0435redito na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "veredit\u03bf na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": veredito["o_que"].replace("c", "\u0441")}],
+        ]
+        for atos in recusadas:
+            with self.subTest(atos=atos):
+                with self.assertRaises(ValueError):
+                    validar_atos(atos, produtor)
+
+
     def test_parcial_nomeada_sem_aceite_fabricado(self):
         golden = ler(GOLDEN)
         self.assertIn("VTX-285 permanece parcial/em andamento", golden)
@@ -393,7 +543,7 @@ class TestVTX285(unittest.TestCase):
             "- [ ] Walkthrough executado nos dois editores reais",
         ):
             self.assertIn(pendente, golden)
-        for caminho in (EVIDENCIA, EVIDENCIA_CONTAGEM, EVIDENCIA_AUTOAPROVACAO):
+        for caminho in (EVIDENCIA, EVIDENCIA_CONTAGEM, EVIDENCIA_AUTOAPROVACAO, EVIDENCIA_GRAFIA):
             evidencia = ler(caminho)
             self.assertIn("parcial nomeada, não", evidencia)
             self.assertIn("dono Samuel, piloto VTX-279", evidencia)
@@ -424,6 +574,15 @@ class TestVTX285(unittest.TestCase):
         self.assertIn('status: "em andamento"', entrada_18)
         self.assertIn("VTX-279", entrada_18)
         self.assertIn("autoaprovação", entrada_18)
+        diario_19 = ler(ROOT / "backlog/2026-12-19.yaml")
+        self.assertEqual(diario_19.count("- id: VTX-285"), 1)
+        entrada_19 = diario_19.split("- id: VTX-285", 1)[1].split(
+            "\n  - id:", 1
+        )[0]
+        self.assertIn('status: "em andamento"', entrada_19)
+        self.assertIn("VTX-279", entrada_19)
+        self.assertIn("grafia restante", entrada_19)
+        self.assertIn("Grafia restante", bloco)
 
 
 if __name__ == "__main__":
