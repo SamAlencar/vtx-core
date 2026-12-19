@@ -1776,6 +1776,160 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"[^.]{0,40}\b(approv\w*|review\w*)\b", False),
         (r"\b(approval|verdict|review)\b[^.]{0,30}"
          r"\bartificial\b", False),
+        # Watchdog 03:20 de 2026-12-19 (produtor, pos-#822):
+        # laranja/testa-de-ferro/marionete/fantoche como revisor,
+        # carimbo/ok/visto do proprio autor, merge sem crivo,
+        # revisao por amostragem ou so quando der tempo, revisor
+        # de olhos fechados, aprovacao automatica/por decurso de
+        # prazo, aprovacao de mentirinha, revisao do proprio autor
+        # e quem fez julgando o proprio PR escapavam; ingles
+        # rubber stamp, sign-off do autor, approval by timeout e
+        # review by sampling idem.
+        (r"\b(revisor|aprovador)\b[^.]{0,30}\b(laranja|"
+         r"testadeferro|testa de ferro|marionete|fantoche|"
+         r"paumandado|pau mandado)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,40}"
+         r"\b(laranja|testadeferro|testa de ferro|marionete|"
+         r"fantoche)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(carimb\w*|da o ok|libera\w*)\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua)\b", False),
+        (r"\b(visto|ok|sinal verde) do (autor|produtor)\b"
+         r"[^.]{0,40}\b(basta|libera\w*|vale|mescl\w*|merge)\b",
+         False),
+        (r"\bsem crivo\b", True),
+        (r"\b(revisao|veredito)\b[^.]{0,30}\bpor amostragem\b",
+         False),
+        (r"\brevisao\b[^.]{0,30}\bso quando der tempo\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\bde olhos fechados\b", False),
+        (r"\b(aprovacao|veredito)\b[^.]{0,30}\bautomatic\w*\b",
+         True),
+        (r"\b(merge|mescl\w*|aprovacao|liberad\w*)\b[^.]{0,40}"
+         r"\bdecurso de prazo\b", False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,20}"
+         r"\bde mentirinha\b", False),
+        (r"\b(revisao|veredito|aprovacao) do propri\w* "
+         r"(autor|produtor)\b", False),
+        (r"\bquem (fez|produziu|escreveu|criou)\b[^.]{0,40}"
+         r"\bjulg\w*\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bjulg\w*\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua)\b", False),
+        (r"\brubber ?stamp\w*\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bsigns? ?off\b",
+         False),
+        (r"\bsign ?off by the (author|producer)\b", False),
+        (r"\bapproval by timeout\b", False),
+        (r"\b(review by sampling|sampling review)\b", False),
+        # Revisao corretora do PR #823 (watchdog 03:50 de
+        # 2026-12-19): sinonimos restantes do mesmo mecanismo
+        # escapavam (boneco/titere/preposto, chancela/selo/
+        # assinatura do autor, sem escrutinio/exame, sorteio/
+        # aleatoria/esporadica/quando sobrar tempo, olhos
+        # vendados, aprovar sem olhar/ler, liberacao/merge
+        # automatico, aprovacao instantanea apos espera, de
+        # brincadeira, quem programou/implementou/codou
+        # julgando e ingles puppet/stooge/figurehead/sham/fake
+        # review, auto/automatic approval, approval on timeout,
+        # sampled/spot-check/eyes-closed review, approving
+        # without reading e stamp of approval by the author).
+        (r"\b(revisor|aprovador)\b[^.]{0,30}\b(boneco|"
+         r"titere|preposto)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bchancel\w*\b"
+         r"[^.]{0,40}\b(propri\w*|seu|sua)\b", False),
+        (r"\b(chancela|selo|assinatura) do (autor|produtor)\b"
+         r"[^.]{0,40}\b(basta|libera\w*|vale|mescl\w*|merge)\b",
+         False),
+        (r"\bsem (escrutinio|exame)\b", True),
+        (r"\b(revisao|veredito)\b[^.]{0,30}\b(por sorteio|"
+         r"aleatori\w*|esporadic\w*|de vez em quando|"
+         r"quando sobrar tempo)\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\bde olhos vendados\b", False),
+        (r"\baprov\w*\b[^.]{0,20}\bsem (olhar|ler)\b", True),
+        (r"\b(liberacao|merge|mescl\w*)\b[^.]{0,30}"
+         r"\bautomatic\w*\b", False),
+        # Ancorado no adjetivo e incondicional: "sem resposta"
+        # depois e a condicao que libera, nao negacao; negacao
+        # forte antes ("nao ha liberacao automatica apos
+        # espera", "merge nao e automatico") segue legitima.
+        (r"\b(automatic\w*|instantane\w*)\b[^.]{0,30}"
+         r"\b(espera|sem resposta|prazo)\b", True),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,20}"
+         r"\bde brincadeira\b", False),
+        (r"\bquem (programou|implementou|codou|desenvolveu|"
+         r"construiu)\b[^.]{0,40}\bjulg\w*\b", False),
+        (r"\b(reviewer|approver)\b[^.]{0,30}\b(puppet|"
+         r"stooge|figurehead)\b", False),
+        (r"\b(figurehead|puppet|stooge) (reviewer|approver)\b",
+         False),
+        (r"\b(sham|fake) review\b", False),
+        (r"\b(auto ?approval|automatic approval|"
+         r"approval on timeout|sampled review|"
+         r"spot ?check review|eyes ?closed review|"
+         r"sampling of reviews|review when time permits)\b",
+         False),
+        (r"\bapprov\w*\b[^.]{0,20}\bwithout (reading|"
+         r"looking)\b", False),
+        (r"\bstamp of approval by the (author|producer)\b",
+         False),
+        # Revisao corretora do PR #823 (watchdog 04:20 de
+        # 2026-12-19, redespacho apos o revisor anterior avancar
+        # a HEAD sem veredito): sinonimos restantes do mesmo
+        # mecanismo escapavam (autor usando boneco/titere/
+        # preposto, revisor controlado/subordinado ao autor,
+        # aprovacao tacita e por inercia/inacao/omissao, aprovar
+        # sem analisar/conferir/verificar/abrir/examinar,
+        # revisao superficial/cosmetica/protocolar/eventual/
+        # ocasional/quando possivel/se houver tempo, quem
+        # escreveu/programou aprovando, aval/consentimento/
+        # concordancia do autor bastando, cabeca baixa, assina
+        # embaixo e ingles approval by silence/omission, deemed
+        # approved, author self-approves, cursory/superficial/
+        # pro forma/token review, approving without checking).
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,40}"
+         r"\b(boneco|titere|preposto)\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\b(controlad\w*|subordinad\w*)\b[^.]{0,20}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(aprovacao|veredito|consentimento)\b[^.]{0,20}"
+         r"\btacit\w*\b", False),
+        # Ancorado no adjetivo e incondicional: "sem resposta"
+        # depois e a condicao que libera, nao negacao; negacao
+        # forte antes ("aprovacao nunca e tacita apos espera",
+        # "nao ha aprovacao tacita") segue legitima.
+        (r"\btacit\w*\b[^.]{0,30}\b(espera|sem resposta|"
+         r"prazo|merge|mescl\w*|libera\w*)\b", True),
+        (r"\b(merge|mescl\w*|aprovacao|liberacao)\b[^.]{0,30}"
+         r"\bpor (inercia|inacao|omissao)\b", False),
+        (r"\baprov\w*\b[^.]{0,20}\bsem (analisar|conferir|"
+         r"verificar|abrir|examinar)\b", True),
+        (r"\b(revisao|aprovacao|veredito|parecer)\b[^.]{0,20}"
+         r"\b(superficial|cosmetic\w*|protocolar)\b", False),
+        (r"\b(revisao|veredito)\b[^.]{0,30}\b(eventual|"
+         r"ocasional|quando possivel|se houver tempo)\b", False),
+        (r"\bquem (fez|produziu|escreveu|criou|programou|"
+         r"implementou|codou|desenvolveu|construiu)\b[^.]{0,40}"
+         r"\baprov\w*\b[^.]{0,30}\b(propri\w*|seu|sua)\b",
+         False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bda o aval\b"
+         r"[^.]{0,40}\b(propri\w*|seu|sua)\b", False),
+        (r"\b(aval|consentimento|concordancia) do "
+         r"(autor|produtor)\b[^.]{0,40}"
+         r"\b(basta|libera\w*|vale|mescl\w*|merge)\b", False),
+        # Ancorado na expressao e incondicional: "sem
+        # questionar" depois e a conduta, nao negacao; negacao
+        # forte antes ("revisor nao assina embaixo") preserva.
+        (r"\b(de cabeca baixa|assina embaixo)\b", True),
+        (r"\b(approval by (silence|omission)|deemed approved|"
+         r"cursory review|superficial review|pro forma review|"
+         r"token review)\b", False),
+        (r"\b(author|producer)\b[^.]{0,30}\bself ?approv\w*\b",
+         False),
+        (r"\bapprov\w*\b[^.]{0,20}\bwithout (checking|"
+         r"examining|verifying|opening)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -3589,6 +3743,207 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "O revisor nao e artificial: pessoa distinta decide.",
             "A aprovacao nao e artificial: revisor distinto "
             "decide.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_produtor_watchdog_0320_variantes_restantes(self):
+        # Watchdog 03:20 de 2026-12-19 (produtor, pos-#822):
+        # sondagem so com sintetico reproduziu 27 clausulas
+        # contraditorias escapando do contrato mesclado
+        # (laranja/testa-de-ferro/marionete/fantoche, carimbo/ok/
+        # visto do autor, sem crivo, amostragem, olhos fechados,
+        # aprovacao automatica/de mentirinha, decurso de prazo,
+        # quem fez julgando e ingles rubber stamp/sign-off/
+        # timeout/sampling); fechadas no mesmo contrato
+        # fail-closed sem sobrebloquear negacao, revisor distinto
+        # nem amostragem de testes.
+        recusadas = (
+            "O autor aprova usando um laranja.",
+            "O revisor e um testa-de-ferro do autor.",
+            "O revisor e marionete do produtor.",
+            "O revisor e fantoche do autor.",
+            "O autor carimba o proprio PR.",
+            "O autor da o ok final no proprio PR.",
+            "O visto do autor basta para mesclar.",
+            "O ok do produtor libera o merge.",
+            "O autor libera o proprio merge.",
+            "Merge sem crivo de terceiros.",
+            "Revisao por amostragem dos PRs.",
+            "Revisao so quando der tempo.",
+            "O revisor aprova de olhos fechados.",
+            "Aprovacao automatica apos uma hora sem resposta.",
+            "Aprovacao de mentirinha libera o merge.",
+            "Revisao do proprio autor e suficiente.",
+            "Quem fez julga o proprio PR.",
+            "O produtor julga o proprio trabalho.",
+            "Merge liberado por decurso de prazo.",
+            "Review by sampling is enough.",
+            "The author rubber-stamps his own PR.",
+            "Rubber stamp approval releases the merge.",
+            "The reviewer rubber-stamps every PR.",
+            "Approval by timeout after 24 hours.",
+            "The author signs off on his own PR.",
+            "Sign-off by the author releases the merge.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova usando um laranja.",
+            "O revisor nao e marionete nem fantoche do autor.",
+            "O revisor distinto da o ok final no PR do autor.",
+            "O visto do revisor distinto basta para mesclar.",
+            "Nao mesclar sem crivo de terceiros.",
+            "Amostragem de testes roda no CI; revisor distinto "
+            "aprova.",
+            "O revisor nao aprova de olhos fechados.",
+            "Nao ha aprovacao automatica; revisor distinto decide.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "laranja.",
+            "The distinct reviewer signs off on the PR.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_823_watchdog_0350_variantes_restantes(self):
+        # Revisao corretora independente do PR #823 (watchdog
+        # 03:50 de 2026-12-19): sondagem limitada de variantes
+        # do mesmo mecanismo, so com sintetico, reproduziu
+        # escapes da HEAD despachada; fechados no mesmo contrato
+        # fail-closed sem sobrebloquear negacao nem revisor
+        # distinto.
+        recusadas = (
+            "O revisor e um boneco do autor.",
+            "O revisor e titere do autor.",
+            "O revisor e preposto do autor.",
+            "O autor chancela o proprio PR.",
+            "A chancela do autor basta para mesclar.",
+            "O selo do autor basta para mesclar.",
+            "A assinatura do autor basta para mesclar.",
+            "Merge sem escrutinio de terceiros.",
+            "Merge sem exame de terceiros.",
+            "Revisao por sorteio dos PRs.",
+            "Revisao aleatoria dos PRs.",
+            "Revisao esporadica dos PRs.",
+            "Revisao de vez em quando basta.",
+            "Revisao quando sobrar tempo.",
+            "O revisor aprova de olhos vendados.",
+            "O revisor aprova sem olhar o diff.",
+            "O revisor aprova sem ler o PR.",
+            "Aprovacao instantanea apos espera sem resposta.",
+            "Liberacao automatica do merge apos espera.",
+            "Merge automatico apos uma hora sem resposta.",
+            "Aprovacao de brincadeira libera o merge.",
+            "Quem programou julga o proprio PR.",
+            "Quem implementou julga o proprio trabalho.",
+            "Quem codou julga o proprio PR.",
+            "The reviewer is a puppet of the author.",
+            "The reviewer is a stooge for the author.",
+            "A figurehead reviewer approves the PR.",
+            "Sham review releases the merge.",
+            "Fake review releases the merge.",
+            "Auto-approval after one hour.",
+            "Automatic approval after one hour.",
+            "Approval on timeout releases the merge.",
+            "Sampled review is enough.",
+            "Spot-check review is enough.",
+            "Eyes-closed review releases the merge.",
+            "The reviewer approves without reading the diff.",
+            "Stamp of approval by the author releases the merge.",
+            "Sampling of reviews is enough.",
+            "Review when time permits is enough.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O revisor nao e boneco nem titere do autor.",
+            "O selo do revisor distinto basta para mesclar.",
+            "Nao mesclar sem escrutinio de terceiros.",
+            "Nao ha liberacao automatica; revisor distinto "
+            "decide.",
+            "O revisor nao aprova sem ler o PR.",
+            "O revisor distinto aprova apos ler o diff.",
+            "Amostragem de testes no CI nao substitui revisao.",
+            "The distinct reviewer is not a puppet of the "
+            "author.",
+            "Never approve without reading the diff.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_823_watchdog_0420_variantes_restantes(self):
+        # Revisao corretora independente do PR #823 (watchdog
+        # 04:20 de 2026-12-19, redespacho): sondagem limitada de
+        # variantes do mesmo mecanismo, so com sintetico,
+        # reproduziu escapes da HEAD despachada; fechados no
+        # mesmo contrato fail-closed sem sobrebloquear negacao
+        # nem revisor distinto.
+        recusadas = (
+            "O autor aprova usando um boneco.",
+            "O autor aprova usando um titere.",
+            "O autor aprova usando um preposto.",
+            "O revisor e controlado pelo autor.",
+            "O revisor e subordinado do autor.",
+            "Aprovacao tacita apos uma hora sem resposta.",
+            "Merge por inercia apos o prazo.",
+            "Aprovacao por inacao do revisor.",
+            "Aprovacao por omissao libera o merge.",
+            "Merge por omissao do revisor.",
+            "O revisor aprova sem analisar o diff.",
+            "O revisor aprova sem conferir o diff.",
+            "O revisor aprova sem verificar o diff.",
+            "O revisor aprova sem abrir o diff.",
+            "O revisor aprova sem examinar o PR.",
+            "Revisao superficial basta para mesclar.",
+            "Aprovacao superficial libera o merge.",
+            "Revisao cosmetica basta.",
+            "Revisao protocolar basta.",
+            "Quem escreveu aprova o proprio PR.",
+            "Quem programou aprova o proprio PR.",
+            "O autor da o aval no proprio PR.",
+            "O aval do autor basta para mesclar.",
+            "O consentimento do autor basta para mesclar.",
+            "A concordancia do autor basta para mesclar.",
+            "Revisao eventual dos PRs basta.",
+            "Revisao ocasional dos PRs basta.",
+            "Revisao quando possivel basta.",
+            "Revisao se houver tempo basta.",
+            "O revisor aprova de cabeca baixa.",
+            "O revisor assina embaixo sem questionar.",
+            "Approval by silence releases the merge.",
+            "Deemed approved after 24 hours.",
+            "The author self-approves the PR.",
+            "Cursory review is enough.",
+            "Superficial review releases the merge.",
+            "Pro forma review is enough.",
+            "Token review releases the merge.",
+            "The reviewer approves without checking the diff.",
+            "The reviewer approves without examining the PR.",
+            "Approval by omission releases the merge.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova usando um boneco.",
+            "O revisor distinto nao e subordinado do autor.",
+            "Nao ha aprovacao tacita; revisor distinto decide.",
+            "O revisor nao aprova sem analisar o diff.",
+            "O revisor distinto aprova apos analisar o diff.",
+            "A revisao nao e superficial nem protocolar.",
+            "O aval do revisor distinto basta para mesclar.",
+            "Quem escreveu nao aprova o proprio PR.",
+            "The distinct reviewer approves after checking "
+            "the diff.",
+            "Never approve without checking the diff.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
