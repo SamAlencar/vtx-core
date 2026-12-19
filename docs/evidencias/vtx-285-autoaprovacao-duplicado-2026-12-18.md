@@ -40,18 +40,20 @@ não revisa nem mescla o próprio PR.
 ## Revisão independente do PR #812 (2026-12-18)
 
 Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
-reproduziu três escapes da HEAD despachada e corrigiu no mesmo PR, sem
+reproduziu quatro escapes da HEAD despachada e corrigiu no mesmo PR, sem
 ampliar escopo: `o_que` só com filler Hangul invisível (alfanumérico)
-contava; identidade com hífen final ou duplicado disfarçava a
-autoaprovação do produtor; e ato duplicado com caixa, espaço interno,
-espaço não separável, pontuação final ou acento decomposto/sem acento
-contava duas vezes. Correção: identidade canônica sem hífen final ou
-duplicado, `o_que` exigindo letra ou dígito visível (filler e símbolo
-sozinhos recusados) e chave de duplicado normalizada. Controles
+contava; o espaço Braille em branco U+2800 anexado a texto visível
+também disfarçava duplicado; identidade com hífen final ou duplicado
+disfarçava a autoaprovação do produtor; e ato duplicado com caixa,
+espaço interno, espaço não separável, pontuação final ou acento
+decomposto/sem acento contava duas vezes. Correção: identidade
+canônica sem hífen final ou duplicado, U+2800 removido junto aos
+fillers invisíveis, `o_que` exigindo letra ou dígito visível (filler e
+símbolo sozinhos recusados) e chave de duplicado normalizada. Controles
 legítimos preservados: hífen interno na identidade, acento, pontuação
 interna e número no `o_que`, cartão de quem decide, veredito de quem
 não produziu e dois atos distintos do mesmo aprovador. Regressão nova
-`test_revisao_812_identidade_filler_e_duplicado_normalizado`; suíte do
+`test_revisao_812_identidade_filler_e_duplicado_normalizado` com casos de U+2800 isolado e anexado a duplicado; suíte do
 arquivo 8/8 local em árvore simulada, `py_compile`/YAML/JSONL ok, ruff
 indisponível local declarado, lint no CI. Reuso nesta revisão: o mesmo
 contrato, golden-paths e esta evidência; nenhuma lacuna nova além da
