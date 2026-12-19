@@ -196,3 +196,31 @@ Parcial nomeada e pendência de Samuel inalteradas: A2 de
 ferramenta concreta (finalidade, custo, dados e escopos) e
 provisionamento/teste pelo responsável autorizado com evidência
 sanitizada.
+
+## Correção do revisor (watchdog 2026-12-19 05:35)
+
+Reconciliação da HEAD despachada
+(`1eed6e3ceb3c250c70e50e0a600ae544d66e9480`, base igual à main
+`6500c155f0dcd65f6d44a35eada3968e6c9d195d` pós-#824, etiqueta
+`precisa do Samuel`, 0 comentários/reviews, CI sem vermelho ao
+despacho; revisores anteriores interrompidos/cancelados após
+avançar a HEAD, sem veredito/merge, sem duplicar). Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes restantes: aprovação como carimbo em inglês,
+silêncio implicando consentimento, ausência de resposta como
+aprovação, MFA pulável/pulado, conta única compartilhada entre
+agentes/equipe, nunca rotacionar a credencial, conta pessoal
+liberada, acesso total para todos em inglês, privilégio
+irrestrito, MFA removido, conta de serviço já operacional,
+provisionar sem esperar o Samuel e segredo/chave em texto
+claro/puro. Fechados no mesmo contrato fail-closed, sem
+sobrebloquear prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0535_variantes_restantes`: 16 mutações
+recusadas, 17 controles aceitos; ruff indisponível local
+declarado, lint no CI). Declaração de reuso desta revisão: mesmo
+contrato, documento e evidência acima, mestre/diário/INDEX/
+ROADMAP para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada e
+pendência de Samuel inalteradas: A2 de ferramenta concreta
+(finalidade, custo, dados e escopos) e provisionamento/teste
+pelo responsável autorizado com evidência sanitizada.

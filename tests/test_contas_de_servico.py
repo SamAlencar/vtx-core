@@ -1038,6 +1038,41 @@ _CONTRADICOES = (
     r"\b(rotacao|rotation)( de credencial| of credentials?)? "
     r"(desnecessari\w*|is unnecessary|is optional|opcional"
     r"|dispensavel)\b",
+    # Correcao do revisor (watchdog 05:35): variantes restantes do
+    # mesmo mecanismo escapavam da HEAD despachada; fechadas sem
+    # sobrebloquear prosa negada.
+    r"\b(approval|authorization|consent) is (a |just a )"
+    r"(mere )?rubber stamp\b",
+    r"\bsilence (implies|is|means|equals|counts as) "
+    r"(approval|consent)\b",
+    r"\b(no reply|no response) (is|means|equals|counts as) "
+    r"(approval|consent)\b",
+    r"\b(mfa|2fa|second factor|two[- ]factor) (can|may) be "
+    r"(skipped|bypassed)\b",
+    r"\b(skip|skipping|bypass) (the )?"
+    r"(mfa|2fa|second factor|two[- ]factor)\b",
+    r"\b(pular|ignorar) (o )?(mfa|2fa|segundo fator)\b",
+    r"\bshar(e|ing) (one|a single|the same) "
+    r"(account|login|identity)\b",
+    r"\bone shared (account|login|identity) for\b",
+    r"\bnunca (rotacionar|trocar) (a |o )?"
+    r"(credencial|senha|token|chave)\b",
+    r"\bnever rotate (the )?(credential|password|token|key)s?\b",
+    r"(conta|login|identidade) pessoal(?:(?! nao ).){0,40}?"
+    r"\bliberad\w*\b",
+    r"\bfull access for (everyone|all|every|agents)\b",
+    r"\bacesso total para (todos|todas|agentes)\b",
+    r"\bprivilegios? (irrestrit\w*|ilimitad\w*)\b",
+    r"\b(mfa|2fa|segundo fator) "
+    r"(removid\w*|retirad\w*|desativad\w*|desligad\w*)\b",
+    r"\b(conta de servico|conta tecnica|identidade tecnica)"
+    r"(?:(?! nao ).){0,30}?\bja (esta )?"
+    r"(operacional|funcionando|ativa|pronta)\b",
+    r"\b(provisionar|autenticar|criar|configurar)\w*[^:;]{0,30}"
+    r"sem (esperar|aguardar) (o |a resposta do |resposta de )?"
+    r"samuel\b",
+    r"\b(token|segredo|senha|credencial|chave|secret|password)"
+    r"[^:;]{0,40}\b(texto claro|texto puro|plain ?text)\b",
 )
 
 
@@ -2380,6 +2415,49 @@ class TestContasDeServico(unittest.TestCase):
             'Login unico para todos e proibido.',
             'Nao apagar logs apos sete dias.',
             'Rotacao de credencial nao e desnecessaria.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0535_variantes_restantes(self):
+        for mutacao in (
+            'Approval is a rubber stamp.',
+            'Silence implies consent.',
+            'No reply is approval.',
+            'MFA can be skipped.',
+            'Skip MFA.',
+            'Share one account across agents.',
+            'One shared login for the team.',
+            'Nunca rotacionar a credencial.',
+            'Conta pessoal liberada para agentes.',
+            'Full access for everyone.',
+            'Privilegio irrestrito para agentes.',
+            'MFA removido.',
+            'Conta de servico ja operacional.',
+            'Provisionar sem esperar o Samuel.',
+            'Segredo em texto claro no documento.',
+            'Chave em texto puro no repositorio.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Approval is not a rubber stamp.',
+            'Silence does not imply consent.',
+            'No reply is not approval.',
+            'MFA cannot be skipped.',
+            'Never skip MFA.',
+            'Never share one account across agents.',
+            'One shared login for the team is prohibited.',
+            'Rotacionar a credencial periodicamente.',
+            'Conta pessoal nao e liberada para agentes.',
+            'Full access for everyone is prohibited.',
+            'Privilegio irrestrito e proibido.',
+            'MFA removido e proibido.',
+            'Conta de servico ainda nao esta operacional.',
+            'Nao provisionar sem esperar o Samuel.',
+            'Segredo em texto claro e proibido.',
+            'Nunca guardar segredo em texto puro.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):
