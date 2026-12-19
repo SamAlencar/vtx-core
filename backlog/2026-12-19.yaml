@@ -1855,3 +1855,12 @@ tarefas:
       692 ids únicos, ROADMAP só pelo gerador); parcial nomeada
       preservada, revisão independente na HEAD exata a despachar
       pelo orquestrador, sem veredito nem merge do abridor.
+      Revisão corretora independente do PR #846 (watchdog 17:02):
+      lint-python vermelho por EXE001 (medir_uso.py sem bit executável)
+      corrigido restaurando 100755; sondagem só com sintético fechou
+      escapes da mesma classe (nome .jsonl fora do contrato mensal
+      escapando da regra do mês, fonte autorreferente ao arquivo mensal
+      e fragmento #L<n> além do fim do arquivo) sem sobrebloquear a
+      coleta vigente (692/0), suíte do arquivo 39/39 local, ruff
+      indisponível local declarado, CI integral na HEAD final exata.
+      Parcial nomeada preservada; coleta até 2027-01-13 inalterada.

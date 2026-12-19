@@ -122,3 +122,37 @@ Validação local na árvore sincronizada: `tests.test_medicao_arsenal`
 gerador (39 pendentes) e idêntico ao da main, fora do diff; ruff
 indisponível local, declarado — lint e CI integral na revisão
 independente da HEAD exata.
+
+## Correção do revisor independente (PR #846, watchdog 17:02)
+
+CI na HEAD `449c2a07ec2fe91c3e70edc5445a4c4cdbf2248a` veio com
+`lint-python` vermelho: EXE001 — `scripts/arsenal/medir_uso.py` perdeu o
+bit executável (100755 virou 100644) no envio do pacote. Correção do
+revisor: restaurar o modo 100755 no mesmo arquivo, sem mudar a grafia.
+
+Sondagem limitada só com sintético da mesma classe achou escapes
+restantes, corrigidos no mesmo instrumento sem sobrebloquear a coleta
+vigente (692 válidos/0 inválidos sob as regras novas): arquivo `.jsonl`
+com nome fora do contrato mensal (`copia.jsonl`,
+`2026-12-copia.jsonl`, `2026-13.jsonl`) escapava da regra do mês só
+renomeando; `fonte` apontando para o próprio arquivo mensal da coleta
+era prova circular aceita; e fragmento `#L<n>` além do fim do arquivo
+versionado passava como evidência. Agora nome fora de `AAAA-MM.jsonl`
+válido conta inválido, fonte autorreferente é recusada
+(`fonte_autorreferente`, espelho no padrão de `esquema.json`) e a linha
+citada precisa existir. Regressões novas
+`TestRevisaoVTX076PR846` (3 nomes recusados + controle mensal aceito;
+autorreferência recusada; `#L2` aceito, `#L3`/`#L999999` recusados em
+arquivo de 2 linhas). Local: `tests.test_medicao_arsenal` 39/39,
+`validar_backlog.py`/`validar_index.py` ok, ROADMAP regenerado pelo
+gerador (39 pendentes) e idêntico, fora do diff, `py_compile` ok; ruff
+indisponível local, declarado — lint e CI integral na HEAD final exata
+desta correção. Parcial nomeada preservada (`em andamento`, coleta até
+2027-01-13); sem A2, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.
+
+Declaração de reuso do revisor: reaproveitados o instrumento
+`scripts/arsenal/medir_uso.py`, suas regressões e fixture sintética, o
+esquema espelho e o README do registro, esta evidência e a coleta
+vigente para conferir não-sobrebloqueio. Nenhuma lacuna de base
+encontrada; nenhum script, registro ou dependência nova.

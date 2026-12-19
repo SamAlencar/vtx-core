@@ -537,6 +537,13 @@ def validar_registro_acesso(item: Any) -> list[str]:
         fonte, permitir_fragmento=True
     ):
         erros.append("fonte_invalida")
+    elif isinstance(fonte, str) and re.fullmatch(
+        r"registro/frequencia-acesso/\d{4}-\d{2}\.jsonl(?:#L[1-9]\d*)?",
+        fonte,
+    ):
+        # O próprio arquivo mensal da coleta não comprova o registro
+        # que ele carrega: prova circular entraria como evidência.
+        erros.append("fonte_autorreferente")
     arquivos = item.get("arquivos")
     if not isinstance(arquivos, list) or not arquivos:
         erros.append("arquivos_vazios")
@@ -613,6 +620,23 @@ def validar_registro_acesso(item: Any) -> list[str]:
     return erros
 
 
+def _fonte_comprova(raiz: Path, fonte: str) -> bool:
+    """Fonte versionada e, com fragmento ``#L<n>``, linha citada existente."""
+    if not _arquivo_versionado(raiz, fonte):
+        return False
+    caminho, _, fragmento = fonte.partition("#")
+    if not fragmento:
+        return True
+    alvo = int(fragmento[1:])
+    linhas = 0
+    with (raiz / caminho).open("rb") as arquivo:
+        for _linha in arquivo:
+            linhas += 1
+            if linhas >= alvo:
+                return True
+    return False
+
+
 def ler_registros_acesso(
     caminho: Path,
     raiz: Path | None = None,
@@ -625,7 +649,8 @@ def ler_registros_acesso(
     versionada no repositório também é excluído (declarado ou
     retrospectivo): citar um caminho qualquer não prova acesso. Registro
     com data fora do mês do arquivo mensal ``AAAA-MM.jsonl`` também conta
-    inválido.
+    inválido, assim como arquivo ``.jsonl`` com nome fora desse contrato
+    mensal e fonte cuja linha citada (``#L<n>``) não existe.
     """
     if not caminho.exists():
         # Caminho errado não é coleta vazia: sem esta falha, um erro de
@@ -681,13 +706,12 @@ def ler_registros_acesso(
             # data de outro mês inflaria a cobertura do mês do arquivo
             # e escaparia do período declarado da coleta.
             mes_arquivo = arquivo.stem
-            if (
-                len(mes_arquivo) == 7
-                and mes_arquivo[4] == "-"
-                and mes_arquivo[:4].isdigit()
-                and mes_arquivo[5:].isdigit()
-                and item["data"][:7] != mes_arquivo
-            ):
+            if not re.fullmatch(
+                r"\d{4}-(?:0[1-9]|1[0-2])", mes_arquivo
+            ) or item["data"][:7] != mes_arquivo:
+                # Nome fora do contrato mensal (copia.jsonl,
+                # 2026-12-copia.jsonl, 2026-13.jsonl) não escapa da
+                # regra do mês só renomeando o arquivo.
                 invalidos += 1
                 continue
             # Fonte citada comprova o registro (README do registro):
@@ -696,7 +720,7 @@ def ler_registros_acesso(
             if (
                 raiz is not None
                 and item.get("fonte") is not None
-                and not _arquivo_versionado(raiz, item["fonte"])
+                and not _fonte_comprova(raiz, item["fonte"])
             ):
                 invalidos += 1
                 continue

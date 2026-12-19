@@ -144,13 +144,13 @@
       ]
     },
     "fonte": {
-      "description": "Caminho relativo canônico no repositório (sem ./, //, segmento . ou .., espaços nas bordas; opcional sufixo #L<n> com n>=1) que comprova o registro. Obrigatório quando origem=retrospectivo.",
+      "description": "Caminho relativo canônico no repositório (sem ./, //, segmento . ou .., espaços nas bordas; opcional sufixo #L<n> com n>=1 e linha existente) que comprova o registro; o próprio arquivo mensal da coleta não é fonte válida. Obrigatório quando origem=retrospectivo.",
       "maxLength": 256,
       "type": [
         "string",
         "null"
       ],
-      "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?![\\s\\S]*%[0-9a-fA-F]{2})(?![\\s\\S]*[*?{}$;&<>!\u2215\u2044\u2571\u29f8])(?!.*@\\()(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#(?!L[1-9][0-9]*$)).+$"
+      "pattern": "^(?!registro/frequencia-acesso/\\d{4}-\\d{2}\\.jsonl(?:#L[1-9][0-9]*)?$)(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?![\\s\\S]*%[0-9a-fA-F]{2})(?![\\s\\S]*[*?{}$;&<>!\u2215\u2044\u2571\u29f8])(?!.*@\\()(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#(?!L[1-9][0-9]*$)).+$"
     },
     "arquivos": {
       "items": {

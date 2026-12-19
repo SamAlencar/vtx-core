@@ -1023,3 +1023,56 @@ class TestConsistenciaSemanticaVTX076(unittest.TestCase):
             )
             validos, invalidos = ler_registros_acesso(pasta, raiz)
             self.assertEqual((len(validos), invalidos), (1, 0))
+
+
+class TestRevisaoVTX076PR846(unittest.TestCase):
+    """Revisor: renomear o arquivo ou citar linha inexistente não prova."""
+
+    def test_nome_fora_do_contrato_mensal_conta_invalido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            for nome in ("copia.jsonl", "2026-12-copia.jsonl", "2026-13.jsonl"):
+                (pasta / nome).write_text(
+                    json.dumps(_registro()) + "\n", encoding="utf-8"
+                )
+                validos, invalidos = ler_registros_acesso(pasta / nome)
+                self.assertEqual((len(validos), invalidos), (0, 1), nome)
+            # Controle: nome mensal válido com data do mês segue aceito.
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta / "2026-12.jsonl")
+            self.assertEqual((len(validos), invalidos), (1, 0))
+
+    def test_fonte_autorreferente_e_linha_inexistente(self):
+        self.assertIn(
+            "fonte_autorreferente",
+            validar_registro_acesso(
+                _registro(fonte="registro/frequencia-acesso/2026-12.jsonl")
+            ),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(raiz)], check=True)
+            (raiz / "docs").mkdir()
+            (raiz / "docs" / "evidencia.md").write_text(
+                "uma\nduas\n", encoding="utf-8"
+            )
+            subprocess.run(
+                ["git", "add", "docs/evidencia.md"], cwd=raiz, check=True
+            )
+            pasta = raiz / "registro"
+            pasta.mkdir()
+            for fonte, esperado in (
+                ("docs/evidencia.md#L2", (1, 0)),
+                ("docs/evidencia.md#L3", (0, 1)),
+                ("docs/evidencia.md#L999999", (0, 1)),
+            ):
+                (pasta / "2026-12.jsonl").write_text(
+                    json.dumps(_registro(fonte=fonte)) + "\n",
+                    encoding="utf-8",
+                )
+                validos, invalidos = ler_registros_acesso(pasta, raiz)
+                self.assertEqual(
+                    (len(validos), invalidos), esperado, fonte
+                )
