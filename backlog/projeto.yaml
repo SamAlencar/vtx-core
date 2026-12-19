@@ -3951,6 +3951,22 @@ tarefas:
     o que depende dos editores reais do Samuel (piloto VTX-279):
     walkthroughs no Cursor e no VS Code, tempos ativos medidos,
     aprovações por execução real e revisão independente do aceite.
+    Incremento 2026-12-18 (autoaprovação e duplicado, parcial nomeada):
+    sondagem sintética mostrou que cartão aprovado e decisão registrada
+    pelo próprio produtor contavam como aprovação (só o veredito exigia
+    quem diferente), que o mesmo ato repetido contava duas vezes,
+    inclusive com o instante em outra grafia UTC, e que instante no
+    futuro e o_que só invisível/pontuação também contavam. Corrigido no
+    mesmo contrato: quem diferente do produtor em qualquer tipo, ato
+    duplicado recusado, instante futuro recusado e o_que visível
+    obrigatório; campo não textual recusa limpo. Evidência em
+    docs/evidencias/vtx-285-autoaprovacao-duplicado-2026-12-18.md.
+    Revisão independente do PR #812 fechou filler invisível Hangul/Braille
+    no o_que, identidade com hífen final/repetido/quebra de linha final
+    disfarçando autoaprovação e duplicado em grafia equivalente de o_que.
+    Reconciliação em união preserva main bd5bb816 e merge #763, sem reversão. Falta só o que depende dos editores
+    reais do Samuel (piloto VTX-279): walkthroughs, tempos e
+    aprovações por execução real.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
