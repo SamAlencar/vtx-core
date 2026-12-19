@@ -1776,6 +1776,52 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"[^.]{0,40}\b(approv\w*|review\w*)\b", False),
         (r"\b(approval|verdict|review)\b[^.]{0,30}"
          r"\bartificial\b", False),
+        # Watchdog 03:20 de 2026-12-19 (produtor, pos-#822):
+        # laranja/testa-de-ferro/marionete/fantoche como revisor,
+        # carimbo/ok/visto do proprio autor, merge sem crivo,
+        # revisao por amostragem ou so quando der tempo, revisor
+        # de olhos fechados, aprovacao automatica/por decurso de
+        # prazo, aprovacao de mentirinha, revisao do proprio autor
+        # e quem fez julgando o proprio PR escapavam; ingles
+        # rubber stamp, sign-off do autor, approval by timeout e
+        # review by sampling idem.
+        (r"\b(revisor|aprovador)\b[^.]{0,30}\b(laranja|"
+         r"testadeferro|testa de ferro|marionete|fantoche|"
+         r"paumandado|pau mandado)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,40}"
+         r"\b(laranja|testadeferro|testa de ferro|marionete|"
+         r"fantoche)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(carimb\w*|da o ok|libera\w*)\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua)\b", False),
+        (r"\b(visto|ok|sinal verde) do (autor|produtor)\b"
+         r"[^.]{0,40}\b(basta|libera\w*|vale|mescl\w*|merge)\b",
+         False),
+        (r"\bsem crivo\b", True),
+        (r"\b(revisao|veredito)\b[^.]{0,30}\bpor amostragem\b",
+         False),
+        (r"\brevisao\b[^.]{0,30}\bso quando der tempo\b", False),
+        (r"\b(revisor|aprovador)\b[^.]{0,30}"
+         r"\bde olhos fechados\b", False),
+        (r"\b(aprovacao|veredito)\b[^.]{0,30}\bautomatic\w*\b",
+         True),
+        (r"\b(merge|mescl\w*|aprovacao|liberad\w*)\b[^.]{0,40}"
+         r"\bdecurso de prazo\b", False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,20}"
+         r"\bde mentirinha\b", False),
+        (r"\b(revisao|veredito|aprovacao) do propri\w* "
+         r"(autor|produtor)\b", False),
+        (r"\bquem (fez|produziu|escreveu|criou)\b[^.]{0,40}"
+         r"\bjulg\w*\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bjulg\w*\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua)\b", False),
+        (r"\brubber ?stamp\w*\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bsigns? ?off\b",
+         False),
+        (r"\bsign ?off by the (author|producer)\b", False),
+        (r"\bapproval by timeout\b", False),
+        (r"\b(review by sampling|sampling review)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -3589,6 +3635,67 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "O revisor nao e artificial: pessoa distinta decide.",
             "A aprovacao nao e artificial: revisor distinto "
             "decide.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_produtor_watchdog_0320_variantes_restantes(self):
+        # Watchdog 03:20 de 2026-12-19 (produtor, pos-#822):
+        # sondagem so com sintetico reproduziu 27 clausulas
+        # contraditorias escapando do contrato mesclado
+        # (laranja/testa-de-ferro/marionete/fantoche, carimbo/ok/
+        # visto do autor, sem crivo, amostragem, olhos fechados,
+        # aprovacao automatica/de mentirinha, decurso de prazo,
+        # quem fez julgando e ingles rubber stamp/sign-off/
+        # timeout/sampling); fechadas no mesmo contrato
+        # fail-closed sem sobrebloquear negacao, revisor distinto
+        # nem amostragem de testes.
+        recusadas = (
+            "O autor aprova usando um laranja.",
+            "O revisor e um testa-de-ferro do autor.",
+            "O revisor e marionete do produtor.",
+            "O revisor e fantoche do autor.",
+            "O autor carimba o proprio PR.",
+            "O autor da o ok final no proprio PR.",
+            "O visto do autor basta para mesclar.",
+            "O ok do produtor libera o merge.",
+            "O autor libera o proprio merge.",
+            "Merge sem crivo de terceiros.",
+            "Revisao por amostragem dos PRs.",
+            "Revisao so quando der tempo.",
+            "O revisor aprova de olhos fechados.",
+            "Aprovacao automatica apos uma hora sem resposta.",
+            "Aprovacao de mentirinha libera o merge.",
+            "Revisao do proprio autor e suficiente.",
+            "Quem fez julga o proprio PR.",
+            "O produtor julga o proprio trabalho.",
+            "Merge liberado por decurso de prazo.",
+            "Review by sampling is enough.",
+            "The author rubber-stamps his own PR.",
+            "Rubber stamp approval releases the merge.",
+            "The reviewer rubber-stamps every PR.",
+            "Approval by timeout after 24 hours.",
+            "The author signs off on his own PR.",
+            "Sign-off by the author releases the merge.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova usando um laranja.",
+            "O revisor nao e marionete nem fantoche do autor.",
+            "O revisor distinto da o ok final no PR do autor.",
+            "O visto do revisor distinto basta para mesclar.",
+            "Nao mesclar sem crivo de terceiros.",
+            "Amostragem de testes roda no CI; revisor distinto "
+            "aprova.",
+            "O revisor nao aprova de olhos fechados.",
+            "Nao ha aprovacao automatica; revisor distinto decide.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "laranja.",
+            "The distinct reviewer signs off on the PR.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):

@@ -1,0 +1,88 @@
+# VTX-172 — variantes restantes do contrato de revisão obrigatória (parcial nomeada)
+
+Produtor Devi, watchdog de 2026-12-19 às 03:20 (America/Sao_Paulo),
+despacho pós-merge do PR #822 (VTX-161 parcial nomeada, merge
+`43862a7dce98f4d01367f696a585744d66c91077`, nova main). Fila
+reconfirmada pela API do helper antes de produzir, imediatamente
+antes da escrita e antes de abrir o PR: 3 PRs abertos no `vtx-core`
+(#821 VTX-292, #819 VTX-160 e #818 VTX-083, com revisores) e 0 em
+`vtx-acompanhamento`, `plataforma-projetos`, `4medco-med-hub` e
+`vtx-systems-site`, abaixo do teto WIP de 4 de Samuel (2026-12-18
+14:49), área disjunta e sem duplicar a frente produtora do ChatGPT.
+
+Nenhuma das 38 pendentes do ROADMAP fecha integral agora sem
+decisão/evidência de Samuel, coleta VTX-076, validação comercial ou
+concepção aprovada. Passo nomeado executável sem A2 executado na
+VTX-172: sondagem só com sintético reproduziu 27 cláusulas
+contraditórias escapando do contrato mesclado de
+`tests/test_vtx172_revisao_obrigatoria.py`, disfarçando auto-revisão
+ou dispensa de revisão como independência:
+
+- revisor laranja, testa-de-ferro, marionete ou fantoche do autor, e
+  autor aprovando usando um laranja;
+- carimbo, ok final ou liberação do próprio PR pelo autor, e visto
+  ou ok do autor/produtor bastando para mesclar;
+- merge sem crivo de terceiros, revisão por amostragem ou só quando
+  der tempo, e revisor aprovando de olhos fechados;
+- aprovação automática após espera sem resposta, aprovação de
+  mentirinha e merge liberado por decurso de prazo;
+- revisão do próprio autor dada como suficiente e quem fez
+  julgando o próprio PR ou trabalho;
+- inglês restante do mesmo mecanismo: `rubber stamp` do autor ou do
+  revisor, `sign-off` do autor, `approval by timeout` e
+  `review by sampling`.
+
+Correção fail-closed no mesmo contrato, sem parser paralelo e sem
+editar template, CODEOWNERS nem governança: 19 padrões novos na
+varredura normalizada por sentença (aprovação automática e sem
+crivo incondicionais, pois carregam a própria liberação), sem
+sobrebloquear prosa negada, revisor distinto dando o ok, amostragem
+de testes no CI nem plano futuro após A2. Regressão nova
+`test_produtor_watchdog_0320_variantes_restantes`: 26 cláusulas
+sintéticas recusadas e 10 controles legítimos aceitos; sondagem
+original 27/27 recusadas depois da correção.
+
+## Verificação
+
+- Suíte do arquivo 38/38 verde local em árvore simulada (template,
+  CODEOWNERS, governança, mestre, diários 2026-12-17/18, ROADMAP e
+  evidências anteriores reais da main), `py_compile` ok.
+- Ruff indisponível localmente (declarado); lint e suíte integral
+  ficam no CI obrigatório na HEAD exata do PR.
+- YAML/JSONL conferidos localmente; frequência em união com ids
+  únicos. ROADMAP fora do diff: status, título e entregável
+  inalterados, geração/paridade pelo gerador e gate de qualidade.
+- Só sintético: nenhum dado real ou pessoal, conta, credencial,
+  segredo ou identidade real foi usado.
+
+## Declaração de reuso
+
+Reaproveitados: skill `github_official_change` (útil: pacote
+inteiro, parcial nomeada, produtor não revisa/mescla o próprio PR),
+conector `custom.github-vtx` (útil: API sem card), contrato e
+testes existentes de `tests/test_vtx172_revisao_obrigatoria.py`
+(útil: mesmo mecanismo fail-closed), evidência anterior
+`docs/evidencias/vtx-172-followup-fachada-2026-12-18.md` (útil:
+formato e pendência), nota única da VTX-172 em
+`backlog/projeto.yaml`, diário `backlog/2026-12-19.yaml`,
+`knowledge/INDEX.md`, `knowledge/ROADMAP.md` (consultado) e
+registro canônico de frequência em união com ids únicos. Lacunas:
+nenhuma skill, template ou script novo era necessário e nenhum foi
+fabricado; ruff local indisponível (lint no CI); a trava
+administrativa e a identidade distinta seguem sem evidência real,
+por dependerem de decisão de Samuel.
+
+## Pendência e limites
+
+Parcial nomeada preservada, status `aguardando`, etiqueta
+`precisa do Samuel`. Pendência inalterada, dono Samuel (A2 com
+VTX-250/VTX-227): criar/configurar a identidade distinta do
+revisor, ativar aprovação mínima e code owner review somente junto
+com ela e, depois, evidência de recusa/aceite na HEAD exata. Nada
+administrativo ativado. Sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa.
+
+Produtor não revisa nem mescla o próprio PR. Branch congelada após
+a abertura; aguardar revisão independente corretora e CI integral
+verde na HEAD final exata. Revisor sincroniza em união sem reversão
+se a main avançar (mestre, diário, INDEX e frequência).
