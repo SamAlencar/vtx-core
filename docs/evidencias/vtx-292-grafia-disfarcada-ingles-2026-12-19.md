@@ -176,7 +176,7 @@ CI 22/22 verde nessa HEAD, 0 comentários/reviews, etiqueta
 qualquer escrita externa, sem duplicar): sincronização em união
 com a main sem reverter o PR #823 (diário com as entradas VTX-172
 e VTX-292, mestre com as duas notas, INDEX com as duas linhas,
-frequência em união de ids únicos, arquivos do #823 incluídos).
+frequência em união de ids únicos, arquivos do #823 incluídos); a main avançou de novo com o merge do PR #824 durante a revisão e a sincronização em união foi refeita sobre ela sem reverter o #824 (diário/mestre/INDEX/frequência com VTX-094 e VTX-292, arquivos do #824 incluídos, frequência sem churn de formatação).
 Sondagem limitada de variantes do mesmo mecanismo, só com
 sintético, reproduziu escapes restantes: aprovação como
 formalidade/automática/por silêncio ou presumida e sem objeção
