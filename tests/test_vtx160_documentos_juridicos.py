@@ -142,11 +142,18 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
             limpa = re.sub(r"\bnao (apenas|so|somente)\b", " ", variante)
             for padrao in _PADROES_ATIVACAO:
                 for achado in padrao.finditer(limpa):
-                    antes = limpa[max(0, achado.start() - 160):achado.start()]
-                    dentro = limpa[achado.start():achado.end()]
+                    antes = limpa[max(0, achado.start() - 48):achado.start()]
                     depois = limpa[achado.end():achado.end() + 90]
-                    if any(m in antes or m in dentro
-                           for m in _MARCADORES_PENDENCIA):
+                    # Só uma negação gramatical imediatamente ligada ao
+                    # predicado suprime o achado; pendência alheia na mesma
+                    # cláusula (ex.: "DPO pendente, termos publicados")
+                    # nunca pode esconder uma afirmação positiva.
+                    if re.search(
+                        r"\\b(?:nao|nunca|sem)\\s+"
+                        r"(?:(?:esta|estao|foi|foram|e|sera|serao|"
+                        r"ficou|ficaram|estar|estarem|seja|sejam)\\s+)?$",
+                        antes,
+                    ):
                         continue
                     # Proibição forte abre lista longa ("nenhuma cláusula
                     # pode afirmar publicação, vigência, ...").
@@ -377,6 +384,8 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Aprovada a publicação das minutas.",
             "Go-live realizado das minutas.",
             "Política aplicável aos clientes desde hoje.",
+            "Aguardando designação do encarregado, termos publicados e vigentes.",
+            "Sem custo adicional, política publicada e em vigor.",
         )
         base = self.ler("README.md")
         for mutacao in mutacoes:
@@ -390,6 +399,8 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Antes de publicar, exige revisão por advogado e aprovação do Samuel.",
             "Encarregado ainda não designado; canal será definido após o gatilho.",
             "Base aplicável por finalidade: [A CONFIRMAR] pelo controlador.",
+            "Termos ainda não foram publicados.",
+            "Fornecedor ainda não foi confirmado.",
         )
         for controle in controles:
             with self.subTest(controle=controle):
