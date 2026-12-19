@@ -235,7 +235,7 @@ lista (inclusive leet, acento/homóglifo e letra separada no TLD);
 separador misto colado que não é prosa (ponto+hífen/underline,
 `_-`, `-_`, ponto+símbolo, símbolo+ponto, ponto+colchete) e TLD
 soletrado letra a letra com separador colado ou ponto espaçado
-(c.o.m, c/o/m, [c][o][m]) também recusam; extensão de arquivo do
+(c.o.m, c/o/m, `[c][o][m]`) também recusam; extensão de arquivo do
 fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
 xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,
 java, map e afins), versão, dimensão, medida, abreviatura com
