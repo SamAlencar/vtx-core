@@ -222,6 +222,47 @@ separador disfarçado; prosa com frases distintas por
 fronteira e enumeração alfanumérica com dígito variando seguem
 aceitas.
 
+Domínio nu também recusa com TLD genérico, setorial ou de país fora
+da lista estreita original (xyz, store, cloud, blog, me, tv, cc,
+us, uk e afins), subdomínio, caixa alta, punycode, nome interno e
+separador ofuscado com colchetes/parênteses ou ponto espaçado
+(inclusive espaço só antes do ponto, ponto repetido espaçado, TLD
+entre colchetes colados e ponto+espaço com TLD que não é palavra);
+enumerar TLD não fecha a classe, então com separador de ponto,
+símbolo que não é prosa nem atribuição ou colchete colado o rótulo
+final genérico com duas ou mais letras recusa sem depender da
+lista (inclusive leet, acento/homóglifo e letra separada no TLD);
+separador misto colado que não é prosa (ponto+hífen/underline,
+`_-`, `-_`, ponto+símbolo, símbolo+ponto, ponto+colchete) e TLD
+soletrado letra a letra com separador colado ou ponto espaçado
+(c.o.m, c/o/m, `[c][o][m]`), separador misto com ponto/símbolo
+dos dois lados (.-., .-_, |.|, ~.~), misto colado em colchete
+(.-[rótulo], |.[rótulo], espaço antes do ponto+colchete, ponto
+espaçado+colchete), colchete envolvendo ponto+rótulo
+((.rótulo), .[.rótulo], aninhado), colchete duplo após ponto, TLD soletrado após
+ponto+espaço (. c o m), ponto+símbolo/símbolo+ponto colados com
+símbolo que não é prosa (.=, =., .+, +., .!, !., .?, ?., .$,
+$., .%, %., .&, &.), colchete colado com espaço interno
+([ rótulo ], .[ rótulo ]) e símbolo não-prosa colado em
+colchete (|[rótulo], /[rótulo], ~[rótulo], ^[rótulo]), colchete
+de abertura colado sem fechamento, colchete duplo, sufixo
+colado após o fechamento e ditado dentro do colchete
+([dot rótulo]) também recusam;
+extensão de arquivo do
+fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
+xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,
+java, map e afins), versão, dimensão, medida, abreviatura com
+ponto+espaço e de uma letra (e.g., i.e.), seção a.b.c, frase
+seguinte, barra/hífen/underline de prosa, placeholder, atribuição
+e prosa com "ponto com" seguem aceitos, e o domínio ditado sem
+colchetes, barra/hífen/underline/ponto+espaço com TLD palavra,
+símbolo único/duplo de prosa, atribuição ou código com TLD
+palavra, barra/vírgula/ponto e vírgula/dois-pontos com ponto,
+ponto+espaço+colchete simples (. (rótulo), nota de
+rodapé), pontuação soletrada, rótulo final começando com dígito
+e pontuação de frase, ambíguos com prosa/código, ficam para a
+revisão humana amostral acima.
+
 ## 5. Opção de sair (opt-out) e revogação
 
 - Sair é tão fácil quanto entrar: mesmo canal do consentimento, sem

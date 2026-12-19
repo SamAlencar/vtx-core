@@ -1057,6 +1057,827 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_produtor_watchdog_0505_dominio_nu_tld_restante(self):
+        # Produtor watchdog 05:05: a lista estreita de TLDs do
+        # dominio nu era a brecha; TLD generico, setorial e de pais
+        # fora dela, subdominio, caixa alta e separador ofuscado
+        # (colchetes/parenteses, ponto espacado) recusam no mesmo
+        # validador, so com sintentico. Arquivo do fluxo, versao,
+        # dimensao, medida e prosa com ponto com nao sobrebloqueiam.
+        for texto in (
+            "Ver exemplo.xyz da parede.",
+            "Ver exemplo.store da parede.",
+            "Ver exemplo.cloud da parede.",
+            "Ver exemplo.blog da parede.",
+            "Ver exemplo.me da parede.",
+            "Ver exemplo.tv da parede.",
+            "Ver exemplo.cc da parede.",
+            "Ver exemplo.us da parede.",
+            "Ver exemplo.uk da parede.",
+            "Ver exemplo.email da parede.",
+            "Ver exemplo.name da parede.",
+            "Ver exemplo.pro da parede.",
+            "Ver exemplo.biz da parede.",
+            "Ver exemplo.mobi da parede.",
+            "Ver sub.exemplo.xyz da parede.",
+            "Ver exemplo.XYZ da parede.",
+            "Ver exemplo[.]xyz da parede.",
+            "Ver exemplo(dot)store da parede.",
+            "Ver exemplo (ponto) cloud da parede.",
+            "Ver exemplo . xyz da parede.",
+            "Ver exemplo . com da parede.",
+            "Ver exemplo.archi da parede.",
+            "Ver exemplo.construction da parede.",
+            "Ver exemplo.xn--p1ai da parede.",
+            "Ver exemplo.local da parede.",
+            "Ver exemplo.internal da parede.",
+            "Ver exemplo.onion da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Arquivo parede.ifc da parede.",
+            "Modelo parede.rvt, script.py, nota.md e dados.json.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Parede 3000 x 2100 mm da parede.",
+            "Marcar ponto com a parede.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Medida 12345.678 mm e 0,15 m da parede.",
+            "Arquivo parede . ifc da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0505_variantes_restantes(self):
+        # Revisao 825: TLD generico/setorial restante (guru/expert/
+        # works/host/page/wiki e afins) e de pais (am/do/to), espaco
+        # so antes do ponto, ponto repetido espacado, TLD entre
+        # colchetes colados e ponto+espaco com TLD que nao e palavra
+        # recusam no mesmo validador, so com sintetico. Arquivo do
+        # fluxo (zip/mov/py/md/ifc), frase seguinte com palavra TLD
+        # e parentese espacado nao sobrebloqueiam.
+        for texto in (
+            "Ver exemplo.guru da parede.",
+            "Ver exemplo.expert da parede.",
+            "Ver exemplo.works da parede.",
+            "Ver exemplo.host da parede.",
+            "Ver exemplo.page da parede.",
+            "Ver exemplo.wiki da parede.",
+            "Ver exemplo.guide da parede.",
+            "Ver exemplo.help da parede.",
+            "Ver exemplo.support da parede.",
+            "Ver exemplo.care da parede.",
+            "Ver exemplo.foo da parede.",
+            "Ver exemplo.new da parede.",
+            "Ver exemplo.day da parede.",
+            "Ver exemplo.one da parede.",
+            "Ver exemplo.now da parede.",
+            "Ver exemplo.run da parede.",
+            "Ver exemplo.win da parede.",
+            "Ver exemplo.best da parede.",
+            "Ver exemplo.glass da parede.",
+            "Ver exemplo.furniture da parede.",
+            "Ver exemplo.lighting da parede.",
+            "Ver exemplo.plumbing da parede.",
+            "Ver exemplo.repair da parede.",
+            "Ver exemplo.tools da parede.",
+            "Ver exemplo.equipment da parede.",
+            "Ver exemplo.contractors da parede.",
+            "Ver exemplo.am da parede.",
+            "Ver exemplo.do da parede.",
+            "Ver exemplo.to da parede.",
+            "Ver exemplo .xyz da parede.",
+            "Ver exemplo .com da parede.",
+            "Ver exemplo . . xyz da parede.",
+            "Ver exemplo.. xyz da parede.",
+            "Ver exemplo ..xyz da parede.",
+            "Ver exemplo[xyz] da parede.",
+            "Ver exemplo(xyz) da parede.",
+            "Ver exemplo{online} da parede.",
+            "Ver exemplo<store> da parede.",
+            "Ver exemplo. xyz da parede.",
+            "Ver exemplo. cc da parede.",
+            "Ver exemplo. tv da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Arquivo pacote.zip e video.mov da parede.",
+            "Modelo parede.rvt, script.py, nota.md e dados.json.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Criar parede. Online depois da cota.",
+            "Aula (online) da parede.",
+            "Marcar ponto com a parede.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Medida 12345.678 mm e 0,15 m da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0535_rotulo_final_generico(self):
+        # Reconciliacao 05:35 do PR #825: enumerar TLD nao fecha a
+        # classe; sondagem sintetica reproduziu TLD real fora da
+        # lista (abc/ads/africa/amazon/android/apple/arte/aws/
+        # azure/band/casa/data/docs/dot/drive/free/gift/globo/
+        # here/hot/ice/inc/ing/ltda/med/meet/meme/office/open/
+        # orange/pay/pin/prime/quest/rest/rio/room/safe/search/
+        # sky/smart/song/sony/spot/star/talk/target/tickets/
+        # total/viva/vivo/wales/you/zero e afins) passando verde
+        # com ponto colado. Com separador de ponto, simbolo que
+        # nao e prosa/atribuicao ou colchete colado, o rotulo
+        # final generico recusa, inclusive leet, acento,
+        # homoglifo e letra separada; extensao de arquivo do
+        # fluxo (dwg/dxf/pdf/csv/png/xlsx/skp/blend/js/ts/css/
+        # html/xml/yaml/tar/gz/docx/java/map e afins), versao,
+        # abreviatura com ponto+espaco, frase seguinte, barra/
+        # hifen/underline de prosa, placeholder e atribuicao nao
+        # sobrebloqueiam. Barra/hifen/underline/ponto+espaco com
+        # TLD palavra seguem ambiguos para a revisao humana.
+        for texto in (
+            "Ver exemplo.abc da parede.",
+            "Ver exemplo.ads da parede.",
+            "Ver exemplo.africa da parede.",
+            "Ver exemplo.amazon da parede.",
+            "Ver exemplo.android da parede.",
+            "Ver exemplo.apple da parede.",
+            "Ver exemplo.arte da parede.",
+            "Ver exemplo.aws da parede.",
+            "Ver exemplo.azure da parede.",
+            "Ver exemplo.band da parede.",
+            "Ver exemplo.berlin da parede.",
+            "Ver exemplo.bet da parede.",
+            "Ver exemplo.book da parede.",
+            "Ver exemplo.bot da parede.",
+            "Ver exemplo.box da parede.",
+            "Ver exemplo.bradesco da parede.",
+            "Ver exemplo.cal da parede.",
+            "Ver exemplo.call da parede.",
+            "Ver exemplo.car da parede.",
+            "Ver exemplo.casa da parede.",
+            "Ver exemplo.case da parede.",
+            "Ver exemplo.ceo da parede.",
+            "Ver exemplo.channel da parede.",
+            "Ver exemplo.chrome da parede.",
+            "Ver exemplo.cpa da parede.",
+            "Ver exemplo.data da parede.",
+            "Ver exemplo.deal da parede.",
+            "Ver exemplo.dell da parede.",
+            "Ver exemplo.delta da parede.",
+            "Ver exemplo.dhl da parede.",
+            "Ver exemplo.diy da parede.",
+            "Ver exemplo.docs da parede.",
+            "Ver exemplo.dot da parede.",
+            "Ver exemplo.drive da parede.",
+            "Ver exemplo.dubai da parede.",
+            "Ver exemplo.eat da parede.",
+            "Ver exemplo.esq da parede.",
+            "Ver exemplo.eus da parede.",
+            "Ver exemplo.fan da parede.",
+            "Ver exemplo.fast da parede.",
+            "Ver exemplo.fedex da parede.",
+            "Ver exemplo.ferrari da parede.",
+            "Ver exemplo.final da parede.",
+            "Ver exemplo.fire da parede.",
+            "Ver exemplo.fit da parede.",
+            "Ver exemplo.ford da parede.",
+            "Ver exemplo.fox da parede.",
+            "Ver exemplo.free da parede.",
+            "Ver exemplo.gal da parede.",
+            "Ver exemplo.gay da parede.",
+            "Ver exemplo.gdn da parede.",
+            "Ver exemplo.gift da parede.",
+            "Ver exemplo.giving da parede.",
+            "Ver exemplo.globo da parede.",
+            "Ver exemplo.gmail da parede.",
+            "Ver exemplo.goo da parede.",
+            "Ver exemplo.goog da parede.",
+            "Ver exemplo.google da parede.",
+            "Ver exemplo.gop da parede.",
+            "Ver exemplo.got da parede.",
+            "Ver exemplo.grocery da parede.",
+            "Ver exemplo.hamburg da parede.",
+            "Ver exemplo.hangout da parede.",
+            "Ver exemplo.here da parede.",
+            "Ver exemplo.hiv da parede.",
+            "Ver exemplo.hot da parede.",
+            "Ver exemplo.hotmail da parede.",
+            "Ver exemplo.hsbc da parede.",
+            "Ver exemplo.ibm da parede.",
+            "Ver exemplo.ice da parede.",
+            "Ver exemplo.ieee da parede.",
+            "Ver exemplo.imdb da parede.",
+            "Ver exemplo.inc da parede.",
+            "Ver exemplo.ing da parede.",
+            "Ver exemplo.intel da parede.",
+            "Ver exemplo.ipiranga da parede.",
+            "Ver exemplo.ist da parede.",
+            "Ver exemplo.istanbul da parede.",
+            "Ver exemplo.itau da parede.",
+            "Ver exemplo.itv da parede.",
+            "Ver exemplo.jaguar da parede.",
+            "Ver exemplo.jeep da parede.",
+            "Ver exemplo.jetzt da parede.",
+            "Ver exemplo.jio da parede.",
+            "Ver exemplo.jot da parede.",
+            "Ver exemplo.joy da parede.",
+            "Ver exemplo.juegos da parede.",
+            "Ver exemplo.kiwi da parede.",
+            "Ver exemplo.koeln da parede.",
+            "Ver exemplo.kosher da parede.",
+            "Ver exemplo.krd da parede.",
+            "Ver exemplo.kred da parede.",
+            "Ver exemplo.kyoto da parede.",
+            "Ver exemplo.lat da parede.",
+            "Ver exemplo.latino da parede.",
+            "Ver exemplo.lds da parede.",
+            "Ver exemplo.lego da parede.",
+            "Ver exemplo.lexus da parede.",
+            "Ver exemplo.lgbt da parede.",
+            "Ver exemplo.lifestyle da parede.",
+            "Ver exemplo.like da parede.",
+            "Ver exemplo.llc da parede.",
+            "Ver exemplo.llp da parede.",
+            "Ver exemplo.locker da parede.",
+            "Ver exemplo.loft da parede.",
+            "Ver exemplo.london da parede.",
+            "Ver exemplo.lotto da parede.",
+            "Ver exemplo.ltda da parede.",
+            "Ver exemplo.madrid da parede.",
+            "Ver exemplo.makeup da parede.",
+            "Ver exemplo.man da parede.",
+            "Ver exemplo.mango da parede.",
+            "Ver exemplo.marriott da parede.",
+            "Ver exemplo.med da parede.",
+            "Ver exemplo.meet da parede.",
+            "Ver exemplo.melbourne da parede.",
+            "Ver exemplo.meme da parede.",
+            "Ver exemplo.miami da parede.",
+            "Ver exemplo.microsoft da parede.",
+            "Ver exemplo.mini da parede.",
+            "Ver exemplo.mint da parede.",
+            "Ver exemplo.mit da parede.",
+            "Ver exemplo.mlb da parede.",
+            "Ver exemplo.mls da parede.",
+            "Ver exemplo.mma da parede.",
+            "Ver exemplo.moi da parede.",
+            "Ver exemplo.mormon da parede.",
+            "Ver exemplo.moscow da parede.",
+            "Ver exemplo.moto da parede.",
+            "Ver exemplo.movistar da parede.",
+            "Ver exemplo.mutual da parede.",
+            "Ver exemplo.nba da parede.",
+            "Ver exemplo.nec da parede.",
+            "Ver exemplo.netbank da parede.",
+            "Ver exemplo.netflix da parede.",
+            "Ver exemplo.next da parede.",
+            "Ver exemplo.nexus da parede.",
+            "Ver exemplo.nfl da parede.",
+            "Ver exemplo.ngo da parede.",
+            "Ver exemplo.nhk da parede.",
+            "Ver exemplo.nico da parede.",
+            "Ver exemplo.nike da parede.",
+            "Ver exemplo.nikon da parede.",
+            "Ver exemplo.nissan da parede.",
+            "Ver exemplo.nokia da parede.",
+            "Ver exemplo.norton da parede.",
+            "Ver exemplo.nowruz da parede.",
+            "Ver exemplo.nowtv da parede.",
+            "Ver exemplo.nra da parede.",
+            "Ver exemplo.nrw da parede.",
+            "Ver exemplo.ntt da parede.",
+            "Ver exemplo.nyc da parede.",
+            "Ver exemplo.obi da parede.",
+            "Ver exemplo.off da parede.",
+            "Ver exemplo.office da parede.",
+            "Ver exemplo.ollo da parede.",
+            "Ver exemplo.omega da parede.",
+            "Ver exemplo.ong da parede.",
+            "Ver exemplo.onl da parede.",
+            "Ver exemplo.ooo da parede.",
+            "Ver exemplo.open da parede.",
+            "Ver exemplo.oracle da parede.",
+            "Ver exemplo.orange da parede.",
+            "Ver exemplo.origins da parede.",
+            "Ver exemplo.osaka da parede.",
+            "Ver exemplo.ott da parede.",
+            "Ver exemplo.ovh da parede.",
+            "Ver exemplo.paris da parede.",
+            "Ver exemplo.pars da parede.",
+            "Ver exemplo.pay da parede.",
+            "Ver exemplo.photography da parede.",
+            "Ver exemplo.pid da parede.",
+            "Ver exemplo.pin da parede.",
+            "Ver exemplo.ping da parede.",
+            "Ver exemplo.pioneer da parede.",
+            "Ver exemplo.place da parede.",
+            "Ver exemplo.pnc da parede.",
+            "Ver exemplo.politie da parede.",
+            "Ver exemplo.praxi da parede.",
+            "Ver exemplo.prime da parede.",
+            "Ver exemplo.prod da parede.",
+            "Ver exemplo.prof da parede.",
+            "Ver exemplo.progressive da parede.",
+            "Ver exemplo.pru da parede.",
+            "Ver exemplo.pwc da parede.",
+            "Ver exemplo.quest da parede.",
+            "Ver exemplo.raid da parede.",
+            "Ver exemplo.realestate da parede.",
+            "Ver exemplo.realtor da parede.",
+            "Ver exemplo.redumbrella da parede.",
+            "Ver exemplo.reit da parede.",
+            "Ver exemplo.ren da parede.",
+            "Ver exemplo.rest da parede.",
+            "Ver exemplo.rexroth da parede.",
+            "Ver exemplo.rich da parede.",
+            "Ver exemplo.ricoh da parede.",
+            "Ver exemplo.ril da parede.",
+            "Ver exemplo.rio da parede.",
+            "Ver exemplo.rmit da parede.",
+            "Ver exemplo.rocher da parede.",
+            "Ver exemplo.rogers da parede.",
+            "Ver exemplo.room da parede.",
+            "Ver exemplo.rsvp da parede.",
+            "Ver exemplo.ruhr da parede.",
+            "Ver exemplo.rwe da parede.",
+            "Ver exemplo.ryukyu da parede.",
+            "Ver exemplo.saarland da parede.",
+            "Ver exemplo.safe da parede.",
+            "Ver exemplo.safety da parede.",
+            "Ver exemplo.sakura da parede.",
+            "Ver exemplo.samsclub da parede.",
+            "Ver exemplo.samsung da parede.",
+            "Ver exemplo.sandvik da parede.",
+            "Ver exemplo.sanofi da parede.",
+            "Ver exemplo.sap da parede.",
+            "Ver exemplo.sarl da parede.",
+            "Ver exemplo.sas da parede.",
+            "Ver exemplo.save da parede.",
+            "Ver exemplo.saxo da parede.",
+            "Ver exemplo.sbi da parede.",
+            "Ver exemplo.sbs da parede.",
+            "Ver exemplo.scb da parede.",
+            "Ver exemplo.schmidt da parede.",
+            "Ver exemplo.scholarships da parede.",
+            "Ver exemplo.schwarz da parede.",
+            "Ver exemplo.scot da parede.",
+            "Ver exemplo.search da parede.",
+            "Ver exemplo.seat da parede.",
+            "Ver exemplo.secure da parede.",
+            "Ver exemplo.seek da parede.",
+            "Ver exemplo.sener da parede.",
+            "Ver exemplo.seven da parede.",
+            "Ver exemplo.sew da parede.",
+            "Ver exemplo.sfr da parede.",
+            "Ver exemplo.sharp da parede.",
+            "Ver exemplo.shaw da parede.",
+            "Ver exemplo.shell da parede.",
+            "Ver exemplo.shia da parede.",
+            "Ver exemplo.shiksha da parede.",
+            "Ver exemplo.showtime da parede.",
+            "Ver exemplo.silk da parede.",
+            "Ver exemplo.sina da parede.",
+            "Ver exemplo.skin da parede.",
+            "Ver exemplo.sky da parede.",
+            "Ver exemplo.skype da parede.",
+            "Ver exemplo.sling da parede.",
+            "Ver exemplo.smart da parede.",
+            "Ver exemplo.smile da parede.",
+            "Ver exemplo.sncf da parede.",
+            "Ver exemplo.softbank da parede.",
+            "Ver exemplo.song da parede.",
+            "Ver exemplo.sony da parede.",
+            "Ver exemplo.spot da parede.",
+            "Ver exemplo.srl da parede.",
+            "Ver exemplo.stada da parede.",
+            "Ver exemplo.staples da parede.",
+            "Ver exemplo.star da parede.",
+            "Ver exemplo.statebank da parede.",
+            "Ver exemplo.statefarm da parede.",
+            "Ver exemplo.stockholm da parede.",
+            "Ver exemplo.suzuki da parede.",
+            "Ver exemplo.swatch da parede.",
+            "Ver exemplo.swiss da parede.",
+            "Ver exemplo.sydney da parede.",
+            "Ver exemplo.tab da parede.",
+            "Ver exemplo.taipei da parede.",
+            "Ver exemplo.talk da parede.",
+            "Ver exemplo.target da parede.",
+            "Ver exemplo.tatar da parede.",
+            "Ver exemplo.temasek da parede.",
+            "Ver exemplo.teva da parede.",
+            "Ver exemplo.thd da parede.",
+            "Ver exemplo.tiaa da parede.",
+            "Ver exemplo.tickets da parede.",
+            "Ver exemplo.tiffany da parede.",
+            "Ver exemplo.tirol da parede.",
+            "Ver exemplo.tix da parede.",
+            "Ver exemplo.tmall da parede.",
+            "Ver exemplo.toray da parede.",
+            "Ver exemplo.toshiba da parede.",
+            "Ver exemplo.total da parede.",
+            "Ver exemplo.toyota da parede.",
+            "Ver exemplo.travelers da parede.",
+            "Ver exemplo.tui da parede.",
+            "Ver exemplo.tunes da parede.",
+            "Ver exemplo.tushu da parede.",
+            "Ver exemplo.tvs da parede.",
+            "Ver exemplo.ubank da parede.",
+            "Ver exemplo.ubs da parede.",
+            "Ver exemplo.uconnect da parede.",
+            "Ver exemplo.unicom da parede.",
+            "Ver exemplo.uol da parede.",
+            "Ver exemplo.ups da parede.",
+            "Ver exemplo.vana da parede.",
+            "Ver exemplo.vanguard da parede.",
+            "Ver exemplo.verisign da parede.",
+            "Ver exemplo.versicherung da parede.",
+            "Ver exemplo.viajes da parede.",
+            "Ver exemplo.vig da parede.",
+            "Ver exemplo.viking da parede.",
+            "Ver exemplo.virgin da parede.",
+            "Ver exemplo.visa da parede.",
+            "Ver exemplo.viva da parede.",
+            "Ver exemplo.vivo da parede.",
+            "Ver exemplo.vlaanderen da parede.",
+            "Ver exemplo.volkswagen da parede.",
+            "Ver exemplo.volvo da parede.",
+            "Ver exemplo.vuelos da parede.",
+            "Ver exemplo.wales da parede.",
+            "Ver exemplo.walmart da parede.",
+            "Ver exemplo.walter da parede.",
+            "Ver exemplo.wang da parede.",
+            "Ver exemplo.wanggou da parede.",
+            "Ver exemplo.weatherchannel da parede.",
+            "Ver exemplo.weber da parede.",
+            "Ver exemplo.wed da parede.",
+            "Ver exemplo.weibo da parede.",
+            "Ver exemplo.weir da parede.",
+            "Ver exemplo.whoswho da parede.",
+            "Ver exemplo.wien da parede.",
+            "Ver exemplo.williamhill da parede.",
+            "Ver exemplo.windows da parede.",
+            "Ver exemplo.winners da parede.",
+            "Ver exemplo.xbox da parede.",
+            "Ver exemplo.xerox da parede.",
+            "Ver exemplo.xfinity da parede.",
+            "Ver exemplo.xin da parede.",
+            "Ver exemplo.yachts da parede.",
+            "Ver exemplo.yahoo da parede.",
+            "Ver exemplo.yamaxun da parede.",
+            "Ver exemplo.yandex da parede.",
+            "Ver exemplo.yodobashi da parede.",
+            "Ver exemplo.yokohama da parede.",
+            "Ver exemplo.you da parede.",
+            "Ver exemplo.youtube da parede.",
+            "Ver exemplo.yun da parede.",
+            "Ver exemplo.zappos da parede.",
+            "Ver exemplo.zara da parede.",
+            "Ver exemplo.zero da parede.",
+            "Ver exemplo.zuerich da parede.",
+            "Ver exemplo[.]abc da parede.",
+            "Ver exemplo . abc da parede.",
+            "Ver exemplo .abc da parede.",
+            "Ver exemplo.. abc da parede.",
+            "Ver exemplo[abc] da parede.",
+            "Ver exemplo(abc) da parede.",
+            "Ver exemplo{abc} da parede.",
+            "Ver exemplo<abc> da parede.",
+            "Ver exemplo*abc da parede.",
+            "Ver exemplo#abc da parede.",
+            "Ver exemplo@abc da parede.",
+            "Ver exemplo\u00b7abc da parede.",
+            "Ver exemplo\u2022abc da parede.",
+            "Ver exemplo\u00a7abc da parede.",
+            "Ver exemplo/abc da parede.",
+            "Ver exemplo-abc da parede.",
+            "Ver exemplo_abc da parede.",
+            "Ver exemplo. abc da parede.",
+            "Ver exemplo. ads da parede.",
+            "Ver exemplo. gmail da parede.",
+            "Ver exemplo. ltda da parede.",
+            "Ver exemplo.c0m da parede.",
+            "Ver exemplo.c\u00f6m da parede.",
+            "Ver exemplo.c\u03bfm da parede.",
+            "Ver exemplo.c\u043em da parede.",
+            "Ver exemplo.c o m da parede.",
+            "Ver exemplo.x y z da parede.",
+            "Ver exemplo . c o m da parede.",
+            "Ver exemplo.c-o-m da parede.",
+            "Ver exemplo.c_o_m da parede.",
+            "Ver sub.exemplo.abc da parede.",
+            "Ver exemplo.abc.com.br da parede.",
+            "Ver exemplo.com.abc da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Arquivo parede.ifc da parede.",
+            "Modelo parede.rvt, script.py, nota.md e dados.json.",
+            "Arquivo parede.dwg e planta.dxf e foto.png e "
+            "planilha.xlsx.",
+            "Arquivo parede.pdf, dados.csv, nota.txt, imagem.jpg, "
+            "desenho.svg, video.mp4.",
+            "Modelo parede.skp, parede.blend, parede.nwd, "
+            "parede.rfa, parede.step.",
+            "Script script.js, script.ts, estilo.css, pagina.html, "
+            "dados.xml, config.yaml, config.yml, config.toml.",
+            "Arquivo pacote.tar, pacote.gz, pacote.rar, doc.docx, "
+            "doc.pptx, doc.odt, doc.ods.",
+            "Arquivo pacote.zip e video.mov da parede.",
+            "Arquivo script.java e estilo.map da parede.",
+            "Arquivo parede . ifc da parede.",
+            "Arquivo nota.md.txt da parede.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Versao v1.2 do modelo.",
+            "Cap. 8 da parede.",
+            "Ex. parede alta da sala.",
+            "Obs. parede alta.",
+            "Fig. parede alta.",
+            "Etc. parede alta.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Criar parede. Online depois da cota.",
+            "Aula (online) da parede.",
+            "Marcar ponto com a parede.",
+            "Medida 12345.678 mm e 0,15 m da parede.",
+            "Parede 3000 x 2100 mm da parede.",
+            "Pedido/ação na parede.",
+            "Parede/piso da sala.",
+            "Ver parede-alta da sala.",
+            "Codigo codigo_parede da sala.",
+            "Placeholder [NOME] e [PROJETO] da parede.",
+            "Tipo=externa e altura=3000 mm da parede.",
+            "Parede 3000*2100 mm da sala.",
+            "Item#123 da parede.",
+            "Ver parede[1] da sala.",
+            "Ver parede (externa) da sala.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0605_soletrado_e_misto(self):
+        # Revisao 06:05 do PR #825: sondagem sintetica reproduziu
+        # TLD soletrado letra a letra com separador colado ou
+        # ponto espacado (c.o.m, c .o .m, c. o. m, c/o/m, c|o|m,
+        # [c][o][m]) e separador misto colado que nao e prosa
+        # (.-, ._, _-, -_, .|, |., .[rotulo], .[.]) passando
+        # verdes com rotulo final generico. Correcao no mesmo
+        # contrato fail-closed, sem sobrebloquear abreviatura de
+        # uma letra (e.g./i.e.), secao a.b.c, arquivo do fluxo,
+        # versao, atribuicao nem prosa. Simbolo unico/duplo de
+        # prosa, atribuicao ou codigo e pontuacao soletrada
+        # (,;:=) seguem ambiguos para a revisao humana.
+        for texto in (
+            "Ver exemplo.c.o.m da parede.",
+            "Ver exemplo.x.y.z da parede.",
+            "Ver exemplo .c.o.m da parede.",
+            "Ver exemplo. c.o.m da parede.",
+            "Ver exemplo.c .o .m da parede.",
+            "Ver exemplo.c. o. m da parede.",
+            "Ver exemplo . c . o . m da parede.",
+            "Ver exemplo.c/o/m da parede.",
+            "Ver exemplo.c|o|m da parede.",
+            "Ver exemplo.c\\o\\m da parede.",
+            "Ver exemplo[c][o][m] da parede.",
+            "Ver exemplo(c)(o)(m) da parede.",
+            "Ver exemplo[c.o.m] da parede.",
+            "Ver exemplo.[c][o][m] da parede.",
+            "Ver exemplo|c|o|m da parede.",
+            "Ver exemplo|c.o.m da parede.",
+            "Ver exemplo~c~o~m da parede.",
+            "Ver exemplo^c^o^m da parede.",
+            "Ver exemplo.c~o~m da parede.",
+            "Ver exemplo.c^o^m da parede.",
+            "Ver exemplo.c&o&m da parede.",
+            "Ver exemplo.c+o+m da parede.",
+            "Ver exemplo.|c|o|m da parede.",
+            "Ver exemplo.-africa da parede.",
+            "Ver exemplo._africa da parede.",
+            "Ver exemplo_-africa da parede.",
+            "Ver exemplo-_africa da parede.",
+            "Ver exemplo.|africa da parede.",
+            "Ver exemplo|.africa da parede.",
+            "Ver exemplo.\\africa da parede.",
+            "Ver exemplo\\.africa da parede.",
+            "Ver exemplo.[africa] da parede.",
+            "Ver exemplo.[.]africa da parede.",
+            "Ver exemplo..[africa] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Ver e.g. parede alta da sala.",
+            "Ver i.e. parede alta da sala.",
+            "Secao a.b.c da parede.",
+            "Nota a.b da parede.",
+            "Arquivo parede.ifc e nota.md da parede.",
+            "Arquivo parede.v2.ifc da parede.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Cap. 8 da parede.",
+            "Ex. parede alta da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Aula (online) da parede.",
+            "Pedido/acao na parede.",
+            "Ver parede-alta da sala.",
+            "Codigo codigo_parede da sala.",
+            "Codigo codigo__parede da sala.",
+            "Tipo=externa e altura=3000 mm da parede.",
+            "Marcar ponto com a parede.",
+            "Placeholder [NOME] e [PROJETO] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0635_misto_e_colchete(self):
+        # Revisao 06:35 do PR #825 (revisor anterior interrompido
+        # por timeout apos avancar a HEAD, sem veredito/merge,
+        # reconciliado sem duplicar; sincronizacao em uniao pos-827
+        # sem reversao): sondagem sintetica reproduziu separador
+        # misto com ponto/simbolo dos dois lados (.-., .-_, |.|,
+        # ~.~), misto colado em colchete (.-[rotulo], |.[rotulo],
+        # espaco antes do ponto+colchete, ponto espacado+colchete),
+        # colchete envolvendo ponto+rotulo ((.rotulo), .[.rotulo],
+        # aninhado), colchete duplo apos ponto e TLD soletrado apos
+        # ponto+espaco (. c o m) passando verdes com rotulo final
+        # generico. Correcao no mesmo contrato fail-closed, sem
+        # sobrebloquear parenteses de prosa, valor (.5), arquivo
+        # entre parenteses, frase seguinte nem placeholder. Ponto+
+        # espaco+colchete simples (. (rotulo), nota de rodape),
+        # simbolo unico/duplo de prosa e pontuacao soletrada
+        # seguem ambiguos para a revisao humana.
+        for texto in (
+            "Ver exemplo.-.africa da parede.",
+            "Ver exemplo.-_africa da parede.",
+            "Ver exemplo|.|africa da parede.",
+            "Ver exemplo~.~africa da parede.",
+            "Ver exemplo(.africa) da parede.",
+            "Ver exemplo[.africa] da parede.",
+            "Ver exemplo{.africa} da parede.",
+            "Ver exemplo<.africa> da parede.",
+            "Ver exemplo( .africa ) da parede.",
+            "Ver exemplo.[.africa] da parede.",
+            "Ver exemplo[(.africa)] da parede.",
+            "Ver exemplo. ((africa)) da parede.",
+            "Ver exemplo .[africa] da parede.",
+            "Ver exemplo. .[africa] da parede.",
+            "Ver exemplo . .[africa] da parede.",
+            "Ver exemplo.-[africa] da parede.",
+            "Ver exemplo|.[africa] da parede.",
+            "Ver exemplo. c o m da parede.",
+            "Ver exemplo. x y z da parede.",
+            "Ver exemplo. c  o  m da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Aula (online) da parede.",
+            "Nota [verificar] da parede.",
+            "Item (1.5) da parede.",
+            "Secao (a.b) da parede.",
+            "Valor (.5) da parede.",
+            "Arquivo (.py) e (.ifc) da parede.",
+            "Criar parede. (Com cota) da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Placeholder [NOME] e [PROJETO] da parede.",
+            "Ver e.g. parede alta da sala.",
+            "Arquivo parede.ifc e nota.md da parede.",
+            "Marcar ponto com a parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0705_ponto_simbolo_e_colchete_espacado(self):
+        # Revisao 07:05 do PR #825 (revisores anteriores
+        # interrompidos por timeout apos avancar a HEAD, sem
+        # veredito/merge, reconciliado sem duplicar; HEAD
+        # despachada ja sincronizada em uniao pos-828): sondagem
+        # sintetica reproduziu ponto+simbolo/simbolo+ponto colados
+        # com simbolo que nao e prosa (.=, =., .+, +., .!, !., .?,
+        # ?., .$, $., .%, %., .&, &.), colchete colado com espaco
+        # interno ([ rotulo ], .[ rotulo ]) e simbolo nao-prosa
+        # colado em colchete (|[rotulo], /[rotulo], ~[rotulo],
+        # ^[rotulo]) passando verdes com rotulo final generico,
+        # apesar de o contrato documentar ponto+simbolo generico.
+        # Correcao no mesmo contrato fail-closed, sem sobrebloquear
+        # nota com espaco antes do colchete, ponto+espaco+colchete
+        # simples, atribuicao, soma, percentual, lista, secao,
+        # arquivo nem placeholder. Barra, virgula, ponto e virgula
+        # e dois-pontos com ponto seguem ambiguos para a revisao
+        # humana.
+        for texto in (
+            "Ver exemplo.=africa da parede.",
+            "Ver exemplo=.africa da parede.",
+            "Ver exemplo.+africa da parede.",
+            "Ver exemplo+.africa da parede.",
+            "Ver exemplo.!africa da parede.",
+            "Ver exemplo!.africa da parede.",
+            "Ver exemplo.?africa da parede.",
+            "Ver exemplo?.africa da parede.",
+            "Ver exemplo.$africa da parede.",
+            "Ver exemplo$.africa da parede.",
+            "Ver exemplo.%africa da parede.",
+            "Ver exemplo%.africa da parede.",
+            "Ver exemplo.&africa da parede.",
+            "Ver exemplo&.africa da parede.",
+            "Ver exemplo[ africa ] da parede.",
+            "Ver exemplo.[ africa ] da parede.",
+            "Ver exemplo( africa ) da parede.",
+            "Ver exemplo|[africa] da parede.",
+            "Ver exemplo/[africa] da parede.",
+            "Ver exemplo~[africa] da parede.",
+            "Ver exemplo^[africa] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Nota [verificar] da parede.",
+            "Aula (online) da parede.",
+            "Criar parede. (Com cota) da sala.",
+            "Valor (.5) da parede.",
+            "Arquivo (.py) e parede.ifc da sala.",
+            "Item [1] e faixa [10, 20] da parede.",
+            "Lista [parede, porta] da sala.",
+            "Nota. [verificar] da parede.",
+            "Ver etc., seguinte da parede.",
+            "Valor = 10 e soma a+b da parede.",
+            "Ver 100% concluido da parede.",
+            "Item1, item2 e secao 1: titulo da parede.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Placeholder [NOME] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
+    def test_revisao_825_watchdog_0750_colchete_sem_fecho(self):
+        # Revisao 07:50 do PR #825 (revisor anterior interrompido
+        # por timeout apos ressincronizar em uniao pos-829, sem
+        # veredito/merge, reconciliado sem duplicar; HEAD
+        # despachada atras 0 sobre a main): sondagem sintetica
+        # reproduziu colchete de abertura colado sem fechamento,
+        # colchete duplo, sufixo colado apos o fechamento e
+        # ditado dentro do colchete ([dot rotulo]) passando
+        # verdes com rotulo final generico, apesar de o colchete
+        # colado fechado ja recusar. Correcao no mesmo contrato
+        # fail-closed, sem sobrebloquear nota com espaco antes
+        # do colchete, lista espacada, comparacao colada, arquivo
+        # nem placeholder. Simbolo unico de prosa/atribuicao/
+        # codigo com TLD palavra segue limite nomeado para a
+        # revisao humana.
+        for texto in (
+            "Ver exemplo[africa da parede.",
+            "Ver exemplo(africa da parede.",
+            "Ver exemplo{africa da parede.",
+            "Ver exemplo[ africa da parede.",
+            "Ver exemplo( africa da parede.",
+            "Ver exemplo[[africa da parede.",
+            "Ver exemplo((africa da parede.",
+            "Ver exemplo[.africa da parede.",
+            "Ver exemplo[.[africa da parede.",
+            "Ver exemplo[[africa]] da parede.",
+            "Ver exemplo((africa)) da parede.",
+            "Ver exemplo[[africa] da parede.",
+            "Ver exemplo[africa]extra da parede.",
+            "Ver exemplo(africa)extra da parede.",
+            "Ver exemplo{africa}extra da parede.",
+            "Ver exemplo<africa>extra da parede.",
+            "Ver exemplo[africa]2 da parede.",
+            "Ver exemplo[dot africa] da parede.",
+            "Ver exemplo(dot africa) da parede.",
+            "Ver exemplo[ponto africa] da parede.",
+            "Ver exemplo[dot. africa] da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Nota [verificar] da parede.",
+            "Aula (online) da parede.",
+            "Item [1] e faixa [10, 20] da parede.",
+            "Lista [parede, porta] da sala.",
+            "Placeholder [NOME] da parede.",
+            "Nota. [verificar] da parede.",
+            "Valor (.5) da parede.",
+            "Arquivo (.py) e parede.ifc da sala.",
+            "Ver parede<porta e parede>porta da sala.",
+            "Ver 1)parede da sala.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Ver modelo[.py da sala.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
