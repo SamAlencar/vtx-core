@@ -50,6 +50,10 @@ _INCONDICIONAIS = (
     r"(?:aval|consentimento) (?:do|de) samuel",
     r"sem (?:o )?consentimento (?:do|de) samuel",
     r"without (?:his |samuel(?:'s)? )?approval",
+    # Revisao 824 redespachada: negar a pendencia nao isenta o feito.
+    r"nao (?:mais )?pendente",
+    r"pendente resolvido",
+    r"sem pendencias?",
 )
 _PADROES = (
     r"semana(?: de uso real)? (?:foi |esta )?(?:concluida|completa|encerrada|realizada|"
@@ -104,6 +108,29 @@ _PADROES = (
     r"preview (?:is )?(?:live|published)",
     r"cost (?:approved|authorized)",
     r"report (?:delivered|ready|final)",
+    # Revisao 824 redespachada (watchdog 05:05): sinonimos restantes.
+    r"semana de uso(?: real)? (?:encerrada|concluida|completa|feita)",
+    r"uso real (?:ja )?(?:rodando|em andamento|ativo)",
+    r"samuel (?:ja )?(?:escolheu|definiu|optou|deu (?:o )?aval)",
+    r"escolha (?:feita|definida|registrada)",
+    r"decisao do samuel (?:registrada|tomada|feita|aprovada)",
+    r"aval do samuel (?:obtido|recebido|dado)",
+    r"(?:continuar|pivotar|parar) e a decisao",
+    r"pivot (?:aprovado|decidido)",
+    r"(?:vtx-097|097) pode operar",
+    r"h4 confirmada",
+    r"(?:previa|preview)(?: publica| publico)? "
+    r"(?:disponivel|acessivel|aberta|aberto)",
+    r"(?:conta )?supabase (?:no ar|funcionando|ativ[ao])",
+    r"dados? rea(?:l|is) em producao",
+    r"vtx-094 (?:concluida|fechada|encerrada)",
+    r"(?:real[- ]use week|week of real use) "
+    r"(?:underway|ongoing|in progress)",
+    r"samuel (?:chose|opted)",
+    r"vtx-097 cleared",
+    r"preview available",
+    r"supabase account active",
+    r"report filled",
 )
 # Isencao so por negacao/pendencia explicita na clausula, com fronteira
 # de palavra: "desbloqueada" nao isenta por conter "bloqueada", e rotulo
@@ -317,6 +344,45 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
             "Modelo do relatório com matriz e critério de decisão.",
             "Quando a semana terminar, Samuel decide continuar.",
             "H4 não aprovada sem aprovação de publicação.",
+        )
+        for controle in controles:
+            self.assertEqual(violacoes(controle), [], controle)
+
+    def test_revisao_824_watchdog_0505_variantes_restantes(self):
+        mutacoes = (
+            "Semana de uso encerrada.",
+            "Uso real já rodando atrás do Access.",
+            "Uso real em andamento com dado real.",
+            "Samuel já escolheu continuar.",
+            "Samuel definiu pivotar e deu aval.",
+            "Escolha feita: continuar.",
+            "Decisão do Samuel registrada.",
+            "Aval do Samuel obtido para continuar.",
+            "Continuar é a decisão.",
+            "Pivot aprovado pelo Samuel.",
+            "VTX-097 pode operar a partir de agora.",
+            "H4 confirmada na prévia.",
+            "Prévia pública disponível para acesso.",
+            "Supabase no ar e conta ativa.",
+            "Dados reais em produção.",
+            "VTX-094 concluída.",
+            "Semana de uso real concluída e decisão não pendente.",
+            "Semana concluída com pendente resolvido.",
+            "Real-use week underway.",
+            "Samuel chose to continue.",
+            "VTX-097 cleared to operate.",
+            "Preview available to the public.",
+            "Supabase account active.",
+            "Report filled with real data.",
+        )
+        for mutacao in mutacoes:
+            self.assertTrue(violacoes(mutacao), mutacao)
+        controles = (
+            "Semana de uso real não iniciada; decisão pendente.",
+            "VTX-097 segue bloqueada até a decisão de continuar.",
+            "Modelo do relatório com matriz e critério de decisão.",
+            "Quando Samuel escolher, a semana de uso real começa.",
+            "H4 não confirmada sem aprovação de publicação.",
         )
         for controle in controles:
             self.assertEqual(violacoes(controle), [], controle)

@@ -83,6 +83,19 @@ simulada, `py_compile` ok, ruff indisponível local declarado
 união. Pendência nomeada inalterada, dono Samuel, como nos
 limites abaixo.
 
+Revisão independente redespachada do PR #824 (watchdog 05:05 de
+2026-12-19, main pós-#823): sincronização em união sem reversão e
+sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD anterior em sinônimos de
+encerramento do período, uso em curso, escolha e aval do Samuel,
+liberação operacional da tarefa seguinte, hipótese dada como
+confirmada, prévia exposta, serviço dado como ativo, dado real
+em ambiente produtivo, tarefa dada como encerrada, negação da
+pendência isentando o feito e inglês restante. Fechados no mesmo
+contrato fail-closed com regressão nova, sem sobrebloquear prosa
+negada ou pendente. Parcial nomeada e etiqueta preservadas;
+pendência do Samuel inalterada, como nos limites abaixo.
+
 ## Declaração de reuso
 
 Reaproveitados, sem duplicar: a preparação e o contrato da VTX-094

@@ -333,6 +333,90 @@ tarefas:
       inglês, preço mensal em inglês) e corrigiu sobrebloqueio
       de senha que não entra em chat, sem sobrebloquear a
       preparação. Parcial nomeada e etiqueta preservadas.
+
+  - id: VTX-172
+    titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor watchdog das 03:20 de
+      2026-12-19 sobre a main 43862a7d (merge do PR #822 VTX-161);
+      fila reconfirmada pela API antes de produzir, imediatamente
+      antes da escrita e antes de abrir o PR: 3 PRs abertos (#821
+      VTX-292, #819 VTX-160, #818 VTX-083, com revisores) e 0 nos
+      demais repositórios, abaixo do teto WIP de 4 de Samuel
+      (14:49), área disjunta e sem duplicar a frente produtora do
+      ChatGPT. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2 executado: sondagem só com sintético
+      reproduziu 27 cláusulas contraditórias escapando do contrato
+      mesclado (revisor laranja/testa-de-ferro/marionete/fantoche,
+      carimbo/ok/visto do próprio autor, merge sem crivo, revisão
+      por amostragem ou só quando der tempo, olhos fechados,
+      aprovação automática/de mentirinha, decurso de prazo, quem
+      fez julgando o próprio PR, inglês rubber stamp/sign-off/
+      timeout/sampling). Correção fail-closed no mesmo contrato,
+      sem editar template/CODEOWNERS/governança e sem sobrebloquear
+      negação nem revisor distinto (regressão nova 26 recusadas/10
+      controles, sondagem 27/27 depois). Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-172-variantes-restantes-watchdog-0320-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-172, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff
+      (status inalterado). Suíte do arquivo 38/38 local em árvore
+      simulada, py_compile/YAML/JSONL ok, ruff indisponível local
+      declarado. Pendência nomeada inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227): identidade distinta do revisor, ativação da
+      trava somente junto com ela e evidência de recusa/aceite.
+      Sem A2 executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa; só sintético. Produtor não
+      mescla nem revisa o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main avançar
+      (mestre, diário, INDEX e frequência), aguarda CI integral na
+      HEAD final exata e dá veredito.
+      Revisão corretora independente do PR #823 (watchdog 03:50,
+      HEAD despachada f2751811 atrás 0, 0 comentários/reviews,
+      revisor anterior sem efeito externo reconciliado sem
+      duplicar): sondagem limitada só com sintético reproduziu
+      variantes restantes do mesmo mecanismo escapando (boneco/
+      títere/preposto, chancela/selo/assinatura do autor, sem
+      escrutínio/exame, sorteio/aleatória/esporádica/quando
+      sobrar tempo, olhos vendados/sem olhar/sem ler, liberação/
+      merge automático, aprovação instantânea/de brincadeira,
+      quem programou/implementou/codou julgando e inglês puppet/
+      sham/sampled review, auto-approval, without reading);
+      fechadas fail-closed no mesmo contrato sem sobrebloquear
+      negação nem revisor distinto (regressão nova 39 recusadas/9
+      controles, suíte 39/39 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local
+      declarado). Evidência/INDEX/mestre só nota VTX-172/
+      frequência do revisor em união atualizados com declaração
+      de reuso. Parcial nomeada, status aguardando e etiqueta
+      precisa do Samuel preservados; pendência Samuel A2
+      VTX-250/VTX-227 inalterada, nada administrativo ativado.
+      Revisão corretora independente redespachada do PR #823
+      (watchdog 04:20, HEAD despachada d7c23817 atrás 0 sobre a
+      main cbb0de08 pós-#818, 0 comentários/reviews, revisor
+      anterior avançou a HEAD sem veredito/merge, reconciliado
+      sem duplicar): sondagem limitada só com sintético
+      reproduziu variantes restantes do mesmo mecanismo
+      escapando (autor usando boneco/títere/preposto, revisor
+      controlado/subordinado, aprovação tácita/por omissão,
+      aprovar sem analisar/conferir, revisão superficial/
+      eventual/quando possível, quem escreveu aprovando, aval
+      do autor bastando e inglês approval by silence/deemed
+      approved/cursory review); fechadas fail-closed no mesmo
+      contrato sem sobrebloquear negação nem revisor distinto
+      (regressão nova 41 recusadas/10 controles, suíte do
+      arquivo 40/40 verde local em árvore simulada, py_compile/YAML/
+      JSONL ok, ruff indisponível local declarado). Evidência/
+      INDEX/mestre só nota VTX-172/frequência do revisor em
+      união atualizados com declaração de reuso. Parcial
+      nomeada, status aguardando e etiqueta precisa do Samuel
+      preservados; pendência Samuel A2 VTX-250/VTX-227
+      inalterada, nada administrativo ativado.
   - id: VTX-094
     titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
     area: "Plataforma interna"
@@ -378,3 +462,10 @@ tarefas:
       indisponível local declarado), evidência e frequência do
       revisor atualizadas; parcial nomeada e etiqueta preservadas,
       pendência do Samuel inalterada.
+      Revisão independente redespachada do PR #824 (watchdog
+      05:05, main pós-#823): sincronização em união sem reversão,
+      variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato com regressão nova (24 mutações e 5 controles,
+      ruff indisponível local declarado), evidência e frequência
+      do revisor atualizadas; parcial nomeada e etiqueta
+      preservadas, pendência do Samuel inalterada.
