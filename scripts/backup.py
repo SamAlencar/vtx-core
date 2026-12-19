@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 NOME_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
 SCP_URL = re.compile(r"^([^\s@/]+)@([^\s:/]+):(.+)$")
@@ -23,6 +23,10 @@ INSTANTE_CANONICO = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$"
 )
 SHA256_VALIDO = re.compile(r"^[0-9a-f]{64}$")
+# Carimbo de nome de arquivo só no formato que o script grava
+# (strftime %Y%m%dT%H%M%S.%fZ): strptime sozinho aceita mês de um
+# dígito e microssegundo curto, grafia que o script nunca produz.
+CARIMBO_CANONICO = re.compile(r"^\d{8}T\d{6}\.\d{6}Z$")
 
 
 @dataclass(frozen=True)
@@ -54,7 +58,16 @@ def validar_url(url: str, numero: int) -> None:
     scp = SCP_URL.fullmatch(url) if "://" not in url else None
     if scp:
         usuario, host, caminho = scp.groups()
-        if usuario.startswith("-") or host.startswith("-") or caminho.startswith("-"):
+        # Percent-encoding em usuário/host é disfarce: o Git decodifica
+        # (%2d vira "-", %3a injeta senha no userinfo, %40 confunde o
+        # host) depois desta validação. No caminho, % é legítimo.
+        # Caminho SCP começando com %2d idem: decodificado vira "-"
+        # (opção disfarçada); % no restante do caminho segue legítimo.
+        if (
+            usuario.startswith("-") or host.startswith("-")
+            or caminho.startswith("-") or "%" in usuario or "%" in host
+            or unquote(caminho).startswith("-")
+        ):
             raise ValueError(f"URL Git inválida na linha {numero}.")
         return
     partes = urlsplit(url)
@@ -64,7 +77,12 @@ def validar_url(url: str, numero: int) -> None:
         raise ValueError(f"URL Git inválida na linha {numero}.") from None
     if porta == 0:
         raise ValueError(f"URL Git inválida na linha {numero}.")
-    if partes.username and partes.username.startswith("-"):
+    if partes.username is not None and (
+        not partes.username or partes.username.startswith("-")
+        or "%" in partes.username
+    ):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    if partes.hostname and "%" in partes.hostname:
         raise ValueError(f"URL Git inválida na linha {numero}.")
     # Host começando com "-" é opção disfarçada para o transporte SSH,
     # igual a usuário/caminho começando com "-".
@@ -372,6 +390,8 @@ def _instante_snapshot(nome: str, arquivo: str) -> datetime | None:
     if not arquivo.startswith(prefixo) or not arquivo.endswith(".bundle"):
         return None
     carimbo = arquivo[len(prefixo):-len(".bundle")]
+    if not CARIMBO_CANONICO.fullmatch(carimbo):
+        return None
     try:
         return datetime.strptime(carimbo, "%Y%m%dT%H%M%S.%fZ").replace(tzinfo=UTC)
     except ValueError:
@@ -536,9 +556,12 @@ def _instante_relatorio(arquivo: str) -> datetime | None:
     prefixo, sufixo = "relatorio-backup-", ".json"
     if not arquivo.startswith(prefixo) or not arquivo.endswith(sufixo):
         return None
+    carimbo = arquivo[len(prefixo):-len(sufixo)]
+    if not CARIMBO_CANONICO.fullmatch(carimbo):
+        return None
     try:
         return datetime.strptime(
-            arquivo[len(prefixo):-len(sufixo)], "%Y%m%dT%H%M%S.%fZ",
+            carimbo, "%Y%m%dT%H%M%S.%fZ",
         ).replace(tzinfo=UTC)
     except ValueError:
         return None
@@ -649,12 +672,27 @@ def _bundle_restauravel(caminho: Path) -> int | None:
 def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
     if valor is None:
         return aceita_nulo
+    # Teto generoso (10^12 s ≈ 31 mil anos) e comparação sem converter:
+    # inteiro gigante de relatório forjado estourava math.isfinite e
+    # float 1e308 estourava o timedelta da cronologia, derrubando o
+    # monitoramento com exceção em vez de alerta fail-closed.
     return (
         not isinstance(valor, bool)
         and isinstance(valor, (int, float))
-        and math.isfinite(valor)
-        and valor >= 0
+        and 0 <= valor <= 10**12
+        and (isinstance(valor, int) or math.isfinite(valor))
     )
+
+
+def _deslocar(instante: datetime, segundos: float) -> datetime:
+    """Desloca sem estourar: métrica dentro do teto (10^12 s) ainda
+    derrubava a cronologia com OverflowError ao subtrair do instante
+    registrado; satura no limite do calendário em vez de exceção."""
+    try:
+        return instante + timedelta(seconds=segundos)
+    except OverflowError:
+        limite = datetime.max if segundos > 0 else datetime.min
+        return limite.replace(tzinfo=instante.tzinfo)
 
 
 def verificar_saude(
@@ -684,7 +722,13 @@ def verificar_saude(
     idênticas às do cabeçalho e à contagem do relatório): prefixo PACK
     ou hash certo não provam integridade do packfile.
     """
-    if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
+    if (
+        isinstance(idade_maxima_horas, bool)
+        or not isinstance(idade_maxima_horas, (int, float))
+        or not 0 < idade_maxima_horas <= 10**7
+        or (isinstance(idade_maxima_horas, float)
+            and not math.isfinite(idade_maxima_horas))
+    ):
         raise ValueError("Idade máxima deve ser positiva.")
     instante = agora or datetime.now(UTC)
     limite_segundos = idade_maxima_horas * 3600
@@ -762,6 +806,15 @@ def verificar_saude(
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         alertar(None, "relatorio_ilegivel", "Relatório mais recente corrompido ou incompleto.")
         return resultado
+    # Duração total que recua além do início do calendário é evidência
+    # montada: saturar o deslocamento sem alertar declararia saúde.
+    if float(duracao_total) > (
+        executado_em - datetime.min.replace(tzinfo=UTC)
+    ).total_seconds():
+        alertar(
+            None, "metricas_inconsistentes",
+            "Duração total registrada excede o calendário até a execução.",
+        )
     if abs((executado_em - carimbo_relatorio).total_seconds()) > 3600:
         alertar(
             None, "relatorio_inconsistente",
@@ -892,10 +945,10 @@ def verificar_saude(
         # snapshot e último dado recuperável. Snapshot depois do fim da
         # execução, antes do início dela ou RPO divergente das datas
         # declaradas é evidência montada, não medição.
-        inicio_execucao = executado_em - timedelta(seconds=float(duracao_total))
+        inicio_execucao = _deslocar(executado_em, -float(duracao_total))
         if (
-            snapshot_em > executado_em + timedelta(seconds=1)
-            or snapshot_em < inicio_execucao - timedelta(seconds=2)
+            snapshot_em > _deslocar(executado_em, 1)
+            or snapshot_em < _deslocar(inicio_execucao, -2)
         ):
             alertar(
                 nome, "snapshot_fora_da_execucao",
@@ -912,7 +965,7 @@ def verificar_saude(
             rpo_esperado = max(
                 0.0, (snapshot_em - ultimo_instante).total_seconds(),
             )
-            if ultimo_instante > snapshot_em + timedelta(hours=1):
+            if ultimo_instante > _deslocar(snapshot_em, 3600):
                 # Dado recuperável depois do snapshot (além de relógio
                 # adiantado de committer) com RPO zero é evidência
                 # montada: o max(0, ...) da fórmula escondia o futuro.

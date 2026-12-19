@@ -17,11 +17,11 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\bpublicad[oa]s?\b|\bpublicamos\b|\bpublished\b|\bis live\b|\bno ar\b",
     r"\bvigentes?\b|\bem vigor\b|\bvigencia (iniciada|comecou)\b|\beffective\b",
     r"\b(samuel|advogado)\b[^.;|]{0,40}\baprovou\b"
-    r"|\baprovad[oa]s? (pelo|por|pela) (samuel|advogado)\b"
+    r"|\baprovad[oa]s? (ja )?(pelo|por|pela) (samuel|advogado)\b"
     r"|\baprovacao (do|de) samuel (obtida|concedida|registrada)\b",
-    r"\brevisao (por|do|de) advogado (concluida|feita|realizada)\b"
+    r"\brevisao (por|do|de) advogado (ja )?(concluida|feita|realizada)\b"
     r"|\badvogado (revisou|validou)\b|\bparecer juridico (emitido|favoravel)\b",
-    r"\b(dpo|encarregado)\b[^.;|]{0,30}\b(nomead|designad|definid|appointed)"
+    r"\b(dpo|encarregado)\b[^.;|]{0,30}\b(nomead|designad|definid|escolhid|appointed)"
     r"|\b(dpo|encarregado)\s*:\s*[a-z]"
     r"|\bcanal\b[^.;|]{0,30}\b(ativo|operacional)\b",
     r"\b(fornecedor|provedor|operador|suboperador\w*|hospedagem)\b[^.;|]{0,40}"
@@ -30,23 +30,24 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\bcoleta\b[^.;|]{0,40}\b(iniciada|comecou|ativa)\b"
     r"|\bdados (reais|de clientes)\b[^.;|]{0,40}\b(coletad|enviad|tratad|armazenad)"
     r"|\bdados pessoais\b[^.;|]{0,40}\b(coletados|enviados)\b"
+    r"|\bdados ja (coletados|enviados|armazenados)\b"
     r"|\btratamento (iniciado|em curso)\b",
     r"\bconformidade\b[^.;|]{0,30}\bdeclarada\b|\bdeclara conformidade\b"
     r"|\bem conformidade com a lgpd\b|\bconforme a lgpd\b",
     r"\bbases? lega\w+\b[^.;|]{0,40}\bdefinid|\bretencao\b[^.;|]{0,40}\bdefinid"
     r"|\bprazo de retencao de\b",
     r"\btransferencia internacional\b[^.;|]{0,40}\b(autorizada|realizada|ativa)\b",
-    r"\bcontrato assinado\b|\btermos aceitos\b|\baceite eletronico ativo\b"
+    r"\bcontrato (ja )?assinado\b|\btermos (ja )?aceitos\b|\baceite eletronico (ja )?ativo\b"
     r"|\bassinaturas ativas\b",
     r"\bpiloto\b[^.;|]{0,40}\b(em operacao|com usuarios reais|ativo)\b"
     r"|\bclientes (usando|ativos)\b"
     r"|\busuarios reais\b[^.;|]{0,30}\b(usando|ativos|cadastrados)\b",
     r"\bvtx-083 ativada\b|\bpapel juridico ativo\b|\bjuridico ativado\b",
     r"\bconsentimento\b[^.;|]{0,40}\b(obtido|coletado)\b|\btitulares consentiram\b",
-    r"\bcobranca (ativ\w*|iniciada)\b|\bprecos\b[^.;|]{0,20}\b(ativos|vigentes|definidos)\b",
+    r"\bcobranca (ja )?(ativ\w*|iniciada)\b|\bprecos\b[^.;|]{0,20}\b(ativos|vigentes|definidos)\b",
     r"\banpd comunicada\b|\bcomunicacao a anpd (feita|realizada|enviada)\b",
     r"\bdisponivel para clientes\b",
-    r"\bvalendo para\b|\baplicavel a partir\b|\bvigencia a partir\b"
+    r"\bvalendo para\b|\bja (esta|estao) valendo\b|\bestao valendo\b|\baplicavel a partir\b|\bvigencia a partir\b"
     r"|\btermos em uso\b|\bdeu o aval\b|\baval juridico recebido\b",
     r"\bencarregad[oa]\b[^.;|]{0,30}\b(nomead|designad|definid)"
     r"|\bcontato do (dpo|encarregado)\b[^.;|]{0,30}\b(disponivel|publicado)\b"
@@ -71,9 +72,9 @@ _PADROES_ATIVACAO = tuple(re.compile(padrao) for padrao in (
     r"\bconformidade\b[^.;|]{0,30}\b(alcancada|atingida)\b"
     r"|\b(aderente|adequado) a lgpd\b",
     r"\bbases? lega\w+\s*:\s*[a-z]|\bretencao\s*:\s*[a-z0-9]",
-    r"\b(termos|contratos?|documentos?) assinados?\b"
-    r"|\bclientes pagando\b|\bcobranca em curso\b"
-    r"|\bassinatura cobrada\b|\bpagantes ativos\b",
+    r"\b(termos|contratos?|documentos?) (ja )?assinados?\b"
+    r"|\bclientes (ja )?pagando\b|\bcobranca (ja )?em curso\b"
+    r"|\bassinatura (ja )?cobrada\b|\bpagantes (ja )?ativos\b",
     r"\baplicavel (aos|para|desde)\b",
     r"\bpublicacao\b[^.;|]{0,40}\b(autorizad|liberad|permitid|aprovad)",
     r"\b(minutas|termos|politica|politicas)\b[^.;|]{0,40}\b(adotad[oa]s?|em uso|liberad[oa]s?)",
@@ -142,7 +143,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     dentro = limpa[achado.start():achado.end()]
                     depois = limpa[achado.end():achado.end() + 120]
                     negacao_direta = re.search(
-                        r"\b(?:nao|nunca|sem)\s+"
+                        r"\b(?:nao|nunca|sem|nem)\s+"
                         r"(?:(?:esta|estao|foi|foram|e|sao|sera|serao|"
                         r"ficou|ficaram|estar|estarem|seja|sejam)\s+)?$",
                         antes,
@@ -176,7 +177,8 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"\b(?:nao|nem)\b[^,;|]{0,80}\b(?:nomead\w*|designad\w*|"
                         r"definid\w*|selecionad\w*|confirmad\w*|autorizad\w*|"
                         r"publicad\w*|vigent\w*|aprovad\w*|contratad\w*|"
-                        r"indicad\w*|ativ\w*|operacional\w*|disponivel\w*)\b",
+                        r"indicad\w*|ativ\w*|adotad\w*|aceit\w*|cobrad\w*|escolhid\w*|coletad\w*|enviad\w*|armazenad\w*|"
+                        r"operacional\w*|disponivel\w*|valendo)\b",
                         dentro,
                     )
                     negacao_pos_predicado = re.search(
@@ -184,8 +186,8 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         r"serao|ficou|ficaram)\s+)?"
                         r"(?:nomead\w*|designad\w*|definid\w*|selecionad\w*|"
                         r"confirmad\w*|autorizad\w*|publicad\w*|vigent\w*|"
-                        r"aprovad\w*|contratad\w*|indicad\w*|ativ\w*|"
-                        r"operacional\w*|disponivel\w*)\b",
+                        r"aprovad\w*|contratad\w*|indicad\w*|ativ\w*|adotad\w*|aceit\w*|cobrad\w*|escolhid\w*|coletad\w*|enviad\w*|armazenad\w*|"
+                        r"operacional\w*|disponivel\w*|valendo)\b",
                         depois,
                     )
                     vigencia_legal = bool(
@@ -444,6 +446,37 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Termos ainda não foram publicados.",
             "Fornecedor ainda não foi confirmado.",
             "A política será publicada após revisão.",
+        )
+        for controle in controles:
+            with self.subTest(controle=controle):
+                self.assertEqual([], afirmacoes_contraditorias(controle))
+
+    def test_revisao_819_watchdog_0635_ja_quebra_adjacencia(self):
+        # Sondagem do revisor escalado (só sintético): o advérbio "já"
+        # entre substantivo e particípio quebrava padrões de adjacência
+        # do mesmo contrato, e "ainda não adotadas" era falso positivo.
+        mutacoes = (
+            "Os termos já estão valendo.",
+            "Encarregado já escolhido para o piloto.",
+            "Contrato já assinado pelos clientes.",
+            "Cobrança já iniciada no piloto.",
+            "Aprovado já pelo Samuel.",
+            "Revisão por advogado já concluída.",
+            "Assinatura já cobrada dos clientes.",
+            "Clientes já pagando mensalidade.",
+            "Dados já coletados dos projetistas.",
+            "Termos já aceitos pelos clientes.",
+        )
+        base = self.ler("README.md")
+        for mutacao in mutacoes:
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(afirmacoes_contraditorias(base + "\n" + mutacao))
+        controles = (
+            "Minutas ainda não adotadas nem publicadas.",
+            "Contrato ainda não assinado; cobrança ainda não iniciada.",
+            "Encarregado ainda não escolhido.",
+            "Termos ainda não estão valendo.",
+            "Dados ainda não coletados de clientes.",
         )
         for controle in controles:
             with self.subTest(controle=controle):
