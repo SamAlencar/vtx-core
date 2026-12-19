@@ -1057,6 +1057,59 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_produtor_watchdog_0505_dominio_nu_tld_restante(self):
+        # Produtor watchdog 05:05: a lista estreita de TLDs do
+        # dominio nu era a brecha; TLD generico, setorial e de pais
+        # fora dela, subdominio, caixa alta e separador ofuscado
+        # (colchetes/parenteses, ponto espacado) recusam no mesmo
+        # validador, so com sintentico. Arquivo do fluxo, versao,
+        # dimensao, medida e prosa com ponto com nao sobrebloqueiam.
+        for texto in (
+            "Ver exemplo.xyz da parede.",
+            "Ver exemplo.store da parede.",
+            "Ver exemplo.cloud da parede.",
+            "Ver exemplo.blog da parede.",
+            "Ver exemplo.me da parede.",
+            "Ver exemplo.tv da parede.",
+            "Ver exemplo.cc da parede.",
+            "Ver exemplo.us da parede.",
+            "Ver exemplo.uk da parede.",
+            "Ver exemplo.email da parede.",
+            "Ver exemplo.name da parede.",
+            "Ver exemplo.pro da parede.",
+            "Ver exemplo.biz da parede.",
+            "Ver exemplo.mobi da parede.",
+            "Ver sub.exemplo.xyz da parede.",
+            "Ver exemplo.XYZ da parede.",
+            "Ver exemplo[.]xyz da parede.",
+            "Ver exemplo(dot)store da parede.",
+            "Ver exemplo (ponto) cloud da parede.",
+            "Ver exemplo . xyz da parede.",
+            "Ver exemplo . com da parede.",
+            "Ver exemplo.archi da parede.",
+            "Ver exemplo.construction da parede.",
+            "Ver exemplo.xn--p1ai da parede.",
+            "Ver exemplo.local da parede.",
+            "Ver exemplo.internal da parede.",
+            "Ver exemplo.onion da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Arquivo parede.ifc da parede.",
+            "Modelo parede.rvt, script.py, nota.md e dados.json.",
+            "Versao 1.2.3 do modelo da parede.",
+            "Parede 3000 x 2100 mm da parede.",
+            "Marcar ponto com a parede.",
+            "Criar parede. Com cota de 3000 mm.",
+            "Medida 12345.678 mm e 0,15 m da parede.",
+            "Arquivo parede . ifc da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

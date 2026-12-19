@@ -417,3 +417,39 @@ tarefas:
       nomeada, status aguardando e etiqueta precisa do Samuel
       preservados; pendência Samuel A2 VTX-250/VTX-227
       inalterada, nada administrativo ativado.
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor watchdog das 05:05
+      de 2026-12-19 sobre a main fa792bb8; fila reconfirmada pela
+      API antes de produzir: 3 PRs abertos (#824 VTX-094, #821
+      VTX-292, #819 VTX-160, com revisores), abaixo do teto WIP de
+      4 de Samuel (14:49), 0 nos demais repositórios, área
+      disjunta. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu
+      domínio nu com TLD fora da lista estreita passando verde
+      (xyz/store/cloud/blog/me/tv/cc/us/uk e afins, subdomínio,
+      caixa alta, separador ofuscado com colchetes ou ponto
+      espaçado). Correção fail-closed no mesmo validador (lista
+      ampla de TLDs, punycode, nome interno), sem sobrebloquear
+      arquivo do fluxo, versão, dimensão, medida nem prosa com
+      ponto com; ditado sem colchetes ambíguo nomeado para
+      revisão humana. Regressão nova 27 recusadas/8 controles,
+      suíte do arquivo 37/37 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local declarado.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-162-dominio-nu-tld-watchdog-0505-2026-12-19.md;
+      documento §4, INDEX, mestre só nota VTX-162 e frequência em
+      união atualizados; ROADMAP fora do diff. Parcial nomeada,
+      status aguardando e etiqueta precisa do Samuel; pendências
+      inalteradas com Samuel (lançamento/validação comercial/
+      ativação/provedor), advogado + VTX-160, encarregado VTX-083,
+      produto e qualidade/VTX-163. Sem A2, captura, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla
+      o próprio PR.

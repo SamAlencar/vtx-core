@@ -285,6 +285,85 @@ _SEP_DIM_MISTO = (
 # nao viram dominio).
 _SEP_DOMINIO = r"(?:[^\w\s,;:()[\]{}<>\"']|_)+"
 
+_SEP_DOMINIO_NU = (
+    r"(?:\.+|"
+    + _SEP_DOMINIO
+    + r"|\s+\.+\s+"
+    + r"|\s*[\(\[\{<]\s*(?:\.|dot|ponto)\s*[\)\]\}>]\s*)"
+)
+# TLDs genericos, setoriais e de pais do dominio nu. Extensao de
+# arquivo legitima do fluxo (ifc, rvt, py, md, rs, sh, pl, json)
+# nao entra: arquivo/versao nao sao dominio.
+_TLDS = (
+    "com", "net", "org", "info", "biz", "name", "pro", "mobi", "asia",
+    "tel", "travel", "jobs", "museum", "aero", "coop", "post", "geo",
+    "kid", "kids", "xxx", "adult", "porn", "sex", "cam", "tube",
+    "dating", "singles", "social", "network", "community", "group",
+    "team", "company", "business", "agency", "studio", "design",
+    "archi", "construction", "engineering", "house", "homes",
+    "property", "properties", "realty", "land", "estate", "city",
+    "town", "zone", "space", "world", "global", "international",
+    "center", "centre", "today", "life", "live", "news", "media",
+    "blog", "digital", "marketing", "consulting", "services",
+    "solutions", "systems", "software", "technology", "cloud",
+    "hosting", "website", "site", "online", "store", "shop",
+    "shopping", "market", "markets", "sale", "deals", "discount",
+    "coupons", "gifts", "flowers", "jewelry", "fashion", "clothing",
+    "shoes", "beauty", "salon", "spa", "clinic", "dental", "doctor",
+    "hospital", "pharmacy", "school", "education", "university",
+    "college", "academy", "training", "courses", "institute",
+    "science", "research", "laboratory", "lab", "computer",
+    "hardware", "electronics", "mobile", "phone", "email", "mail",
+    "chat", "forum", "love", "wedding", "baby", "family", "pet",
+    "pets", "dog", "cat", "farm", "garden", "green", "eco", "solar",
+    "energy", "power", "water", "earth", "nature", "environment",
+    "climate", "weather", "sport", "sports", "soccer", "football",
+    "basketball", "tennis", "golf", "fitness", "health", "yoga",
+    "diet", "food", "recipes", "kitchen", "restaurant", "cafe",
+    "bar", "pub", "pizza", "coffee", "beer", "wine", "tours",
+    "flights", "hotels", "vacations", "holiday", "holidays",
+    "cruise", "rent", "rentals", "apartments", "condos", "villas",
+    "mortgage", "loans", "credit", "finance", "financial", "bank",
+    "banking", "insurance", "legal", "lawyer", "attorney", "law",
+    "accounting", "tax", "money", "cash", "fund", "capital",
+    "investments", "trading", "forex", "crypto", "bitcoin",
+    "wallet", "exchange", "casino", "poker", "bingo", "lottery",
+    "games", "game", "play", "fun", "toys", "music", "band",
+    "radio", "video", "videos", "stream", "streaming", "movie",
+    "movies", "film", "films", "photo", "photos", "pics",
+    "gallery", "art", "theater", "theatre", "cinema", "show",
+    "shows", "events", "event", "party", "club", "vip", "click",
+    "link", "top", "xyz", "web", "internet", "domain", "server",
+    "security", "partners", "associates", "ventures", "press",
+    "degree", "mba", "phd", "onion", "arpa", "int", "mil", "gov",
+    "edu", "test", "example", "invalid", "localhost", "local",
+    "internal", "home", "corp", "lan", "intranet", "private",
+    "io", "dev", "app", "tech", "ai", "co", "br", "me", "tv", "cc",
+    "us", "uk", "eu", "de", "fr", "es", "pt", "it", "nl", "be",
+    "ch", "at", "se", "no", "dk", "fi", "cz", "sk", "hu", "ro",
+    "bg", "gr", "tr", "ru", "ua", "jp", "cn", "kr", "in", "id",
+    "th", "vn", "ph", "my", "sg", "hk", "tw", "au", "nz", "za",
+    "ng", "ke", "eg", "ma", "mx", "ar", "cl", "pe", "ve", "uy",
+    "bo", "ec", "gt", "cu", "pa", "cr", "sv", "hn", "ni", "jm",
+    "bs", "bz", "gy", "sr", "gf", "fk", "ca", "ie", "il", "ae",
+    "sa", "qa", "kw", "om", "jo", "lb", "iq", "ir", "pk", "bd",
+    "lk", "np", "kh", "la", "mm", "mn", "kz", "uz", "az", "ge",
+    "by", "lt", "lv", "ee", "hr", "si", "ba", "al", "mk", "is",
+    "mt", "cy", "lu", "mc", "ad", "li", "sm", "va", "gg", "je",
+    "im", "fm", "ly", "st", "ws", "vc", "ag", "ac", "ao", "aq",
+    "as", "aw", "ax", "bb", "bf", "bh", "bi", "bj", "bm", "bn",
+    "bq", "bt", "bw", "cd", "cf", "cg", "ci", "ck", "cm", "cv",
+    "cw", "cx", "dj", "dm", "dz", "er", "et", "fj", "fo", "ga",
+    "gb", "gd", "gh", "gi", "gl", "gm", "gn", "gp", "gq", "gs",
+    "gu", "gw", "hm", "ht", "ki", "km", "kn", "kp", "ky", "lc",
+    "lr", "ls", "mg", "mh", "ml", "mo", "mp", "mq", "mr", "ms",
+    "mu", "mv", "mw", "mz", "na", "nc", "ne", "nf", "nr", "nu",
+    "pf", "pg", "pm", "pn", "pr", "ps", "pw", "re", "rw", "sb",
+    "sc", "sd", "sn", "so", "ss", "su", "sx", "sy", "sz", "tc",
+    "td", "tf", "tg", "tj", "tk", "tl", "tm", "tn", "tt", "tz",
+    "ug", "vg", "vi", "vu", "wf", "ye", "yt", "zm", "zw",
+)
+
 # Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
 # grupos de qualquer tamanho, com separador simbolo, palavra ou
 # letra (pontuacao em volta inclusive) ou virgula/ponto e virgula
@@ -379,13 +458,25 @@ PADROES_IDENTIFICADOR = (
             re.IGNORECASE,
         ),
     ),
-    # Dominio nu, sem caminho, tambem identifica a origem.
+    # Dominio nu, sem caminho, tambem identifica a origem. A lista
+    # estreita de TLDs era a brecha (watchdog 05:05): xyz/store/
+    # cloud/blog/me/tv/cc/us/uk e demais TLDs genericos, setoriais
+    # e de pais passavam verdes, inclusive subdominio e caixa alta.
+    # Separador ofuscado do mesmo mecanismo tambem recusa: colchetes
+    # ou parenteses com ponto/dot/ponto e ponto espacado dos dois
+    # lados; ditado sem colchetes (ponto com) e ambiguo com prosa
+    # legitima e segue para a revisao humana da secao 4.
     (
         "dominio",
         re.compile(
-            r"\b[\w-]+(?:\.+|" + _SEP_DOMINIO + r")"
-            r"(?:com|net|org|io|dev|app|br|gov|edu|info|site"
-            r"|online|tech|ai|co|test)(?:(?:\.+|" + _SEP_DOMINIO + r")[\w-]+)?\b",
+            r"\b[\w-]+"
+            + _SEP_DOMINIO_NU
+            + r"(?:"
+            + "|".join(sorted(_TLDS, key=len, reverse=True))
+            + r"|xn--[a-z0-9-]+)"
+            + r"(?:"
+            + _SEP_DOMINIO_NU
+            + r"[\w-]+)?\b",
             re.IGNORECASE,
         ),
     ),
