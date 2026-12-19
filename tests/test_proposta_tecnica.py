@@ -68,16 +68,49 @@ PADROES_MONETARIOS = (
     r"(?i)\b(?:preços?|precos?|valor(?:es)?|investimentos?|custos?|"
     r"honorários?|honorarios?|mensalidades?|parcelas?|orçamentos?|"
     r"orcamentos?|cobranças?|cobrancas?|pagamentos?|tarifas?|faturas?|"
-    r"remuneração|remunerações|remuneracao|remuneracoes|a\s+pagar)"
+    r"remuneração|remunerações|remuneracao|remuneracoes|a\s+pagar|"
+    r"taxas?|descontos?|entradas?|sinais|sinal|subtotal|total|"
+    r"montantes?|quantias?|somas?|salários?|salarios?|"
+    r"pró-labore|pro-labore|comiss(?:ão|ões)|comiss(?:ao|oes)|"
+    r"multas?|juros|despesas?|receitas?|faturamentos?|lucros?|"
+    r"cobramos|cobrar|alugu(?:el|éis|eis)|assinaturas?|anuidades?|"
+    r"royalties|bônus|bonus|reembolsos?|indenizaç(?:ão|ões)|"
+    r"indenizac(?:ao|oes)|saldos?|orçad[oa]s?|orcado|"
+    r"price|cost|fee|payment|invoice|amount|charge)"
     r"(?:/hora)?"
-    r"(?:\s+(?:total|final|estimado|aproximado|fechado|mensal|anual|único|"
-    r"bruto|líquido|acordado|contratado|inicial|operaciona(?:l|is)|"
-    r"promocional|especial|adicional|extra|fixo|variável|variavel|"
-    r"à\s+vista|a\s+vista|de\s+tabela|com\s+desconto|por\s+hora))*"
+    r"(?:\s+(?:total|final|estimado|aproximado|fechado|mensa(?:l|is)|"
+    r"anual|único|unico|bruto|líquido|liquido|acordado|contratado|"
+    r"inicial|operaciona(?:l|is)|promocional|especial|adicional|"
+    r"extra|fixo|variável|variavel|sugerido|à\s+vista|a\s+vista|"
+    r"de\s+tabela|de\s+venda|com\s+desconto|por\s+hora|geral|cheio|"
+    r"monthly|annual|em\s+bitcoin))*"
     r"(?:\s+(?:é|será|sera)(?:\s+de)?)?"
-    r"\s*(?::|=|-|\u2013|\u2014|\||;|\(|\u2192|de)?\s*"
+    r"\s*(?::|=|-|\u2013|\u2014|\||;|\(|\u2192|de|em|of|~|"
+    r"aprox\.?|em\s+torno\s+de|cerca\s+de)?\s*"
     r"(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
-    + _NUMERO_EXTENSO + r"\b)(?![\d.,])(?!\s*horas?\b)",
+    + _NUMERO_EXTENSO + r"\b)(?![\d.,])(?!\s*(?:horas?|h)\b)",
+    # Parcelamento, à vista, recorrência e cripto também são valor:
+    # "3x de 500", "em 12 vezes de 500", "à vista: 5000",
+    # "5000 por mês", "1 BTC"; contagem de marcos/horas não dispara.
+    r"(?i)\b\d+\s*x\s*(?:de\s+)?\d[\d.,]*(?!\s*(?:horas?|h)\b)",
+    r"(?i)\b(?:parcelado\s+)?em\s+\d+\s+vezes\s+de\s+\d",
+    r"(?i)\bem\s+(?:" + _NUMERO_EXTENSO + r")\s+vezes\s+de\s+\d",
+    r"(?i)\b(?:à|a)\s+vista\s*(?::|=|-|de|por)?\s*"
+    r"(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d|" + _NUMERO_EXTENSO + r"\b)",
+    r"(?i)\d[\d.,]*\s*(?:/\s*(?:m[êe]s|ano|semana|dia)|"
+    r"(?:por|ao)\s+(?:m[êe]s|ano|semana|dia)|mensa(?:l|is)|"
+    r"mensalmente|monthly|per\s+month)\b",
+    r"(?i)(?:\d[\d.,]*\s*(?:bitcoins?|BTC|ETH|USDT|USDC|sats?)\b|"
+    r"\b(?:bitcoins?|BTC|ethereum|ETH|USDT|USDC)\s*(?::|=|de)?\s*\d)",
+    # Fechamento coloquial com quantia: "fechamos por 5000",
+    # "sai por 5000", "fica em 5000", "por apenas 5000".
+    r"(?i)\b(?:fechad[oa]|fechamos|fechou|sai|saiu|fica|ficou)\s+"
+    r"(?:por|em|a)\s+(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
+    + _NUMERO_EXTENSO + r"\b)(?!\s*(?:horas?|h)\b)",
+    r"(?i)\b(?:custa|custará|custara|cobro|cobrarei)\s+"
+    r"(?:R\$|US\$|\$|€|£|¥)?\s*(?:\d[\d.,]*|"
+    + _NUMERO_EXTENSO + r"\b)(?!\s*(?:horas?|h)\b)",
+    r"(?i)\bpor\s+(?:apenas|somente|só)\s+(?:R\$|US\$|\$|€|£|¥)?\s*\d",
 )
 
 # Placeholder restante em qualquer grafia comum, não só o campo do template.
@@ -112,6 +145,38 @@ PADROES_PLACEHOLDER = (
     r"_{3,}",
     r"\{[A-Za-zÀ-ÿ][^{}\n]*\}",
     r"\blorem\b",
+    r"(?i)\ba completar\b",
+    r"(?i)\bpor (?:completar|especificar|detalhar|informar)\b",
+    r"(?i)\bcompletar depois\b",
+    r"(?i)\ba ser (?:especificad|detalhad|informad)[oa]s?\b",
+    r"(?i)\bfalta (?:preencher|definir|completar)\b",
+    r"(?i)\bpendente de preenchimento\b",
+    r"(?i)\baguardando defini",
+    r"(?i)\bsem definiç",
+    r"(?i)\b(?:indefinid|não definid|nao definid)[oa]s?\b",
+    r"\[\.\.\.\]",
+    r"\?\?+",
+    r"(?i)\bdd/mm/aaaa\b",
+    r"(?i)\b(?:nome|exemplo|seu nome) aqui\b",
+    r"(?i)\btexto exemplo\b",
+    r"%[A-Za-zÀ-ÿ][^%\n]*%",
+    r"(?i)\bcampo vazio\b",
+    r"(?i)\bdeixar em branco\b",
+    r"(?i)\bpreencher\s*:",
+    r"(?i)\ba ser completad[oa]s?\b",
+    r"(?i)\baguardando preenchimento\b",
+    r"(?i)\bfalta (?:informar|detalhar|especificar)\b",
+    r"(?i)\bpendente de (?:completar|informar|detalhar|especificar)\b",
+    r"(?i)\bsem preencher\b",
+    r"(?i)\b(?:não|nao) preenchid[oa]s?\b",
+    r"(?i)\bTBA\b",
+    r"\[\u2026\]",
+    r"(?i)\b(?:nome(?: do cliente| da empresa)?|digite|escreva|"
+    r"coloque|insira) aqui\b",
+    r"(?i)\b(?:definir|preencher|completar) posteriormente\b",
+    r"(?i)\bpor ser definid[oa]s?\b",
+    r"(?i)\bem definição\b",
+    r"(?i)\baguardar defini",
 )
 
 SECOES_SIMULACAO = (
@@ -482,6 +547,192 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         ):
             self.assertFalse(
                 any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+
+    def test_produtor_watchdog_0535_variantes_restantes(self):
+        # Sondagem sintética 2026-12-19 05:35: sinônimo comercial
+        # restante, parcelamento, recorrência, cripto, fechamento
+        # coloquial e placeholder restante escapavam do contrato.
+        monetarios = (
+            "taxa de 5000",
+            "taxa mensal: 500",
+            "desconto de 500",
+            "entrada de 5000",
+            "sinal de 1000",
+            "subtotal: 5000",
+            "total: 5000",
+            "montante de 5000",
+            "quantia de 5000",
+            "soma de 5000",
+            "honorários mensais: 5000",
+            "honorarios mensais de cinco mil",
+            "preço de venda: 5000",
+            "valor de venda 5000",
+            "preço sugerido: 5000",
+            "cobramos 5000",
+            "à vista: 5000",
+            "a vista 5000",
+            "parcelado em 3x de 500",
+            "3x de 500",
+            "em 12 vezes de 500",
+            "12x500",
+            "custo ~5000",
+            "preço aprox. 5000",
+            "valor em torno de 5000",
+            "5000/mês",
+            "5000 por mês",
+            "salário de 5000",
+            "pró-labore: 5000",
+            "comissão de 500",
+            "multa de 5000",
+            "juros de 500",
+            "despesa de 5000",
+            "receita de 5000",
+            "faturamento de 5000",
+            "lucro de 5000",
+            "100 bitcoins",
+            "1 BTC",
+            "preço em bitcoin: 1",
+            "preço fechado em cinco mil",
+            "fechado por 5000",
+            "fechamos por 5000",
+            "sai por 5000",
+            "fica em 5000",
+            "por apenas 5000",
+        )
+        for texto in monetarios:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+        placeholders = (
+            "a completar",
+            "por completar",
+            "completar depois",
+            "a ser especificado",
+            "a ser detalhado",
+            "por especificar",
+            "falta preencher",
+            "falta definir",
+            "pendente de preenchimento",
+            "aguardando definição",
+            "sem definição",
+            "indefinido",
+            "não definido",
+            "[...]",
+            "??",
+            "dd/mm/aaaa",
+            "nome aqui",
+            "texto exemplo",
+            "%nome%",
+            "campo vazio",
+            "deixar em branco",
+            "preencher:",
+        )
+        for texto in placeholders:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
+            )
+        # Fronteira, estimativa em horas e prosa sem quantia não disparam.
+        for texto in (
+            "PERT total (65,0 h) calculado sobre as somas",
+            "Total de horas de execução: 65,0",
+            "validação de entrada movem a faixa",
+            "taxa de conversão do funil não entra",
+            "desconto de escopo não se aplica",
+            "entrada do marco depende do aceite",
+            "salário da equipe fica fora do escopo",
+            "multa contratual fica fora deste documento",
+            "3 marcos de demonstração ao cliente",
+            "fica em aberto o marco seguinte",
+        ):
+            self.assertFalse(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+
+    def test_revisao_826_watchdog_0535_variantes_restantes(self):
+        # Sondagem sintética do revisor (watchdog 05:35): à vista por,
+        # recorrência semana/ano, verbo de fechamento restante,
+        # sinônimo restante, cripto restante, inglês e placeholder
+        # restante escapavam da HEAD despachada.
+        monetarios = (
+            "à vista por 5000",
+            "pagamento à vista por cinco mil",
+            "5000 ao mês",
+            "5000/ano",
+            "500 por semana",
+            "custa 5000",
+            "custará cinco mil",
+            "saiu por 5000",
+            "ficou em 5000",
+            "fechou em 5000",
+            "cobro 5000",
+            "aluguel de 5000",
+            "assinatura de 500",
+            "anuidade de 5000",
+            "royalties de 500",
+            "bônus de 5000",
+            "reembolso de 5000",
+            "indenização de 5000",
+            "saldo de 5000",
+            "orçado em 5000",
+            "2 ETH",
+            "500 USDT",
+            "ethereum: 2",
+            "price: 5000",
+            "cost: 5000",
+            "fee of 5000",
+            "monthly fee: 500",
+            "payment of 5000",
+            "invoice: 5000",
+            "5000 monthly",
+            "em três vezes de 500",
+            "total geral: 5000",
+            "valor cheio: 5000",
+            "por somente 5000",
+        )
+        for texto in monetarios:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+        placeholders = (
+            "a ser completado",
+            "aguardando preenchimento",
+            "falta informar",
+            "falta detalhar",
+            "pendente de completar",
+            "sem preencher",
+            "não preenchido",
+            "TBA",
+            "[…]",
+            "nome do cliente aqui",
+            "digite aqui",
+            "escreva aqui",
+            "coloque aqui",
+            "definir posteriormente",
+            "preencher posteriormente",
+            "completar posteriormente",
+            "por ser definido",
+            "em definição",
+            "a aguardar definição",
+        )
+        for texto in placeholders:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
+            )
+        # Fronteira, horas e prosa sem quantia não disparam.
+        for texto in (
+            "assinatura do aceite registrada no marco",
+            "saldo de 40 horas de execução na faixa",
+            "aluguel do cliente fica fora deste documento",
+            "cost of change is handled in section 9",
+            "nome do cliente registrado na identificação",
+            "fica em aberto o marco seguinte",
+        ):
+            self.assertFalse(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+            self.assertFalse(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
             )
 
     def test_revisao_independente_ocorre_no_pr_sem_bloquear_abertura(self):
