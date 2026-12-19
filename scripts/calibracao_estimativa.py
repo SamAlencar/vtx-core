@@ -24,8 +24,9 @@ O início também é congelado (2026-12-11): diário posterior não move o
 `respondido_em` para ajustar o relógio ao aceite, e aceite anterior à
 conclusão registrada das histórias (ou com história reaberta na data do
 aceite) é recusado, mesmo que o status final seja `concluído`. A data do
-diário precisa ser a do nome do arquivo e id variante (caixa, invisível ou
-separador) de tarefa relevante é recusado: nenhum dos dois esconde uma
+diário precisa ser a do nome do arquivo e id variante (caixa, invisível,
+separador, homóglifo de outro alfabeto ou forma de compatibilidade
+Unicode) de tarefa relevante é recusado: nenhum dos dois esconde uma
 reabertura nem retrodata uma conclusão registrada.
 """
 from __future__ import annotations
@@ -37,6 +38,7 @@ import math
 import os
 import re
 import sys
+import unicodedata
 from datetime import date, timedelta
 from fractions import Fraction
 
@@ -168,11 +170,60 @@ def avaliar(
     return resultado
 
 
+# Homóglifos e substitutos visuais dos caracteres dos ids relevantes
+# (VTX-197/245/246/247), por codepoint para não plantar glifo ambíguo no
+# código-fonte: grego e cirílico que imitam v/t/x, dígitos de outro
+# alfabeto que imitam 4/6/3, símbolos que imitam v/x e leet de dígito.
+# Só o esqueleto comparado aos ids relevantes usa o mapa; id exato e id
+# de outra tarefa não são afetados.
+_CONFUSIVEIS_ID = str.maketrans(
+    {
+        "\u03bd": "v",  # nu grego
+        "\u03c5": "v",  # upsilon grego
+        "\u03c4": "t",  # tau grego
+        "\u03c7": "x",  # chi grego
+        "\u0442": "t",  # te cirílico
+        "\u0445": "x",  # ha cirílico
+        "\u0443": "v",  # u cirílico
+        "\u03b9": "1",  # iota grego
+        "\u0456": "1",  # i ucraniano
+        "\u0447": "4",  # che cirílico
+        "\u0431": "6",  # be cirílico
+        "\u0437": "3",  # ze cirílico
+        "\u1d20": "v",  # v capital pequeno
+        "\u1d1b": "t",  # t capital pequeno
+        "\u028b": "v",  # v labiodental
+        "\u2228": "v",  # ou lógico
+        "\u00d7": "x",  # sinal de multiplicação
+        "\u2715": "x",  # x de multiplicação
+        "l": "1",
+        "i": "1",
+        "o": "0",
+        "s": "5",
+        "z": "2",
+        "g": "9",
+        "q": "9",
+        "a": "4",
+    }
+)
+
+
 def _id_normalizado(valor: object) -> str:
-    """Id sem caixa, separadores nem invisíveis, para reconhecer variantes."""
+    """Esqueleto do id para reconhecer variante de tarefa relevante.
+
+    Sem caixa, separadores nem invisíveis e com compatibilidade Unicode
+    desfeita (largura cheia, circulado, negrito matemático, sobrescrito,
+    modificador e romano viram a forma comum pelo NFKC), acento removido
+    e homóglifo/substituto visual mapeado. Antes, variante homóglifa ou
+    de compatibilidade com a história reaberta era ignorada pela
+    cronologia e o aceite durante a reabertura devolvia calibrada.
+    """
     if not isinstance(valor, str):
         return ""
-    return "".join(c for c in valor.casefold() if c.isalnum())
+    texto = unicodedata.normalize("NFKC", valor).casefold()
+    texto = texto.translate(_CONFUSIVEIS_ID)
+    texto = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in texto if c.isalnum() and not unicodedata.combining(c))
 
 
 def _conferir_registro_bruto(dir_backlog: str) -> None:
@@ -239,11 +290,11 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
         raise ValueError("diretório do backlog vazio")
     try:
         _conferir_registro_bruto(dir_backlog)
-    except (OSError, KeyError, TypeError, AttributeError, yaml.YAMLError):
+    except (OSError, KeyError, TypeError, AttributeError, UnicodeDecodeError, yaml.YAMLError):
         raise ValueError("backlog ilegível ou inválido") from None
     try:
         projeto, dias = carregar(dir_backlog)
-    except (OSError, KeyError, TypeError, AttributeError, ValueError, yaml.YAMLError):
+    except (OSError, KeyError, TypeError, AttributeError, UnicodeDecodeError, ValueError, yaml.YAMLError):
         # YAML malformado ou estrutura inesperada: recusa sem ecoar conteúdo.
         raise ValueError("backlog ilegível ou inválido") from None
     tarefas = projeto.get("tarefas") if isinstance(projeto, dict) else None

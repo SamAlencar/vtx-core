@@ -1367,6 +1367,40 @@ tarefas:
       PRs abertos no vtx-core, no teto WIP de 4. Sem custo,
       produção, segredo ou dado real. Produtor não mescla nem
       revisa o próprio PR; branch congelada após abrir.
+      Produtor watchdog 15:35 de 2026-12-19 sobre a main 3f3fa4c8,
+      regra da vaga do orquestrador, fila reconfirmada pela API
+      antes de produzir e antes da escrita: único PR aberto #841
+      VTX-300 lote 77 parcial nomeada em revisão; VTX-076
+      aguardando aprovação expressa de Samuel para a sincronização
+      (intocada), VTX-154/252/287 prontos atrás da vaga e VTX-310
+      em execução em outra frente, nenhum tocado; nenhum PR novo
+      aberto por este produtor. Nenhuma pendente fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu id
+      variante homóglifo de outro alfabeto, forma de
+      compatibilidade Unicode e leet de dígito com a história
+      reaberta escapando da cronologia do calibrador da VTX-030 e
+      devolvendo calibrada no aceite durante a reabertura, e
+      backlog com UTF-8 inválido escapando da recusa limpa.
+      Correção fail-closed no mesmo calibrador (esqueleto NFKC com
+      mapa de homóglifos por codepoint), documento espelhado, sem
+      sobrebloquear id exato, outra tarefa nem id mais longo;
+      regressão nova 16 recusadas/3 controles, suíte do arquivo
+      32/32 local, py_compile ok, ruff indisponível local
+      declarado, CI integral na revisão independente da HEAD
+      exata. Evidência com declaração de reuso em
+      docs/evidencias/vtx-030-id-homoglifo-watchdog-1535-2026-12-19.md,
+      INDEX/mestre só nota VTX-030/frequência em união, ROADMAP
+      regenerado pelo gerador e idêntico ao versionado, fora do
+      diff. Parcial nomeada e status
+      aguardando preservados; pendência inalterada, dono Samuel:
+      concepção do med-hub com ele como cliente quando retomar,
+      aceite do incremento e retrospectiva de calibração, sem
+      cobrança repetida. Sem A2 executada, custo, publicação,
+      segredo ou dado real/pessoal; só sintético. Produtor não
+      revisa nem mescla o próprio pacote; orquestrador abre pela
+      vaga sincronizando em união sem reversão se a main avançar.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"

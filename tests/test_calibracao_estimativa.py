@@ -428,6 +428,82 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
             r = estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
             self.assertEqual(r["status"], "calibrada")
 
+    def test_id_homoglifo_ou_compatibilidade_nao_esconde_reabertura(self):
+        # Produtor watchdog 15:35 de 2026-12-19: a variante de caixa,
+        # invisível ou separador já era recusada, mas homóglifo de outro
+        # alfabeto e forma de compatibilidade Unicode com a história
+        # reaberta eram ignorados pela cronologia e o aceite durante a
+        # reabertura devolvia calibrada. Só sintético, por codepoint.
+        variantes = (
+            "V\u0422X-245",  # te cirílico no lugar do T
+            "V\u03a4X-245",  # tau grego
+            "VT\u0425-245",  # ha cirílico no lugar do X
+            "VT\u03a7-245",  # chi grego
+            "\u03bdTX-245",  # nu grego no lugar do V
+            "\uff36\uff34\uff38-245",  # largura cheia
+            "\u24cb\u24c9\u24cd-245",  # circulado
+            "\U0001d415\U0001d413\U0001d417-245",  # negrito matemático
+            "VTX-\u00b2\u2074\u2075",  # dígitos sobrescritos
+            "VTX-\u2461\u2463\u2464",  # dígitos circulados
+            "\u2164T\u2169-245",  # romano V e X
+            "\u1d65TX-245",  # v modificador
+            "VTX-2\u04275",  # che cirílico imitando 4
+            "VTX-24\u0431",  # be cirílico imitando 6 (VTX-246)
+            "VTX-L97",  # leet do 1 (VTX-197)
+            "VTX-24S",  # leet do 5
+        )
+        conclusao = (
+            "data: 2026-12-16\n"
+            "tarefas:\n"
+            "  - {id: VTX-245, status: concluído}\n"
+        )
+        for variante in variantes:
+            with self.subTest(variante=variante.encode("unicode_escape")):
+                with tempfile.TemporaryDirectory() as tmp:
+                    backlog = _backlog_sintetico(tmp, _BASE)
+                    (Path(tmp) / "2026-12-16.yaml").write_text(
+                        conclusao, encoding="utf-8"
+                    )
+                    (Path(tmp) / "2026-12-20.yaml").write_text(
+                        "data: 2026-12-20\n"
+                        "tarefas:\n"
+                        f'  - {{id: "{variante}", status: em andamento}}\n',
+                        encoding="utf-8",
+                    )
+                    (Path(tmp) / "2026-12-28.yaml").write_text(
+                        "data: 2026-12-28\n"
+                        "tarefas:\n"
+                        "  - {id: VTX-245, status: concluído}\n",
+                        encoding="utf-8",
+                    )
+                    with self.assertRaises(ValueError):
+                        estado_do_backlog(
+                            backlog, date(2026, 12, 28), date(2026, 12, 27), 16
+                        )
+        # Controles: id exato, outra tarefa e id mais longo não são
+        # variante; conclusão registrada e aceite depois seguem válidos.
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-16.yaml").write_text(conclusao, encoding="utf-8")
+            (Path(tmp) / "2026-12-20.yaml").write_text(
+                "data: 2026-12-20\n"
+                "tarefas:\n"
+                "  - {id: VTX-248, status: em andamento}\n"
+                "  - {id: VTX-2450, status: em andamento}\n",
+                encoding="utf-8",
+            )
+            r = estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+            self.assertEqual(r["status"], "calibrada")
+
+    def test_backlog_com_utf8_invalido_recusa_sem_eco(self):
+        # Antes: UnicodeDecodeError escapava da leitura crua em vez da
+        # recusa limpa de backlog ilegível.
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "projeto.yaml").write_bytes(b"tarefas: [\xff]\n")
+            with self.assertRaises(ValueError) as ctx:
+                estado_do_backlog(tmp, date(2026, 12, 27), None, 16)
+            self.assertIn("ilegível", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
