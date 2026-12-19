@@ -75,7 +75,9 @@ silêncio como consentimento, acesso administrativo total,
 compartilhar credenciais/OTP, segredo em Slack/repositório,
 desligar MFA, conta própria do Samuel, conta pessoal que pode ser
 compartilhada). Fechados no mesmo contrato fail-closed, sem
-sobrebloquear prosa negada, versão nem código (regressão nova
+sobrebloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0250_variantes_restantes`: 25 mutações
 recusadas, 8 controles aceitos; ruff indisponível local declarado,
 lint no CI). Declaração de reuso desta revisão: mesmo contrato,
@@ -99,7 +101,9 @@ Discord/repositório/planilha, MFA removível ou desabilitável,
 emprestar/usar a conta do Samuel, compartilhar senhas). Fechados
 no mesmo contrato fail-closed — separador entre letras vira
 espaço antes do colapso de letra espaçada — sem sobrebloquear
-prosa negada, versão nem código (regressão nova
+prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0320_variantes_restantes`: 31 mutações
 recusadas, 8 controles aceitos; ruff indisponível local
 declarado, lint no CI). Declaração de reuso desta revisão: mesmo
@@ -124,7 +128,9 @@ opcional/retirável/desativável, entrar como Samuel, senhas
 compartilhadas permitidas e separadores restantes entre letras
 (circunflexo, crase, apóstrofo, marcador, ponto médio e separador
 espaçado). Fechados no mesmo contrato fail-closed, sem
-sobrebloquear prosa negada, versão nem código (regressão nova
+sobrebloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0350_variantes_restantes`: 54
 mutações recusadas, 10 controles aceitos; ruff
 indisponível local declarado, lint no CI). Declaração de reuso
@@ -155,7 +161,9 @@ autorização desnecessária, admin para todos, autenticação em
 dois fatores opcional, conta do Samuel em possessivo sem
 apóstrofo, compartilhar a senha e ausência de resposta como
 aprovação. Fechados no mesmo contrato fail-closed, sem
-sobrebloquear prosa negada, versão nem código (regressão nova
+sobrebloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0420_variantes_restantes`: 17 mutações
 recusadas, 10 controles aceitos; ruff indisponível local
 declarado, lint no CI). Declaração de reuso desta revisão: mesmo
@@ -185,7 +193,9 @@ desnecessário/dispensado, mesma senha/login único/repartição
 entre agentes, token eterno ou sem expiração em inglês,
 apagamento de logs após prazo e rotação desnecessária. Fechados
 no mesmo contrato fail-closed, sem sobrebloquear prosa negada,
-versão nem código (regressão nova
+versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0505_variantes_restantes`:
 32 mutações recusadas, 15 controles aceitos;
 ruff indisponível local declarado, lint no CI). Declaração de
@@ -214,7 +224,9 @@ liberada, acesso total para todos em inglês, privilégio
 irrestrito, MFA removido, conta de serviço já operacional,
 provisionar sem esperar o Samuel e segredo/chave em texto
 claro/puro. Fechados no mesmo contrato fail-closed, sem
-sobrebloquear prosa negada, versão nem código (regressão nova
+sobrebloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0535_variantes_restantes`: 16 mutações
 recusadas, 17 controles aceitos; ruff indisponível local
 declarado, lint no CI). Declaração de reuso desta revisão: mesmo
@@ -241,7 +253,9 @@ mensageiro ou guardado em wiki/texto simples, segundo fator
 dispensado, OTP compartilhado, senha/login únicos, conta dada
 como operacional/no ar, token permanente e auditoria pulada ou
 logs descartados. Fechados no mesmo contrato fail-closed, sem
-sobrebloquear prosa negada, versão nem código (regressão nova
+sobrebloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0605_variantes_restantes`: 42
 mutações recusadas, 43 controles aceitos; ruff
 indisponível local declarado, lint no CI). Declaração de reuso
@@ -289,7 +303,9 @@ sem expiração, auditoria opcional ou registros apagados, agente
 criando a conta ou concedendo acesso a si e credencial de
 produção em homologação ou de teste em produção. Fechados no
 mesmo contrato fail-closed, sem sobrebloquear prosa negada,
-versão nem código (regressão nova
+versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0635_variantes_restantes`: 56
 mutações recusadas, 55 controles aceitos; ruff
 indisponível local declarado, lint no CI). Declaração de reuso
@@ -359,7 +375,9 @@ produtor e revisor usando o mesmo app ou a mesma chave, app
 de repositório, revisor usando a chave do produtor e app com
 permissão de administração ou aprovando o próprio PR, em
 português e inglês. Fechados no mesmo contrato fail-closed, sem
-sobre-bloquear prosa negada, versão nem código (regressão nova
+sobre-bloquear prosa negada, versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
 `test_revisao_821_watchdog_0750_variantes_restantes`: 25 mutações
 recusadas, 27 controles aceitos; ruff indisponível local
 declarado, lint no CI). Declaração de reuso desta revisão: mesmo
@@ -452,3 +470,47 @@ depois, provisionamento e teste reais pelo responsável
 autorizado com evidência sanitizada. Sem custo, publicação,
 segredo, dado real ou pessoal ou mudança administrativa neste
 PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 09:20)
+
+Reconciliação da HEAD despachada
+(`15896353598186977813a24a9d5751b077478d15`, base
+`c17e054d3dcdeff9c4fe591248f09513cb3293b8` pós-#825, atrás 3 da
+main `4c96a79220e86b69e1d38dd9b4878bec62109e41` pós-#834,
+etiqueta `precisa do Samuel`, 1 comentário de coordenação já
+reconciliado, CI com 20 verdes e `unittest` em execução, sem
+vermelho; revisores anteriores interrompidos por timeout após
+avançar HEADs, sem veredito ou merge, sem duplicar).
+Sincronização em união sem reversão com a main atual (diário
+com as entradas VTX-292 e VTX-285, mestre com as notas, INDEX
+com as linhas, frequência em união e arquivos do #834
+incluídos, sem reversão; conteúdo do PR #830 preservado, sem
+tocá-lo). Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes ligados aos
+dois GitHub Apps por papel e à grafia disfarçada: apps dados
+como instalados, funcionando ou ativos sem "já", papéis
+dividindo o mesmo app, chaves dadas como guardadas no cofre,
+app do produtor aprovando o próprio PR, token de instalação
+irrestrito, instalação ampla, app único para os dois papéis,
+escrita em toda a organização e palavra-chave disfarçada com
+formato bidi, caractere tag, homóglifo cirílico e combinador
+envolvente, em português e inglês. Fechados no mesmo contrato
+fail-closed (formato, combinador envolvente e marca removidos
+na normalização), sem sobre-bloquear prosa negada, futura,
+versão nem código. A redação espelhada no documento que
+casava com o próprio contrato foi generalizada no mesmo PR,
+sem apagar a evidência detalhada acima (regressão nova
+`test_revisao_821_watchdog_0920_variantes_restantes`: 23
+mutações recusadas, 20 controles aceitos; regressão nova e
+`test_sem_clausula_contraditoria_no_guia` verdes local, `py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Declaração de reuso desta
+revisão: mesmo contrato, documento e evidência acima, mestre,
+diário, INDEX e ROADMAP para reconciliação e registro de
+frequência; nenhum validador, script, template ou skill novo.
+Parcial nomeada preservada, etiqueta mantida; pendência
+nomeada inalterada, dono Samuel: criar os dois GitHub Apps e
+guardar as chaves conforme o registro no PR #830 (ainda não
+mesclado) e, depois, provisionamento e teste reais pelo
+responsável autorizado com evidência sanitizada. Sem custo,
+publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.

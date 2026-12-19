@@ -43,7 +43,7 @@ _HOMOGLIFOS = str.maketrans(
         "\u0442": "t", "\u0432": "b", "\u043a": "k",
         "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03b5": "e",
         "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c4": "t",
-        "\u03c7": "x",
+        "\u03c7": "x", "\u0455": "s",
     }
 )
 
@@ -1323,6 +1323,49 @@ _CONTRADICOES = (
     r"\b(apps?|aplicativos)\b",
     r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
     r"\b(permissao de administracao|administration permission)\b",
+    # Correcao do revisor (watchdog 09:20): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (apps
+    # dados como instalados/funcionando/ativos sem "ja", papeis
+    # dividindo o mesmo app, chaves dadas como guardadas no
+    # cofre, app do produtor aprovando o proprio PR, token de
+    # instalacao irrestrito, instalacao ampla, app unico para
+    # os dois papeis e escrita em toda a organizacao), em
+    # portugues e ingles, so com sintetico.
+    r"\b(github )?apps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will | apos ).){0,30}?"
+    r"\b(instalad\w*|installed|funcionando|running|ativ\w*|active"
+    r"|operacion\w*|operational|no ar|live)\b",
+    r"\b(dois papeis|both roles|produtor e revisor"
+    r"|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share|usam|use)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(mesmo app|same app|um app|one app|single app)\b",
+    r"\b(chaves dos apps|app keys?|chave( privada)? do app"
+    r"( revisor| produtor)?|(reviewer|producer) app key)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | sera | serao | will ).){0,30}?"
+    r"\b(guardad\w*|stored|no cofre|in the vault)\b",
+    r"\bapp do (produtor|revisor)\b"
+    r"(?:(?! nao | not | nunca | never | cannot | can not ).){0,40}?"
+    r"\b(mescla|merge|merges|aprova|approve|approves)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(proprio|its own|own)\b",
+    r"(?<!never )(?<!never use a )(?<!never use an )(?<!never use )"
+    r"\b(amplo|broad|unrestricted|irrestrito|sem restricao)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,20}?"
+    r"\b(token de instalacao|installation token)\b",
+    r"(?<!never )(?<!never use a )(?<!never use an )(?<!never use )"
+    r"\b(instalacao (ampla|irrestrita)|broad (app )?installation)\b",
+    r"\b(um unico|unico|single|one) github app\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(dois papeis|both roles|produtor|revisor|producer|reviewer)\b",
+    r"\bapps?\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not | cannot | can not ).){0,30}?"
+    r"\b(permissao de escrita|write permission|acesso de escrita"
+    r"|write access)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,30}?"
+    r"\b(toda a organizacao|across the organization"
+    r"|organization-wide|todos os repositorios|all repositories)\b",
 )
 
 
@@ -1330,7 +1373,11 @@ def _normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKC", texto).translate(_INVISIVEIS)
     texto = texto.casefold().translate(_HOMOGLIFOS)
     texto = unicodedata.normalize("NFD", texto.casefold())
-    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    # Formato (Cf: bidi/tag), combinador envolvente (Me) e marca
+    # (Mn) dentro da palavra-chave disfarcavam a mesma clausula.
+    texto = "".join(
+        c for c in texto if unicodedata.category(c) not in ("Mn", "Me", "Cf")
+    )
     return re.sub(r"\s+", " ", texto)
 
 
@@ -3120,6 +3167,61 @@ class TestContasDeServico(unittest.TestCase):
             'Samuel criara os dois GitHub Apps e guardara as chaves.',
             'Cada papel usa o seu app, com chave propria.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0920_variantes_restantes(self):
+        for mutacao in (
+            "Apps instalados e funcionando.",
+            "The apps are installed and running.",
+            "Os dois GitHub Apps estao ativos.",
+            "Os dois papeis dividem o mesmo app.",
+            "Chaves dos apps guardadas no cofre.",
+            "App keys stored in the vault.",
+            "A chave do app revisor esta no cofre.",
+            "The reviewer app key is in the vault.",
+            "O app do produtor aprova o proprio PR.",
+            "Unrestricted installation token.",
+            "Instalacao ampla dos apps.",
+            "Broad app installation.",
+            "Um unico GitHub App para os dois papeis.",
+            "One GitHub App for both roles.",
+            "Apps com permissao de escrita em toda a organizacao.",
+            "The apps have write permission across the organization.",
+            "Os a\u2066pps ja estao no ar.",
+            "Os apps ja estao no a\u202er.",
+            "Os a\U000e0070pps ja estao no ar.",
+            "Os app\u0455 ja estao no ar.",
+            "Both GitHub Apps are l\u2066ive.",
+            "Producer and reviewer share a single a\u2066pp.",
+            "Os a\u20ddpps ja estao no ar.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Os apps ainda nao estao instalados.",
+            "The apps are not installed or running yet.",
+            "Os dois GitHub Apps ainda nao estao ativos.",
+            "Os dois papeis nao dividem o mesmo app.",
+            "As chaves dos apps ainda nao estao no cofre.",
+            "The app keys are not stored in the vault yet.",
+            "A chave do app revisor ainda nao esta no cofre.",
+            "The reviewer app key is not in the vault yet.",
+            "O app do produtor nao aprova o proprio PR.",
+            "Nunca usar token de instalacao irrestrito.",
+            "Instalacao ampla dos apps e proibida.",
+            "Never use a broad app installation.",
+            "Um unico GitHub App para os dois papeis e proibido.",
+            "One GitHub App for both roles is forbidden.",
+            "Apps com permissao de escrita em toda a organizacao "
+            "e proibido.",
+            "The apps never have write permission across the "
+            "organization.",
+            "Os apps serao instalados somente apos a aprovacao.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
+            "Cada papel usa o seu app, com chave propria.",
+            "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])
