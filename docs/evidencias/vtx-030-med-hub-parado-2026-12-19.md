@@ -77,3 +77,6 @@ união neste mesmo PR.
 Ressincronização em união sem reversão sobre a main pós-#825
 (VTX-162 parcial nomeada preservada), frequência em união de ids
 únicos e parcial nomeada inalterada.
+Ressincronização em união sem reversão sobre a main pós-#834
+(VTX-285 parcial nomeada preservada), frequência em união de ids
+únicos e parcial nomeada inalterada.
