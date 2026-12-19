@@ -186,7 +186,18 @@ sessão (declarado); lint e suíte completa são o CI integral na HEAD
 final exata, com veredito do revisor nessa HEAD. Parcial nomeada
 preservada: gatilho comercial, validação por advogado/contador,
 condições comerciais aprovadas e designação formal de encarregado
-seguem com Samuel.
+seguem com Samuel. O `unittest` dessa HEAD veio vermelho com 2
+falhas de frequência: o registro do produtor tinha `resultado` fora
+do enum vigente do esquema, contando 1 inválido na coleta;
+corrigido para o valor válido no mesmo registro, sem apagar
+registro, e validado localmente pelo instrumento (0 inválidos).
+A `main` avançou com o merge do PR nº 817 (VTX-158 parcial
+nomeada) durante o CI: ressincronização em união sem reversão sobre
+essa `main` (diário com VTX-203, VTX-158 e VTX-083, mestre só a nota
+da VTX-083 sobre a da VTX-158, INDEX com a linha da VTX-083,
+frequência
+em união de ids únicos e arquivos da VTX-158 preservados como
+estão), sem veredito sobre HEAD superada.
 
 ## Restante nomeado (não concluído)
 

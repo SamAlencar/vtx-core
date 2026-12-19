@@ -4,7 +4,13 @@ Nenhuma página foi publicada: o teste trava o checklist, a página-modelo
 sintética (JSON-LD válido, metadados obrigatórios, sem dado real), a
 revisão de publicidade e a reconciliação parcial nomeada.
 
-Endurecimento de 2026-12-17: ``validar_modelo`` é fail-closed sobre o
+Endurecimento de 2026-12-19 (watchdog 01:05): variantes restantes do
+mesmo mecanismo — homóglifo cirílico/grego, leet, letra espaçada ou
+hifenizada partindo a promessa, sinônimo e inglês, e-mail ofuscado
+``[at]``/``[dot]``, telefone com pontos, CEP/RG/CREA rotulados, IP,
+domínio espaçado, handle, escape CSS e animação SMIL — também são
+recusadas, sem sobrebloquear prosa legítima nem ``@media``/handle de
+exemplo. Endurecimento de 2026-12-17: ``validar_modelo`` é fail-closed sobre o
 modelo sintético — duplicatas (meta, canonical, título, atributo, chave
 JSON-LD), URL fora de ``exemplo.invalid`` em qualquer grafia
 (protocol-relative, ``mailto:``, ``tel:``, formulário, iframe, script,
@@ -78,6 +84,65 @@ _PROMESSAS = (
     r"sem igual",
     r"\bcampea[oa]\b",
     r"\bno\s*1\b",
+    r"\binsuperavel\b",
+    r"\bnota maxima\b",
+    r"\b(cinco|5) estrelas\b",
+    r"\bsem riscos?\b",
+    r"\baprovacao certa\b",
+    r"\bmais (vendido|procurado)\b",
+    r"\bsatisfacao total\b",
+    r"\b100\s*%\s+satisfacao\b",
+    r"\d+\s*%\s*off\b",
+    r"\bmetade do preco\b",
+    r"\bthe best\b",
+    r"\bbest in\b",
+    r"\bguaranteed\b",
+    r"\bmarket leader\b",
+    r"\btop[- ]rated\b",
+    r"\bnumber one\b",
+    r"#\s*1\b",
+    r"\bprimeira posicao\b",
+    r"\bqualidade superior\b",
+    r"\bexcelencia maxima\b",
+    r"\breferencia absoluta\b",
+    r"\bbestseller\b",
+    r"\baward[- ]winning\b",
+    r"\b(five|5) stars\b",
+    r"\brisk[- ]free\b",
+    r"\bpadrao ouro\b",
+    r"\bgold standard\b",
+    r"referencia (do|no) (setor|mercado|segmento)",
+    r"destaque absoluto",
+    r"\bnota (10|dez)\b",
+    r"sem concorrencia",
+    r"top de linha",
+    r"unico (no|do) (mercado|setor|segmento)",
+    r"primeira escolha",
+    r"numero um\b",
+    r"world[- ]class",
+    r"leading (firm|company|provider|brand|studio)",
+    r"\bunbeatable\b",
+    r"\bcheapest\b",
+    r"\bfastest\b",
+    r"five[- ]?stars?\b",
+    r"award winner",
+    r"money[- ]back",
+    r"first choice",
+    r"best[- ]selling",
+    r"highly rated",
+    r"\bno\.?\s*1\b",
+    r"perfect rating",
+    r"\blideres\b",
+    r"\bmenor preco\b",
+    r"\bpreco mais baixo\b",
+    r"\b(topo|primeiro) do ranking\b",
+    r"\bindustry leader\b",
+    r"\btop choice\b",
+    r"\bbest[- ]in[- ]class\b",
+    r"\b100\s*%\s+de\s+satisfacao\b",
+    r"\b(risco zero|zero risco)\b",
+    r"\u2605{4,}",
+    r"\ba partir de\s+(\d+|mil|dois|tres|quatro|cinco|dez)\b[^.]{0,20}\breais\b",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -88,10 +153,31 @@ _DADOS_PESSOAIS = (
     r"\(?\b\d{2}\)?\s?[2-5]\d{3}[- ]\d{4}\b",
     r"\(?\b\d{2}\)?[- ]9[ -]?\d{4}[- ]\d{4}\b",
     r"\(?\b\d{2}\)?[- ][2-5]\d{3}[- ]\d{4}\b",
-    r"\b\d{3}[ .]\d{3}[ .]\d{3}[- ]\d{2}\b",
+    r"\b\d{3}[ .]\d{3}[ .]\d{3}[- /]\d{2}\b",
     r"[\w.+-]+\s*(\(arroba\)|arroba)\s*[\w-]+\s*(\(ponto\)|ponto)\s*\w+",
     r"\b\d{10,}\b",
-    r"\b(crea|cau)\b[-\s/]*[a-z]{0,2}\s*\d",
+    r"\b(crea|cau)\b[-\s/]*([a-z]{2}\b)?[-\s/]*(n[ºo°.]?|numero)?[-\s:]*(?:[a-z]\s*)?\d",
+    r"[\w.+-]+\s*[\[({]\s*(at|arroba)\s*[\])}]\s*[\w-]+\s*([\[({]\s*(dot|ponto)\s*[\])}]|\.)\s*\w+",
+    r"\(?\b\d{2}\)?[.\- ]?9\d{4}[.\- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[.\- ]?[2-5]\d{3}[.\- ]\d{4}\b",
+    r"\bcep\b[-\s:]*\d{5}-?\d{3}\b",
+    r"\brg\b[-\s:]*\d",
+    r"\b\d{2}\.\d{3}\.\d{3}-[\dx]\b",
+    r"[\w.+-]+\s+at\s+[\w-]+\s+dot\s+\w+",
+    r"\(?\b\d{2}\)?[/.\- ]9\d{4}[/.\- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[/.\- ][2-5]\d{3}[/.\- ]\d{4}\b",
+    r"\b\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\s*\.\s*\d{1,3}\b",
+    r"(?<![\w@])@(?!media\b|import\b|context\b|type\b|graph\b|id\b"
+    r"|font-face\b|keyframes\b|supports\b|charset\b|namespace\b|page\b"
+    r"|exemplo(?![a-z])|ficticio(?![a-z]))[_a-z][a-z0-9._-]{1,}\b",
+    r"\b\d{2}\.\d{3}-\d{3}\b",
+    r"\b\d{8}-[\dx]\b",
+    r"\b0800[ -]?\d{3,4}[ -]?\d{4}\b",
+    r"\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b",
+    r"\b[0-9a-f]{1,4}::[0-9a-f:]*\b",
+    r"\b(oab|crm|cro|crp|coren|creci|crc|crq|crf)\b[-\s/.]*([a-z]{2}\b)?[-\s/:]*(n[\u00bao\u00b0.]?|numero)?[-\s:]*(?:[a-z]\s*)?\d",
+    r"\b(whatsapp|telefone|celular|fone|ligue)\b[-\s:]*\d{4,5}[-\s]\d{4}\b",
+    r"\b0x[0-9a-f]{8}\b",
 )
 _ATRIBUTOS_URL = {
     "action",
@@ -114,9 +200,13 @@ _ATRIBUTOS_URL = {
     "xlink:href",
 }
 _TAGS_PROIBIDAS = {
+    "animate",
+    "animatemotion",
+    "animatetransform",
     "applet",
     "audio",
     "base",
+    "discard",
     "embed",
     "fencedframe",
     "form",
@@ -125,7 +215,9 @@ _TAGS_PROIBIDAS = {
     "iframe",
     "input",
     "object",
+    "mpath",
     "portal",
+    "set",
     "source",
     "track",
     "video",
@@ -150,6 +242,21 @@ _METAS_MODELO = {
 }
 
 
+_HOMOGLIFOS = str.maketrans(
+    {
+        # Cirilico, grego e armenio que imitam letra latina; escapes
+        # \uXXXX para o lint nao confundir com a letra latina (RUF001).
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y",
+        "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u043c": "m",
+        "\u0442": "t", "\u043a": "k", "\u0432": "b", "\u043d": "h", "\u03b1": "a", "\u03b5": "e",
+        "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
+        "\u03c5": "u", "\u03c7": "x", "\u03c9": "w", "\u03b2": "b", "\u03b7": "n", "\u0561": "a",
+        "\u0565": "e", "\u0585": "o", "\u0570": "h", "\u057d": "s", "\u0578": "n",
+        "\u00f8": "o", "\u0142": "l", "\u0111": "d",
+    }
+)
+
+
 def _normalizar(texto):
     sem_acento = "".join(
         c
@@ -157,7 +264,47 @@ def _normalizar(texto):
         if not unicodedata.combining(c)
         and unicodedata.category(c) not in ("Cf", "Cc")
     )
-    return re.sub(r"\s+", " ", sem_acento.casefold())
+    return re.sub(r"\s+", " ", sem_acento.casefold().translate(_HOMOGLIFOS))
+
+
+def _decodificar_css(texto):
+    """Desfaz escape CSS (``\\75rl(`` é ``url(`` para o navegador)."""
+
+    def _hexadecimal(match):
+        codigo = int(match.group(1), 16)
+        return chr(codigo) if codigo < 0x110000 else ""
+
+    sem_hex = re.sub(r"\\([0-9a-fA-F]{1,6})\s?", _hexadecimal, texto)
+    return re.sub(r"\\(.)", r"\1", sem_hex, flags=re.DOTALL)
+
+
+def _variantes_promessa(bruto):
+    """Grafias que partem a promessa: leet, espacada, hifen/ponto/_/*."""
+    def _juntar(match):
+        return match.group(0).replace(" ", "")
+
+    def _juntar_apos_primeira(match):
+        junto_run = match.group(0).replace(" ", "")
+        return junto_run[:1] + " " + junto_run[1:]
+
+    padrao_espacado = r"\b(?:[a-z] )+[a-z]\b"
+    espacado = re.sub(padrao_espacado, _juntar, bruto)
+    espacado_apos_primeira = re.sub(
+        padrao_espacado, _juntar_apos_primeira, bruto
+    )
+    junto = re.sub(r"(?<=[a-z])[-._/*+~:|\\=;,\u2014\u2013\u2022\u00b7'\"()\[\]{}<>](?=[a-z])", "", bruto)
+    partido = re.sub(r"\b([a-z]{2,}) ([a-z]{2,})\b", r"\1\2", bruto)
+    partido_curto = re.sub(r"\b([a-z]) ([a-z]{2,})\b", r"\1\2", bruto)
+    variantes = {
+        bruto, espacado, espacado_apos_primeira, junto, partido,
+        partido_curto,
+    }
+    leet = str.maketrans(
+        {"4": "a", "3": "e", "1": "i", "0": "o", "5": "s", "7": "t",
+         "\u20ac": "e", "@": "a", "$": "s", "!": "i", "8": "b", "9": "g"}
+    )
+    variantes |= {v.translate(leet) for v in list(variantes)}
+    return variantes
 
 
 def _url_modelo_valida(valor):
@@ -373,10 +520,12 @@ def validar_modelo(texto_html):
                 ids.append(valor)
             if nome in _ATRIBUTOS_URL and not _url_modelo_valida(valor):
                 erros.append(f"URL fora do exemplo em <{tag} {nome}>: {valor}")
-            if re.search(r"url\s*\(", valor, re.IGNORECASE):
+            if re.search(r"url\s*\(", _decodificar_css(valor), re.IGNORECASE):
                 erros.append(f"recurso url() em atributo {nome} de <{tag}>")
             if nome == "style" and re.search(
-                r"@import|expression\(|javascript:", valor, re.IGNORECASE
+                r"@import|expression\(|javascript:",
+                _decodificar_css(valor),
+                re.IGNORECASE,
             ):
                 erros.append(f"CSS inline proibido em <{tag}>")
             if nome in ("srcset", "imagesrcset"):
@@ -399,7 +548,11 @@ def validar_modelo(texto_html):
         if href.startswith("#") and href[1:] not in ids:
             erros.append(f"âncora sem alvo: {href}")
     for estilo in coletor.estilos:
-        if re.search(r"url\(|@import|expression\(", estilo, re.IGNORECASE):
+        if re.search(
+            r"url\(|@import|expression\(",
+            _decodificar_css(estilo),
+            re.IGNORECASE,
+        ):
             erros.append("CSS com recurso externo ou expressão")
 
     prioridades = 0
@@ -530,8 +683,20 @@ def validar_modelo(texto_html):
         if dominio.rsplit(".", 1)[1] in extensoes:
             continue
         erros.append(f"domínio fora do exemplo no modelo: {dominio}")
+    if re.search(
+        r"\b[a-z0-9-]+\s+\.\s+"
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob|advocacia|arquitetura|engenharia|construcao|imobiliaria|clinica|odonto|contabil|juridico)\b",
+        bruto,
+    ) or re.search(
+        r"\b[a-z0-9-]+\s*(?:[\[(]\s*(?:dot|ponto)\s*[\])]\s*"
+        r"|\s+(?:dot|ponto)\s+)"
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob|advocacia|arquitetura|engenharia|construcao|imobiliaria|clinica|odonto|contabil|juridico)\b",
+        bruto,
+    ):
+        erros.append("domínio espaçado fora do exemplo no modelo")
+    variantes = _variantes_promessa(bruto)
     for padrao in _PROMESSAS:
-        if re.search(padrao, bruto):
+        if any(re.search(padrao, variante) for variante in variantes):
             erros.append(f"promessa ou superlativo no modelo: {padrao}")
     for padrao in _DADOS_PESSOAIS:
         if re.search(padrao, bruto):
@@ -806,6 +971,246 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
             with self.subTest(mutacao=nome):
                 self.assertNotEqual(mutado, self.html, nome)
                 self.assertTrue(validar_modelo(mutado), nome)
+
+    def test_regressao_watchdog_0105_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "homoglifo cirilico": self.html.replace(
+                ancora, "o m\u0435lhor da cidade."
+            ),
+            "leet": self.html.replace(ancora, "resultado g4rantido."),
+            "letra espacada": self.html.replace(ancora, "o m e l h o r."),
+            "hifen partindo": self.html.replace(ancora, "o mel-hor."),
+            "sinonimos": self.html.replace(
+                ancora,
+                "insuperável, nota máxima, cinco estrelas, sem risco, "
+                "aprovação certa, mais vendido, 50% off.",
+            ),
+            "ingles": self.html.replace(
+                ancora,
+                "the best, guaranteed results, market leader, "
+                "top rated, number one.",
+            ),
+            "email ofuscado": self.html.replace(
+                registro,
+                "contato [at] escritorio-real [dot] com. " + registro,
+            ),
+            "telefone com pontos": self.html.replace(
+                registro, "telefone 11.98765.4321. " + registro
+            ),
+            "cep rg crea rotulados": self.html.replace(
+                registro,
+                "CEP 01310100, RG 12.345.678-9, CREA-SP nº 123456. "
+                + registro,
+            ),
+            "ip dominio espacado e handle": self.html.replace(
+                "Canal de contato aprovado",
+                "Servidor 203.0.113.10, escritorio-real . com . br, "
+                "@escritorioreal. Canal de contato aprovado",
+            ),
+            "escape css e smil": self.html.replace(
+                "</main>",
+                '<p style="background:\\75rl(//203.0.113.10/x.webp)">x</p>'
+                '<svg><a href="#contato"><animate attributeName="href" '
+                'values="#contato;https://real.example.com/"/></a></svg>'
+                "</main>",
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa legitima": self.html.replace(
+                ancora,
+                "melhorar o processo, nota de exemplo, cinco projetos, "
+                "risco avaliado e aprovação do cliente necessária.",
+            ),
+            "handle de exemplo e versao": self.html.replace(
+                "Canal de contato aprovado",
+                "Handle @exemplo_ficticio, versão 2.2 do modelo. "
+                "Canal de contato aprovado",
+            ),
+            "rotulo sem numero": self.html.replace(
+                registro,
+                "CEP de exemplo e CREA/CAU quando exibido. " + registro,
+            ),
+            "letras soltas legitimas": self.html.replace(
+                ancora, "a e o processo descritos sem promessa."
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0105_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "promessa com underscore barra asterisco": self.html.replace(
+                ancora, "o m_e_l_h_o_r, m/e/l/h/o/r, m*e*l*h*o*r."
+            ),
+            "homoglifo armenio": self.html.replace(
+                ancora, "o melh\u0585r."
+            ),
+            "sinonimos ingles restantes": self.html.replace(
+                ancora,
+                "bestseller, award-winning, five stars, risk-free, "
+                "padrão ouro.",
+            ),
+            "email at dot por extenso": self.html.replace(
+                registro,
+                "contato at escritorio-real dot com. " + registro,
+            ),
+            "dominio colchete e palavra": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real [dot] com, outro-real dot net. "
+                "Canal de contato aprovado",
+            ),
+            "ip espacado e telefone com barras": self.html.replace(
+                registro,
+                "Servidor 203 . 0 . 113 . 10, telefone "
+                "11/98765/4321. " + registro,
+            ),
+            "smil discard": self.html.replace(
+                "</main>",
+                '<svg><a href="#contato"><discard/></a></svg></main>',
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa com at e dot soltos": self.html.replace(
+                ancora,
+                "processo descrito at etapa inicial, dot de exemplo, "
+                "risco avaliado e padrão de exemplo.",
+            ),
+            "versao e fracao legitimas": self.html.replace(
+                "Canal de contato aprovado",
+                "Versão 2.2, etapa 1/2 do processo. "
+                "Canal de contato aprovado",
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0150_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "palavra partida e separadores restantes": self.html.replace(
+                ancora,
+                "o mel hor, m+e+l+h+o+r, m~e~l~h~o~r, "
+                "m|e|l|h|o|r, melh\u00f8r.",
+            ),
+            "leet com simbolo": self.html.replace(
+                ancora, "o m\u20aclhor, g@r@ntido, garant!do."
+            ),
+            "sinonimos restantes": self.html.replace(
+                ancora,
+                "referência do setor, destaque absoluto, nota 10, "
+                "sem concorrência, top de linha, único no mercado, "
+                "primeira escolha, número um.",
+            ),
+            "ingles restantes": self.html.replace(
+                ancora,
+                "world-class, leading firm, unbeatable, cheapest, "
+                "fastest, five-star, award winner, money-back, "
+                "first choice, best-selling, highly rated, no. 1, "
+                "perfect rating.",
+            ),
+            "email chaves e telefone colado": self.html.replace(
+                registro,
+                "contato {at} escritorio-real {dot} com, "
+                "telefone (11)98765.4321 e 0800 123 4567. "
+                + registro,
+            ),
+            "cep pontuado rg cau ipv6": self.html.replace(
+                registro,
+                "CEP 01.310-100, documento 12345678-9, CAU A123456, "
+                "servidor 2001:db8::1. " + registro,
+            ),
+            "dominio tld restante e handle curto": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real dot tech, outro-real [dot] store, "
+                "@_escritorioreal. Canal de contato aprovado",
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa legitima restante": self.html.replace(
+                ancora,
+                "busca por excelência no processo, referência "
+                "bibliográfica de exemplo, etapa premium descrita, "
+                "leading paragraph de exemplo.",
+            ),
+            "nota e rotulo de exemplo": self.html.replace(
+                registro,
+                "nota de exemplo, CEP de exemplo e CREA/CAU quando "
+                "exibido. " + registro,
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0220_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "sinonimos e ingles restantes": self.html.replace(
+                ancora,
+                "líderes do setor, menor preço, preço mais baixo, "
+                "topo do ranking, industry leader, top choice, "
+                "best-in-class, 100% de satisfação, risco zero, "
+                "a partir de mil reais.",
+            ),
+            "separadores restantes e estrelas": self.html.replace(
+                ancora,
+                "m=e=l=h=o=r, m;e;l;h;o;r, m,e,l,h,o,r, "
+                "\u2605\u2605\u2605\u2605\u2605 avaliacao.",
+            ),
+            "registro conselho e contato rotulado": self.html.replace(
+                registro,
+                "OAB/SP 123456, CRM-SP 123456, whatsapp 98765-4321, "
+                "ligue 4003-1234, servidor 0xcb00710a. " + registro,
+            ),
+            "dominio tld setorial espacado": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real . advocacia, outro-real . arquitetura. "
+                "Canal de contato aprovado",
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa legitima restante": self.html.replace(
+                ancora,
+                "preco descrito sem valor, ranking de exemplo citado, "
+                "valores em reais descritos, estrela de exemplo.",
+            ),
+            "rotulo sem numero restante": self.html.replace(
+                registro,
+                "OAB/CRM quando exibido, telefone de exemplo, "
+                "ligue para o canal aprovado. " + registro,
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
 
     def test_publicidade_etica_confea_crea_cau(self):
         for trecho in (

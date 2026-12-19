@@ -65,6 +65,73 @@ tarefas:
       sobrebloquear .env.example, esqueleto, firebase.json,
       gradle.properties nem documentação .md. Parcial nomeada/etiqueta
       preservadas, pendências de Samuel inalteradas.
+  - id: VTX-158
+    titulo: "Páginas públicas de portfólio com SEO"
+    area: "Engenharia"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      6f17ca411977ed67306ee617edaf3ee2eb10c9f6, rodada watchdog das
+      01:05 de 2026-12-19; fila em 3 PRs abertos (#816 VTX-203,
+      #814 VTX-282, #812 VTX-285), abaixo do teto de 4, sem tocar
+      essas áreas nem duplicar a frente produtora do ChatGPT, ainda
+      sem PR. Nenhuma das 38 pendentes do ROADMAP fecha integral
+      agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada. Passo nomeado
+      executável da VTX-158 executado: sondagem só com sintético
+      reproduziu variantes restantes escapando do contrato mesclado
+      (homóglifo cirílico, leet, letra espaçada/hífen partindo
+      promessa, sinônimo/inglês de superlativo, e-mail ofuscado
+      [at]/[dot], telefone com pontos, CEP/RG/CREA rotulados, IP,
+      domínio espaçado, handle, escape CSS e animação SMIL).
+      Correção fail-closed no mesmo validador, espelhada na §6 do
+      documento, sem sobrebloquear prosa legítima, @media nem
+      handle de exemplo; regressão nova com 11 mutações recusadas
+      e 4 controles aceitos, modelo íntegro passando. Evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-158-variantes-restantes-2026-12-19.md,
+      INDEX com data atualizada, mestre só a nota da VTX-158,
+      frequência do produtor em união. ROADMAP fora do diff
+      (status, título e entregável inalterados), paridade do
+      gerador no gate qualidade. Status aguardando preservado:
+      pendência nomeada, dono Samuel, liberar da A2-2026-002
+      (gatilho de 3 clientes pagantes) e aprovar dono, conteúdo,
+      domínio, hospedagem e analytics da primeira página real;
+      cliente dono fornece dados/imagens e responde pela
+      publicidade. Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa; só
+      sintético. Produtor não mescla nem revisa o próprio PR.
+      Revisão independente do PR #817: CI vermelho corrigido no
+      mesmo PR (RUF001 dos homóglifos literais via escapes e
+      ROADMAP regenerado pelo gerador na base 19/12/2026) e
+      variantes restantes do mesmo mecanismo fechadas no mesmo
+      contrato (promessa com _ / *, homóglifo armênio, sinônimos
+      em inglês, e-mail at/dot por extenso, domínio [dot]/dot,
+      IP espaçado, telefone com barras, discard SMIL), regressão
+      nova 7 mutações/2 controles, suíte 15/15 local simulada,
+      ruff indisponível local declarado; parcial nomeada e
+      pendência de Samuel preservadas.
+      Revisão complementar (watchdog 01:50): revisor anterior
+      expirou após a sincronização pós-#814, sem veredito,
+      reconciliado sem duplicar; ressincronização em união sobre
+      a main pós-#816 sem reversão e variantes restantes do mesmo
+      mecanismo fechadas no mesmo contrato (palavra partida,
+      separadores restantes, leet com símbolo, sinônimos/inglês
+      restantes, e-mail {at}/{dot}, telefone DDD colado/0800, CEP
+      pontuado, RG, CAU com letra, IPv6, domínio dot em TLD
+      restante, handle curto/_), regressão nova 7 mutações/2
+      controles, sem sobrebloquear prosa legítima; parcial
+      nomeada e pendência de Samuel preservadas.
+      Revisão complementar (watchdog 02:20): revisores anteriores
+      expiraram após a sincronização pós-#812 (HEAD 0dd50965, atrás
+      0), sem veredito, reconciliado sem duplicar; variantes
+      restantes do mesmo mecanismo fechadas no mesmo contrato
+      (sinônimos/inglês restantes, separadores =/;/,, registro de
+      conselho rotulado, contato rotulado curto, IP hexadecimal,
+      domínio espaçado em TLD setorial), regressão nova 4
+      mutações/2 controles, sem sobrebloquear prosa legítima;
+      parcial nomeada e pendência de Samuel preservadas.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
@@ -124,3 +191,8 @@ tarefas:
       extenso, credencial sem separador clássico) e corrigiu
       sobrebloqueio de login e senha futuros, sem sobrebloquear
       a preparação. Parcial nomeada/etiqueta preservadas.
+      CI vermelho diagnosticado pelo log: registro de
+      frequência do produtor com resultado fora do enum;
+      corrigido no mesmo registro, 0 inválidos pelo instrumento.
+      Ressincronização em união sobre a main pós-#817 sem
+      reversão; parcial nomeada preservada.
