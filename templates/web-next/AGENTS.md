@@ -25,6 +25,10 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
 
 Passagem por artefato, um dono por etapa, quem produz não aprova. PR com testes e CI verde.
 
+## Fluxo e porta de merge
+
+Produção paralela, integração sequencial: frentes produzem pacotes inteiros em áreas disjuntas nos bastidores, sem abrir PR; só **1 PR aberto por vez** neste repositório, nascido sobre a branch principal atual, com revisão independente e CI verde na HEAD exata; mesclou, o próximo pacote pronto abre em seguida. Exceção só com decisão do Samuel. Métrica: tarefas concluídas com evidência por hora, não merges por hora. O orquestrador controla a vaga do PR: produtor declara o pacote pronto sem abrir PR por conta própria; orquestrador escolhe o próximo pacote, manda abrir sobre a branch principal atual e despacha o revisor; revisor corrige, dá veredito na HEAD exata, mescla e avisa o orquestrador, que libera a vaga. Sem agente controlador separado; agente único acumula os papéis em sequência registrando a troca, com revisão independente. PR automático do Dependabot fica fora da vaga de produção, mas dentro da integração sequencial do orquestrador: um por vez entre pacotes, segurança fura a fila, revisão independente e CI verde na HEAD exata. O orquestrador pode abrir múltiplos PRs caso um não defase o outro: conjuntos de arquivos disjuntos, nenhum arquivo compartilhado e nenhuma dependência de conteúdo entre eles; na dúvida, 1 PR por vez, e o orquestrador declara a disjunção ao abrir. Quem produz não aprova o próprio trabalho; sem push direto na branch principal.
+
 ## Conduta
 
 - Sem segredo ou dado pessoal em prompt, commit ou chat. Use `.env` (veja [`.env.example`](.env.example)).

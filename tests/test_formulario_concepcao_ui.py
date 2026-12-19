@@ -275,9 +275,9 @@ class TestExemploEContratoFluxo(unittest.TestCase):
             "formulário dinâmico de concepção",
             "concepcao-ui-formularios.md",
             "artefato de decisão exportado",
-            "gestor humano",
+            "nunca responde pelo cliente",
         ):
-            self.assertIn(trecho.lower(), sop.lower())
+            self.assertIn(trecho.lower(), " ".join(sop.lower().split()))
         saas = (
             ROOT / "knowledge/processos/fluxos/sistema-web-saas.md"
         ).read_text(encoding="utf-8")
@@ -643,6 +643,25 @@ class TestAssistenteEmEtapasHtml(unittest.TestCase):
         removidos = {(r["tipo"], r["id"]) for r in resultado["removidos_final"]}
         self.assertIn(("regra_assistente", "painel-destaca-grafico"), removidos)
         self.assertIn("Etapa 1 de 5", gerar_html(final))
+
+    def test_refinamento_texto_no_chat_html_so_visual(self):
+        """Refinamento de Samuel (2026-12-19): pergunta e resposta
+        textual no chat em etapas, sem formulário externo; HTML só
+        para escolha visual/interativa com prévia viva."""
+        for caminho in (
+            "knowledge/processos/concepcao-ui-formularios.md",
+            "knowledge/processos/fluxo-entre-agentes.md",
+            "knowledge/processos/fluxos/sistema-web-saas.md",
+            "templates/projeto/AGENTS.md",
+        ):
+            texto = " ".join((ROOT / caminho).read_text(encoding="utf-8").lower().split())
+            for trecho in ("no chat", "sem formulário externo",
+                           "visual ou interativ", "prévia viva"):
+                self.assertIn(trecho, texto, caminho)
+        guia = (ROOT / "knowledge/processos/concepcao-ui-formularios.md").read_text(
+            encoding="utf-8").lower()
+        self.assertIn("desenho aprovado pelo cliente", guia)
+        self.assertIn("nunca responde pelo cliente", guia)
 
     def test_guia_e_fluxo_citam_assistente_em_etapas(self):
         guia = (ROOT / "knowledge/processos/concepcao-ui-formularios.md").read_text(

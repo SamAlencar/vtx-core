@@ -1,0 +1,27 @@
+# Backlog mestre do projeto (plano completo). Formato: backlog/SCHEMA.md.
+# Status aqui é o valor base; o diário mais recente que citar o id prevalece.
+# Ordem de execução = prioridade (menor antes). Id único, estável, nunca reutilizado.
+# Sem dado de cliente nem segredo em titulo/area/fase.
+projeto: "PREENCHER: nome do projeto"
+fases:
+  - {id: F1, nome: "Fundação"}
+# Fluxo planejado: colunas do kanban e gráfico da plataforma (ajustar ao projeto).
+fluxo:
+  etapas:
+    - {id: concepcao, nome: "Concepção", ordem: 1}
+    - {id: implementacao, nome: "Implementação", ordem: 2, depende_de: [concepcao]}
+    - {id: revisao, nome: "Revisão", ordem: 3, depende_de: [implementacao]}
+    - {id: entrega, nome: "Entrega", ordem: 4, depende_de: [revisao]}
+tarefas: []
+# Exemplo de tarefa (remover o comentário ao criar a primeira):
+#  - id: PRJ-001
+#    titulo: "Texto curto"
+#    fase: F1
+#    etapa: concepcao   # coluna do kanban; precisa existir em fluxo.etapas
+#    area: "Produto"
+#    prioridade: 10
+#    status: "a fazer"   # a fazer | em andamento | concluído | aguardando | cancelado
+#    tamanho: P          # P | M | G
+#    entregavel: "docs/..."
+#    notas: "Aceite: critério verificável."
+#    plano: {previsto: {inicio_min: "2026-01-05", inicio_max: "2026-01-07", fim_min: "2026-01-09", fim_max: "2026-01-12"}, recurso: frente-a}  # Gantt adaptado; aguardando: plano: {gatilho: "decisão do cliente"} sem previsto

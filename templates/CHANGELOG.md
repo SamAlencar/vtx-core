@@ -1,5 +1,45 @@
 # Changelog dos templates
 
+## 2026-12-19 — esqueleto projeto 1.4.0 (registros de acompanhamento, decisão do Samuel)
+
+- Esqueleto `projeto` nasce acompanhável, no mesmo formato do
+  `vtx-core`: `backlog/projeto.yaml` + `backlog/SCHEMA.md` +
+  exemplo de diário, `backlog/decisoes.yaml`,
+  `registro/aprovacoes.yaml`, `docs/evidencias/`,
+  `registro/frequencia-acesso/` com cópia do esquema do core e
+  `docs/perfil-projeto.yaml` como manifesto que a plataforma de
+  acompanhamento lê. `AGENTS.md` do template diz quando registrar
+  cada um e quais são os arquivos compartilhados para o critério de
+  disjunção de PRs.
+- Na mesma versão entram o evento JSON de registro com o aplicador
+  (`scripts/aplicar_evento_registro.py`, cópia do core), o fluxo
+  planejado com etapas, etapa por tarefa e plano em faixa com
+  recurso/gatilho para o Gantt adaptado (`backlog/projeto.yaml` e
+  `backlog/SCHEMA.md`) e a concepção textual no chat com HTML só
+  visual nas regras de frontend-segurança do esqueleto.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente. Migração manual: copiar `backlog/`, `registro/` e
+  `docs/evidencias/README.md` do template, preencher nome/slug/
+  repositório no perfil e no backlog mestre, e colar a seção
+  “Registros de acompanhamento” no `AGENTS.md` do projeto na próxima
+  sincronização de regras.
+
+## 2026-12-19 — método 1 PR por vez nos esqueletos (decisão do Samuel)
+
+- Entradas `AGENTS.md` dos esqueletos `projeto` 1.4.0, `api` 1.12.0,
+  `site` 1.4.0, `web-next` 2.2.0 e `app-expo` 1.1.0, mais a superfície
+  Copilot do esqueleto `projeto`, passam a carregar o método de
+  integração da VTX: produção em paralelo em áreas disjuntas, pacotes
+  inteiros prontos sem abrir PR, só 1 PR aberto por vez por
+  repositório sobre a branch principal atual, revisão independente e
+  CI verde na HEAD exata, próximo pacote abrindo após o merge, exceção
+  só com decisão do Samuel e métrica de tarefas concluídas com
+  evidência por hora. Fonte canônica: SOP entre agentes, §4.1, no
+  `vtx-core`.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar a seção nova para o `AGENTS.md` do projeto
+  manualmente na próxima sincronização de regras.
+
 ## 2026-12-19 — esqueleto projeto 1.3.0 (VTX-310)
 
 - Três automações de agente somente-leitura nas superfícies

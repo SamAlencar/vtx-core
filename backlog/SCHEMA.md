@@ -32,6 +32,35 @@ tarefas:
 ```
 
 ## Regras
+## Fluxo planejado e kanban (requisito de Samuel, 2026-12-19)
+
+A plataforma de acompanhamento mostra detalhe por projeto além de números:
+painel estilo kanban/canvas com backlog, etapas e tarefas em cada etapa,
+clique na tarefa abre os detalhes, e gráfico visual do fluxo planejado com
+as etapas a seguir. Para desenhar sem inventar dado, o mestre declara o
+fluxo e cada tarefa declara sua etapa:
+
+```yaml
+fluxo:
+  etapas:
+    - {id: concepcao, nome: "Concepção", ordem: 1}
+    - {id: implementacao, nome: "Implementação", ordem: 2, depende_de: [concepcao]}
+    - {id: revisao, nome: "Revisão", ordem: 3, depende_de: [implementacao]}
+tarefas:
+  - id: VTX-010
+    etapa: implementacao   # coluna do kanban; diário mais recente que citar etapa prevalece
+```
+
+- Colunas do kanban = `fluxo.etapas` na `ordem`; arestas do gráfico =
+  `depende_de` (sem ciclo, validado). Detalhe do clique = campos da tarefa
+  (título, área, fase, prioridade, status efetivo, tamanho, depende_de,
+  notas/aceite, entregável, evidência e decisões citadas).
+- `fase` continua sendo agrupamento temático; `etapa` é onde a tarefa está
+  no fluxo. Sem `fluxo` (legado), a plataforma usa `fase` como coluna e não
+  inventa gráfico. Mover de etapa é evento JSON com campo `etapa`, aplicado
+  pelo orquestrador; etapa inexistente é recusada.
+
+
 - **Status efetivo** de uma tarefa = o do diário mais recente que cita o id; se nenhum cita, vale o do mestre. Valores: `a fazer`, `em andamento`, `concluído`, `aguardando`, `cancelado`. Qualquer outro valor vira `a fazer`.
 - **Dia ativo (VTX-248):** na janela de 28 dias, conta como ativo o diário com ao menos uma tarefa em `em andamento` ou `concluído`. Diário vazio ou com entradas apenas em `a fazer`, `aguardando` ou `cancelado` não conta como atividade. Dia ativo sem nova conclusão entra na série de throughput com zero; cada ID concluído só conta uma vez, na primeira data em que aparece como `concluído`.
 - **aguardando:** a tarefa existe, mas espera aprovação, dependência externa ou decisão do Samuel. Não entra na fila do `proxima_tarefa.py` e continua no denominador do progresso. **Motivo obrigatório** no campo `notas` (ex.: «adiado até 3 clientes pagantes»).
@@ -130,3 +159,27 @@ python3 -m unittest discover -s tests -p 'test_aprovacoes.py' -v
 ```
 
 O validador verifica estrutura, campos, estados, datas, unicidade e vínculo de decisões respondidas com o registro central. A fila não altera os gates A2/A3, não executa ações e não substitui a revisão independente por pessoa distinta do autor (VTX-064).
+
+## Gantt adaptado: previsto x executado (Samuel, 2026-12-19)
+
+Kanban está decidido; ao lado dele, a plataforma exibe Gantt adaptado para
+visualizar fluxos paralelos e prever alocação de recursos. Adaptação: nada de
+data seca fingindo precisão.
+
+- **Previsto** (dono: orquestrador, único escritor via evento JSON `plano`):
+  em `fluxo.etapas[].plano` e/ou `tarefas[].plano` do mestre —
+  `previsto: {inicio_min, inicio_max, fim_min, fim_max}` (faixa),
+  `recurso` (slug da frente/recurso alocado; barras do mesmo recurso em
+  janelas sobrepostas = conflito de alocação visível) e dependências
+  (`depende_de` da etapa/tarefa, já validadas sem ciclo/inexistente).
+- **Executado** é derivado, nunca digitado no plano: início = primeiro
+  diário/evento `em andamento`, fim = diário/evento `concluído` com
+  evidência, etapa atual = diário mais recente. Agentes emitem evento de
+  início/conclusão; só o orquestrador emite `plano` (previsto/alocação).
+- **Aguardando gatilho** não tem barra inventada: `plano: {gatilho: "..."}`
+  sem `previsto`, marco aberto no gráfico. Validação fail-closed recusa
+  janela incoerente, recurso fora de slug e previsto em tarefa aguardando.
+- **Planejado passado opcional** (Samuel, 2026-12-19 11:56): interruptor
+  mostrar/ocultar o previsto já passado no Gantt; o executado permanece
+  sempre visível. A preferência é salva com as personalizações do usuário
+  atrás do login. Sem redesenho sem aprovação do desenho.

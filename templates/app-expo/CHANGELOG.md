@@ -1,5 +1,17 @@
 # Changelog — template app-expo
 
+## 1.1.0 — 2026-12-19
+
+- Método de integração 1 PR por vez no `AGENTS.md` do esqueleto: produção em paralelo em áreas disjuntas, pacotes
+  inteiros prontos sem abrir PR, só 1 PR aberto por vez por
+  repositório sobre a branch principal atual, orquestrador
+  controlando a vaga, revisão independente e CI verde na HEAD
+  exata (decisões de Samuel em 2026-12-19; fonte canônica: SOP
+  entre agentes, §4.1, no `vtx-core`).
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar a seção nova para o `AGENTS.md` do
+  projeto manualmente na próxima sincronização de regras.
+
 ## 1.0.3 — 2026-12-19
 
 - Terceiro endurecimento fail-closed (VTX-203, parcial nomeada,

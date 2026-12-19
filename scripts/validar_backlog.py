@@ -318,6 +318,95 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
     return erros
 
 
+def _erros_plano(rotulo, plano, status_efetivo=None):
+    """Gantt adaptado (Samuel, 2026-12-19): previsto é faixa, nunca data seca.
+
+    plano: {previsto: {inicio_min, inicio_max, fim_min, fim_max}, recurso,
+    gatilho}. Tarefa aguardando gatilho não tem previsto inventado: só
+    `gatilho` nomeado, sem janela. Recurso/frente é slug (alocação)."""
+    if plano is None:
+        return []
+    if not isinstance(plano, dict) or set(plano) - {"previsto", "recurso", "gatilho"}:
+        return [f"{rotulo}: plano precisa ser mapa com previsto/recurso/gatilho"]
+    erros = []
+    if plano.get("recurso") is not None and not re.fullmatch(
+            r"[a-z0-9]+(?:[-_][a-z0-9]+)*", str(plano["recurso"])):
+        erros.append(f"{rotulo}: plano.recurso slug obrigatório (frente/recurso alocado)")
+    if plano.get("gatilho") is not None and not str(plano["gatilho"]).strip():
+        erros.append(f"{rotulo}: plano.gatilho texto obrigatório")
+    prev = plano.get("previsto")
+    if prev is not None:
+        if status_efetivo == "aguardando":
+            erros.append(f"{rotulo}: aguardando gatilho não tem previsto; nomeie plano.gatilho sem janela")
+        if not isinstance(prev, dict) or set(prev) != {"inicio_min", "inicio_max", "fim_min", "fim_max"}:
+            erros.append(f"{rotulo}: plano.previsto exige inicio_min/inicio_max/fim_min/fim_max (faixa)")
+        else:
+            datas = {k: _data(v) for k, v in prev.items()}
+            if any(v is None for v in datas.values()):
+                erros.append(f"{rotulo}: plano.previsto com data inválida")
+            elif not (datas["inicio_min"] <= datas["inicio_max"] <= datas["fim_max"]
+                      and datas["inicio_min"] <= datas["fim_min"] <= datas["fim_max"]):
+                erros.append(f"{rotulo}: plano.previsto janela incoerente (min<=max, início<=fim)")
+    return erros
+
+
+def _erros_fluxo(mestre, tarefas, dias_tarefas=()):
+    """Fluxo planejado opcional (kanban/gráfico da plataforma, 2026-12-19).
+
+    Sem `fluxo`, nada muda (legado usa `fase`). Com `fluxo.etapas`, cada etapa
+    tem id slug único, nome, ordem inteira única e `depende_de` só para etapas
+    existentes, sem ciclo; `etapa` de tarefa/diário precisa existir no fluxo.
+    """
+    fluxo = mestre.get("fluxo")
+    if fluxo is None:
+        return []
+    if not isinstance(fluxo, dict) or set(fluxo) - {"etapas", "descricao"}:
+        return ["projeto.yaml: fluxo precisa ser mapa com etapas (e descricao opcional)"]
+    etapas = fluxo.get("etapas")
+    if not isinstance(etapas, list) or not etapas:
+        return ["projeto.yaml: fluxo.etapas precisa ser lista não vazia"]
+    erros, ids, ordens = [], [], []
+    for i, e in enumerate(etapas):
+        if not isinstance(e, dict) or set(e) - {"id", "nome", "ordem", "depende_de", "descricao", "plano"}:
+            erros.append(f"projeto.yaml: fluxo.etapas[{i}] com chave desconhecida"); continue
+        if not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", str(e.get("id") or "")):
+            erros.append(f"projeto.yaml: fluxo.etapas[{i}] id slug obrigatório")
+        if not e.get("nome"):
+            erros.append(f"projeto.yaml: fluxo.etapas[{i}] precisa de nome")
+        if not isinstance(e.get("ordem"), int):
+            erros.append(f"projeto.yaml: fluxo.etapas[{i}] ordem inteira obrigatória")
+        ids.append(e.get("id")); ordens.append(e.get("ordem"))
+    if len(ids) != len(set(ids)):
+        erros.append("projeto.yaml: fluxo.etapas com id repetido")
+    if len(ordens) != len(set(ordens)):
+        erros.append("projeto.yaml: fluxo.etapas com ordem repetida")
+    deps = {e.get("id"): list(e.get("depende_de") or []) for e in etapas if isinstance(e, dict)}
+    for eid, ds in deps.items():
+        for d in ds:
+            if d not in deps:
+                erros.append(f"projeto.yaml: fluxo etapa {eid} depende_de {d} inexistente")
+            if d == eid:
+                erros.append(f"projeto.yaml: fluxo etapa {eid} depende de si mesma")
+    # ciclo simples via DFS
+    visitando, pronto = set(), set()
+    def dfs(n):
+        if n in pronto: return False
+        if n in visitando: return True
+        visitando.add(n)
+        ciclo = any(dfs(d) for d in deps.get(n, []) if d in deps)
+        visitando.discard(n); pronto.add(n); return ciclo
+    if any(dfs(n) for n in deps):
+        erros.append("projeto.yaml: fluxo.etapas com ciclo em depende_de")
+    for e in etapas:
+        if isinstance(e, dict):
+            erros += _erros_plano(f"fluxo etapa {e.get('id')}", e.get("plano"))
+    validas = set(ids)
+    for t in list(tarefas) + list(dias_tarefas):
+        if isinstance(t, dict) and t.get("etapa") is not None and t["etapa"] not in validas:
+            erros.append(f"{t.get('id')}: etapa {t['etapa']!r} não está em fluxo.etapas")
+    return erros
+
+
 def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
@@ -355,12 +444,15 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
             erros.append(f"{tid}: prioridade não é inteiro")
         if t.get("status") not in STATUS_VALIDOS:
             erros.append(f"{tid}: status {t.get('status')!r} inválido")
+        erros += _erros_plano(tid, t.get("plano"), t.get("status"))
         for dep in t.get("depende_de") or []:
             if dep not in {x.get("id") for x in tarefas}:
                 erros.append(f"{tid}: depende_de {dep} não existe")
     for tid in ids_repetidos(tarefas):
         erros.append(f"projeto.yaml: {tid} repetida no mestre")
 
+    erros += _erros_fluxo(mestre, tarefas)
+    _etapas_validas = {e.get("id") for e in (mestre.get("fluxo") or {}).get("etapas", []) if isinstance(e, dict)} if isinstance(mestre.get("fluxo"), dict) else set()
     for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-" + "[0-9]" * 2 + "-" + "[0-9]" * 2 + ".yaml"))):
         with open(caminho, encoding="utf-8") as fh:
             try:
@@ -377,6 +469,8 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
                 erros.append(f"{os.path.basename(caminho)} {tid}: faltam campos públicos {sorted(falta)}")
             if t.get("status") not in STATUS_VALIDOS:
                 erros.append(f"{os.path.basename(caminho)} {tid}: status {t.get('status')!r} inválido")
+            if t.get("etapa") is not None and t["etapa"] not in _etapas_validas:
+                erros.append(f"{os.path.basename(caminho)} {tid}: etapa {t['etapa']!r} não está em fluxo.etapas")
         # Regra vale a partir de 12/12/2026; diários anteriores registravam mudança de status como entrada nova.
         repetidos = ids_repetidos(doc.get("tarefas")) if os.path.basename(caminho) >= DIARIO_SEM_REPETIDOS_DESDE else []
         for tid in repetidos:
