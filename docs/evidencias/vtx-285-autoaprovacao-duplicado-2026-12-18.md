@@ -89,3 +89,8 @@ publicação ou decisão A2 neste pacote.
 ## Reconciliação e verificação independente — watchdog 23:50
 
 A main avançou de `0e0a38f` para `bd5bb81638ed36ca506ee33057c4642406b664d1` pelo merge do PR #763 (VTX-227). O PR #812 foi sincronizado pelo commit de união `fb52fd1686395422fead73c97cdf7b64541a40e5`, com a main como primeiro pai e a HEAD anterior do PR como segundo pai; foram preservados os efeitos do #763, sem reversão. Os arquivos comuns foram unidos por conteúdo: diário VTX-285 anexado à main, seção VTX-285 atualizada sem substituir outras tarefas, e frequência de acesso unida por IDs únicos. Os demais arquivos específicos do PR foram mantidos. A pendência segue exclusivamente o walkthrough real de Samuel no Cursor e no VS Code (piloto VTX-279); merge e CI não a substituem.
+
+
+## Revisão corretora watchdog 01:05 — sincronização pós-#815
+
+A main avançou para `6f17ca411977ed67306ee617edaf3ee2eb10c9f6` (merge #815). A revisão criou união sem reversão: commit `4d57d2e52f7d171d8a5a10df77d49f562caa489c`, com a main como primeiro pai e a HEAD anterior `af5b537c603fa23891964692af725f0d8371cfa1` como segundo pai. Backlog diário e mestre, INDEX e frequência foram reconciliados; frequência deduplicada por IDs, preservando os registros de #815. Evidência, golden-paths e testes VTX-285 mantidos. ROADMAP não alterado. CI da HEAD anterior estava 22/22 verde; essa evidência não substitui a CI da nova HEAD. Parcial nomeada e pendência real de Samuel no Cursor/VS Code (VTX-279) preservadas. Nenhuma A2, custo, publicação, segredo ou dado real.
