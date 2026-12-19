@@ -512,3 +512,42 @@ tarefas:
       pessoal; só sintético. Produtor não revisa nem mescla o
       próprio PR; revisor sincroniza em união sem reversão se a
       main avançar.
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída, em andamento preservado) sobre
+      a main c342cb4dc60fa814567ccabeac8ac96068027545, rodada
+      watchdog das 06:05 de 2026-12-19; áreas disjuntas dos PRs
+      abertos #825 VTX-162, #821 VTX-292 e #819 VTX-160,
+      reconfirmados pela API antes de produzir, abaixo do teto de
+      trabalho em andamento de 4 do Samuel. Nenhuma das 38
+      pendentes do ROADMAP fecha integral agora sem decisão ou
+      evidência do Samuel, coleta VTX-076, validação comercial ou
+      concepção aprovada; passo nomeado executável sem A2 da
+      VTX-251 executado: sondagem só com sintético reproduziu
+      percent-encoding em usuário/host do manifesto decodificado
+      pelo Git depois da validação (host começando com hífen, senha
+      injetada no userinfo SSH, host confundido), usuário SSH
+      vazio, métrica gigante de relatório forjado derrubando o
+      monitoramento com exceção e carimbo de nome de
+      snapshot/relatório fora do formato gravado sendo
+      reconhecido. Correção fail-closed nas mesmas validações, sem
+      sobrebloquear percent-encoding no caminho; regressão nova
+      test_produtor_watchdog_0605_variantes_restantes (8 recusadas,
+      4 controles, 3 métricas gigantes alertando, carimbo curto
+      não reconhecido), documento operacional espelhado.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-251-variantes-restantes-watchdog-0605-2026-12-19.md,
+      INDEX, mestre só a nota da VTX-251 e frequência do produtor
+      em união de ids únicos; ROADMAP fora do diff (status
+      inalterado, paridade pelo gerador no CI). Pendências nomeadas
+      inalteradas, dono Samuel: manifesto real, destino externo
+      independente, metas de RPO/RTO por classe, classes B-E e
+      restauração operacional completa com desvios. Sem A2
+      executada, custo, publicação, segredo ou dado real ou
+      pessoal; só sintético. Produtor não revisa nem mescla o
+      próprio PR; revisor sincroniza em união sem reversão se a
+      main avançar. Correção do revisor independente do PR 827 (CI vermelho de lint corrigido; caminho SCP %2d e duração no teto estourando a cronologia fechados fail-closed, regressão nova, evidência e documento espelhados, frequência do revisor em união); parcial nomeada e pendência do Samuel inalteradas.
