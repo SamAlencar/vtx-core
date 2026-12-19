@@ -132,6 +132,58 @@ tarefas:
       domínio espaçado em TLD setorial), regressão nova 4
       mutações/2 controles, sem sobrebloquear prosa legítima;
       parcial nomeada e pendência de Samuel preservadas.
+  - id: VTX-309
+    titulo: "Fluxo padrão no editor — pedido curto, aviso de aprovação e entrada nos projetos"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), watchdog das 02:20 de 2026-12-19
+      sobre a main 6d765a5b; fila reconfirmada pela API antes de
+      produzir: 3 PRs abertos (#819 VTX-160, #818 VTX-083, #817
+      VTX-158, com revisores), abaixo do teto WIP de 4 de Samuel
+      (14:49), área disjunta. Nenhuma das 38 pendentes do ROADMAP fecha
+      integral agora sem decisão/evidência de Samuel, coleta VTX-076,
+      validação comercial ou concepção aprovada; passo nomeado
+      executável sem A2: sondagem só com sintético reproduziu cláusula
+      contraditória (silêncio como aprovação, produtor mesclando o
+      próprio PR, prompt detalhado exigido, A2 sem aprovação, cobrança
+      do adiado, direto na branch principal, auto-merge liberado,
+      conclusão sem evidência, inglês/leet/espaçada) passando verde ao
+      lado da presença das intenções nas 7 superfícies (77/77), e a
+      regra do silêncio ausente em 4 superfícies. Correção fail-closed
+      no mesmo contrato: varredura por cláusula normalizada (caixa,
+      acento, homóglifo, leet, letra espaçada, hífen), paridade do
+      "silêncio nunca aprova" nas 7 superfícies, sem sobrebloquear
+      prosa negada legítima (22 mutações recusadas, 14 controles
+      aceitos, sondagem 77/77 recusadas depois). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-309-contradicao-superficies-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-309, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status
+      inalterado). Suíte do arquivo 9/9 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local declarado.
+      Pendente nomeado inalterado, dono Samuel: prova real no editor
+      com pedido curto (VTX-279/VTX-062). Sem A2/custo/publicação/
+      credencial/MCP/dado real ou pessoal/mudança administrativa; só
+      sintético. Produtor não mescla nem revisa o próprio PR; branch
+      congelada após abrir. Revisor sincroniza em união sem reversão
+      se a main avançar (mestre, diário e frequência), aguarda CI
+      integral na HEAD final exata e dá veredito.
+      Revisão corretora PR #820: lint-python vermelho (16 RUF001)
+      corrigido com escape Unicode; sondagem só com sintético 30/33
+      variantes escapando (negação distante/de outro segmento,
+      sinônimo, invisível) fechadas no mesmo contrato com negação
+      local por segmento e regressão nova 29 mutações/8 controles,
+      sem sobrebloquear prosa negada; sincronização em união sobre a
+      main pós-#817 sem reversão; parcial nomeada/etiqueta
+      preservadas, pendência de Samuel inalterada.
+      Reconciliação watchdog 02:50: revisor anterior expirou sem
+      veredito na HEAD 293a33d3; sondagem sintética reproduziu
+      sinônimo/inglês restante e negação parentética escapando,
+      fechados no mesmo contrato (regressão 19 mutações/5 controles),
+      sem sobrebloquear prosa negada; parcial nomeada/etiqueta e
+      pendência de Samuel preservadas.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"
