@@ -38,8 +38,29 @@ IDENTIDADE = re.compile(r"^[a-z][a-z0-9]+(?:-[a-z0-9]+)*$")
 # segundos sao grafia nao canonica e recusam, mesmo quando o
 # fromisoformat aceita.
 QUANDO_CANONICO = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|\+00:00)$"
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(\.[0-9]{1,6})?(Z|\+00:00)$"
 )
+# Homoglifos cirilicos/gregos/latinos visualmente identicos a letra
+# latina: na chave canonica do o_que contam como a mesma grafia, para
+# ato repetido disfarcado nao contar duas vezes.
+HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+        "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0432": "b",
+        "\u043a": "k", "\u043c": "m", "\u043d": "h", "\u0442": "t",
+        "\u03b1": "a", "\u03b9": "i", "\u03ba": "k", "\u03bd": "v",
+        "\u03bf": "o", "\u03c1": "p", "\u03c4": "t", "\u03c7": "x",
+        "\u0251": "a", "\u0261": "g", "\u0131": "i", "\u017f": "s",
+    }
+)
+# Marcas Mn invisiveis (seletor de variacao, combinador grafemico e
+# inerentes) nao imprimem nada: recusam como o restante nao imprimivel,
+# sem tocar acento combinante legitimo.
+MN_INVISIVEL = {"\u034f", "\u17b4", "\u17b5"} | {
+    chr(codigo) for codigo in range(0xFE00, 0xFE10)
+} | {chr(codigo) for codigo in range(0xE0100, 0xE01F0)}
 # O roteiro do walkthrough existe desde 2026-12-17; ato anterior a ele
 # nao e aprovacao do ensaio e nao conta.
 QUANDO_MINIMO = datetime(2026, 12, 17, tzinfo=UTC)
@@ -63,9 +84,11 @@ def _sem_invisivel(texto):
 
 def _o_que_canonico(o_que):
     """Grafia equivalente do mesmo ato: caixa, espaco, pontuacao, acento."""
-    normalizado = unicodedata.normalize(
-        "NFKC", _sem_invisivel(o_que)
-    ).casefold()
+    normalizado = (
+        unicodedata.normalize("NFKC", _sem_invisivel(o_que))
+        .casefold()
+        .translate(HOMOGLIFOS)
+    )
     sem_acento = "".join(
         caractere
         for caractere in unicodedata.normalize("NFD", normalizado)
@@ -116,7 +139,9 @@ def validar_atos(atos, produtor):
         if ato["quem"] == produtor:
             raise ValueError("autoaprovação do produtor não conta")
         if any(
-            unicodedata.category(caractere) in {"Cc", "Co", "Cn", "Cs"}
+            unicodedata.category(caractere)
+            in {"Cc", "Cf", "Co", "Cn", "Cs"}
+            or caractere in MN_INVISIVEL
             for caractere in ato["o_que"]
         ):
             raise ValueError("ato com o_que nao imprimivel")
@@ -465,6 +490,46 @@ class TestVTX285(unittest.TestCase):
                     validar_atos(atos, produtor)
         with self.assertRaises(ValueError):
             validar_atos([veredito], "a")
+
+    def test_revisao_834_watchdog_0850_variantes_restantes(self):
+        produtor = "agente-produtor-sintetico"
+        veredito = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        # Controles legitimos: acento combinante, numero ordinal e
+        # travessao seguem contando.
+        for legitimo in (
+            {**veredito, "o_que": "veredito e\u0301 final"},
+            {**veredito, "o_que": "revisao do PR \u00ba 834"},
+            {**veredito, "o_que": "decisao registrada \u2014 cartao 42"},
+        ):
+            with self.subTest(legitimo=legitimo):
+                self.assertEqual(validar_atos([legitimo], produtor), 1)
+        recusadas = [
+            # o_que com formato/invisivel (Cf, tag, bidi, seletor de
+            # variacao, combinador grafemico) nao imprime e recusa.
+            [{**veredito, "o_que": "veredito\u200dfinal"}],
+            [{**veredito, "o_que": "veredito\U000e0076final"}],
+            [{**veredito, "o_que": "veredito\u202efinal"}],
+            [{**veredito, "o_que": "veredito\ufe0ffinal"}],
+            [{**veredito, "o_que": "veredito\u034ffinal"}],
+            [{**veredito, "o_que": "veredito\u00adfinal"}],
+            # Digito Unicode no quando nao e grafia canonica ASCII.
+            [{**veredito, "quando": "\u0662\u0660\u0662\u0666-12-17T12:28:00Z"}],
+            [{**veredito, "quando": "2026-12-17T12:28:00.\u0665Z"}],
+            # Duplicado disfarcado por homoglifo visualmente identico.
+            [veredito, {**veredito, "o_que": veredito["o_que"][:-1] + "\u0430"}],
+            [veredito, {**veredito, "o_que": "v\u0435redito na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": "veredit\u03bf na HEAD final sintetica"}],
+            [veredito, {**veredito, "o_que": veredito["o_que"].replace("c", "\u0441")}],
+        ]
+        for atos in recusadas:
+            with self.subTest(atos=atos):
+                with self.assertRaises(ValueError):
+                    validar_atos(atos, produtor)
 
 
     def test_parcial_nomeada_sem_aceite_fabricado(self):

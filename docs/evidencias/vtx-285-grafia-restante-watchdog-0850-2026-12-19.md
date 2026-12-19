@@ -50,6 +50,26 @@ Ruff indisponível nesta máquina e suíte completa só no CI,
 declarados; o gate é o CI na HEAD exata do PR, com revisão
 independente. Produtor não revisa nem mescla o próprio PR.
 
+## Revisão do PR #834 (revisor corretor independente)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada e fechou no mesmo contrato
+fail-closed: `o_que` com formato/invisível (`Cf`: ZWJ, tag que codifica
+texto oculto, override bidi, hífen suave) e marca invisível (seletor de
+variação, combinador grafêmico) contava; ato repetido disfarçado por
+homóglifo visualmente idêntico (cirílico/grego no lugar de letra latina)
+contava duas vezes; dígito Unicode no `quando` só recusava pelo parser,
+não pela grafia canônica. Correção: `Cf` e marcas invisíveis recusam
+como o restante não imprimível, homóglifo entra na chave canônica do
+`o_que` como a mesma grafia e o `quando` canônico é ASCII explícito,
+sem sobrebloquear acento combinante, `nº` nem travessão (regressão nova
+`test_revisao_834_watchdog_0850_variantes_restantes` 12 recusadas/3
+controles). Declaração de reuso do revisor: reaproveitados o mesmo
+contrato e arquivo de teste, golden-paths, esta evidência, INDEX,
+mestre/diário e o registro de frequência em união; lacuna procurada e
+não encontrada: walkthrough real nos editores (Samuel/VTX-279) e ruff
+local, declarados. Parcial nomeada e etiqueta preservadas.
+
 ## O que falta, com dono
 
 Nada muda na pendência: dono Samuel, piloto VTX-279 — executar o

@@ -115,9 +115,10 @@ O `quando` é canônico (`AAAA-MM-DDTHH:MM:SS[.ffffff]Z` ou `+00:00`;
 semana ISO, formato básico, espaço no lugar do `T`, sem segundos,
 vírgula decimal, fração longa demais ou deslocamento com segundos
 recusam) e nunca anterior ao roteiro (2026-12-17); `o_que` com
-controle, uso privado ou não atribuído, `o_que` só com letra
-modificadora e identidade de um caractere ou só dígito também
-recusam. O
+controle, formato/invisível (tag, bidi, seletor de variação), uso
+privado ou não atribuído, `o_que` só com letra modificadora,
+duplicado disfarçado por homóglifo visualmente idêntico e identidade
+de um caractere ou só dígito também recusam. O
 registro de cada ensaio traz: editor e versão,
 o que carregou/não carregou, pedido, branch, PR, HEAD final, os quatro
 tempos, a lista de atos de aprovação e o resultado (merge ou bloqueio

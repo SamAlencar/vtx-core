@@ -1034,7 +1034,11 @@ tarefas:
       golden-paths/INDEX/mestre só nota VTX-285/frequência em
       união. Parcial nomeada preservada; pendência inalterada, dono
       Samuel, piloto VTX-279: walkthrough real no Cursor e no VS
-      Code com tempos e aprovações por execução. Sem A2, custo,
+      Code com tempos e aprovações por execução. Revisão do PR #834
+      fechou o_que com formato/invisível (tag/bidi/seletor de
+      variação), duplicado por homóglifo e dígito Unicode no quando,
+      sem sobrebloquear acento combinante nem nº (regressão nova 12
+      recusadas/3 controles). Sem A2, custo,
       publicação, segredo, dado real/pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla
       o próprio PR.
