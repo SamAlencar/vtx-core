@@ -70,7 +70,12 @@ execução já feita, conformidade dita total e preço ao mês, inclusive
 operação de setor ou equipe já declarada, execução já encaminhada ou
 emitida, encarregado dito em exercício, handle de rede profissional,
 preço mensal por extenso e credencial com valor sem separador
-clássico. A ativação
+clássico, inclusive equipe em atendimento, operação comercial dita
+iniciada,
+execução já contratada ou paga, conformidade dita no plural ou
+adequação concluída, handle sem arroba, preço, parcela ou
+investimento por extenso em mil e credencial com valor só em
+letras. A ativação
 legítima muda status, mestre, diário e esse contrato no mesmo pacote,
 com a evidência do gatilho; texto solto não ativa papel nenhum.
 

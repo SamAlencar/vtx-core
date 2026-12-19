@@ -199,6 +199,41 @@ frequência
 em união de ids únicos e arquivos da VTX-158 preservados como
 estão), sem veredito sobre HEAD superada.
 
+## Revisão reconciliadora (watchdog 02:50, PR nº 818)
+
+Revisores anteriores expiraram por timeout após empurrar correções
+até a HEAD despachada, sem veredito nem merge; efeitos reconciliados
+sem duplicar, sobre a `main` pós-merge do PR nº 817 (VTX-158 parcial
+nomeada), atrás 0, etiqueta `precisa do Samuel` mantida e 0
+comentários. Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes da HEAD despachada e fechou no
+mesmo contrato fail-closed: equipe ou setor em atendimento, operação
+comercial iniciada, atendimento em andamento e papéis funcionando;
+contratamos, pagou, assinatura colhida e dispensa de aprovação;
+responsável pela LGPD nomeado com «é», conformes com a LGPD,
+adequação concluída e encarregado responsável nomeado; handle de
+rede sem arroba nem dois-pontos, handle solto com sublinhado e CEP
+espaçado sem rótulo; valor, preço, parcela e investimento por
+extenso em mil; e chave de acesso, token, senha, login e usuário
+com valor só em letras, sem dígito, hífen nem separador clássico,
+sem sobrebloquear login, senha e token futuros, valor ou parcela a
+confirmar, equipe a formar nem atendimento em preparação.
+Regressão nova `test_revisao_818_watchdog_0250_variantes_restantes`
+no mesmo teste, espelho no README do pacote, diário e mestre só a
+nota da VTX-083, INDEX e registro de frequência desta revisão com
+id único; os cinco documentos do pacote seguem sem violação e os
+controles legítimos passam. Declaração de reuso desta revisão:
+reaproveitados o contrato e as seis classes da VTX-083, a evidência
+e as regressões do produtor e dos revisores anteriores e o padrão
+de sincronização em união dos PRs recentes, sem duplicar validador
+nem criar módulo novo. Lacuna procurada e não encontrada:
+inventário versionado de grafias equivalentes fora deste contrato.
+Ruff indisponível local nesta sessão (declarado); lint e suíte
+completa são o CI integral na HEAD final exata, com veredito do
+revisor nessa HEAD. Parcial nomeada preservada: gatilho comercial,
+validação por advogado/contador, condições comerciais aprovadas e
+designação formal de encarregado seguem com Samuel.
+
 ## Restante nomeado (não concluído)
 
 1. **Gatilho comercial (Samuel):** VTX próxima do primeiro cliente.
