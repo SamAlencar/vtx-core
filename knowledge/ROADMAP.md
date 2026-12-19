@@ -2,28 +2,7 @@
 
 Gerado por `scripts/gerar_roadmap.py` a partir do status efetivo do backlog (mestre + diários).
 Só entram tarefas ainda não concluídas nem canceladas, em ordem de prioridade. Próxima: `python scripts/proxima_tarefa.py`.
-Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses (P, M ou G; VTX-248).
-
-## Previsão de conclusão (base 19/12/2026)
-
-Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 16 dias ativos (57%), throughput por dia ativo P50 8,0 e P15 2,5 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
-
-| Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
-|---|---|---|---|---|---|---|
-| F14 — Primeiros clientes | 2 (2) | 21/12/2026 | 23/12/2026 | — | — | — |
-| F1 — Processo e operação de agentes | 2 (2) | 22/12/2026 | 28/12/2026 | 1 (1) | 2 dias | — |
-| F3 — Segurança e operação | 4 (4) | 26/12/2026 | 08/01/2027 | — | — | — |
-| F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 2 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 4 (5) | 26/12/2026 | 09/01/2027 | 1 (1) | 2 dias | 1 |
-| F11 — Plataforma de acompanhamento (projeto interno) | 4 (4) | 24/12/2026 | 03/01/2027 | 4 (5) | 2 a 6 dias | 1 |
-| F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 23/12/2026 | 31/12/2026 | 4 (4) | 2 a 4 dias | 1 |
-| F8 — Consolidação e validação | 3 (4) | 25/12/2026 | 05/01/2027 | — | — | 1 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 25/12/2026 | 07/01/2027 | 2 (2) | 2 a 6 dias | — |
-
-- **Geral, só executáveis (26 tarefas; 29 unidades de esforço):** otimista 26/12/2026, realista 09/01/2027.
-- **Fora dos pilotos (F11/F13), só executáveis (19 tarefas; 21 unidades de esforço):** otimista 24/12/2026, realista 03/01/2027. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (39 tarefas; 43 unidades de esforço), se todas as liberações viessem na data-base:** otimista 29/12/2026, realista 19/01/2027. Cada semana de espera por liberação empurra essas datas.
-- Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
+Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses (P, M ou G). Sem previsão gerada: Samuel decidiu em 2026-12-19 que previsão é própria de Devi, não do gerador.
 
 ## F14 — Primeiros clientes
 
