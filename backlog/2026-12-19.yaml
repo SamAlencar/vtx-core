@@ -109,3 +109,9 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Revisão corretora complementar do PR #819 (02:20): PLW2901 corrigido
+      com variável normalizada separada; falso negativo adicional por
+      pendência alheia antes da afirmação eliminado, mantendo só negação
+      gramatical diretamente ligada ao predicado. Novos casos sintéticos
+      cobrem pendência alheia, publicação autorizada e adoção; registro do
+      revisor permanece em andamento até CI verde na HEAD final e veredito.

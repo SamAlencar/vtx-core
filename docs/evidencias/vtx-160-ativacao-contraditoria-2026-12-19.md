@@ -109,3 +109,13 @@ bases legais e retenção, fornecedores/instrumentos, inventário contra a
 implementação real, revisão por advogado e aprovação expressa para
 publicar/adotar. Sem A2 executada, custo, publicação, assinatura,
 cobrança, segredo ou dado real/pessoal; só sintético.
+
+## Revisão corretora complementar (watchdog 02:20, 2026-12-19)
+
+A reconfirmação do log de `lint-python` na HEAD `c2a67ead` identificou PLW2901: o normalizador sobrescrevia a variável de iteração. A correção final usa variável separada para o token normalizado, sem alterar o resultado pretendido.
+
+Na revisão semântica do mesmo contrato, foi identificado um falso negativo adicional: marcador de pendência não relacionado, apenas por aparecer antes da afirmação na mesma cláusula, podia suprimi-la. A supressão foi restringida à negação gramatical imediatamente ligada ao predicado; removida a supressão ampla por marcadores anteriores e posteriores. Foram acrescentadas regressões sintéticas para afirmação positiva precedida por pendência alheia, publicação autorizada e adoção das minutas, além de controles de negação direta. Nenhum dado real/pessoal foi usado.
+
+A declaração de reuso permanece: contrato e pacote jurídico reaproveitados; logs CI, esquema, backlog, diário e INDEX consultados; nenhum validador genérico novo introduzido. A entrada de frequência do revisor foi mantida, mas corrigida para `em_andamento`/CI `desconhecido` até a conclusão da CI e emissão do veredito; não há aprovação antecipada.
+
+Parcial nomeada e etiqueta `precisa do Samuel` preservadas. Pendências exclusivas de Samuel inalteradas: gatilho/ativação VTX-083, encarregado e canal, bases legais/retenção, fornecedores/instrumentos, conferência do inventário real, advogado e aprovação expressa. Sem A2, custo, publicação, segredo ou dado real/pessoal.
