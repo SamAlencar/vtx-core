@@ -738,3 +738,54 @@ A2-2026-013 já mesclada no PR #830, e, depois, provisionamento e
 teste reais pelo responsável autorizado com evidência sanitizada.
 Sem custo, publicação, segredo, dado real ou pessoal ou mudança
 administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 12:35)
+
+Revisor corretor independente, watchdog 2026-12-19 12:35
+America/Sao_Paulo, primeiro da drenagem da transição da regra de
+Samuel das 11:00 refinada às 11:08/11:18/11:19 (1 PR por vez,
+múltiplos só com arquivos disjuntos; depois #836 e #837, sem PR
+novo ao mesclar). HEAD despachada
+`cbb89367cb106875f80bb2d5882af792ac233f02` reconfirmada pela API
+aberta, atrás 0 da main `8c8207fe115458ba42d0ba9e4339e82f6dc088e4`
+(merge do #830), etiqueta `precisa do Samuel`, 1 comentário de
+coordenação já reconciliado, nenhum veredito válido na HEAD atual;
+revisor anterior (12:05) encerrou por timeout sem veredito ou
+merge após corrigir o timeout do `unittest`, sem duplicar. A
+correção de desempenho do 12:05 foi reverificada local no archive
+da HEAD despachada: arquivo inteiro 34/34 em cerca de 15 s. O
+`unittest` dessa HEAD terminou vermelho no CI (20 checks verdes,
+`unittest`/`ci-required` vermelhos, suíte completa em 718 s sem
+timeout): 8 registros de frequência deste PR tinham descrição de
+lacuna acima do teto de 240 caracteres do esquema. As descrições
+foram encurtadas sem apagar o sentido e o arquivo inteiro passou
+a validar no esquema local (`validar_registro_acesso` sem
+inválidos), junto do registro desta revisão já dentro do teto.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes restantes ligados aos dois GitHub
+Apps por papel: produtor e revisor com a mesma identidade ou o
+mesmo login em português, o mesmo app aprovando ou mesclando o
+próprio PR e o app revisor aprovando o PR que ele mesmo produziu.
+A mesma sondagem achou sobre-bloqueio da prosa legítima de apps
+separados ("um app para produtor e outro para revisor"), que os
+padrões de "um app" recusavam. Fechados os escapes e corrigido o
+sobre-bloqueio no mesmo contrato fail-closed, sem liberar a
+cláusula que junta os dois papéis num app só nem prosa negada
+(regressão nova `test_revisao_821_watchdog_1235_variantes_restantes`:
+6 mutações recusadas, 8 controles aceitos; arquivo inteiro 35/35
+local no archive da HEAD corrigida, `validar_backlog.py` e
+`validar_index.py` ok, YAML/JSONL ok, ruff indisponível local
+declarado, lint no CI obrigatório na HEAD final exata).
+Declaração de reuso desta revisão: skill
+`github_official_change`, conector `custom.github-vtx`, mesmo
+contrato, documento e evidência acima, mestre, diário, INDEX e
+ROADMAP para reconciliação e registro de frequência em união;
+nenhum validador, script, template ou skill novo. Parcial nomeada
+preservada, etiqueta mantida; pendência nomeada inalterada, dono
+Samuel: criar os dois GitHub Apps e o token da VTX-305 pelo
+roteiro agrupado, guardar as chaves conforme a decisão
+A2-2026-013 já mesclada no PR #830, e, depois, provisionamento e
+teste reais pelo responsável autorizado com evidência sanitizada.
+Sem custo, publicação, segredo, dado real ou pessoal ou mudança
+administrativa neste PR; só sintético.

@@ -991,6 +991,20 @@ tarefas:
       pelo roteiro agrupado, guardar as chaves conforme a
       decisao A2-2026-013 mesclada no PR 830; depois
       provisionamento/teste reais com evidencia sanitizada).
+      Correcao do revisor watchdog 12:35, drenagem 1 PR por vez
+      (parcial nomeada preservada, so sintetico): unittest
+      vermelho da HEAD despachada corrigido (8 descricoes de
+      lacuna de frequencia acima de 240 caracteres encurtadas,
+      arquivo validando no esquema), correcao de desempenho do
+      revisor 12:05 reverificada (arquivo inteiro 34/34 local
+      em ~15 s), variantes restantes dos dois Apps
+      fechadas no mesmo contrato e sobre-bloqueio da prosa de
+      apps separados corrigido (6 mutacoes recusadas, 8
+      controles aceitos, arquivo 35/35 local); pendencia
+      inalterada, dono Samuel (criar os dois GitHub Apps e o
+      token da VTX-305 pelo roteiro agrupado, guardar as chaves
+      conforme a decisao A2-2026-013 mesclada no PR 830; depois
+      provisionamento/teste reais com evidencia sanitizada).
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

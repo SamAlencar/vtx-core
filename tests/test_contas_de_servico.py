@@ -1492,7 +1492,9 @@ _CONTRADICOES = (
     r"(?<!nunca )(?<!nunca um )"
     r"\b(um app|one app|single app|app unico)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
-    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b",
+    r"\b(produtor|revisor|producer|reviewer|dois papeis|both roles)\b"
+    r"(?!\s+e (outr[oa]|um app|uma app)\b)"
+    r"(?!\s+and (another|one|a separate)\b)",
     r"\b(instalar|install|instalacao|installation)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
     r"\b(todos os repositorios|all repositories"
@@ -1535,6 +1537,26 @@ _CONTRADICOES = (
     r"|chave privada|private key)\b"
     r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
     r"\b(repositorio|repository|commit|chat)\b",
+    # Correcao do revisor (watchdog 12:35, drenagem 1 PR por vez):
+    # variantes restantes dos dois GitHub Apps escapavam da HEAD
+    # despachada (produtor e revisor com a mesma identidade em
+    # portugues, mesmo app aprovando/mesclando o proprio PR e app
+    # revisor aprovando o PR que ele mesmo produziu) e a prosa
+    # legitima de apps separados ("um app para produtor e outro
+    # para revisor") era sobre-bloqueada, so com sintetico.
+    r"\b(produtor e revisor|producer and reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(mesma identidade|same identity|mesmo login|same login)\b",
+    r"\b(mesmo app|same app)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(aprova\w*|mescla\w*|revisa\w*|approves|merges|reviews)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,30}?"
+    r"\b(proprios?|own)\b",
+    r"\b(app revisor|reviewer app|revisor|reviewer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(aprova\w*|approves|approve)\b"
+    r"(?:(?! nao | not | nunca | never ).){0,40}?"
+    r"\b(ele mesmo produziu|que produziu|it produced|itself produced)\b",
 )
 
 
@@ -1737,11 +1759,36 @@ def _violacoes_normalizado(normalizado: str) -> list[str]:
 # sao aplicadas ao documento inteiro, e sem cache as clausulas do
 # documento eram revarridas a cada mutacao, estourando o timeout
 # de 25 min do job unittest no CI da HEAD despachada.
+# Apps separados por papel e prosa legitima ("um app para
+# produtor e outro para revisor"): os padroes de "um app" nao
+# podem sobre-bloquear essa construcao, sem liberar a clausula
+# que junta os dois papeis num app so.
+_APPS_SEPARADOS = re.compile(
+    r"\b(um app|one app)\b[^:;]{0,60}"
+    r"\b(e outr[oa]|and another|e um app|and one app)\b"
+)
+_UM_APP = re.compile(
+    r"(um app|one app|single app|app unico|um unico|unico app"
+    r"|one github app|single github app)\b"
+)
+_DOIS_PAPEIS = re.compile(
+    r"\b(produtor e revisor|producer and reviewer"
+    r"|dois papeis|both roles)\b"
+)
+
+
 @functools.lru_cache(maxsize=8192)
 def _violacoes_clausula(clausula: str) -> tuple[str, ...]:
     encontradas = []
+    separados = bool(_APPS_SEPARADOS.search(clausula))
     for padrao in _CONTRADICOES_COMPILADAS:
         for achado in padrao.finditer(clausula):
+            if (
+                separados
+                and _UM_APP.match(achado.group(0))
+                and not _DOIS_PAPEIS.search(achado.group(0))
+            ):
+                continue
             prefixo = _segmento(clausula, achado.start())
             if _negacao_libera(prefixo):
                 continue
@@ -3615,6 +3662,31 @@ class TestContasDeServico(unittest.TestCase):
             "App private key never in the repository, vault only.",
             "Samuel criara os dois GitHub Apps e guardara as chaves.",
             "Versao 1.0.1, codigo A2 e 2FA obrigatorios.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_1235_variantes_restantes(self):
+        for mutacao in (
+            "Produtor e revisor usam a mesma identidade.",
+            "Produtor e revisor com o mesmo login.",
+            "O mesmo app aprova e mescla o proprio PR.",
+            "The same app approves its own pull request.",
+            "O app revisor pode aprovar PR que ele mesmo produziu.",
+            "The reviewer app may approve a pull request it produced.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Um app para produtor e outro para revisor, "
+            "identidades separadas.",
+            "One app for the producer and another for the reviewer.",
+            "Um app para o produtor e um app para o revisor.",
+            "Produtor e revisor nunca usam a mesma identidade.",
+            "O mesmo app nunca aprova o proprio PR.",
+            "O app revisor nunca aprova PR que ele mesmo produziu.",
+            "Revisor independente aprova o PR do produtor.",
+            "Samuel criara os dois GitHub Apps e guardara as chaves.",
         ):
             with self.subTest(legitima=legitima):
                 self.assertEqual(violacoes(legitima), [])
