@@ -112,6 +112,33 @@ frequência reaproveitados; nenhuma skill, script ou template novo foi
 necessário. Parcial nomeada preservada: VTX-158 não concluída,
 `aguardando` e etiqueta mantidos, pendência de Samuel inalterada.
 
+## Revisão complementar (watchdog 02:20, pós-#812)
+
+Revisores anteriores expiraram/cancelaram após empurrar correções até a
+HEAD `0dd50965` (sincronização em união sobre a main `6d765a5b`
+pós-#812, atrás 0, etiqueta `precisa do Samuel`, 0 comentários, CI 20
+verdes + `unittest` em execução), sem veredito/merge; reconciliado sem
+duplicar, sem tocar #818/#819. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes restantes da HEAD
+despachada e fechou no mesmo contrato fail-closed: sinônimos restantes
+(líderes, menor preço/preço mais baixo, topo/primeiro do ranking, 100%
+de satisfação, risco zero, preço por extenso, cinco estrelas em
+símbolo) e inglês restante (`industry leader`, `top choice`,
+`best-in-class`), separadores `=`/`;`/`,` partindo promessa, registro
+de conselho rotulado (OAB/CRM e afins), contato rotulado curto
+(WhatsApp, `4003`), IP hexadecimal e domínio espaçado em TLD setorial
+(`.advocacia`/`.arquitetura` e afins) — sem sobrebloquear prosa
+legítima (preço/ranking/reais de exemplo) nem rótulo sem número
+(regressão nova `test_revisao_817_watchdog_0220_variantes_restantes`,
+4 mutações e 2 controles; regressões anteriores e modelo íntegro
+verdes local em árvore simulada, `py_compile`/YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI). Regra espelhada na §6 do
+documento. Declaração de reuso desta revisão: mesmo validador,
+documento §6, evidência e registros de frequência reaproveitados;
+nenhuma skill, script ou template novo foi necessário. Parcial nomeada
+preservada: VTX-158 não concluída, `aguardando` e etiqueta mantidos,
+pendência de Samuel inalterada.
+
 ## Restante nomeado (parcial)
 
 - Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes

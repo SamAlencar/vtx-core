@@ -276,7 +276,13 @@ página.
   pontuado, RG e CREA/CAU com letra antes do número, IP inclusive
   espaçado e IPv6, domínio espaçado ou com `[dot]`/`dot` em TLD
   restante (`.tech`, `.blog`, `.store`, `.pro`, `.design`), handle
-  curto ou com `_` fora do exemplo, escape CSS de
+  curto ou com `_` fora do exemplo, separador `=`/`;`/`,` partindo
+  promessa, sinônimo restante (líderes, menor preço, topo do ranking,
+  risco zero, preço por extenso, estrelas) e inglês restante
+  (`industry leader`, `top choice`, `best-in-class`), registro de
+  conselho rotulado (OAB/CRM e afins), contato rotulado curto
+  (WhatsApp/`4003`), IP hexadecimal e domínio espaçado em TLD
+  setorial (`.advocacia`, `.arquitetura`), escape CSS de
   `url()`/`@import` e animação SMIL trocando destino),
   dado pessoal ou registro profissional em qualquer formatação,
   promessa ou superlativo visível e avaliação, preço, credencial,

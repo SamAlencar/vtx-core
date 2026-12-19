@@ -132,6 +132,17 @@ _PROMESSAS = (
     r"highly rated",
     r"\bno\.?\s*1\b",
     r"perfect rating",
+    r"\blideres\b",
+    r"\bmenor preco\b",
+    r"\bpreco mais baixo\b",
+    r"\b(topo|primeiro) do ranking\b",
+    r"\bindustry leader\b",
+    r"\btop choice\b",
+    r"\bbest[- ]in[- ]class\b",
+    r"\b100\s*%\s+de\s+satisfacao\b",
+    r"\b(risco zero|zero risco)\b",
+    r"\u2605{4,}",
+    r"\ba partir de\s+(\d+|mil|dois|tres|quatro|cinco|dez)\b[^.]{0,20}\breais\b",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -164,6 +175,9 @@ _DADOS_PESSOAIS = (
     r"\b0800[ -]?\d{3,4}[ -]?\d{4}\b",
     r"\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b",
     r"\b[0-9a-f]{1,4}::[0-9a-f:]*\b",
+    r"\b(oab|crm|cro|crp|coren|creci|crc|crq|crf)\b[-\s/.]*([a-z]{2}\b)?[-\s/:]*(n[\u00bao\u00b0.]?|numero)?[-\s:]*(?:[a-z]\s*)?\d",
+    r"\b(whatsapp|telefone|celular|fone|ligue)\b[-\s:]*\d{4,5}[-\s]\d{4}\b",
+    r"\b0x[0-9a-f]{8}\b",
 )
 _ATRIBUTOS_URL = {
     "action",
@@ -278,7 +292,7 @@ def _variantes_promessa(bruto):
     espacado_apos_primeira = re.sub(
         padrao_espacado, _juntar_apos_primeira, bruto
     )
-    junto = re.sub(r"(?<=[a-z])[-._/*+~:|\\\u2014\u2013\u2022\u00b7'\"()\[\]{}<>](?=[a-z])", "", bruto)
+    junto = re.sub(r"(?<=[a-z])[-._/*+~:|\\=;,\u2014\u2013\u2022\u00b7'\"()\[\]{}<>](?=[a-z])", "", bruto)
     partido = re.sub(r"\b([a-z]{2,}) ([a-z]{2,})\b", r"\1\2", bruto)
     partido_curto = re.sub(r"\b([a-z]) ([a-z]{2,})\b", r"\1\2", bruto)
     variantes = {
@@ -671,12 +685,12 @@ def validar_modelo(texto_html):
         erros.append(f"domínio fora do exemplo no modelo: {dominio}")
     if re.search(
         r"\b[a-z0-9-]+\s+\.\s+"
-        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob)\b",
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob|advocacia|arquitetura|engenharia|construcao|imobiliaria|clinica|odonto|contabil|juridico)\b",
         bruto,
     ) or re.search(
         r"\b[a-z0-9-]+\s*(?:[\[(]\s*(?:dot|ponto)\s*[\])]\s*"
         r"|\s+(?:dot|ponto)\s+)"
-        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob)\b",
+        r"(com|net|org|br|xyz|io|dev|app|site|online|info|tech|blog|store|pro|design|studio|digital|agency|company|solutions|consulting|me|co|ai|adv|eng|arq|imob|advocacia|arquitetura|engenharia|construcao|imobiliaria|clinica|odonto|contabil|juridico)\b",
         bruto,
     ):
         erros.append("domínio espaçado fora do exemplo no modelo")
@@ -1143,6 +1157,54 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
                 registro,
                 "nota de exemplo, CEP de exemplo e CREA/CAU quando "
                 "exibido. " + registro,
+            ),
+        }
+        for nome, controle in controles.items():
+            with self.subTest(controle=nome):
+                self.assertNotEqual(controle, self.html, nome)
+                self.assertEqual(validar_modelo(controle), [], nome)
+
+    def test_revisao_817_watchdog_0220_variantes_restantes(self):
+        ancora = "sem promessa de\n      resultado, prazo ou aprovação."
+        registro = "Registro profissional,"
+        mutacoes = {
+            "sinonimos e ingles restantes": self.html.replace(
+                ancora,
+                "líderes do setor, menor preço, preço mais baixo, "
+                "topo do ranking, industry leader, top choice, "
+                "best-in-class, 100% de satisfação, risco zero, "
+                "a partir de mil reais.",
+            ),
+            "separadores restantes e estrelas": self.html.replace(
+                ancora,
+                "m=e=l=h=o=r, m;e;l;h;o;r, m,e,l,h,o,r, "
+                "\u2605\u2605\u2605\u2605\u2605 avaliacao.",
+            ),
+            "registro conselho e contato rotulado": self.html.replace(
+                registro,
+                "OAB/SP 123456, CRM-SP 123456, whatsapp 98765-4321, "
+                "ligue 4003-1234, servidor 0xcb00710a. " + registro,
+            ),
+            "dominio tld setorial espacado": self.html.replace(
+                "Canal de contato aprovado",
+                "escritorio-real . advocacia, outro-real . arquitetura. "
+                "Canal de contato aprovado",
+            ),
+        }
+        for nome, mutado in mutacoes.items():
+            with self.subTest(mutacao=nome):
+                self.assertNotEqual(mutado, self.html, nome)
+                self.assertTrue(validar_modelo(mutado), nome)
+        controles = {
+            "prosa legitima restante": self.html.replace(
+                ancora,
+                "preco descrito sem valor, ranking de exemplo citado, "
+                "valores em reais descritos, estrela de exemplo.",
+            ),
+            "rotulo sem numero restante": self.html.replace(
+                registro,
+                "OAB/CRM quando exibido, telefone de exemplo, "
+                "ligue para o canal aprovado. " + registro,
             ),
         }
         for nome, controle in controles.items():
