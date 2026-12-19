@@ -60,7 +60,6 @@ tarefas:
   inventa gráfico. Mover de etapa é evento JSON com campo `etapa`, aplicado
   pelo orquestrador; etapa inexistente é recusada.
 
-
 - **Status efetivo** de uma tarefa = o do diário mais recente que cita o id; se nenhum cita, vale o do mestre. Valores: `a fazer`, `em andamento`, `concluído`, `aguardando`, `cancelado`. Qualquer outro valor vira `a fazer`.
 - **Dia ativo (VTX-248):** na janela de 28 dias, conta como ativo o diário com ao menos uma tarefa em `em andamento` ou `concluído`. Diário vazio ou com entradas apenas em `a fazer`, `aguardando` ou `cancelado` não conta como atividade. Dia ativo sem nova conclusão entra na série de throughput com zero; cada ID concluído só conta uma vez, na primeira data em que aparece como `concluído`.
 - **aguardando:** a tarefa existe, mas espera aprovação, dependência externa ou decisão do Samuel. Não entra na fila do `proxima_tarefa.py` e continua no denominador do progresso. **Motivo obrigatório** no campo `notas` (ex.: «adiado até 3 clientes pagantes»).

@@ -1,9 +1,17 @@
-import importlib.util, json, pathlib, sys, tempfile, unittest
+import importlib.util
+import json
+import pathlib
+import tempfile
+import unittest
+
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
-import validar_backlog as vb
+_spec_vb = importlib.util.spec_from_file_location(
+    "validar_backlog", RAIZ / "scripts/validar_backlog.py")
+vb = importlib.util.module_from_spec(_spec_vb)
+_spec_vb.loader.exec_module(vb)
 spec = importlib.util.spec_from_file_location("aplicar", RAIZ / "scripts/aplicar_evento_registro.py")
-aplicar = importlib.util.module_from_spec(spec); spec.loader.exec_module(aplicar)
+aplicar = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(aplicar)
 
 FAIXA = {"inicio_min": "2026-01-05", "inicio_max": "2026-01-07",
          "fim_min": "2026-01-09", "fim_max": "2026-01-12"}
@@ -44,7 +52,8 @@ class TestEventoPlano(unittest.TestCase):
                 aplicar.validar(evento(plano={"previsto":{**FAIXA,"fim_min":"2026-01-01"}}), pathlib.Path(d))
     def test_aplica_no_mestre_e_recusa_aguardando(self):
         with tempfile.TemporaryDirectory() as d:
-            raiz = pathlib.Path(d); (raiz/"backlog").mkdir()
+            raiz = pathlib.Path(d)
+            (raiz/"backlog").mkdir()
             (raiz/"backlog/projeto.yaml").write_text(
                 'projeto: X\nfases: [{id: F1, nome: F}]\ntarefas:\n'
                 '  - {id: PRJ-001, titulo: T, fase: F1, area: A, prioridade: 1, status: "a fazer"}\n')

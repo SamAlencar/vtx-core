@@ -23,7 +23,6 @@ pela plataforma de acompanhamento. Em divergência, vale o core.
   está; clique abre os campos da tarefa. Sem fluxo, usa-se `fase` e nenhum
   gráfico é inventado. Mover de etapa: evento JSON com `etapa`.
 
-
 - **Status efetivo** = diário mais recente que cita o id; senão, o mestre.
   Valores: `a fazer`, `em andamento`, `concluído`, `aguardando`, `cancelado`.
 - `aguardando` e `cancelado` exigem motivo nas notas.

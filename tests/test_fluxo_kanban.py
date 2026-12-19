@@ -1,10 +1,17 @@
 """Fluxo planejado/etapa: kanban e gráfico sem inventar dado (2026-12-19)."""
-import importlib.util, json, unittest
+import importlib.util
+import json
+import unittest
 from pathlib import Path
+
 RAIZ = Path(__file__).resolve().parents[1]
 def carregar(nome, rel):
     spec = importlib.util.spec_from_file_location(nome, RAIZ / rel)
-    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); return mod
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 val = carregar("validar_backlog", "scripts/validar_backlog.py")
 MESTRE = {"fluxo": {"etapas": [
     {"id": "concepcao", "nome": "Concepção", "ordem": 1},
@@ -30,13 +37,15 @@ class FluxoTest(unittest.TestCase):
     def test_template_nasce_com_fluxo_e_perfil_aponta(self):
         backlog = (RAIZ / "templates/projeto/backlog/projeto.yaml").read_text(encoding="utf-8")
         perfil = (RAIZ / "templates/projeto/docs/perfil-projeto.yaml").read_text(encoding="utf-8")
-        self.assertIn("fluxo:", backlog); self.assertIn("depende_de: [concepcao]", backlog)
+        self.assertIn("fluxo:", backlog)
+        self.assertIn("depende_de: [concepcao]", backlog)
         self.assertIn("backlog/projeto.yaml#fluxo", perfil)
     def test_evento_move_etapa_e_recusa_inexistente(self):
         import tempfile
         ev = carregar("aplicar_evento_registro", "scripts/aplicar_evento_registro.py")
         with tempfile.TemporaryDirectory() as tmp:
-            raiz = Path(tmp); (raiz / "backlog").mkdir()
+            raiz = Path(tmp)
+            (raiz / "backlog").mkdir()
             (raiz / "backlog/projeto.yaml").write_text(
                 'projeto: "T"\nfases: [{id: F1, nome: "F"}]\n'
                 'fluxo: {etapas: [{id: concepcao, nome: "C", ordem: 1},'
@@ -46,9 +55,12 @@ class FluxoTest(unittest.TestCase):
             base = {"versao": 1, "idempotencia": "move-1", "data": "2026-12-19",
                     "tarefa": "VTX-001", "autor": {"papel": "produtor", "nome": "a"},
                     "etapa": "revisao"}
-            ev.validar(base, raiz); plano = ev.planejar(base, raiz); ev.aplicar(plano, raiz)
+            ev.validar(base, raiz)
+            plano = ev.planejar(base, raiz)
+            ev.aplicar(plano, raiz)
             diario = (raiz / "backlog/2026-12-19.yaml").read_text(encoding="utf-8")
-            self.assertIn("etapa: revisao", diario); self.assertIn("a fazer", diario)
+            self.assertIn("etapa: revisao", diario)
+            self.assertIn("a fazer", diario)
             ruim = {**base, "idempotencia": "move-2", "etapa": "nada"}
             with self.assertRaises(ev.EventoInvalido):
                 ev.planejar(ruim, raiz)

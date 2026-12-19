@@ -368,14 +368,16 @@ def _erros_fluxo(mestre, tarefas, dias_tarefas=()):
     erros, ids, ordens = [], [], []
     for i, e in enumerate(etapas):
         if not isinstance(e, dict) or set(e) - {"id", "nome", "ordem", "depende_de", "descricao", "plano"}:
-            erros.append(f"projeto.yaml: fluxo.etapas[{i}] com chave desconhecida"); continue
+            erros.append(f"projeto.yaml: fluxo.etapas[{i}] com chave desconhecida")
+            continue
         if not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", str(e.get("id") or "")):
             erros.append(f"projeto.yaml: fluxo.etapas[{i}] id slug obrigatório")
         if not e.get("nome"):
             erros.append(f"projeto.yaml: fluxo.etapas[{i}] precisa de nome")
         if not isinstance(e.get("ordem"), int):
             erros.append(f"projeto.yaml: fluxo.etapas[{i}] ordem inteira obrigatória")
-        ids.append(e.get("id")); ordens.append(e.get("ordem"))
+        ids.append(e.get("id"))
+        ordens.append(e.get("ordem"))
     if len(ids) != len(set(ids)):
         erros.append("projeto.yaml: fluxo.etapas com id repetido")
     if len(ordens) != len(set(ordens)):
@@ -390,11 +392,15 @@ def _erros_fluxo(mestre, tarefas, dias_tarefas=()):
     # ciclo simples via DFS
     visitando, pronto = set(), set()
     def dfs(n):
-        if n in pronto: return False
-        if n in visitando: return True
+        if n in pronto:
+            return False
+        if n in visitando:
+            return True
         visitando.add(n)
         ciclo = any(dfs(d) for d in deps.get(n, []) if d in deps)
-        visitando.discard(n); pronto.add(n); return ciclo
+        visitando.discard(n)
+        pronto.add(n)
+        return ciclo
     if any(dfs(n) for n in deps):
         erros.append("projeto.yaml: fluxo.etapas com ciclo em depende_de")
     for e in etapas:

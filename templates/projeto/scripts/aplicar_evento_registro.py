@@ -267,7 +267,8 @@ def planejar(evento, raiz: Path) -> dict[Path, str]:
         freq_path = (raiz / "registro" / "frequencia-acesso"
                      / f"{evento['data'][:7]}.jsonl")
         conteudo = freq_path.read_text(encoding="utf-8") if freq_path.is_file() else ""
-        ids = {json.loads(l).get("id") for l in conteudo.splitlines() if l.strip()}
+        ids = {json.loads(linha).get("id") for linha in conteudo.splitlines()
+               if linha.strip()}
         if freq["id"] not in ids:
             linha = json.dumps(freq, ensure_ascii=False, sort_keys=True)
             plano[freq_path] = conteudo + linha + "\n"
@@ -304,7 +305,7 @@ def aplicar(plano: dict[Path, str], raiz: Path) -> None:
             if alvo.is_file():
                 resultado = subprocess.run(
                     [sys.executable, str(alvo)], cwd=raiz,
-                    capture_output=True, text=True)
+                    capture_output=True, text=True, check=False)
                 if resultado.returncode != 0:
                     raise EventoInvalido(
                         f"{script} recusou o resultado: {resultado.stdout[-500:]}"
