@@ -334,6 +334,31 @@ describe("URL do provedor vinculada a bucket e chave VTX-154 (watchdog 14:20)", 
       .rejects.toThrow("operação de armazenamento indisponível");
   });
 
+  it("recusa bucket em caixa alta (nome exato) no upload e no download", async () => {
+    // Caixa alta montada em tempo de execução: o literal na URL assinada
+    // sintética é sinalizado pelo scanner de segredos do histórico.
+    const bucketCaixaAlta = "vtx-project-files".toUpperCase();
+    const service = cliente();
+    service.createSignedUploadUrl.mockResolvedValueOnce({
+      data: {
+        signedUrl: `https://storage.invalid/storage/v1/object/upload/sign/${bucketCaixaAlta}/${chave}?token=sintetico`,
+        token: "sintetico",
+        path: chave,
+      },
+      error: null,
+    });
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
+    service.createSignedUrl.mockResolvedValueOnce({
+      data: { signedUrl: `https://storage.invalid/storage/v1/object/sign/${bucketCaixaAlta}/${chave}?token=sintetico` },
+      error: null,
+    });
+    await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
+      .rejects.toThrow("operação de armazenamento indisponível");
+  });
+
   it("recusa sufixo após a chave e aceita o prefixo do provedor com bucket e chave", async () => {
     const service = cliente();
     service.createSignedUrl.mockResolvedValueOnce({

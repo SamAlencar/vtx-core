@@ -454,7 +454,7 @@ outro bucket/objeto sendo entregue na orquestração e no adaptador
 (mesmo com `path` correto) e erro de dependência ecoado verbatim no
 upload/autorizar/resolver. A URL aceita agora precisa apontar para a
 chave pedida (últimos segmentos do caminho decodificados e sem caixa;
-no adaptador, `<bucket>/<projeto>/<objeto>`), sem sufixo após a chave
+no adaptador, `<bucket>/<projeto>/<objeto>` com bucket exato e sem caixa só nos UUIDs), sem sufixo após a chave
 nem chave só na query, e erros das dependências são normalizados sem
 eco — só mensagens de domínio conhecidas e exatas atravessam. Host da
 URL segue sem vínculo possível neste módulo, pois o adaptador não

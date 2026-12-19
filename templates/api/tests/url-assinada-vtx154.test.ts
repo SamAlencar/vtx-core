@@ -370,9 +370,13 @@ describe("URL assinada vinculada à chave e erros sem eco VTX-154 (watchdog 14:2
     ];
     for (const [overrides, esperado] of casos) {
       const deps = dependencias(overrides);
-      const erro = await prepararUploadAssinado(entrada, deps).catch((e: Error) => e);
-      expect(erro.message).toBe(esperado);
-      expect(erro.message).not.toContain("detalhe interno");
+      const erro: unknown = await prepararUploadAssinado(entrada, deps).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(erro).toBeInstanceOf(Error);
+      expect((erro as Error).message).toBe(esperado);
+      expect((erro as Error).message).not.toContain("detalhe interno");
     }
     const dominio = dependencias({
       autorizarProjeto: vi.fn(async () => { throw new Error("projeto não autorizado para upload"); }),

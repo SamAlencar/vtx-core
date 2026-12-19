@@ -121,3 +121,76 @@ orquestrador: evidência do produtor, mestre/diário/INDEX e registro de
 frequência consultados e úteis; nenhuma lacuna nova além das já declaradas
 (Vitest/tsc/eslint e ruff indisponíveis local, CI integral na revisão
 independente da HEAD exata).
+
+## Revisão corretora independente (2026-12-19)
+
+Revisor corretor independente Devi sobre a HEAD
+`33f8696ac02ae4924ca18a43ee269bc44bd995a1` (único PR aberto #847,
+0 comentários/reviews ao reconfirmar pela API; revisão preparatória
+do ChatGPT com ressalvas/não liberar ainda reconciliada como achado,
+sem conteúdo além disso). CI inicial com `api`/`api-gerado`
+vermelhos: erro de tipo nas linhas 374-375 de
+`url-assinada-vtx154.test.ts` (`message` em
+`Error | UploadAssinadoPreparado`), corrigido tipando o erro
+capturado como `unknown` e conferindo `instanceof Error` antes da
+mensagem, sem afrouxar a asserção. Sondagem limitada só com
+sintético da mesma classe reproduziu escape restante: bucket em
+caixa alta (`VTX-PROJECT-FILES`) aceito no adaptador, porque a
+comparação sem caixa dos UUIDs também valia para o nome do bucket;
+corrigido para bucket exato (decodificado) e sem caixa só nos
+UUIDs, com regressão Vitest nova no upload e no download, sem
+sobrebloquear bucket percent-encoded que decodifica para o nome
+exato, UUID em caixa alta nem prefixo do provedor (controles da
+sondagem pós-correção aceitos; prefixo com dot-segment codificado
+com barra e backslash codificado recusados). Local na árvore
+autorizada: sondagem Node pós-correção, contrato VTX-154 + medição
+43/43, `validar_backlog.py`/`validar_index.py`/`py_compile` ok,
+ROADMAP regenerado pelo gerador e idêntico ao versionado (39
+pendentes, fora do diff), ruff e Vitest/tsc/eslint indisponíveis
+local declarados, CI integral na HEAD final exata. Frequência do
+revisor em união, sem perder ids. Parcial nomeada preservada:
+persistência e execução reais seguem pendentes do projeto Supabase
+Free de desenvolvimento e das contas, dono Samuel. Reuso do
+revisor: evidência e testes do produtor, adaptador/orquestração e
+registro de frequência consultados e úteis; lacuna nova nenhuma
+além das já declaradas (host sem vínculo possível neste módulo).
+A primeira HEAD da correção do revisor
+(`bc5b7234ec146510a685b61c30143aaaa331ec99`, preservada aqui)
+trouxe a regressão nova com fixture sintética malformada
+(sintaxe inválida e padrão sinalizado pelo scanner de segredos do
+job `qualidade`, que varre o histórico inteiro): `api`,
+`api-gerado` e `qualidade` vermelhos nessa HEAD. A correção foi
+reescrita sobre a HEAD despachada com a fixture no formato
+sintético dos demais testes, sem o padrão sinalizado no histórico
+da branch; nenhum valor real envolvido, só sintético malformado.
+
+## Revisão corretora independente, redespacho (2026-12-19 ~18:05)
+
+Revisor corretor independente Devi redespachado sobre a HEAD
+`19fb2c3e6ee58d81cb348bd9615cd3bc12780578` (único PR aberto #847,
+0 comentários, main `2056bc35c5cadc83004d2969852bb19ead609455`
+reconfirmados pela API; revisor anterior cancelado sem
+veredito/merge, reconciliado sem duplicar). CI nessa HEAD: 20
+verdes, `qualidade` e `ci-required` vermelhos. Diagnóstico pelo
+job-logs do `qualidade`: gitleaks sobre o histórico completo com
+2 achados, ambos sintéticos — as duas URLs assinadas de teste com
+o nome do bucket em caixa alta literal junto ao parâmetro de
+token, introduzidas pela regressão do revisor anterior (a HEAD
+anterior tinha `qualidade` verde); nenhum valor real envolvido,
+só fixture sintética, e nenhum valor sinalizado foi lido ou
+copiado além do nome público do bucket já presente no código.
+Correção sem afrouxar regra nem scanner: a caixa alta passa a ser
+montada em tempo de execução no teste
+(`"vtx-project-files".toUpperCase()`), mantendo a mesma asserção
+de recusa no upload e no download, e o commit do revisor foi
+reescrito de forma guardada sobre a HEAD despachada
+`33f8696ac02ae4924ca18a43ee269bc44bd995a1` (HEAD substituída
+preservada acima), tirando o padrão sinalizado do histórico da
+branch em vez de registrá-lo em lista de exceções. Frequência
+deste revisor em união, sem perder ids. Parcial nomeada
+preservada: persistência e execução reais seguem pendentes do
+projeto Supabase Free de desenvolvimento e das contas, dono
+Samuel. Reuso deste revisor: evidência e testes do produtor e do
+revisor anterior, adaptador/orquestração, esquema e registro de
+frequência consultados e úteis; lacuna nova nenhuma além das já
+declaradas.

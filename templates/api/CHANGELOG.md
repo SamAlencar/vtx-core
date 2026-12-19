@@ -2,7 +2,7 @@
 
 ## 1.12.1 — 2026-12-19
 
-- Endurecimento fail-closed da URL assinada VTX-154 (parcial nomeada): a URL entregue precisa apontar para a chave pedida (últimos segmentos do caminho decodificados e sem caixa; no adaptador Supabase, `<bucket>/<projeto>/<objeto>`), recusando URL de outro bucket/objeto mesmo com `path` correto, sufixo após a chave e chave só na query, sem sobrebloquear o prefixo do provedor nem chave em caixa alta; erros de autorizar/reservar/emitir/resolver são normalizados sem eco, atravessando só mensagens de domínio conhecidas e exatas. Persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+- Endurecimento fail-closed da URL assinada VTX-154 (parcial nomeada): a URL entregue precisa apontar para a chave pedida (últimos segmentos do caminho decodificados e sem caixa; no adaptador Supabase, `<bucket>/<projeto>/<objeto>`), recusando URL de outro bucket/objeto mesmo com `path` correto, sufixo após a chave e chave só na query, bucket exato (sem caixa só nos UUIDs), sem sobrebloquear o prefixo do provedor nem chave em caixa alta; erros de autorizar/reservar/emitir/resolver são normalizados sem eco, atravessando só mensagens de domínio conhecidas e exatas. Persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
 
 ## 1.12.0 — 2026-12-19
 

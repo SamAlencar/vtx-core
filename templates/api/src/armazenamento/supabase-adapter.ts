@@ -84,7 +84,8 @@ function registroValido(valor: unknown): valor is Record<string, unknown> {
 /**
  * A URL do provedor precisa apontar para o bucket e a chave pedidos: os
  * três últimos segmentos do caminho (decodificados) são exatamente
- * `<bucket>/<projeto>/<objeto>`, sem caixa nos UUIDs. URL HTTPS
+ * `<bucket>/<projeto>/<objeto>`: bucket exato, sem caixa só nos UUIDs
+ * (nome de bucket não é UUID; variante de caixa é outro nome). URL HTTPS
  * bem-formada para outro bucket/objeto é bearer secret de outro recurso
  * e falha fechada, mesmo com `path` correto na resposta; prefixo livre
  * (ex.: `/storage/v1/object/sign/`) é aceito, sufixo após a chave não.
@@ -101,7 +102,8 @@ function caminhoApontaParaBucketEChave(url: URL, bucket: string, objectKey: stri
     } catch {
       return false;
     }
-    if (decodificado.toLowerCase() !== esperados[i]) return false;
+    const conferido = i === 0 ? decodificado : decodificado.toLowerCase();
+    if (conferido !== esperados[i]) return false;
   }
   return true;
 }
