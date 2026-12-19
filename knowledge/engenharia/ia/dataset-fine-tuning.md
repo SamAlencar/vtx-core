@@ -239,8 +239,13 @@ soletrado letra a letra com separador colado ou ponto espaçado
 dos dois lados (.-., .-_, |.|, ~.~), misto colado em colchete
 (.-[rótulo], |.[rótulo], espaço antes do ponto+colchete, ponto
 espaçado+colchete), colchete envolvendo ponto+rótulo
-((.rótulo), .[.rótulo], aninhado), colchete duplo após ponto e
-TLD soletrado após ponto+espaço (. c o m) também recusam;
+((.rótulo), .[.rótulo], aninhado), colchete duplo após ponto, TLD soletrado após
+ponto+espaço (. c o m), ponto+símbolo/símbolo+ponto colados com
+símbolo que não é prosa (.=, =., .+, +., .!, !., .?, ?., .$,
+$., .%, %., .&, &.), colchete colado com espaço interno
+([ rótulo ], .[ rótulo ]) e símbolo não-prosa colado em
+colchete (|[rótulo], /[rótulo], ~[rótulo], ^[rótulo]) também
+recusam;
 extensão de arquivo do
 fluxo (ifc, rvt, py, md, json, zip, mov, dwg, dxf, pdf, csv, png,
 xlsx, skp, blend, js, ts, css, html, xml, yaml, tar, gz, docx,
@@ -250,7 +255,8 @@ seguinte, barra/hífen/underline de prosa, placeholder, atribuição
 e prosa com "ponto com" seguem aceitos, e o domínio ditado sem
 colchetes, barra/hífen/underline/ponto+espaço com TLD palavra,
 símbolo único/duplo de prosa, atribuição ou código com TLD
-palavra, ponto+espaço+colchete simples (. (rótulo), nota de
+palavra, barra/vírgula/ponto e vírgula/dois-pontos com ponto,
+ponto+espaço+colchete simples (. (rótulo), nota de
 rodapé), pontuação soletrada, rótulo final começando com dígito
 e pontuação de frase, ambíguos com prosa/código, ficam para a
 revisão humana amostral acima.

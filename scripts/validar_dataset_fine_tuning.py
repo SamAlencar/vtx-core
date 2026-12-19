@@ -487,6 +487,12 @@ _SEP_MISTO_NU = (
     r"(?:\.+[-_][._-]|[-_]\.+[-_]|\.+[|\\~^]\.+"
     r"|[|\\~^]\.+[|\\~^]|\.+[-_]|[-_]\.+|_-|-_"
     r"|\.+[|\\~^]|[|\\~^]\.+"
+    # Revisao 07:05: ponto+simbolo/simbolo+ponto colados com
+    # simbolo que nao e prosa (= + ! ? $ % &) tambem escondiam o
+    # rotulo final generico, apesar de o contrato documentar
+    # ponto+simbolo generico. Barra, virgula, ponto e virgula e
+    # dois-pontos com ponto seguem pontuacao/caminho ambiguos.
+    r"|\.+[=+!?$%&]|[=+!?$%&]\.+"
     r"|\.+[\(\[\{<]\s*\.\s*[\)\]\}>]|\.+[\(\[\{<]"
     r"|\.+[-_][\(\[\{<]|[|\\~^]\.+[\(\[\{<]"
     r"|\s+\.+[\(\[\{<]|\.+\s+\.+[\(\[\{<]"
@@ -655,9 +661,18 @@ PADROES_IDENTIFICADOR = (
             + r"(?:"
             + _SEP_DOMINIO_NU
             + r"[\w-]+)?\b"
-            + r"|[\(\[\{<]"
+            # Revisao 07:05: colchete colado com espaco interno
+            # ([ rotulo ], .[ rotulo ]) e simbolo nao-prosa colado
+            # em colchete (|[rotulo], /[rotulo], ~[rotulo]) tambem
+            # escondiam o rotulo final generico. Nota com espaco
+            # antes do colchete e ponto+espaco+colchete simples
+            # seguem prosa/nota de rodape.
+            + r"|[\(\[\{<]\s*"
             + _ROTULO_FINAL_GENERICO
-            + r"[\)\]\}>](?!\w)"
+            + r"\s*[\)\]\}>](?!\w)"
+            + r"|(?:\.+|[|\\~^/])[\(\[\{<]\s*"
+            + _ROTULO_FINAL_GENERICO
+            + r"\s*[\)\]\}>](?!\w)"
             + r"|\.?[\(\[\{<]+\s*\.+\s*"
             + _ROTULO_FINAL_GENERICO
             + r"\s*[\)\]\}>]+(?!\w)"

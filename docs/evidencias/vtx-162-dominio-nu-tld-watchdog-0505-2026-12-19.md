@@ -250,6 +250,48 @@ colchetes e barra/hífen/underline/ponto+espaço com TLD palavra
 seguem ambíguos com prosa/código e cobertos pela revisão
 humana amostral.
 
+## Revisão corretora independente (PR #825, watchdog 07:05)
+
+Revisores anteriores interrompidos por timeout após avançar a
+HEAD, sem veredito/merge; reconciliado sem duplicar. A HEAD
+despachada `9699640fdb4f6bf65ee1aa888a37a8e0f743d45a` já estava
+sincronizada em união pós-#828 sobre a main
+`dc100006010facc03ace2b1758be6c5fc05e9a93` (atrás 0, etiqueta
+`precisa do Samuel`, 0 comentários, CI sem vermelho com
+`unittest` em execução ao despacho), fila acima do teto WIP de
+4 de Samuel, drenando sem follow-up parcial novo. Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD despachada: ponto+símbolo e
+símbolo+ponto colados com símbolo que não é prosa (`.=`, `=.`,
+`.+`, `+.`, `.!`, `!.`, `.?`, `?.`, `.$`, `$.`, `.%`, `%.`,
+`.&`, `&.`), colchete colado com espaço interno
+(`exemplo[ africa ]`, `.[ africa ]`, `( africa )`) e símbolo
+não-prosa colado em colchete (`|[africa]`, `/[africa]`,
+`~[africa]`, `^[africa]`) passavam verdes com rótulo final
+genérico, apesar de o contrato documentar ponto+símbolo
+genérico. Correção no mesmo contrato fail-closed, sem segundo
+parser, sem sobrebloquear nota com espaço antes do colchete,
+ponto+espaço+colchete simples, atribuição, soma, percentual,
+lista, seção, arquivo nem placeholder. Regressão nova
+`test_revisao_825_watchdog_0705_ponto_simbolo_e_colchete_espacado`
+(21 mutações sintéticas recusadas, 14 controles aceitos);
+suíte do arquivo 42/42 verde local em árvore simulada,
+`py_compile`/YAML/JSONL ok, `ruff` indisponível local declarado
+(lint pelo CI na HEAD final exata). Declaração de reuso da
+revisão: skill `github_official_change` e conector
+`custom.github-vtx` úteis; knowledge §4, esta evidência, INDEX,
+mestre e diário reaproveitados; validador e suíte canônicos
+corrigidos sem segundo parser; nenhum template se aplicava;
+lacuna: catálogo canônico de TLDs segue inexistente na knowledge
+e a correção genérica dispensa depender dele no separador de
+ponto, `ruff` local indisponível. Limite nomeado: barra,
+vírgula, ponto e vírgula e dois-pontos com ponto, símbolo
+único/duplo de prosa, atribuição ou código com TLD palavra,
+ponto+espaço+colchete simples, pontuação soletrada, ditado sem
+colchetes e barra/hífen/underline/ponto+espaço com TLD palavra
+seguem ambíguos com prosa/código e cobertos pela revisão
+humana amostral.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-162 continua **aguardando** (parcial nomeada, não concluída).
@@ -262,6 +304,7 @@ acesso restrito) e qualidade/VTX-163 (lote real validado e evals).
 Limite nomeado fora desta HEAD: domínio ditado sem colchetes,
 barra/hífen/underline/ponto+espaço com TLD palavra, símbolo
 único/duplo de prosa, atribuição ou código com TLD palavra,
+barra/vírgula/ponto e vírgula/dois-pontos com ponto,
 ponto+espaço+colchete simples (. (rótulo), nota de rodapé),
 pontuação soletrada, rótulo final começando com dígito e
 pontuação de frase ambíguos com prosa/código, cobertos pela

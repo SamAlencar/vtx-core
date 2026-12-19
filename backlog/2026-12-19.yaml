@@ -712,3 +712,23 @@ tarefas:
       do Samuel preservados; pendências inalteradas. Sem A2,
       captura, custo, publicação, segredo, dado real/pessoal ou
       mudança administrativa; só sintético.
+      Revisão corretora independente do PR #825 (watchdog 07:05,
+      fila acima do teto WIP de 4, drenando; revisores anteriores
+      interrompidos por timeout após avançar a HEAD, sem
+      veredito/merge, reconciliado sem duplicar; HEAD despachada
+      já sincronizada em união pós-#828): sondagem sintética
+      reproduziu ponto+símbolo/símbolo+ponto colados com símbolo
+      que não é prosa (.=, =., .+, +., .!, !., .?, ?., .$, $.,
+      .%, %., .&, &.), colchete colado com espaço interno e
+      símbolo não-prosa colado em colchete passando verdes;
+      fechados fail-closed no mesmo contrato, sem sobrebloquear
+      nota, atribuição, soma, percentual, lista, seção, arquivo
+      nem placeholder; regressão nova 21 recusadas/14 controles,
+      suíte do arquivo 42/42 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local
+      declarado; evidência/documento §4/INDEX/mestre só nota
+      VTX-162/frequência do revisor em união atualizados com
+      declaração de reuso. Parcial nomeada, status aguardando e
+      etiqueta precisa do Samuel preservados; pendências
+      inalteradas. Sem A2, captura, custo, publicação, segredo,
+      dado real/pessoal ou mudança administrativa; só sintético.
