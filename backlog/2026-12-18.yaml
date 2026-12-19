@@ -979,6 +979,7 @@ tarefas:
       Redespacho da revisão corretora independente do PR #804 (ressincronização pós-#801): main reconfirmada pela API em 0d2f11421c9da14a4859227d84ad047642e306e2; HEAD anterior f5507f869c3bb40564bbb576debc335692292faa. A main avançou 9 commits desde a sincronização anterior; branch novamente sincronizada em união, com a main atual como primeiro pai e a HEAD anterior como segundo, preservando integralmente as alterações concorrentes (incluindo VTX-250/#801) e o diff de escopo VTX-187. Frequência reconciliada por união de ids, sem remover registros nem duplicar; .gitleaksignore parte da main atual mais somente os dois fingerprints exatos da própria branch. ROADMAP preservado da main; status/título/entregável da VTX-187 continuam inalterados e a paridade permanece no gate. CI da HEAD anterior f5507f869c3bb40564bbb576debc335692292faa: 22/22 checks verdes, mas obsoleta pela movimentação da main antes do veredito; repetição integral obrigatória nesta HEAD. Sem veredito ou merge antecipado; VTX-187 continua em andamento/precisa do Samuel, 23 documentos seguem bloqueados, sem cópia/remoção/publicação/A2/custo/segredo/dado real.
       Redespacho da revisão corretora independente do PR #804 (ressincronização pós-#797): main reconfirmada pela API em 32520d2a065ffa9933ec366e4d81915b3cc5cce2; HEAD anterior 845958bd7d50a7c8a4ce6ad31780e7c50009d201. A main avançou 16 commits desde a sincronização anterior; branch novamente sincronizada em união, com a main atual como primeiro pai e a HEAD anterior como segundo, preservando integralmente as alterações concorrentes (incluindo VTX-300/#797) e o diff de escopo VTX-187. Frequência reconciliada por união de ids, sem remover registros nem duplicar; .gitleaksignore parte da main atual mais somente os dois fingerprints exatos da própria branch. ROADMAP preservado da main; status/título/entregável da VTX-187 continuam inalterados e a paridade permanece no gate. CI da HEAD anterior 845958bd7d50a7c8a4ce6ad31780e7c50009d201 ainda estava em execução e tornou-se obsoleta pela movimentação da main; repetição integral obrigatória nesta HEAD. Sem veredito ou merge antecipado; VTX-187 continua em andamento/precisa do Samuel, 23 documentos seguem bloqueados, sem cópia/remoção/publicação/A2/custo/segredo/dado real.
       Revisão corretora independente do PR #804 (watchdog 20:35): HEAD despachada b840bc42 sobre a main 8e130713 pós-#803, atrás 128, CI 22/22 verde, etiqueta precisa do Samuel, 0 comentários/reviews, veredito formal anterior recusado por mesma conta autora reconciliado sem duplicar; sincronização em união sem reversão sobre a main atual, sondagem só sintético reproduziu escapes de esquemas, TLDs de marca e palavras-chave restantes, fechados no mesmo contrato sem sobrebloquear nota legítima (40 recusadas/12 legítimas); evidência com declaração de reuso, diário uma entrada em andamento, frequência em união 529 registros ids únicos, ROADMAP fora do diff/paridade no gate qualidade; parcial nomeada e bloqueio de Samuel inalterados, nenhum documento migrado.
+      Revisão corretora independente do PR #804 (watchdog 21:05): HEAD despachada becf34546f2dafcab44970278b8054ba91190f0c sobre a main 8e130713a17ec08edcddadef4a5d382c2d54ba4d, atrás 0, etiqueta precisa do Samuel, 0 comentários/reviews, CI 20 verdes e unittest em andamento ao despachar — revisor anterior interrompido por timeout após empurrar essa HEAD, sem veredito/merge, reconciliado sem duplicar; sondagem só sintético reproduziu escapes restantes (esquema facebook, TLDs de marca reais e palavras-chave com sufixo _numero/_id), fechados no mesmo contrato sem sobrebloquear nota legítima (59 recusadas/10 legítimas); evidência com declaração de reuso, diário uma entrada em andamento, frequência em união 531 registros ids únicos, ROADMAP fora do diff/paridade no gate qualidade, ressincronizado em união sem reversão sobre a main d2459571 pós-#808 com arquivos da VTX-252 preservados; parcial nomeada e bloqueio de Samuel inalterados, nenhum documento migrado.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
@@ -3422,3 +3423,36 @@ tarefas:
       estendida e evidência atualizada; etiqueta precisa do
       Samuel aplicada. Parcial nomeada preservada, pendências
       inalteradas.
+      Redisparo pós-conserto executado pelo produtor em
+      2026-12-18, rodada watchdog das 20:35 sobre a main
+      8e130713a17e, fila com 2 PRs abertos (#804 VTX-187, #763
+      VTX-227), abaixo do teto WIP de 4, sem tocar essas frentes:
+      workflow somente-leitura disparado pela API guardado pela
+      HEAD exata da main, run 50412718309, reconfirmado antes
+      que nenhum run novo existia após o 50402821878.
+      Plataforma-projetos (7fa44ca0, 61 commits), 4medco-med-hub
+      (30b98e3a, 20) e painel-central (aeae7ccb, 114)
+      revalidados com zero achados sem supressão controlada pelo
+      alvo; vtx-acompanhamento (d8efd3c5, 221 commits, job
+      155542966017) registrou 14 achados sanitizados
+      (generic-api-key 8, private-key 6, em 6 commits, só
+      regra/commit/contagem) e resultado de achados presentes,
+      comprovando o conserto do bash -e em execução real.
+      Nenhum valor, arquivo ou linha de achado lido, impresso ou
+      registrado, sem classificar segredo real ou falso
+      positivo. Evidência com declaração de reuso em
+      docs/evidencias/vtx-252-redisparo-pos-conserto-2026-12-18.md,
+      22/22 testes dos dois arquivos da VTX-252 locais em árvore
+      simulada, ruff indisponível local declarado, frequência do
+      produtor em união, ROADMAP fora do diff (status
+      inalterado, paridade no gate qualidade). Passo da
+      coordenação cumprido; pendências nomeadas: triagem e
+      rotação/revogação de eventual segredo real ou descarte com
+      motivo (Samuel, A2) e escopo de repositórios de clientes
+      (Samuel). Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa/de
+      visibilidade. Produtor não mescla nem revisa o próprio PR;
+      branch congelada após abrir. Revisor sincroniza em união
+      sem reversão se a main avançar (mestre, diário e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.

@@ -197,7 +197,15 @@ NOTA_SENSIVEL = re.compile(
     r"|documento[\s_-]?identidade|certidao[\s_-]?nascimento"
     r"|titulo[\s_-]?eleitor|zona[\s_-]?eleitoral"
     r"|secao[\s_-]?eleitoral|crm|cro|crea|oab"
-    r"|matricula[\s_-]?funcional|registro[\s_-]?profissional)"
+    r"|matricula[\s_-]?funcional|registro[\s_-]?profissional"
+    r"|(?:cpf|rg|passaporte|cnh|prontuario|placa|chassi|renavam"
+    r"|titulo|zona|secao|matricula|registro|crm|oab|crea|cro"
+    r"|telefone|celular|iban)[\s_-]numero"
+    r"|conta[\s_-]id|banco[\s_-]id|cliente[\s_-]numero"
+    r"|numero[\s_-]cliente|chave[\s_-]bancaria|codigo[\s_-]bancario"
+    r"|bic[\s_-]swift|email[\s_-]pessoal|endereco[\s_-]residencial"
+    r"|nome[\s_-]pai|nome[\s_-]mae|data[\s_-]nascimento[\s_-]paciente"
+    r"|cartao[\s_-]sus[\s_-]numero)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -247,7 +255,7 @@ NOTA_SENSIVEL = re.compile(
     r"|market|itms-apps|zoomus|webex|gotomeeting|ringcentral"
     r"|evernote|onenote|bear|omnifocus|todoist|safari-extension"
     r"|edge|brave|opera|firefox|minio|ceph)://\S"
-    r"|(?:wa|fb|instagram|twitter|linkedin|tiktok|youtube|twitch"
+    r"|(?:wa|fb|facebook|instagram|twitter|linkedin|tiktok|youtube|twitch"
     r"|reddit|sublime|vivaldi|arc|zmq|zeromq|rabbitmq|scylla"
     r"|tigergraph|daytime|echo|chargen)://\S"
     r"|(?:ms-word|ms-excel|ms-powerpoint|ms-outlook|ms-teams"
@@ -380,7 +388,10 @@ NOTA_SENSIVEL = re.compile(
     r"|playstation|pwc|redbull|ricoh|sap|siemens|skype"
     r"|starbucks|swatch|target|toshiba|ubisoft|visa|walmart"
     r"|xbox|yahoo|zara|meta|spotify|uber|airbnb|booking|expedia"
-    r"|paypal|stripe|shopify|wordpress|ikea|shell|total)"
+    r"|paypal|stripe|shopify|wordpress|ikea|shell|total"
+    r"|aws|bosch|chanel|comcast|epson|fujitsu|goodyear|hitachi|hyatt"
+    r"|intuit|itau|jcb|lidl|marriott|mattel|mckinsey|merck|metlife"
+    r"|mitsubishi|mtn|natura|nec|nikon|norton|ntt)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -2600,6 +2611,94 @@ class TestVtx187Migracao(unittest.TestCase):
             "banco e codigo sem valor na nota interna",
             "documento e certidao sem numero na nota interna",
             "registro profissional sem numero na nota interna",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_804_watchdog_2105_rejeita_variantes_restantes(self):
+        # Revisão corretora independente do PR #804 (watchdog
+        # 21:05), só sintético: esquema facebook, TLDs de marca
+        # reais restantes e palavras-chave com sufixo
+        # _numero/_id escapavam da HEAD despachada; fechados
+        # no mesmo contrato, sem sobrebloquear nota legítima.
+        recusadas = (
+            "ver facebook://exemplo depois",
+            "ver exemplo.aws depois",
+            "ver exemplo.bosch depois",
+            "ver exemplo.chanel depois",
+            "ver exemplo.comcast depois",
+            "ver exemplo.epson depois",
+            "ver exemplo.fujitsu depois",
+            "ver exemplo.goodyear depois",
+            "ver exemplo.hitachi depois",
+            "ver exemplo.hyatt depois",
+            "ver exemplo.intuit depois",
+            "ver exemplo.itau depois",
+            "ver exemplo.jcb depois",
+            "ver exemplo.lidl depois",
+            "ver exemplo.marriott depois",
+            "ver exemplo.mattel depois",
+            "ver exemplo.mckinsey depois",
+            "ver exemplo.merck depois",
+            "ver exemplo.metlife depois",
+            "ver exemplo.mitsubishi depois",
+            "ver exemplo.mtn depois",
+            "ver exemplo.natura depois",
+            "ver exemplo.nec depois",
+            "ver exemplo.nikon depois",
+            "ver exemplo.norton depois",
+            "ver exemplo.ntt depois",
+            "cpf_numero: exemplo",
+            "rg_numero: exemplo",
+            "passaporte_numero: exemplo",
+            "cnh_numero: exemplo",
+            "conta_id: exemplo",
+            "banco_id: exemplo",
+            "cliente_numero: exemplo",
+            "numero_cliente: exemplo",
+            "chave_bancaria: exemplo",
+            "codigo_bancario: exemplo",
+            "bic_swift: exemplo",
+            "iban_numero: exemplo",
+            "telefone_numero: exemplo",
+            "celular_numero: exemplo",
+            "email_pessoal: exemplo",
+            "endereco_residencial: exemplo",
+            "nome_pai: exemplo",
+            "nome_mae: exemplo",
+            "data_nascimento_paciente: exemplo",
+            "prontuario_numero: exemplo",
+            "cartao_sus_numero: exemplo",
+            "placa_numero: exemplo",
+            "chassi_numero: exemplo",
+            "renavam_numero: exemplo",
+            "titulo_numero: exemplo",
+            "zona_numero: exemplo",
+            "secao_numero: exemplo",
+            "matricula_numero: exemplo",
+            "registro_numero: exemplo",
+            "crm_numero: exemplo",
+            "oab_numero: exemplo",
+            "crea_numero: exemplo",
+            "cro_numero: exemplo",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre facebook sem destino na nota interna",
+            "nota sobre natura e marriott sem destino",
+            "cpf e numero sem valor na nota interna",
+            "conta e banco sem identificador na nota",
+            "telefone e celular sem numero na nota",
+            "nome e mae sem valor na nota interna",
+            "documento e registro sem numero na nota",
+            "swift: linguagem do documento interno",
+            "banco e codigo sem valor na nota interna",
             "documentacao interna aguardando destino privado",
         ):
             alterado = deepcopy(self.manifesto)
