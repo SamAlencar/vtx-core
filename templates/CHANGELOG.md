@@ -9,6 +9,14 @@
   YAML/TOML, `auth.json`/`token.json`, `.netrc`, `.envrc`,
   propriedades de assinatura Android, chave SSH e backup de editor
   (`*.bak`, `*~`), alinhado ao esqueleto `projeto`.
+- Revisão independente fechou qualificador antes/depois da mesma
+  classe e grafias restantes (`my-credentials.json`,
+  `auth-token.json`, `firebase_adminsdk`, `service.account.json`,
+  google-services com sufixo, propriedades com qualificador,
+  `*.jceks`/`*.bks`/`*.keytab`, backup `*.orig`/`*.swp`, `_netrc`,
+  `.npmrc`, `.pypirc`, `.git-credentials`, `.htpasswd`,
+  `credentials`/`secrets` sem extensão, `.envrc.local`), sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente; copiar as linhas novas manualmente. Demanda real de
   cliente de app e build de preview EAS em conta real seguem bloqueios

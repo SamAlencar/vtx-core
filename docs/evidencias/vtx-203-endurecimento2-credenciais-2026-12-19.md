@@ -63,9 +63,8 @@ estava atrás do padrão da casa.
   sem o teste perceber (só `!*.` era recusado).
 - Reconciliação: nota do mestre só na VTX-203, diário de 2026-12-19 com
   uma entrada `em andamento`, INDEX com a evidência nova, frequência de
-  acesso do produtor em união de ids únicos; ROADMAP fora do diff
-  (status, título e entregável inalterados), paridade do gerador no
-  gate `qualidade` do CI.
+  acesso do produtor em união de ids únicos; ROADMAP regenerado pelo
+  gerador na revisão (virada de data do diário novo), status inalterado.
 
 ## Verificação
 
@@ -78,6 +77,40 @@ estava atrás do padrão da casa.
   Veredito e merge são do revisor independente na HEAD final exata;
   produtor não revisa nem mescla o próprio PR, branch congelada após
   abrir.
+
+## Revisão independente (watchdog 00:35 de 2026-12-19)
+
+Sondagem limitada só com nomes sintéticos via `git check-ignore`
+reproduziu variantes da mesma classe ainda livres na HEAD do produtor:
+qualificador antes/depois (`my-credentials.json`,
+`credentials-prod.json`, `secrets-prod.json`, `app-secrets.yaml`,
+`auth-token.json`, `access-token.json`, `refresh_token.json`,
+`token.yaml`, `auth.yaml`), Firebase Admin com outro separador
+(`firebase_adminsdk-abc.json`, `firebase-admin-sdk.json`), conta de
+serviço com ponto (`service.account.json`), `api-key.json`,
+`client_secret.json`, `private-key.json`, configuração do Firebase com
+sufixo (`google-services-prod.json`, `GoogleService-Info-prod.plist`),
+propriedades de assinatura com qualificador
+(`android-keystore.properties`, `signing-key.properties`), formatos
+`*.jceks`/`*.bks`/`*.keytab`, backup de editor `*.orig`/`*.swp`,
+`_netrc`, `.npmrc`, `.pypirc`, `.git-credentials`, `.htpasswd`,
+`credentials`/`secrets` sem extensão (inclusive `.aws/credentials`) e
+`.envrc.local`. Correção fail-closed no mesmo `.gitignore`: 41
+padrões novos com classes de caixa, exigidos pelo mesmo teste de
+contrato, sem sobrebloquear `.env.example` nem arquivos do esqueleto
+(conferido nome a nome do inventário). Fronteira declarada:
+`gradle.properties` segue fora (configuração legítima versionável fora
+de `android/`; a senha de assinatura mora nas propriedades já
+ignoradas). O gate `qualidade` estava vermelho só pela virada de data:
+o diário novo de 2026-12-19 muda a base da previsão do ROADMAP;
+ROADMAP regenerado pelo gerador no mesmo diff, sem edição manual.
+Parcial nomeada e etiqueta preservadas; pendências de Samuel
+inalteradas. Declaração de reuso da revisão: reaproveitados o mesmo
+contrato/teste da VTX-203, a classe de padrões do esqueleto `projeto`
+(inclusive `*.keytab`/`.pypirc`, que ele já tinha) e o formato de
+evidência/frequência das parciais anteriores; lacuna buscada e não
+encontrada: validador genérico de `.gitignore` reutilizável entre
+esqueletos.
 
 ## Declaração de reuso
 

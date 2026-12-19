@@ -14,6 +14,14 @@
   (`*.bak`, `*~`), alinhado ao esqueleto `templates/projeto`. Sondagem
   só com nomes sintéticos via `git check-ignore` reproduziu todos
   livres no 1.0.1; `.env.example` e arquivos do esqueleto seguem livres.
+- Revisão independente fechou qualificador antes/depois da mesma
+  classe e grafias restantes (`my-credentials.json`,
+  `auth-token.json`, `firebase_adminsdk`, `service.account.json`,
+  google-services com sufixo, propriedades com qualificador,
+  `*.jceks`/`*.bks`/`*.keytab`, backup `*.orig`/`*.swp`, `_netrc`,
+  `.npmrc`, `.pypirc`, `.git-credentials`, `.htpasswd`,
+  `credentials`/`secrets` sem extensão, `.envrc.local`), sem
+  sobrebloquear `.env.example` nem arquivos do esqueleto.
 - Demanda real de cliente de app e build de preview EAS em conta real
   seguem não executados; nenhum projeto gerado é atualizado
   automaticamente (copiar as linhas novas do `.gitignore` manualmente).

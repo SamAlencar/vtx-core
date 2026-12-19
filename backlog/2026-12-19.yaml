@@ -28,8 +28,8 @@ tarefas:
       !.env.example. Evidência com declaração de reuso em
       docs/evidencias/vtx-203-endurecimento2-credenciais-2026-12-19.md,
       INDEX atualizado, mestre só a nota da VTX-203, frequência do
-      produtor em união de ids únicos, ROADMAP fora do diff (status
-      inalterado, paridade no gate qualidade). Sondagem sintética
+      produtor em união de ids únicos, ROADMAP regenerado pelo gerador na
+      revisão (virada de data do diário novo; status inalterado). Sondagem sintética
       21/21 ignorados depois e arquivos do esqueleto livres,
       py_compile/YAML/JSON ok, ruff indisponível local declarado;
       suíte do arquivo e CI integral na HEAD exata na revisão
@@ -42,3 +42,16 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Revisão independente (watchdog 00:35): sondagem limitada só com
+      nomes sintéticos reproduziu qualificador antes/depois da mesma
+      classe e grafias restantes livres (my-credentials.json,
+      auth-token.json, firebase_adminsdk, service.account.json,
+      google-services com sufixo, propriedades com qualificador,
+      jceks/bks/keytab, backup .orig/.swp, _netrc/.npmrc/.pypirc/
+      .git-credentials/.htpasswd, credentials/secrets sem extensão,
+      .envrc.local); corrigido fail-closed no mesmo .gitignore com
+      padrões novos exigidos pelo teste de contrato, sem
+      sobrebloquear .env.example nem o esqueleto; qualidade vermelho
+      era só a virada de data da previsão, ROADMAP regenerado pelo
+      gerador. Parcial nomeada/etiqueta preservadas, pendências de
+      Samuel inalteradas.
