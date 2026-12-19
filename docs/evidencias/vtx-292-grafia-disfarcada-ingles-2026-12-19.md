@@ -146,7 +146,7 @@ frequência desta revisão (watchdogs 03:20 e 03:50) fora do esquema
 (sem `sucesso_fluxo`, `lacunas` como texto), corrigidas para o
 formato válido sem apagar o registro. Sincronização em união com a
 main `cbb0de08447eb112c2496c98d4bbb63dae4767eb` sem reverter o
-#818 (diário com as entradas VTX-083 e VTX-292, mestre com as duas
+PR 818 (diário com as entradas VTX-083 e VTX-292, mestre com as duas
 notas, INDEX com as duas linhas, frequência em união de ids
 únicos). Sondagem limitada de variantes do mesmo mecanismo, só
 com sintético, reproduziu escapes restantes: sign-off dispensado,
