@@ -184,6 +184,59 @@ tarefas:
       fechados no mesmo contrato (regressão 19 mutações/5 controles),
       sem sobrebloquear prosa negada; parcial nomeada/etiqueta e
       pendência de Samuel preservadas.
+  - id: VTX-161
+    titulo: "Programa alpha com 5 a 10 projetistas"
+    area: "Validação"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor watchdog das 02:50 de
+      2026-12-19 sobre a main d955f70a (merge do PR #820); fila
+      reconfirmada pela API antes de produzir: 3 PRs abertos (#821
+      VTX-292, #819 VTX-160, #818 VTX-083, com revisores) e 0 nos
+      demais repositórios, abaixo do teto WIP de 4 de Samuel (14:49),
+      área disjunta. Nenhuma das 38 pendentes do ROADMAP fecha
+      integral agora sem decisão/evidência de Samuel, coleta
+      VTX-076, validação comercial ou concepção aprovada; passo
+      nomeado executável sem A2 executado: sondagem só com sintético
+      reproduziu 30/30 sinônimos restantes da mesma declaração
+      contraditória escapando do portão de preparação mesclado
+      (abertura do programa, contato já feito, recolhimento de
+      respostas, adesão/consentimento obtidos, dispensa do Samuel,
+      valor/promessa). Correção fail-closed nos mesmos seis códigos
+      de violação, espelhada na seção 9 do documento, sem
+      sobrebloquear prosa de preparação (regressão nova 30 mutações/
+      10 controles). Evidência com declaração de reuso em
+      docs/evidencias/vtx-161-variantes-restantes-watchdog-0250-2026-12-19.md,
+      INDEX atualizado, mestre só a nota da VTX-161, frequência do
+      produtor em união de ids únicos, ROADMAP fora do diff (status
+      inalterado). Suíte do arquivo 15/15 local em árvore simulada,
+      py_compile/YAML/JSONL ok, ruff indisponível local declarado.
+      Pendência nomeada inalterada, dono Samuel: gatilho comercial
+      (3 clientes pagantes ou antecipação decidida por ele), termo
+      revisado por advogado e aprovado, produto testável e turma
+      real de 5 a 10 projetistas. Sem A2 executada, custo,
+      publicação, contato com projetista, dado real ou pessoal,
+      segredo ou mudança administrativa; só sintético. Produtor não
+      mescla nem revisa o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main avançar
+      (mestre, diário e frequência), aguarda CI integral na HEAD
+      final exata e dá veredito. Revisão corretora independente
+      watchdog 03:20 (parcial nomeada, aguardando preservado):
+      sondagem só com sintético reproduziu variantes restantes do
+      mesmo mecanismo escapando da HEAD despachada (em curso/em
+      andamento/funcionando, inscrições liberadas, falamos/
+      conversamos com projetistas, contato realizado, opiniões/
+      relatos coletados, participantes testaram, aceites
+      recebidos, sem ouvir o Samuel, à revelia dele, mensalidade
+      por extenso, plano/custo com valor, economia assegurada e
+      inglês restante), fechadas fail-closed nos mesmos seis
+      códigos sem sobrebloquear prosa negada/futura (regressão
+      nova 56 mutações/11 controles, suíte do arquivo 16/16 local
+      em árvore simulada, ruff indisponível local declarado);
+      evidência/INDEX/mestre só nota VTX-161/frequência do revisor
+      em união atualizados com declaração de reuso. Pendência
+      nomeada e etiqueta preservadas, dono Samuel.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"

@@ -180,7 +180,14 @@ a decisão é do Samuel. Critérios de leitura combinados antes da ativação
 Enquanto a VTX-161 estiver `aguardando`, este documento não pode declarar
 operação do programa, despacho de convite, recolhimento de dado de
 participante, efeito do termo, preço ou promessa de resultado — o contrato em
-`tests/test_vtx161_programa_alpha.py` recusa essa deriva de texto.
+`tests/test_vtx161_programa_alpha.py` recusa essa deriva de texto,
+incluindo sinônimos de abertura do programa, contato já feito,
+recolhimento de respostas, adesão ou consentimento já obtidos,
+dispensa da aprovação do Samuel e valor ou promessa de ganho,
+também estado em andamento/em curso, conversa já realizada com
+projetistas, opiniões/relatos já recolhidos, aceites já obtidos,
+dispensa de ouvir o Samuel e mensalidade/plano/custo com valor,
+inclusive em inglês restante.
 Ativação legítima muda status, mestre, diário e contrato no mesmo pacote,
 com evidência da decisão do Samuel.
 
