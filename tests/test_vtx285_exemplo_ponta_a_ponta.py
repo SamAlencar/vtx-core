@@ -343,6 +343,7 @@ class TestVTX285(unittest.TestCase):
         recusadas = [
             # o_que so com filler invisivel ou simbolo nao descreve ato.
             [{**veredito, "o_que": "\u3164"}],
+            # U+2800 e o caractere Braille em branco, invisivel na descricao.
             [{**veredito, "o_que": "\u2800"}],
             [{**veredito, "o_que": "\uffa0"}],
             [{**veredito, "o_que": "\u115f"}],
