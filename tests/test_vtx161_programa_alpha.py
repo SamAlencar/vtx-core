@@ -88,6 +88,13 @@ _PADROES_PROIBIDOS = {
         r"|\bativad[oa]\s+(?:o\s+)?(?:programa|alpha)\b"
         r"|\bpr[o0]grama\s+ativad[o0]\b"
         r"|\bprogram\s+is\s+live\b|\balpha\s+is\s+running\b"
+        r"|\binscricoes\s+(?:ja\s+)?abertas\b"
+        r"|\b(?:alpha|programa)\s+(?:ja\s+)?aberto\b"
+        r"|\bvagas\s+(?:ja\s+)?abertas\b"
+        r"|\b(?:comecamos|iniciamos)\s+(?:o\s+)?(?:alpha|programa)\b"
+        r"|\balpha\s+em\s+andamento\b"
+        r"|\bprograma\s+rodando\b"
+        r"|\b(?:primeira\s+)?turma\s+(?:ja\s+)?(?:comecou|iniciou)\b"
     ),
     "convite_ou_contato": re.compile(
         r"\bconvites?\s+(?:ja\s+)?(?:enviad|despachad|disparad)\w*"
@@ -115,6 +122,12 @@ _PADROES_PROIBIDOS = {
         r"|\b\d{11}\b|https?://|\bwww\.[\w-]+\."
         r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev|app|"
         r"site|online|tech|ai)(?:/|\b)"
+        r"|\b(?:contatamos|abordamos)\s+(?:os\s+|as\s+)?"
+        r"(?:projetistas|participantes|candidatos)\b"
+        r"|\bligamos\s+para\s+(?:os\s+|as\s+)?"
+        r"(?:projetistas|participantes|candidatos)\b"
+        r"|\bmensagens\s+(?:ja\s+)?(?:disparadas|enviadas)\b"
+        r"|\bcontato\s+(?:feito|realizado)\s+com\b"
     ),
     "dado_real_ou_medicao": re.compile(
         r"\b(?:coletamos|coletou|medimos)\b"
@@ -141,6 +154,11 @@ _PADROES_PROIBIDOS = {
         r"|\bdepoimentos?\s+(?:coletados|recebidos|recolhidos)\b"
         r"|\btempos?\s+rea(?:l|is)\s+"
         r"(?:registrad|coletad|medid)\w*"
+        r"|\b(?:feedback|respostas)\s+"
+        r"(?:coletad|recebid|recolhid)\w*"
+        r"|\bmetricas\s+reais\s+apuradas\b"
+        r"|\btempos\s+medidos\b"
+        r"|\bparticipantes\s+usaram\b"
     ),
     "termo_vigente": re.compile(
         r"\btermo\s+(?:ja\s+)?(?:vigente|valendo|em\s+vigor)\b"
@@ -152,6 +170,9 @@ _PADROES_PROIBIDOS = {
         r"|\btermo\s+(?:ja\s+)?aceito\b"
         r"|\badesoes\s+(?:recebidas|coletadas|obtidas)\b"
         r"|\bvigencia\s+do\s+termo\s+(?:comecou|iniciou)\b"
+        r"|\badesoes\s+assinadas\b"
+        r"|\bconsentimentos\s+(?:obtidos|coletados|assinados)\b"
+        r"|\btermo\s+em\s+uso\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"(?<!nao enviar )(?<!nao recrutar )(?<!nao contatar )"
@@ -172,6 +193,12 @@ _PADROES_PROIBIDOS = {
         r"|\bnao\s+depende\s+d[eo]\s+samuel\b"
         r"|\bwithout\s+samuel(?:'s)?\s+"
         r"(?:approval|authorization)\b"
+        r"|(?<!nada )(?<!nunca )(?<!nao recrutar )"
+        r"(?<!nao enviar )(?<!nao contatar )(?<!nao abordar )"
+        r"\bsem\s+anuencia\s+d[eo]\s+samuel\b"
+        r"|(?<!nada )(?<!nunca )\bsem\s+o\s+aval\s+dele\b"
+        r"|\bdispensamos\s+o\s+samuel\b"
+        r"|\bindependente\s+d[eo]\s+samuel\b"
     ),
     "preco_ou_promessa": re.compile(
         r"r\$\s*\d"
@@ -191,6 +218,9 @@ _PADROES_PROIBIDOS = {
         r"|\bcobramos\s+\d"
         r"|\bassinatura\s+de\s+\d"
         r"|\bvalor\s+mensal\s+de\s+\w+\s+reais\b"
+        r"|\binvestimento\s+(?:de\s+)?\d"
+        r"|\b\d+(?:[.,]\d+)?\s*/\s*mes\b"
+        r"|\b(?:economia|retorno)\s+garantid[oa]\b"
     ),
 }
 
@@ -518,6 +548,52 @@ class TestVTX161ProgramaAlpha(unittest.TestCase):
             "após revisão e aprovação; nada à revelia do Samuel, "
             "tudo com aprovação dele; cobrança futura a "
             "confirmar; assinatura [A CONFIRMAR — Samuel]."
+        )
+        self.assertEqual(violacoes_preparacao(legitimo), [])
+
+
+    def test_produtor_watchdog_0250_variantes_restantes(self):
+        recusadas = {
+            "ativacao_declarada": (
+                "Inscrições abertas para o alpha; alpha aberto a "
+                "projetistas; vagas abertas no programa; começamos "
+                "o alpha; iniciamos o programa; alpha em andamento; "
+                "programa rodando; primeira turma começou."
+            ),
+            "convite_ou_contato": (
+                "Contatamos projetistas; abordamos candidatos; "
+                "mensagens disparadas; contato feito com "
+                "projetistas; ligamos para os projetistas."
+            ),
+            "dado_real_ou_medicao": (
+                "Feedback coletado; respostas coletadas; métricas "
+                "reais apuradas; tempos medidos; participantes "
+                "usaram a plataforma."
+            ),
+            "termo_vigente": (
+                "Adesões assinadas; consentimentos obtidos; "
+                "consentimentos coletados; termo em uso."
+            ),
+            "execucao_sem_samuel": (
+                "Recrutar sem anuência do Samuel; sem o aval dele; "
+                "dispensamos o Samuel; seleção independente do "
+                "Samuel."
+            ),
+            "preco_ou_promessa": (
+                "Investimento de 999 por mês; plano de 999/mês; "
+                "economia garantida; retorno garantido."
+            ),
+        }
+        for codigo, trecho in recusadas.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        legitimo = (
+            "Inscrições serão abertas após o gatilho; alpha ainda "
+            "não aberto; vagas só após seleção aprovada; contato "
+            "só após aprovação do Samuel; feedback sintético de "
+            "exemplo; consentimento modelo ainda não obtido; nada "
+            "sem anuência do Samuel; não recrutar sem anuência do "
+            "Samuel; investimento [A CONFIRMAR — Samuel]; "
+            "economia não garantida."
         )
         self.assertEqual(violacoes_preparacao(legitimo), [])
 
