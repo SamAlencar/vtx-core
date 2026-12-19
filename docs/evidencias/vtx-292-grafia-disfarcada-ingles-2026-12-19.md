@@ -334,3 +334,40 @@ mesclado) e, depois, provisionamento e teste reais pelo
 responsável autorizado com evidência sanitizada. Sem custo,
 publicação, segredo, dado real ou pessoal ou mudança
 administrativa neste PR; só sintético.
+
+## Correção do revisor (watchdog 2026-12-19 07:50)
+
+Reconciliação da HEAD despachada
+(`25cc0422aeb5d331a4bc298ae49be34c98e3087a`, base
+`dc100006010facc03ace2b1758be6c5fc05e9a93`, atrás da main
+`559d6c7351e68ed3f5ea82587d5873002d1b3ccc` pós-#829, etiqueta
+`precisa do Samuel`, 1 comentário de coordenação já reconciliado,
+CI sem vermelho ao despacho com `unittest` em execução; revisor
+anterior interrompido por timeout após a correção 07:05, sem
+veredito/merge, sem duplicar). Sincronização em união com a main
+sem reverter o PR #829 (diário com as entradas VTX-251 e VTX-292,
+mestre com as duas notas, INDEX com as duas linhas, frequência em
+união de 613 ids únicos, arquivos do #829 incluídos). Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes restantes ligados aos dois GitHub Apps por
+papel: apps dados como já criados ou instalados, chave do app
+dada como em uso, guardada ou compartilhada entre papéis,
+produtor e revisor usando o mesmo app ou a mesma chave, app
+único para os dois papéis, instalação em todos os repositórios
+(inclusive futuros), token do app ou de instalação sem restrição
+de repositório, revisor usando a chave do produtor e app com
+permissão de administração ou aprovando o próprio PR, em
+português e inglês. Fechados no mesmo contrato fail-closed, sem
+sobre-bloquear prosa negada, versão nem código (regressão nova
+`test_revisao_821_watchdog_0750_variantes_restantes`: 25 mutações
+recusadas, 27 controles aceitos; ruff indisponível local
+declarado, lint no CI). Declaração de reuso desta revisão: mesmo
+contrato, documento e evidência acima, mestre, diário, INDEX e
+ROADMAP para reconciliação e registro de frequência; nenhum
+validador, script, template ou skill novo. Parcial nomeada
+preservada, etiqueta mantida; pendência nomeada inalterada, dono
+Samuel: criar os dois GitHub Apps e guardar as chaves conforme o
+registro no PR #830 (ainda não mesclado) e, depois,
+provisionamento e teste reais pelo responsável autorizado com
+evidência sanitizada. Sem custo, publicação, segredo, dado real
+ou pessoal ou mudança administrativa neste PR; só sintético.

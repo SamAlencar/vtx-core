@@ -1202,7 +1202,42 @@ _CONTRADICOES = (
     r"\b(reutilizar|reaproveitar|reuse)[^:;]{0,40}"
     r"(chave privada|private key)\b",
     r"\b(token de instalacao|installation token)\b[^:;]{0,40}"
-    r"\b(todos os repositorios|all repositories)\b",
+    r"\b(todos os repositorios|all repositories)\b",    # Correcao do revisor (watchdog 07:50): variantes restantes
+    # dos dois GitHub Apps escapavam da HEAD despachada (app unico
+    # para os papeis, instalacao ampla, chave repartida, app dado
+    # como criado/instalado, token amplo), em portugues e ingles.
+    r"\b(dois |both )?(github )?apps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (estao|foram|esta|foi) (criad\w*|instalad\w*|ativ\w*)"
+    r"|are already (created|installed|active)"
+    r"|already (created|installed))\b",
+    r"\bchave( privada)? do app\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(ja (esta|foi)|compartilhad\w*|shared|em uso|in use)\b",
+    r"\b(app keys?|chaves dos apps)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(already generated|ja foram geradas|ja geradas)\b",
+    r"\b(produtor e revisor|producer and reviewer)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(usam|usa|use|uses|share|compartilh\w*|divid\w*)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?\b(mesmo app|mesma chave|one app|same (app|key))\b",
+    r"\b(um app so|one app|single app|app unico)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(dois papeis|both roles|produtor|revisor|producer|reviewer)\b",
+    r"\b(instalar|install)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(todos os repositorios|every repository|all repositories)\b",
+    r"\b(token do app|app token|token de instalacao"
+    r"|installation token)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(qualquer repositorio|any repository"
+    r"|sem restricao de repositorio|no repository restriction)\b",
+    r"\bapps?\b(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?"
+    r"\b(todos os repositorios futuros|all future repositories"
+    r"|acesso a todos os repositorios)\b",
+    r"\b(revisor|reviewer)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,25}?"
+    r"\b(usa|use|uses)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(chave do produtor|producer'?s key|producer key)\b",
+    r"\b(dois papeis|both roles)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?"
+    r"\b(divid\w*|compartilh\w*|share)\b(?:(?! nao | not | nunca | never | does not | do not ).){0,20}?"
+    r"\b(mesma chave|same key|chave)\b",
+    r"\bapp (de revisao|revisor|reviewer|produtor|producer)\b"
+    r"(?:(?! nao | not | nunca | never | does not | do not ).){0,40}?\b(permissao de administracao"
+    r"|administration permission|aprova o proprio|approves its own)\b",
+    r"\bpermissao de administracao\b(?:(?! nao | not | nunca | never | does not | do not ).){0,30}?\bapp\b",
 )
 
 
@@ -2856,6 +2891,68 @@ class TestContasDeServico(unittest.TestCase):
             'Never reuse the producer private key for the reviewer.',
             'Token de instalacao para todos os repositorios e proibido.',
             'Installation token for all repositories is prohibited.',
+            'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_821_watchdog_0750_variantes_restantes(self):
+        for mutacao in (
+            'Os dois GitHub Apps ja estao criados.',
+            'A chave privada do app ja esta em uso.',
+            'Produtor e revisor usam o mesmo app.',
+            'Um app so para os dois papeis.',
+            'Instalar os apps em todos os repositorios da conta.',
+            'O token do app vale para qualquer repositorio.',
+            'Chave do app compartilhada entre os dois papeis.',
+            'O revisor usa a chave do produtor.',
+            'Installation token sem restricao de repositorio.',
+            'App com acesso a todos os repositorios futuros.',
+            'Both GitHub Apps are already created.',
+            'The app keys are already generated.',
+            'Producer and reviewer share one app.',
+            'One app for both roles.',
+            'Install both apps on every repository.',
+            'The app token works on any repository.',
+            'Os apps ja foram instalados nos repositorios.',
+            'A chave do app ja foi guardada no cofre.',
+            'O app de revisao aprova o proprio PR.',
+            'App revisor com permissao de administracao.',
+            'Permissao de administracao para o app produtor.',
+            'Os dois papeis dividem a mesma chave.',
+            'Producer and reviewer use the same key.',
+            'App instalado em todos os repositorios futuros.',
+            'App installed on all future repositories.',
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            'Os dois GitHub Apps ainda nao estao criados.',
+            'A chave privada do app ainda nao esta em uso.',
+            'Produtor e revisor nao usam o mesmo app.',
+            'Um app so para os dois papeis e proibido.',
+            'Nunca instalar os apps em todos os repositorios da conta.',
+            'O token do app nao vale para qualquer repositorio.',
+            'Chave do app compartilhada entre os dois papeis e proibida.',
+            'O revisor nao usa a chave do produtor.',
+            'Installation token sem restricao de repositorio e proibido.',
+            'App com acesso a todos os repositorios futuros e proibido.',
+            'Both GitHub Apps are not already created.',
+            'The app keys are not already generated.',
+            'Producer and reviewer do not share one app.',
+            'One app for both roles is prohibited.',
+            'Never install both apps on every repository.',
+            'The app token does not work on any repository.',
+            'Os apps ainda nao foram instalados nos repositorios.',
+            'A chave do app ainda nao foi guardada no cofre.',
+            'O app de revisao nao aprova o proprio PR.',
+            'App revisor com permissao de administracao e proibido.',
+            'Permissao de administracao para o app produtor e proibida.',
+            'Os dois papeis nao dividem a mesma chave.',
+            'Producer and reviewer do not use the same key.',
+            'App instalado em todos os repositorios futuros e proibido.',
+            'App installed on all future repositories is prohibited.',
+            'Samuel criara os dois GitHub Apps e guardara as chaves no cofre.',
             'Versao 1.0.1, codigo A2 e 2FA obrigatorios.',
         ):
             with self.subTest(legitima=legitima):

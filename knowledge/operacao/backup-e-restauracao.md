@@ -88,9 +88,15 @@ retenção mínima continua atendida.
 - **RTO observado:** tempo decorrido desde o início da restauração até a
   validação de integridade e disponibilidade do ativo restaurado. Para Git,
   registrar o tempo do clone do bundle, `git fsck` e comparação de refs.
-- **Meta desejada:** permanece **não definida**. Não converter a frequência
-  proposta em SLA. Samuel aprova metas de RPO/RTO por classe após observar
-  pelo menos um ensaio representativo.
+- **Meta aprovada (A2-2026-014, 2026-12-19):** perder no máximo um dia
+  de trabalho (**RPO ≤ 24 h**) e voltar em no máximo um dia
+  (**RTO ≤ 24 h**), com destino em espelho em repositório privado
+  gratuito, já escolhido por Samuel em 2026-12-14, sem custo novo. Vale
+  para a operação atual, sem cliente pagante; apertar a meta quando
+  houver cliente, com o contrato na mão. A meta não é SLA comprovado:
+  manifesto real, destino externo independente em operação e
+  restauração operacional completa seguem pendências nomeadas, e só o
+  RPO/RTO observado em ensaio representativo prova atendimento.
 - **Registro mínimo do ensaio:** classe, ativo sanitizado, origem/destino
   (sem URL privada), tamanho, instante do último dado recuperável, instante
   do snapshot, RPO observado, início/fim da restauração, RTO observado,
@@ -297,8 +303,9 @@ espelho não carrega HEAD simbólico utilizável, então a branch é escolhida
 explicitamente — seguido de `git fsck --full --strict` e
 `git bundle verify`. Evidência e limites:
 `docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md`; regressão em
-`tests/test_backup.py`. Manifesto real, destino externo e metas de RPO/RTO
-seguem pendentes (custo é A2). Monitoramento de falhas/defasagem
+`tests/test_backup.py`. Manifesto real e destino externo seguem
+pendentes (custo é A2); as metas de RPO/RTO foram decididas em
+2026-12-19 (A2-2026-014: 24 h e 24 h), sem virar SLA comprovado. Monitoramento de falhas/defasagem
 (`--verificar`) e inventário/cobertura fora do Git entregues em
 2026-12-17 (parcial nomeada):
 `docs/evidencias/vtx-251-monitoramento-inventario-2026-12-17.md`.
