@@ -48,6 +48,11 @@ class TestHistoriaDeUsuario(unittest.TestCase):
         for chave in ("Funcionalidade:", "Cenário:", "Esquema do Cenário:", "Exemplos:", "Dado ", "Quando ", "Então "):
             self.assertIn(chave, modelo)
 
+    @unittest.skipUnless(
+        os.path.exists(PRD_MED_HUB),
+        "PRD migrado em 2026-12-19 (VTX-187) para o repositório privado "
+        "SamAlencar/4medco-med-hub; conteúdo conferido lá e no manifesto",
+    )
     def test_exemplo_e_a_hu04_real_do_med_hub(self):
         prd = _ler(PRD_MED_HUB)
         frase = "Como médico, quero ler e aceitar os termos de uso"

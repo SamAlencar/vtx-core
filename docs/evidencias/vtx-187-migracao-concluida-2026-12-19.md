@@ -47,7 +47,10 @@ e registro de frequência; nenhuma lacuna nova encontrada.
 Correção do redespacho da revisão (watchdog 07:05): CI vermelho na HEAD
 anterior corrigido sem ampliar escopo — MD018 nesta evidência e quatro
 links restantes para documentos migrados (supabase, versionamento-ifc e
-decisões de 2026-12-11) apontando para os README-ponteiro. Destinos
+decisões de 2026-12-11) apontando para os README-ponteiro e testes
+restantes de conteúdo migrado (`test_historia_de_usuario`,
+`test_tekto_ferramentas`, `test_vtx050_plataforma_projetos`) no mesmo
+contrato `skipUnless` dos já adaptados. Destinos
 `private: true`, PRs de destino mesclados e 23/23 `blob_sha`/bytes
 idênticos ao manifesto reconferidos por metadados sanitizados, sem ler
 conteúdo migrado. Reuso: manifesto, evidência e registro de frequência;
