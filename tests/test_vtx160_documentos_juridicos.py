@@ -152,7 +152,7 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                         antes,
                     )
                     negacao_documental = re.search(
-                        r"\\bnenhuma (?:clausula|saida)\\b[^;|]{0,500}$",
+                        r"\bnenhuma (?:clausula|saida)\b[^;|]{0,500}$",
                         antes,
                     )
                     # Marcador prospectivo/pendente deve alcançar a ação
