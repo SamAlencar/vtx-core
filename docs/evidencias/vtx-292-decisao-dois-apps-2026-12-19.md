@@ -113,3 +113,29 @@ Main reconferida pela API em `15ef5a686db9a1792573c9b1faa5276993247a36`, merge d
 Frequência em união: main pós-#835 preservada, reintegrados os três registros ausentes desta parcial (07:50, 08:20 e 09:20) e acrescentado o registro 09:50; total de 635 registros com IDs únicos, sem reversão de registros concorrentes. O CI 22/22 verde da HEAD anterior `13cfb57e5f116fbdb342367282a2526acd05a6e1` não foi tratado como evidência para esta nova base; esta HEAD sincronizada aguarda a execução integral dos workflows. ROADMAP não foi editado manualmente porque status, título e entregável das duas tarefas permanecem inalterados; o gate verifica a paridade do gerador oficial.
 
 Declaração de reuso: reaproveitados o mestre, diário, decisões A2-014/A2-015, INDEX e frequência da main pós-#835; restaurados o roteiro, a evidência e A2-013 desta parcial; reutilizadas as três entradas de frequência anteriores do revisor e o esquema de frequência. Nenhum arquivo de #835 ou #821 foi reescrito fora da união necessária nas superfícies compartilhadas; nenhum outro PR foi alterado. Nenhum código/teste foi modificado; nenhum App criado, A2 executada, custo, publicação, segredo, dado real/pessoal ou mudança administrativa. Parcial nomeada e etiqueta `precisa do Samuel` preservadas. Pendência manual continua sendo Samuel criar os dois GitHub Apps e o token da VTX-305 pelo roteiro agrupado.
+
+## Revisão independente Devi pós-#833 (2026-12-19 10:26)
+
+HEAD `6f7a5ab1cca318861a42833967adccde2a8ef220` reconfirmada pela
+API: PR aberto, sem veredito válido, CI integral 22/22 verde nessa
+HEAD, etiqueta `precisa do Samuel` presente e A2-2026-013 livre na
+main (A2-2026-014 da VTX-251 e A2-2026-015 da VTX-282 já mescladas,
+com 013 reservada a este PR). A main avançou só com o merge do
+PR #833 (VTX-030/VTX-302) desde a base; esta revisão sincronizou em
+união sem reversão diário, INDEX e frequência (641 registros, IDs
+únicos), preservando integralmente os registros do #833.
+
+Correção do revisor: o corpo do PR afirmava notas reconciliadas no
+mestre, mas `backlog/projeto.yaml` não trazia a decisão; as notas da
+VTX-292 e da VTX-227 foram acrescentadas no mestre e o campo
+`decisoes_a2: [A2-2026-013]` na VTX-292, mantendo as duas em
+andamento. ROADMAP não editado manualmente: status, título e
+entregável inalterados; o gate verifica a paridade do gerador.
+
+Declaração de reuso do revisor: reaproveitados mestre, diário,
+decisões, evidência, roteiro, INDEX e frequência da main e da branch;
+nenhuma lacuna nova além da pendência nomeada. Nenhum app criado,
+A2 executada, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa. Parcial nomeada preservada; pendência manual
+segue Samuel criar os dois GitHub Apps e o token da VTX-305 pelo
+roteiro agrupado.

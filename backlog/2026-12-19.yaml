@@ -1042,6 +1042,53 @@ tarefas:
       publicação, segredo, dado real/pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla
       o próprio PR.
+  - id: VTX-030
+    titulo: "Estimativas e planejamento"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), status aguardando preservado.
+      Preview sintético do med-hub publicado para Samuel ver e
+      testar: https://2edba4a7.med-hub-preview.pages.dev, só dado
+      fictício e login falso, nada salvo em servidor. Samuel avaliou
+      como versão extremamente inicial, cedo demais para aprovar, e
+      em 2026-12-19 às 08:07 America/Sao_Paulo decidiu deixar o
+      med-hub parado por enquanto. Motivo do aguardando: concepção
+      com Samuel como cliente quando ele retomar, com desenho
+      aprovado como portão antes de desenvolver mais; só depois
+      aceite do incremento e retrospectiva de calibração, sem
+      cobrança repetida. PR #9 do SamAlencar/4medco-med-hub
+      mesclado com CI verde (repositório público só para o CI, por
+      autorização dele) e repositório de volta a privado confirmado
+      pela API. Evidência com declaração de reuso em
+      docs/evidencias/vtx-030-med-hub-parado-2026-12-19.md, INDEX
+      atualizado, mestre só as notas da VTX-030 e da VTX-302
+      (registro agrupado), frequência do produtor em união de ids
+      únicos. ROADMAP fora do diff: status inalterado, paridade no
+      gate qualidade. Fila conferida pela API antes da escrita: 4
+      PRs abertos no vtx-core, no teto WIP de 4. Sem custo,
+      produção, segredo ou dado real. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir.
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), registro agrupado com a
+      VTX-030. Samuel corrigiu em 2026-12-19 às 06:44
+      America/Sao_Paulo: acestep-runpod, percept-drive, pub-policy
+      e tek-token não são da VTX e cuidar de repositórios fora dos
+      projetos da VTX não é escopo da VTX-302; apenas o tek-token
+      deveria ficar privado e os demais permanecem públicos.
+      Executado no mesmo dia: tek-token tornado privado e
+      confirmado pela API, os outros três sem alteração. A
+      pendência de intenção dos quatro sai da tarefa; restam
+      proteção de branch B-09, token de leitura para alertas e
+      inspeção de logs/artefatos, parcial inalterada. Evidência em
+      docs/evidencias/vtx-030-med-hub-parado-2026-12-19.md.
+      Produtor não mescla nem revisa o próprio PR.
 
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
