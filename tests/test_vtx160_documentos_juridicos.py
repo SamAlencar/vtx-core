@@ -149,22 +149,10 @@ def afirmacoes_contraditorias(texto: str) -> list[str]:
                     # cláusula (ex.: "DPO pendente, termos publicados")
                     # nunca pode esconder uma afirmação positiva.
                     if re.search(
-                        r"\\b(?:nao|nunca|sem)\\s+"
+                        r"\b(?:nao|nunca|sem)\s+"
                         r"(?:(?:esta|estao|foi|foram|e|sera|serao|"
-                        r"ficou|ficaram|estar|estarem|seja|sejam)\\s+)?$",
+                        r"ficou|ficaram|estar|estarem|seja|sejam)\s+)?$",
                         antes,
-                    ):
-                        continue
-                    # Proibição forte abre lista longa ("nenhuma cláusula
-                    # pode afirmar publicação, vigência, ...").
-                    if re.search(
-                        r"\b(nenhum|nenhuma|nunca|proibido|vedado)\b",
-                        limpa[:achado.start()],
-                    ):
-                        continue
-                    if re.search(
-                        r"\b(nao|nunca)\s+(sao|esta|estao|foi|foram|e|era|se)\b",
-                        depois,
                     ):
                         continue
                     achadas.append(clausula.strip())
