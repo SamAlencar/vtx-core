@@ -15,6 +15,11 @@ INDEX = ROOT / "knowledge/INDEX.md"
 EXERCICIO = ROOT / "docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md"
 
 
+@unittest.skipUnless(
+    DOC.is_file(),
+    "documento migrado em 2026-12-19 (VTX-187) para o repositório privado "
+    "SamAlencar/plataforma-projetos; conteúdo conferido lá e no manifesto",
+)
 class TestDominioBimIfcDoc(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

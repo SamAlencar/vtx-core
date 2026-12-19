@@ -1,7 +1,7 @@
 # Comentários no modelo 3D (BCF) e notificações de andamento
 
 > VTX-157 · 2026-12-16 · Padrão e exemplo (aceite do mestre). Base:
-> [domínio BIM/IFC](../../../projects/plataforma-projetos/conhecimento/bim-ifc.md),
+> domínio BIM/IFC (`conhecimento/bim-ifc.md` no repositório privado `SamAlencar/plataforma-projetos`),
 > [versionamento de modelos IFC](versionamento-ifc.md) (identidade por
 > GlobalId, VTX-151) e a skill IFC no navegador (`.cursor/skills/ifc-web/`,
 > VTX-144). Política executável pura em `core/comentarios_bcf.py`, testes
@@ -175,5 +175,5 @@ markup = serializar_markup_bcf(topico)  # TopicStatus="Resolved", seleção com 
 
 - buildingSMART, BCF-XML (repositório e esquema): https://github.com/buildingSMART/BCF-XML
 - buildingSMART, BCF-API: https://github.com/buildingSMART/BCF-API
-- Domínio e identidade: [bim-ifc.md](../../../projects/plataforma-projetos/conhecimento/bim-ifc.md)
+- Domínio e identidade: bim-ifc.md (`conhecimento/bim-ifc.md` no repositório privado `SamAlencar/plataforma-projetos`)
   e [versionamento-ifc.md](versionamento-ifc.md) neste repositório.

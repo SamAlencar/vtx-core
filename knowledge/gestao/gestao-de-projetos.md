@@ -78,7 +78,7 @@ Aceite registrado → retrospectiva no [modelo](../templates/retrospectiva.md) e
 
 ## 3. Exemplo: med-hub, incremento 1 (piloto interno)
 
-Plano de base: [`projects/med-hub/docs/plano.md`](../../projects/med-hub/docs/plano.md) (VTX-196): HU-01, 02 e 04; data-alvo 31/01/2027; teto de 1,5 h/semana do Samuel; regra de corte (primeiro o HU-02 pelo chat). É piloto interno: no incremento 1 não há comunicação com cliente, e o status vai no resumo semanal. A autorização por escrito do colega responsável pelo produto, para uso como estudo de caso, é pendência do Samuel (plano §6); nenhum agente contata o colega. Registro de riscos inicial (05/12/2026), com fatos do repositório:
+Plano de base: `docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub` (VTX-196): HU-01, 02 e 04; data-alvo 31/01/2027; teto de 1,5 h/semana do Samuel; regra de corte (primeiro o HU-02 pelo chat). É piloto interno: no incremento 1 não há comunicação com cliente, e o status vai no resumo semanal. A autorização por escrito do colega responsável pelo produto, para uso como estudo de caso, é pendência do Samuel (plano §6); nenhum agente contata o colega. Registro de riscos inicial (05/12/2026), com fatos do repositório:
 
 | id | Risco (causa → efeito) | P | I | Nível | Resposta | Dono | Gatilho |
 |---|---|---|---|---|---|---|---|
@@ -109,4 +109,4 @@ Conferidas em 05/12/2026 (curl).
 - Schwaber, K.; Sutherland, J. *The Scrum Guide* (2020), Sprint Review: https://scrumguides.org/scrum-guide.html
 - Flyvbjerg, B. *From Nobel Prize to Project Management: Getting Risks Right* (Project Management Journal, 2006): https://arxiv.org/abs/1302.3642
 - GitHub Docs, *About milestones*: https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones · *About Projects*: https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
-- Internas: [governança](../processos/governanca-e-aprovacoes.md), [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md), [plano do med-hub](../../projects/med-hub/docs/plano.md), diário [2026-12-05](../../backlog/2026-12-05.yaml).
+- Internas: [governança](../processos/governanca-e-aprovacoes.md), [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md), plano do med-hub (`docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub`), diário [2026-12-05](../../backlog/2026-12-05.yaml).

@@ -42,3 +42,15 @@ Consultados e reaproveitados: `backlog/projeto.yaml` e
 frequência existente. Úteis: sim, mantiveram o pacote no formato do
 repositório. Lacuna: nenhuma nova; o registro é documental e não
 exigiu código novo.
+
+## Revisão corretora independente (watchdog 08:20)
+
+Revisor corretor independente conferiu as decisões registradas e os
+fatos pela API: `tek-token` privado, `acestep-runpod`,
+`percept-drive` e `pub-policy` públicos, `4medco-med-hub` privado —
+como Samuel decidiu. Correções no mesmo PR: sincronização em união
+sem reversão com a main pós-#832 (VTX-187 concluída preservada),
+`sucesso_fluxo` do registro de frequência do produtor corrigido de
+booleano para o objeto do esquema (derrubava o `unittest`) e
+frequência do revisor em união de ids únicos. Parcial nomeada e
+etiqueta preservadas; nada concluído sem evidência.

@@ -4,7 +4,7 @@ Registro das cinco decisões que o Samuel deu no chat do Sys em 11/12/2026, entr
 
 | # | Tarefa | Decisão | Efeito no backlog |
 |---|---|---|---|
-| 1 | [VTX-197](../../projects/med-hub/docs/plano.md) | Criar o repositório do piloto med-hub, privado, na conta do Samuel | A2 dado; volta para "a fazer" |
+| 1 | [VTX-197](../../projects/med-hub/README.md) | Criar o repositório do piloto med-hub, privado, na conta do Samuel | A2 dado; volta para "a fazer" |
 | 2 | [VTX-201](../../templates/site/docs/runbook.md) | Preview do template de site no Cloudflare Pages, plano grátis | Segue "em andamento" |
 | 3 | [VTX-201](../../templates/site/docs/adr/0001-destino-formulario-contato.md) | Mensagens do formulário de contato gravadas numa tabela no Supabase, com aviso ao Samuel | Segue "em andamento" |
 | 4 | [VTX-227](../../backlog/projeto.yaml) | Manter o revisor de IA na mesma conta do GitHub por enquanto | Passa para "aguardando" |
@@ -15,7 +15,7 @@ Registro das cinco decisões que o Samuel deu no chat do Sys em 11/12/2026, entr
 - Decisão: "Sim, crie o repositório do med-hub privado na minha conta".
 - Feito pelo Sys em 11/12/2026: repositório privado [SamAlencar/4medco-med-hub](https://github.com/SamAlencar/4medco-med-hub), ainda vazio. O plano não definia nome; foi usado o padrão `4medco-*`, que o painel central lê sozinho.
 - A estrutura inicial (bootstrap) e as tarefas por história do incremento 1 ficam para a rotina diária, na VTX-197.
-- Continua pendente com o Samuel só a autorização por escrito do colega para publicar o med-hub como estudo de caso ([plano](../../projects/med-hub/docs/plano.md) §6 e §8).
+- Continua pendente com o Samuel só a autorização por escrito do colega para publicar o med-hub como estudo de caso ([plano](../../projects/med-hub/README.md) §6 e §8).
 
 ## 2. VTX-201: hospedagem do preview
 

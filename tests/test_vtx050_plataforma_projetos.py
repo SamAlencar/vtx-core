@@ -20,6 +20,12 @@ def ler(*partes):
         return f.read()
 
 
+@unittest.skipUnless(
+    os.path.exists(os.path.join(PROJETO, "ficha.md")),
+    "ficha/PRD migrados em 2026-12-19 (VTX-187) para o repositório "
+    "privado SamAlencar/plataforma-projetos; conteúdo conferido lá e "
+    "no manifesto",
+)
 class TestVtx050(unittest.TestCase):
     def test_ficha_segue_modelo_da_triagem(self):
         texto = ler(PROJETO, "ficha.md")

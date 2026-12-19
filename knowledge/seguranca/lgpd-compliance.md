@@ -67,7 +67,7 @@ Responsabilidade: o operador responde **solidariamente** se descumprir a lei ou 
 
 ## 3. Exemplo: checklist aplicado ao PRD do med-hub
 
-Fonte: [PRD do med-hub, seção 8](../../projects/med-hub/docs/produto/PRD.md#8-dados-pessoais-e-base-legal-lgpd) (`projects/med-hub/docs/produto/PRD.md`). Papéis propostos: 4med.co controladora; VTX operadora (desenvolve e opera); Supabase, Vercel, gateway, e-mail e provedor de IA operadores. Parceiros contábil e jurídico têm deveres profissionais próprios e **podem ser controladores**, não operadores como o PRD supõe: decisão jurídica `[A CONFIRMAR]` (A2). O piloto roda só com dados sintéticos ([plano](../../projects/med-hub/docs/plano.md)).
+Fonte: PRD do med-hub, seção 8 (`docs/produto/PRD.md` no repositório privado `SamAlencar/4medco-med-hub`) (`docs/produto/PRD.md` no repositório privado `SamAlencar/4medco-med-hub`). Papéis propostos: 4med.co controladora; VTX operadora (desenvolve e opera); Supabase, Vercel, gateway, e-mail e provedor de IA operadores. Parceiros contábil e jurídico têm deveres profissionais próprios e **podem ser controladores**, não operadores como o PRD supõe: decisão jurídica `[A CONFIRMAR]` (A2). O piloto roda só com dados sintéticos (plano (`docs/plano.md` no repositório privado `SamAlencar/4medco-med-hub`)).
 
 | Dado (PRD §8) | Base legal (PRD) | Conferido | Retenção / eliminação | Lacuna técnica ou decisão |
 |---|---|---|---|---|
