@@ -1,0 +1,44 @@
+# VTX-030/VTX-302 — registros de 2026-12-19: med-hub parado e escopo da VTX-302
+
+## VTX-030 — med-hub parado por decisão de Samuel
+
+Samuel avaliou em 2026-12-19 o preview sintético do med-hub
+(https://2edba4a7.med-hub-preview.pages.dev, só dado fictício, login
+falso, nada salvo em servidor) como versão extremamente inicial, cedo
+demais para aprovar, com quase nada desenvolvido. Às 08:07
+America/Sao_Paulo decidiu deixar o med-hub parado por enquanto.
+
+Consequência registrada: a VTX-030 segue parcial nomeada, sem aceite
+do incremento 1 e sem retrospectiva de calibração. O aceite não é
+inferido da entrega técnica. Quando Samuel retomar, o caminho é a
+concepção com ele como cliente, em etapas e com desenho aprovado como
+portão, antes de desenvolver mais; só depois aceite e retrospectiva.
+Sem cobrança repetida enquanto estiver parado.
+
+Estado conferido: preview sintético no ar no endereço acima; o PR #9
+do `SamAlencar/4medco-med-hub` (modo preview sintético) mesclou com CI
+verde após o repositório ficar público só para o CI, por autorização
+de Samuel, e o repositório voltou a privado e foi confirmado pela API.
+Nenhum dado real, segredo ou produção envolvido.
+
+## VTX-302 — correção de escopo de Samuel
+
+Em 2026-12-19 às 06:44 America/Sao_Paulo Samuel corrigiu: os
+repositórios `acestep-runpod`, `percept-drive`, `pub-policy` e
+`tek-token` não são da VTX e cuidar de repositórios fora dos projetos
+da VTX não é escopo da VTX-302. Apenas o `tek-token` deveria ficar
+privado; os demais permanecem públicos. Executado no mesmo dia:
+`tek-token` tornado privado e confirmado pela API; os outros três sem
+alteração. A pendência de intenção dos quatro sai da VTX-302; restam
+as demais pendências nomeadas da tarefa (proteção de branch B-09,
+token de leitura para alertas e inspeção de logs/artefatos), parcial
+não concluída.
+
+## Declaração de reuso
+
+Consultados e reaproveitados: `backlog/projeto.yaml` e
+`backlog/2026-12-19.yaml` (notas e formato das entradas),
+`knowledge/INDEX.md` (formato da linha de evidência) e o registro de
+frequência existente. Úteis: sim, mantiveram o pacote no formato do
+repositório. Lacuna: nenhuma nova; o registro é documental e não
+exigiu código novo.
