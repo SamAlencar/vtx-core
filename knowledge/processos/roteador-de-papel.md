@@ -18,6 +18,13 @@ python scripts/roteador_papel.py \
 O comando é somente leitura. Não inicia agentes, abre o editor, cria PRs,
 instala recursos ou executa ações externas.
 
+A entrada é fail-closed: o pedido é uma linha curta (até 2.000 caracteres,
+sem caractere de controle ou invisível) e **não é ecoado** na saída — só o
+tamanho sai em `pedido_caracteres`, porque um segredo colado por engano no
+pedido não pode voltar para log ou transcrição. `--tarefa` só aceita o
+formato `VTX-NNN`; tarefa inexistente ou pacote recusado viram erro
+estruturado (código 2 no CLI, sem traceback e sem ecoar a entrada).
+
 ## Como decide
 
 1. Pontua o pedido contra gatilhos e palavras-chave do registro de roteamento.
